@@ -1,0 +1,138 @@
+.wc-stripe-settings-container{
+	padding: 0 0.5em;
+}
+.wc-stripe-cc-desc{
+	margin: 0;
+}
+.wc-stripe-settings-logo {
+	margin: 1.5em 1em 0.5em 0;
+}
+.wc-stripe-settings-logo img{
+	width: 150px;
+	max-width: 150px;
+	margin-left: 0.5em;
+}
+.wc-stripe-advanced-settings-nav{
+	margin-top: 1em;
+}
+.nav-tab-wrapper.woo-nav-tab-wrapper{
+	min-height:35px;
+}
+@media(max-width: 690px){
+	.nav-tab-wrapper.woo-nav-tab-wrapper{
+	min-height:70px;
+}
+}
+.wc-stripe-advanced-settings-nav .nav-link:nth-child(n+2){
+	margin-left: 0.5em;
+}
+.wc-stripe-advanced-settings-nav .nav-link-active{
+	color: #555;
+	font-weight: 500;
+}
+.stripe_cc .wc-stripe-card-icon{
+	width: 36px;
+	vertical-align: middle;
+}
+#order_data .order_data_column .transaction-data {
+   
+}
+#order_data .order_data_column .transaction-data h3{
+	margin-bottom: 5px;
+}
+#order_data .order_data_column .transaction-data a{
+	text-decoration: none;
+	border: 2px solid transparent;
+    border-radius: 4px;
+}
+#order_data .order_data_column .transaction-data a:before{
+	font-family: WooCommerce;
+	content: "\e010";
+	font-size: 18px;
+	width: 16px;
+}
+#order_data .order_data_column .transaction-data .do-transaction-view:hover{
+	border: 2px solid #00a0d2;
+}
+.wc-transaction-data .data-container{
+	display: flex;
+	flex-wrap: wrap;
+}
+.wc-transaction-data h2{
+	margin: 0 0 1em 0;
+}
+.wc-transaction-data .charge-actions{
+	margin-bottom: 0.5em;
+}
+.wc-transaction-data .data-container .column-6{
+	width: 50%;
+	margin-bottom: 0.5em;
+}
+.wc-transaction-data .data-container .column-6 label{
+	display: inline-block;
+	font-weight: 600;
+	vertical-align: bottom;
+}
+.wc-transaction-data .data-container .metadata{
+	margin-bottom: 0.5em;
+}
+#wc-stripe-card-container{
+	margin: 1em 0;
+	border: 1px solid #e8e8e8;
+}
+#wc-stripe-card-container #card-element{
+	background-color: #fff;
+	padding: 12px 6px;
+}
+#wc-stripe-pay-order-form .modal-wide{
+	width: 100%;
+	margin-bottom: 1.5em;
+}
+#wc-stripe-pay-order-form .modal-wide label{
+	font-weight: 500;
+}
+#wc-stripe-pay-order-form .modal-wide.option label{
+	display: block;
+	margin-bottom: 0.5em;
+}
+#wc-stripe-pay-order-form .token-container{
+	margin: 1em 0em;
+}
+#wc-stripe-pay-order-form .woocommerce-error{
+	background: #b22222;
+    color: #fff;
+    padding: 1em;
+    margin-bottom: 1em;
+}
+.wc-stripe-docs{
+	padding: 0 6px;
+	margin-top: 1em;
+}
+.wc-stripe-advanced-settings-nav.local-gateways{
+	margin-left: 0.5em;
+}
+.wc-stripe-webhook{
+	font-weight: 500;
+	margin-bottom: 0.75em;
+}
+.profile-php .wc-stripe-payment-methods th,
+.user-edit-php .wc-stripe-payment-methods th{
+	padding: 10px 0;
+}
+.profile-php .wc-stripe-payment-methods th,
+.profile-php .wc-stripe-payment-methods td,
+.user-edit-php .wc-stripe-payment-methods th,
+.user-edit-php .wc-stripe-payment-methods td{
+	text-align: left;
+}
+.profile-php .wc-stripe-payment-methods th:nth-child(n+2),
+.user-edit-php .wc-stripe-payment-methods th:nth-child(n+2){
+	padding: 5px 10px;
+}
+.profile-php .wc-stripe-payment-methods td:nth-child(n+2),
+.user-edit-php .wc-stripe-payment-methods td:nth-child(n+2){
+	padding: 5px 10px;
+}
+.wc-stripe-user-info{
+	padding: 10px 0;
+}

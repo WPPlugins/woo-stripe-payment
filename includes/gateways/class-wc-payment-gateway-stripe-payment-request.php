@@ -1,0 +1,80 @@
+<?php
+if (! class_exists ( 'WC_Payment_Gateway_Stripe' )) {
+	return;
+}
+/**
+ * This gateway is provided so merchants can accept Chrome Payments, Microsoft Pay, etc.
+ *
+ * @author PaymentPlugins
+ * @package Stripe/Gateways
+ *         
+ */
+class WC_Payment_Gateway_Stripe_Payment_Request extends WC_Payment_Gateway_Stripe_Payment_Intent {
+
+	public function __construct() {
+		$this->id = 'stripe_payment_request';
+		$this->tab_title = __ ( 'PaymentRequest Gateway', 'woo-stripe' );
+		$this->template_name = 'payment-request.php';
+		$this->token_type = 'Stripe_CC';
+		$this->method_title = __ ( 'Stripe Payment Request', 'woo-stripe' );
+		$this->method_description = __ ( 'Gateway that renders based on the user\'s browser. Chrome payment methods, Microsoft pay, etc.', 'woo-stripe' );
+		parent::__construct ();
+	}
+
+	public function init_supports() {
+		parent::init_supports ();
+		$this->supports[] = 'wc_stripe_cart_checkout';
+		$this->supports[] = 'wc_stripe_product_checkout';
+		$this->supports[] = 'wc_stripe_banner_checkout';
+	}
+
+	public function get_icon() {
+		return wc_stripe_get_template ( 'payment-request-icons.php' );
+	}
+
+	public function enqueue_product_scripts($scripts) {
+		$this->enqueue_checkout_scripts ( $scripts );
+	}
+
+	public function enqueue_cart_scripts($scripts) {
+		$this->enqueue_checkout_scripts ( $scripts );
+	}
+
+	public function enqueue_checkout_scripts($scripts) {
+		$scripts->enqueue_script ( 'payment-request', $scripts->assets_url ( 'js/frontend/payment-request.js' ), [ 
+				$scripts->get_handle ( 'wc-stripe' ), 
+				$scripts->get_handle ( 'external' ) 
+		], wc_stripe ()->version (), true );
+		
+		$scripts->localize_script ( 'payment-request', $this->get_localized_params () );
+	}
+
+	public function get_localized_params() {
+		return array_merge_recursive ( parent::get_localized_params (), [ 
+				'button' => [ 
+						'type' => $this->get_option ( 'button_type' ), 
+						'theme' => $this->get_option ( 'button_theme' ), 
+						'height' => $this->get_button_height () 
+				], 
+				'icons' => [ 
+						'chrome' => wc_stripe ()->assets_url ( 'img/chrome.svg' ) 
+				], 
+				'messages' => [ 
+						'add_to_cart' => __ ( 'Adding to cart...', 'woo-stripe' ), 
+						'choose_product' => __ ( 'Please select a product option before updating quantity.', 'woo-stripe' ) 
+				] 
+		] );
+	}
+
+	private function get_button_height() {
+		$value = $this->get_option ( 'button_height' );
+		$value .= strpos ( $value, 'px' ) === false ? 'px' : '';
+		return $value;
+	}
+
+	private function get_icon_for_payment_request() {
+		$user_agent = isset ( $_SERVER[ 'HTTP_USER_AGENT' ] ) ? $_SERVER[ 'HTTP_USER_AGENT' ] : '';
+		if (! empty ( $user_agent )) {
+		}
+	}
+}

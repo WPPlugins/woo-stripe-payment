@@ -1,0 +1,26 @@
+<?php
+/**
+ *@package Stripe/Classes 
+ *
+ */
+class WC_Stripe_Install {
+
+	public static function init() {
+		add_filter ( 'plugin_action_links_' . WC_STRIPE_PLUGIN_NAME, array( 
+				__CLASS__, 'plugin_action_links' 
+		) );
+	}
+
+	/**
+	 *
+	 * @param array $links        	
+	 */
+	public static function plugin_action_links($links) {
+		$action_links = array( 
+				'settings' => sprintf ( '<a href="%1$s">%2$s</a>', admin_url ( 'admin.php?page=wc-settings&tab=checkout&section=stripe_api' ), esc_html__ ( 'Settings', 'woo-stripe' ) ), 
+				'docs' => sprintf ( '<a target="_blank" href="https://docs.paymentplugins.com/wc-stripe/config">%s</a>', __ ( 'Documentation', 'woo-stripe' ) ) 
+		);
+		return array_merge ( $action_links, $links );
+	}
+}
+WC_Stripe_Install::init ();

@@ -1,0 +1,383 @@
+.wc-stripe-card-icons-container,
+.wc-stripe-paymentRequest-icons-container{
+	float: right;
+	display: inline-block;
+}
+.wc-stripe-gateway-desc{
+	margin-bottom: 10px;
+}
+li.payment_method_stripe_cc .wc-stripe-card-icons-container img.wc-stripe-card-icon,
+li.payment_method_stripe_payment_request .wc-stripe-paymentRequest-icons-container img{
+	max-width: 44px;
+	max-height: 27px;
+	width: 44px;
+	height: 27px;
+	float: none;
+	display: inline;
+}
+li.payment_method_stripe_payment_request .wc-stripe-paymentRequest-icons-container img{
+	width: 25px;
+	height: 25px;
+	max-width: 25px;
+	max-height: 25px;
+}
+ul.payment_methods label[for*="payment_method_stripe"]:after{
+	clear: right;
+	content: "";
+	display: block;
+}
+li.payment_method_stripe_cc .wc-stripe-card-icons-container img.wc-stripe-card-icon:nth-child(2n+2) {
+    margin: 0px 2px;
+}
+li.payment_method_stripe_cc .wc-stripe-card-icons-container img.wc-stripe-card-icon.open.visa{
+	padding-top: 2px;
+}
+ul.payment_methods li[class*=payment_method_stripe_] label>img:first-of-type{
+	float: right;
+}
+.wc-stripe_cc-new-method-container{
+	margin-bottom: 1em;
+}
+.StripeElement {
+	box-sizing: border-box;
+  	height: 40px;
+	padding: 10px 12px;
+	border: 1px solid transparent;
+	border-radius: 4px;
+	background-color: white;
+	box-shadow: 0 1px 3px 0 #e6ebf1;
+	-webkit-transition: box-shadow 150ms ease;
+	transition: box-shadow 150ms ease;
+}
+input.wc-stripe-payment-type{
+	display: none;
+}
+label.wc-stripe-label-payment-type{
+	margin-bottom: 1em;
+	display: block;
+}
+label.wc-stripe-label-payment-type:before{
+	content: "";
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px #000;
+    background: #fff;
+    margin-left: 4px;
+    margin-right: .5em;
+    border-radius: 100%;
+    -webkit-transform: translateY(2px);
+    -ms-transform: translateY(2px);
+    transform: translateY(2px);
+}
+input.wc-stripe-payment-type:checked+label.wc-stripe-label-payment-type:before{
+	background: #000;
+}
+.select2-container .select2-selection--single .wc-stripe-select2-container, 
+.select2-results__options li.wc-stripe-select2-container{
+    display: flex;
+    align-items: center;
+    line-height: 42px !important;
+}
+.select2-container .select2-selection--single .wc-stripe-select2-container:before, 
+.select2-results__options li.wc-stripe-select2-container:before{
+	content: '';
+	background-repeat: no-repeat;
+    background-size: 40px 24px;
+    width: 40px;
+    height: 42px;
+    display: inline-block;
+    margin-right: 8px;
+    background-position: center;
+}
+.select2-container .select2-selection--single .wc-stripe-select2-container.Visa:before, 
+.select2-results__options li.wc-stripe-select2-container.Visa:before, 
+.select2-results__options li.wc-stripe-select2-container.Visa:before{
+	background-image: url(../img/cards/visa.svg);
+}
+.select2-container .select2-selection--single .wc-stripe-select2-container.MasterCard:before, 
+.select2-results__options li.wc-stripe-select2-container.MasterCard:before,
+.select2-results__options li.wc-stripe-select2-container.MasterCard:before{
+	background-image: url(../img/cards/mastercard.svg);
+}
+.select2-container .select2-selection--single .wc-stripe-select2-container.AmericanExpress:before, 
+.select2-results__options li.wc-stripe-select2-container.AmericanExpress:before,
+.select2-results__options li.wc-stripe-select2-container.AmericanExpress:before{
+	background-image: url(../img/cards/amex.svg);
+}
+.select2-container .select2-selection--single .wc-stripe-select2-container.Discover:before, 
+.select2-results__options li.wc-stripe-select2-container.Discover:before,
+.select2-results__options li.wc-stripe-select2-container.Discover:before{
+	background-image: url(../img/cards/discover.svg);
+}
+.select2-container .select2-selection--single .wc-stripe-select2-container.MasterCard:before, 
+.select2-results__options li.wc-stripe-select2-container.MasterCard:before,
+.select2-results__options li.wc-stripe-select2-container.MasterCard:before{
+	background-image: url(../img/cards/mastercard.svg);
+}
+.select2-container .select2-selection--single .wc-stripe-select2-container.DinersClub:before, 
+.select2-results__options li.wc-stripe-select2-container.DinersClub:before,
+.select2-results__options li.wc-stripe-select2-container.DinersClub:before{
+	background-image: url(../img/cards/diners.svg);
+}
+.select2-container .select2-selection--single .wc-stripe-select2-container.JCB:before, 
+.select2-results__options li.wc-stripe-select2-container.JCB:before,
+.select2-results__options li.wc-stripe-select2-container.JCB:before{
+	background-image: url(../img/cards/jcb.svg);
+}
+#wc-stripe-card-element{
+	margin-bottom: 1em;
+}
+.wc-stripe_cc-container .wc-stripe-save-source .save-source-label{
+	display: block;
+	margin-top: 10px;
+}
+.wc-stripe_cc-container .wc-stripe-save-source input[type="checkbox"]{
+	opacity: 0;
+	position: absolute;
+	width: 20px;
+    height: 20px;
+}
+.wc-stripe_cc-container .wc-stripe-save-source label.checkbox{
+	position: relative;
+}
+.wc-stripe_cc-container .save-source-checkbox{
+	height: 20px;
+	width: 20px;
+	position: relative;
+	background-color: white;
+	display: block;
+	border-radius: 3px;
+}
+.wc-stripe_cc-container .save-source-checkbox:after{
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+.wc-stripe_cc-container .wc-stripe-save-source input[type="checkbox"]:checked + .save-source-checkbox:after{
+	left: 6px;
+    top: 3px;
+    width: 7px;
+    height: 12px;
+    border: solid #2196F3;
+    border-width: 0 3px 3px 0;
+    -webkit-transform: rotate(45deg);
+    -ms-transform: rotate(45deg);
+    transform: rotate(45deg);
+}
+li.payment_method_stripe_googlepay,
+li.payment_method_stripe_applepay,
+li.payment_method_stripe_payment_request{
+	display: none;
+}
+
+#place_order.wc-stripe-hide{
+	display: none !important;
+}
+.wc-stripe-product-checkout-container{
+	width: 100%;
+	margin-top: 1em;
+}
+.wc-stripe-product-checkout-container ul.wc_stripe_product_payment_methods,
+.wc-stripe-cart-checkout-container ul.wc_stripe_cart_payment_methods{
+	list-style: none;
+	margin: 0px;
+	padding: 0px;
+}
+.wc-stripe-cart-checkout-container ul.wc_stripe_cart_payment_methods{
+	margin-bottom: 1.5em;
+}
+.wc-stripe-product-checkout-container ul.wc_stripe_product_payment_methods li[class*=payment_method_stripe_],
+.wc-stripe-cart-checkout-container ul.wc_stripe_cart_payment_methods li[class*=payment_method_stripe_]{
+	margin-bottom: 1em;
+}
+.wc_stripe_product_payment_methods .gpay-button,
+.wc_stripe_cart_payment_methods .gpay-button{
+	width: 100%;
+}
+.wc_stripe_product_payment_methods .disabled{
+	opacity: 0.45;
+}
+.wc-stripe-cart-or{
+	margin: 1em 0;
+	text-align: center;
+}
+li.wc-stripe-payment-method.or{
+	display: none;
+}
+li[class*=payment_method_stripe_].active ~ li.wc-stripe-payment-method.or{
+	display: block;
+}
+li.payment_method_stripe_applepay label:first-of-type img{
+	width: 49px;
+	max-height: 32px;
+}
+li.payment_method_stripe_googlepay label:first-of-type img{
+	width: 48px;
+	max-height: 35px;
+}
+li.payment_method_stripe_googlepay label:first-of-type img[src*=googlepay_standard]{
+	width: 60px;
+	max-height: 35px;
+}
+.gpay-button:hover{
+	background-origin: content-box;
+  	background-position: center center;
+  	background-repeat: no-repeat;
+  	background-size: contain;
+}
+.gpay-button:active{
+	background-origin: content-box;
+  	background-position: center center;
+  	background-repeat: no-repeat;
+  	background-size: contain;
+}
+.gpay-button:focus{
+	background-origin: content-box;
+  	background-position: center center;
+  	background-repeat: no-repeat;
+  	background-size: contain;
+}
+@supports (-webkit-appearance: -apple-pay-button) { 
+    .apple-pay-button {
+        display: inline-block;
+        -webkit-appearance: -apple-pay-button;
+        width: 100%;
+        min-width: 200px;
+        height: 40px;
+        max-height: 40px;
+    }
+    .apple-pay-button-black {
+        -apple-pay-button-style: black;
+    }
+    .apple-pay-button-white {
+        -apple-pay-button-style: white;
+    }
+    .apple-pay-button-white-with-line {
+        -apple-pay-button-style: white-outline;
+    }
+    .applepay-top-container .apple-pay-button{
+		max-width: 240px;
+	}
+}
+.wc-stripe-banner-checkout ul.wc_stripe_checkout_banner_gateways{
+	list-style: none;
+	margin: 0 0 1.5em 0;
+	padding: 0;
+}
+.wc-stripe-banner-checkout ul.wc_stripe_checkout_banner_gateways li.wc-stripe-checkout-banner-gateway{
+	margin-bottom: 1em;
+}
+.wc-stripe-banner-checkout ul.wc_stripe_checkout_banner_gateways .gpay-button{
+	width: 100%;
+}
+
+.wc_stripe_product_payment_methods .payment_method_stripe_payment_request .StripeElement,
+.wc_stripe_cart_payment_methods .payment_method_stripe_payment_request .StripeElement{
+	padding: 0px;
+	width: 100%;
+}
+.woocommerce-checkout #wc-stripe-payment-request-container.StripeElement{
+	width: 240px;
+	padding: 0px;
+}
+#wc_stripe_local_payment_stripe_ideal{
+	padding: 0px;
+}
+.wc-stripe-checkout-banner-gateway #wc-stripe-payment-request-banner.StripeElement{
+	width: 100%;
+}
+ul.payment_methods li.payment_method_stripe_p24 img{
+	max-width: 90px;
+	width: 90px;
+	max-height: 45px;
+}
+ul.payment_methods li.payment_method_stripe_ideal img{
+	max-width: 38px;
+	width: 38px;
+	max-height: 35px;
+}
+ul.payment_methods li.payment_method_stripe_klarna img{
+	max-width: 72px;
+	width: 72px;
+	max-height: 20px;
+}
+ul.payment_methods li.payment_method_stripe_giropay img{
+	max-width: 65px;
+	width: 65px;
+	max-height: 28px;
+}
+ul.payment_methods li.payment_method_stripe_eps img{
+	max-width: 70px;
+	width: 70px;
+	max-height: 46px;
+}
+ul.payment_methods li.payment_method_stripe_multibanco img{
+	max-width: 48px;
+	width: 48px;
+	max-height: 48px;
+}
+ul.payment_methods li.payment_method_stripe_sepa img{
+	max-width: 67px;
+	width: 67px;
+	max-height: 18px;
+}
+ul.payment_methods li.payment_method_stripe_sofort img{
+	max-width: 70px;
+	width: 70px;
+	max-height: 21px;
+}
+ul.payment_methods li.payment_method_stripe_wechat img{
+	max-width: 82px;
+	width: 82px;
+	max-height: 23px;
+}
+#wc-stripe-card-element{
+	width: 100%;
+}
+li.banner_payment_method_stripe_payment_request .StripeElement{
+	padding: 0px;
+}
+.single-product .blockMsg {
+	border: none !important;
+	background-color: transparent !important;
+}
+#wc-stripe-card{
+	position: absolute;
+	top: 50%;
+	right: 8px;
+	transform: translatey(-50%);
+	width: 23px;
+	height: 15px;
+}
+#wc-stripe-card.active{
+	width: 32px;
+	height: 20px;
+}
+input[id=stripe-postal-code]:focus{
+	outline: none;
+	background: transparent;
+	border: none;
+}
+div.postalCode:focus{
+	outline: none;
+	border: none;
+}
+li[class*="payment_method_stripe"] .select2-container .select2-selection--single{
+	height: 42px;
+}
+li[class*="payment_method_stripe"] .select2-container--default .select2-selection--single .select2-selection__arrow{
+	height: 42px;	
+}
+.blockUI.blockMsg{
+	font-size: 20px;
+	white-space: nowrap;
+}
+#wc-stripe-payment-request-container.disabled{
+	opactity: 0.45;
+}
+.wc-stripe-paymentRequest-icons-container img{
+	float: none;
+}

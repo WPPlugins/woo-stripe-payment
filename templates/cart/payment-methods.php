@@ -1,0 +1,24 @@
+<?php
+/**
+ * @version 3.0.0
+ * 
+ * @var WC_Payment_Gateway_Stripe[] $gateways
+ */
+?>
+<div class="wc-stripe-cart-checkout-container">
+	<ul class="wc_stripe_cart_payment_methods">
+		<?php foreach($gateways as $gateway):?>
+			<li
+			class="wc-stripe-payment-method payment_method_<?php echo esc_attr($gateway->id)?>">
+			<div class="payment-box">
+					<?php $gateway->cart_fields()?>
+				</div>
+		</li>
+		<?php endforeach;?>
+		<li class="wc-stripe-payment-method or">
+			<p class="wc-stripe-cart-or">
+				&mdash;&nbsp;<?php _e('or', 'woo-stripe')?>&mdash;&nbsp;
+			</p>
+		</li>
+	</ul>
+</div>

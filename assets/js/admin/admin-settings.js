@@ -1,0 +1,123 @@
+jQuery(function($) {
+
+    function Settings() {
+        this.params = wc_stripe_setting_params;
+        this.prefix = '#' + $('#wc_stripe_prefix').val();
+        this.init();
+    }
+
+    /**
+     * [init description]
+     * @return {[type]} [description]
+     */
+    Settings.prototype.init = function() {
+        $('[name^="woocommerce_stripe"]').on('change', this.display_children.bind(this));
+
+        $('select.stripe-accepted-cards').on('select2:select', this.reorder_multiselect);
+
+        $('.api-register-domain').on('click', this.register_domain.bind(this));
+
+        this.display_children();
+    }
+
+    /**
+     * [display_children description]
+     * @param  {[type]} e [description]
+     * @return {[type]}   [description]
+     */
+    Settings.prototype.display_children = function(e) {
+        $('[data-show-if]').each(function(i, el) {
+            var $this = $(el);
+            var values = $this.data('show-if');
+            var hidden = [];
+            $.each(values, function(k, v) {
+                $key = $(this.prefix + k);
+                if (hidden.indexOf($this.attr('id')) == -1) {
+                    if ($key.is(':checkbox')) {
+                        if ($key.is(':checked') == v) {
+                            $this.closest('tr').show();
+                        } else {
+                            $this.closest('tr').hide();
+                            hidden.push($this.attr('id'));
+                        }
+                    } else {
+                        if ($key.val() == v) {
+                            $this.closest('tr').show();
+                        } else {
+                            $this.closest('tr').hide();
+                            hidden.push($this.attr('id'));
+                        }
+                    }
+                } else {
+                    $this.closest('tr').hide();
+                    hidden.push($this.attr('id'));
+                }
+            }.bind(this));
+        }.bind(this));
+    }
+
+    /**
+     * [reorder_multiselect description]
+     * @param  {[type]} e [description]
+     * @return {[type]}   [description]
+     */
+    Settings.prototype.reorder_multiselect = function(e) {
+        var element = e.params.data.element;
+        var $element = $(element);
+        $element.detach();
+        $(this).append($element);
+        $(this).trigger('change');
+    }
+
+    /**
+     * [register_domain description]
+     * @return {[type]} [description]
+     */
+    Settings.prototype.register_domain = function(e) {
+        e.preventDefault();
+        this.block();
+        $.ajax({
+            url: this.params.routes.apple_domain,
+            dataType: 'json',
+            method: 'POST',
+            data: { _wpnonce: this.params.rest_nonce }
+        }).done(function(response) {
+            this.unblock();
+            if (response.code) {
+                window.alert(response.message);
+            } else {
+                window.alert(response.message);
+            }
+        }.bind(this)).fail(function(xhr, textStatus, errorThrown) {
+            this.unblock();
+            window.alert(errorThrown);
+        }.bind(this))
+    }
+
+    /**
+     * [block description]
+     * @param  {[type]} $el [description]
+     * @return {[type]}     [description]
+     */
+    Settings.prototype.block = function() {
+        $('.wc-stripe-settings-container').block({
+            message: null,
+            overlayCSS: {
+                background: '#fff',
+                opacity: 0.6
+            }
+        });
+    }
+
+    /**
+     * [unblock description]
+     * @param  {[type]} $el [description]
+     * @return {[type]}     [description]
+     */
+    Settings.prototype.unblock = function() {
+        $('.wc-stripe-settings-container').unblock();
+    }
+
+    new Settings();
+
+});

@@ -1,0 +1,53 @@
+<?php
+/**
+ * 
+ * @author PaymentPlugins
+ * @package Stripe/Controllers
+ *
+ */
+class WC_Stripe_Controller_Webhook extends WC_Stripe_Rest_Controller {
+
+	protected $namespace = '';
+
+	private $secret;
+
+	public function register_routes() {
+		register_rest_route ( $this->rest_uri (), 'webhook', [ 
+				'methods' => WP_REST_Server::CREATABLE, 
+				'callback' => [ $this, 'webhook' 
+				] 
+		] );
+	}
+
+	/**
+	 *
+	 * @param WP_REST_Request $request        	
+	 */
+	public function webhook($request) {
+		$payload = $request->get_body ();
+		$this->secret = wc_stripe ()->api_settings->get_option ( 'webhook_secret' );
+		$header = isset ( $_SERVER[ 'HTTP_STRIPE_SIGNATURE' ] ) ? $_SERVER[ 'HTTP_STRIPE_SIGNATURE' ] : '';
+		try {
+			$event = \Stripe\Webhook::constructEvent ( $payload, $header, $this->secret );
+			wc_stripe_log_info ( sprintf ( 'Webhook notficiation received: Event: %s. Payload: %s', $event->type, print_r ( $payload, true ) ) );
+			$type = $event->type;
+			$type = str_replace ( '.', '_', $type );
+			
+			// allow functionality to hook in to the event action
+			do_action ( 'wc_stripe_webhook_' . $type, $event->data->object, $request, $event );
+			
+			return rest_ensure_response ( apply_filters ( 'wc_stripe_webhook_response', [], $event, $request ) );
+		} catch ( \Stripe\Error\SignatureVerification $e ) {
+			wc_stripe_log_info ( __ ( 'Invalid signaute received. Verify that your webhook secret is correct.', 'woo-stripe' ) );
+			return $this->send_error_response ( __ ( 'Invalid signaute received. Verify that your webhook secret is correct.', 'woo-stripe' ) );
+		} catch ( Exception $e ) {
+			return $this->send_error_response ( $e->getMessage () );
+		}
+	}
+
+	private function send_error_response($message, $code = 400) {
+		return new WP_Error ( 'webhook-error', $message, [ 
+				'status' => $code 
+		] );
+	}
+}

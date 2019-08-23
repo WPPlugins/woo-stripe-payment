@@ -1,0 +1,103 @@
+<?php
+class WC_Stripe_API_Settings extends WC_Stripe_Settings_API {
+
+	public function __construct() {
+		$this->id = 'stripe_api';
+		$this->tab_title = __ ( 'API Settings', 'woo-stripe' );
+		parent::__construct ();
+	}
+
+	public function hooks() {
+		parent::hooks ();
+		add_action ( 'woocommerce_update_options_checkout_' . $this->id, array( 
+				$this, 'process_admin_options' 
+		) );
+		add_filter ( 'wc_stripe_settings_nav_tabs', array( 
+				$this, 'admin_nav_tab' 
+		) );
+		add_action ( 'woocommerce_settings_checkout_' . $this->id, array( 
+				$this, 'admin_options' 
+		) );
+	}
+
+	public function init_form_fields() {
+		$this->form_fields = array( 
+				'title' => array( 'type' => 'title', 
+						'title' => __ ( 'API Settings', 'woo-stripe' ) 
+				), 
+				'mode' => array( 'type' => 'select', 
+						'title' => __ ( 'Mode', 'woo-stripe' ), 
+						'class' => 'wc-enhanced-select', 
+						'options' => array( 
+								'test' => __ ( 'Test', 'woo-stripe' ), 
+								'live' => __ ( 'Live', 'woo-stripe' ) 
+						), 'default' => 'test', 
+						'desc_tip' => true, 
+						'description' => __ ( 'The mode determines if you are processing test transaction or live transactions on your site. Test mode allows you to simulate payments so you can test your integration.', 'woo-stripe' ) 
+				), 
+				'publishable_key_test' => array( 
+						'title' => __ ( 'Test Publishable Key', 'woo-stripe' ), 
+						'type' => 'text', 'default' => '', 
+						'desc_tip' => true, 
+						'description' => __ ( 'Your publishable key is used to initialize Stripe assets.', 'woo-stripe' ), 
+						'custom_attributes' => array( 
+								'data-show-if' => array( 
+										'mode' => 'test' 
+								) 
+						) 
+				), 
+				'secret_key_test' => array( 
+						'title' => __ ( 'Test Secret Key', 'woo-stripe' ), 
+						'type' => 'password', 
+						'default' => '', 'desc_tip' => true, 
+						'description' => __ ( 'Your secret key is used to authenticate requests to Stripe.', 'woo-stripe' ), 
+						'custom_attributes' => array( 
+								'data-show-if' => array( 
+										'mode' => 'test' 
+								) 
+						) 
+				), 
+				'publishable_key_live' => array( 
+						'title' => __ ( 'Live Publishable Key', 'woo-stripe' ), 
+						'type' => 'text', 'default' => '', 
+						'desc_tip' => true, 
+						'description' => __ ( 'Your publishable key is used to initialize Stripe assets.', 'woo-stripe' ), 
+						'custom_attributes' => array( 
+								'data-show-if' => array( 
+										'mode' => 'live' 
+								) 
+						) 
+				), 
+				'secret_key_live' => array( 
+						'title' => __ ( 'Live Secret Key', 'woo-stripe' ), 
+						'type' => 'password', 
+						'default' => '', 'desc_tip' => true, 
+						'description' => __ ( 'Your secret key is used to authenticate requests to Stripe.', 'woo-stripe' ), 
+						'custom_attributes' => array( 
+								'data-show-if' => array( 
+										'mode' => 'live' 
+								) 
+						) 
+				), 
+				'webhook_url' => array( 
+						'type' => 'paragraph', 
+						'title' => __ ( 'Webhook url', 'woo-stripe' ), 
+						'class' => 'wc-stripe-webhook', 
+						'text' => wc_stripe ()->rest_api->webhook->rest_url ( 'webhook' ), 
+						'description' => sprintf ( __ ( '<strong>Important:</strong> the webhook url is called by Stripe when events occur in your account, like a source becomes chargeable. You must add this webhook to your Stripe Dashboard if you are using any of the local gateways. %sWebhook guide%s', 'woo-stripe' ), '<a target="_blank" href="https://docs.paymentplugins.com/wc-stripe/config/#/webhooks?id=confgure-webooks">', '</a>' ) 
+				), 
+				'webhook_secret' => array( 
+						'type' => 'password', 
+						'title' => __ ( 'Webhook Secret', 'woo-stripe' ), 
+						'description' => __ ( 'The webhook secret is used to authenticate webhooks sent from Stripe. It ensures no 3rd party can send you events, pretending to be Stripe.', 'woo-stripe' ) 
+				), 
+				'debug_log' => array( 
+						'title' => __ ( 'Debug Log', 'woo-stripe' ), 
+						'type' => 'checkbox', 
+						'desc_tip' => true, 
+						'default' => 'yes', 
+						'description' => __ ( 'When enabled, the plugin logs important errors and info that can help you troubleshoot potential issues.', 'woo-stripe' ) 
+				) 
+		);
+	}
+}
