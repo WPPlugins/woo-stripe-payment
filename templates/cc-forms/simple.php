@@ -9,7 +9,7 @@
 		<div class="field">
 			<div id="stripe-card-number" class="input empty"></div>
 			<label for="stripe-card-number"
-				data-tid=""><?php _e('Card Number', 'woo-stripe')?></label>
+				data-tid=""><?php _e('Card Number', 'woo-stripe-payment')?></label>
 			<div class="baseline"></div>
 		</div>
 	</div>
@@ -17,13 +17,13 @@
 		<div class="field half-width">
 			<div id="stripe-exp" class="input empty"></div>
 			<label for="stripe-exp"
-				data-tid=""><?php _e('Expiration', 'woo-stripe')?></label>
+				data-tid=""><?php _e('Expiration', 'woo-stripe-payment')?></label>
 			<div class="baseline"></div>
 		</div>
 		<div class="field half-width cvc">
 			<div id="stripe-cvv" class="input empty"></div>
 			<label for="stripe-cvv"
-				data-tid=""><?php _e('CVC', 'woo-stripe')?></label>
+				data-tid=""><?php _e('CVC', 'woo-stripe-payment')?></label>
 			<div class="baseline"></div>
 		</div>
 	</div>
@@ -31,7 +31,7 @@
 		<div class="row">
 			<div class="field postalCode" tabindex="-1">
 				<input type="text" id="stripe-postal-code" class="input empty" value="<?php echo WC ()->checkout ()->get_value('billing_postcode')?>"/>
-				<label><?php _e('ZIP', 'woo-stripe')?></label>
+				<label><?php _e('ZIP', 'woo-stripe-payment')?></label>
 				<div class="baseline"></div>
 			</div>
 		</div>

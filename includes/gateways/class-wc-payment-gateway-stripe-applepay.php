@@ -11,11 +11,11 @@ class WC_Payment_Gateway_Stripe_ApplePay extends WC_Payment_Gateway_Stripe_Payme
 
 	public function __construct() {
 		$this->id = 'stripe_applepay';
-		$this->tab_title = __ ( 'Apple Pay', 'woo-stripe' );
+		$this->tab_title = __ ( 'Apple Pay', 'woo-stripe-payment' );
 		$this->template_name = 'applepay.php';
 		$this->token_type = 'Stripe_ApplePay';
-		$this->method_title = __ ( 'Stripe Apple Pay', 'woo-stripe' );
-		$this->method_description = __ ( 'Apple Pay gateway that integrates with your Stripe account.', 'woo-stripe' );
+		$this->method_title = __ ( 'Stripe Apple Pay', 'woo-stripe-payment' );
+		$this->method_description = __ ( 'Apple Pay gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
 		parent::__construct ();
 		$this->icon = wc_stripe ()->assets_url ( 'img/applepay.svg' );
 	}
@@ -54,7 +54,7 @@ class WC_Payment_Gateway_Stripe_ApplePay extends WC_Payment_Gateway_Stripe_Payme
 	public function get_localized_params() {
 		return array_merge_recursive ( parent::get_localized_params (), [ 
 				'messages' => [ 
-						'invalid_amount' => __ ( 'Please update you product quantity before using Apple Pay.', 'woo-stripe' ) 
+						'invalid_amount' => __ ( 'Please update you product quantity before using Apple Pay.', 'woo-stripe-payment' ) 
 				], 
 				'button' => wc_stripe_get_template_html ( 'applepay-button.php', [ 
 						'style' => $this->get_option ( 'button_style' ), 

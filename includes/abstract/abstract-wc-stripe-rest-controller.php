@@ -53,7 +53,7 @@ abstract class WC_Stripe_Rest_Controller {
 	 */
 	public function admin_permission_check($request) {
 		if (! current_user_can ( 'administrator' )) {
-			return new WP_Error ( 'permission-error', __ ( 'You do not have permissions to access this resource.', 'woo-stripe' ), array( 
+			return new WP_Error ( 'permission-error', __ ( 'You do not have permissions to access this resource.', 'woo-stripe-payment' ), array( 
 					'status' => 403 
 			) );
 		}

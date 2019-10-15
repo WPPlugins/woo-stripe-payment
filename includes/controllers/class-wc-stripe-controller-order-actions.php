@@ -112,7 +112,7 @@ class WC_Stripe_Controller_Order_Actions extends WC_Stripe_Rest_Controller {
 		$order = wc_get_order ( $order_id );
 		$amount = $request->get_param ( 'amount' );
 		if (! is_numeric ( $amount )) {
-			return new WP_Error ( 'invalid_data', __ ( 'Invalid amount entered.', 'woo-stripe' ), array( 
+			return new WP_Error ( 'invalid_data', __ ( 'Invalid amount entered.', 'woo-stripe-payment' ), array( 
 					'success' => false, 'status' => 200 
 			) );
 		}
@@ -163,15 +163,15 @@ class WC_Stripe_Controller_Order_Actions extends WC_Stripe_Rest_Controller {
 			// perform some validations
 			if ($order->get_total () == 0) {
 				if (! wcs_stripe_active ()) {
-					throw new Exception ( __ ( 'Order total must be greater than zero.', 'woo-stripe' ) );
+					throw new Exception ( __ ( 'Order total must be greater than zero.', 'woo-stripe-payment' ) );
 				} else {
 					if (! wcs_order_contains_subscription ( $order )) {
-						throw new Exception ( __ ( 'Order total must be greater than zero.', 'woo-stripe' ) );
+						throw new Exception ( __ ( 'Order total must be greater than zero.', 'woo-stripe-payment' ) );
 					}
 				}
 			}
 			if ($order->get_transaction_id ()) {
-				throw new Exception ( sprintf ( __ ( 'This order has already been processed. Transaction ID: %s. Payment method: %s', 'woo-stripe' ), $order->get_transaction_id (), $order->get_payment_method_title () ) );
+				throw new Exception ( sprintf ( __ ( 'This order has already been processed. Transaction ID: %s. Payment method: %s', 'woo-stripe-payment' ), $order->get_transaction_id (), $order->get_payment_method_title () ) );
 			}
 			if (! $use_token) {
 				// only credit card payments are allowed for one off payments as an admin.
@@ -180,7 +180,7 @@ class WC_Stripe_Controller_Order_Actions extends WC_Stripe_Rest_Controller {
 				$token_id = intval ( $request->get_param ( 'payment_token_id' ) );
 				$token = WC_Payment_Tokens::get ( $token_id );
 				if ($token->get_user_id () !== $order->get_customer_id ()) {
-					throw new Exception ( __ ( 'Order customer Id and payment method customer Id do not match.', 'woo-stripe' ) );
+					throw new Exception ( __ ( 'Order customer Id and payment method customer Id do not match.', 'woo-stripe-payment' ) );
 				}
 				$payment_method = $token->get_gateway_id ();
 			}

@@ -27,7 +27,7 @@ class WC_Stripe_Customer_Manager {
 			if ($this->should_update_customer ( $customer )) {
 				$result = $this->update_customer ( $customer );
 				if (is_wp_error ( $result )) {
-					wc_add_notice ( __ ( 'Error saving customer. Reason: %s', 'woo-stripe' ), $customer_id->get_error_message () );
+					wc_add_notice ( __ ( 'Error saving customer. Reason: %s', 'woo-stripe-payment' ), $customer_id->get_error_message () );
 				}
 			}
 		} else {
@@ -37,7 +37,7 @@ class WC_Stripe_Customer_Manager {
 			if (! is_wp_error ( $customer_id )) {
 				wc_stripe_save_customer ( $customer_id, $customer->get_id () );
 			} else {
-				wc_add_notice ( __ ( 'Error saving customer. Reason: %s', 'woo-stripe' ), $customer_id->get_error_message () );
+				wc_add_notice ( __ ( 'Error saving customer. Reason: %s', 'woo-stripe-payment' ), $customer_id->get_error_message () );
 			}
 		}
 	}

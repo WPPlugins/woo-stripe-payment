@@ -32,7 +32,7 @@ class WC_Stripe_Frontend_Notices {
 				if ($gateway instanceof WC_Payment_Gateway_Stripe_Local_Payment) {
 					$notices[] = wc_get_template_html ( "notices/notice.php", [ 
 							'messages' => [ 
-									__ ( 'Your payment is being processed and your order status will be updated once the funds are received.', 'woo-stripe' ) 
+									__ ( 'Your payment is being processed and your order status will be updated once the funds are received.', 'woo-stripe-payment' ) 
 							] 
 					] );
 				}

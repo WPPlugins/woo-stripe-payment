@@ -21,7 +21,7 @@ class WC_Stripe_Manager {
 	 *
 	 * @var string
 	 */
-	public $version = '3.0.0';
+	public $version = '3.0.1';
 
 	/**
 	 *
@@ -48,6 +48,9 @@ class WC_Stripe_Manager {
 	private $payment_gateways;
 
 	public function __construct() {
+		add_action ( 'plugins_loaded', array( $this, 
+				'plugins_loaded' 
+		), 10 );
 		add_action ( 'init', array( $this, 'init' 
 		) );
 		add_action ( 'admin_init', array( $this, 
@@ -88,6 +91,10 @@ class WC_Stripe_Manager {
 	 */
 	public function plugin_path() {
 		return WC_STRIPE_PLUGIN_PATH;
+	}
+
+	public function plugins_loaded() {
+		load_plugin_textdomain ( 'woo-stripe-payment', false, dirname ( WC_STRIPE_PLUGIN_NAME ) . '/i18n/languages' );
 	}
 
 	/**

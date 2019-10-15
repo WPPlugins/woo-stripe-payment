@@ -87,37 +87,37 @@ class WC_Payment_Token_Stripe_CC extends WC_Payment_Token_Stripe {
 	public function get_formats() {
 		return array( 
 				'type_ending_in' => array( 
-						'label' => __ ( 'Type Ending In', 'woo-stripe' ), 
+						'label' => __ ( 'Type Ending In', 'woo-stripe-payment' ), 
 						'example' => 'Visa ending in 1111', 
-						'format' => __ ( '{brand} ending in {last4}', 'woo-stripe' ) 
+						'format' => __ ( '{brand} ending in {last4}', 'woo-stripe-payment' ) 
 				), 
 				'type_masked_number' => array( 
-						'label' => __ ( 'Type Masked Number', 'woo-stripe' ), 
+						'label' => __ ( 'Type Masked Number', 'woo-stripe-payment' ), 
 						'example' => 'Visa ********1111', 
 						'format' => '{brand} {masked_number}' 
 				), 
 				'type_dash_masked_number' => array( 
-						'label' => __ ( 'Type Dash Masked Number', 'woo-stripe' ), 
+						'label' => __ ( 'Type Dash Masked Number', 'woo-stripe-payment' ), 
 						'example' => 'Visa - ********1111', 
 						'format' => '{brand} - {masked_number}' 
 				), 
 				'type_last4' => array( 
-						'label' => __ ( 'Type Last 4', 'woo-stripe' ), 
+						'label' => __ ( 'Type Last 4', 'woo-stripe-payment' ), 
 						'example' => 'Visa 1111', 
 						'format' => '{brand} {last4}' 
 				), 
 				'type_dash_last4' => array( 
-						'label' => __ ( 'Type Dash & Last 4', 'woo-stripe' ), 
+						'label' => __ ( 'Type Dash & Last 4', 'woo-stripe-payment' ), 
 						'example' => 'Visa - 1111', 
 						'format' => '{brand} - {last4}' 
 				), 
 				'last4' => array( 
-						'label' => __ ( 'Last Four', 'woo-stripe' ), 
+						'label' => __ ( 'Last Four', 'woo-stripe-payment' ), 
 						'example' => '1111', 
 						'format' => '{last4}' 
 				), 
 				'card_type' => array( 
-						'label' => __ ( 'Card Type', 'woo-stripe' ), 
+						'label' => __ ( 'Card Type', 'woo-stripe-payment' ), 
 						'example' => 'Visa', 
 						'format' => '{brand}' 
 				) 

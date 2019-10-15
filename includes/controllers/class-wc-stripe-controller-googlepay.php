@@ -80,7 +80,7 @@ class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
 			// if shipping address is not serviceable, throw an error.
 			if (! wc_stripe_shipping_address_serviceable ()) {
 				$this->reason_code = 'SHIPPING_ADDRESS_UNSERVICEABLE';
-				throw new Exception ( __ ( 'Your shipping address is not serviceable.', 'woo-stripe' ) );
+				throw new Exception ( __ ( 'Your shipping address is not serviceable.', 'woo-stripe-payment' ) );
 			}
 			
 			return rest_ensure_response ( apply_filters ( 'wc_stripe_googlepay_paymentdata_response', [ 
@@ -113,7 +113,7 @@ class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
 						'totalPriceStatus' => 'FINAL', 
 						'totalPrice' => strval ( WC ()->cart->total ), 
 						'displayItems' => $this->gateway->get_display_items (), 
-						'totalPriceLabel' => __ ( 'Total', 'woo-stripe' ) 
+						'totalPriceLabel' => __ ( 'Total', 'woo-stripe-payment' ) 
 				], 
 				'newShippingOptionParameters' => [ 
 						'shippingOptions' => $this->gateway->get_shipping_methods (), 

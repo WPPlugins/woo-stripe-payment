@@ -28,6 +28,10 @@ abstract class WC_Payment_Gateway_Stripe_Payment_Intent extends WC_Payment_Gatew
 		}
 		$this->processing_payment = true;
 		
+		if ($this->order_contains_pre_order ( $order ) && $this->pre_order_requires_tokenization ( $order )) {
+			return $this->process_pre_order ( $order );
+		}
+		
 		// if order total is zero, then save meta but don't process payment.
 		if ($order->get_total () == 0) {
 			return $this->process_zero_total_order ( $order );
@@ -79,7 +83,7 @@ abstract class WC_Payment_Gateway_Stripe_Payment_Intent extends WC_Payment_Gatew
 					$order->update_status ( apply_filters ( 'wc_stripe_authorized_order_status', 'default' === $order_status ? 'processing' : $order_status, $order, $this ) );
 				}
 				$this->save_order_meta ( $order, $charge );
-				$order->add_order_note ( sprintf ( __ ( 'Order %s successful in Stripe. Charge: %s. Payment Method: %s', 'woo-stripe' ), $charge->captured ? __ ( 'charge', 'woo-stripe' ) : __ ( 'authorization', 'woo-stripe' ), $order->get_transaction_id (), $order->get_payment_method_title () ) );
+				$order->add_order_note ( sprintf ( __ ( 'Order %s successful in Stripe. Charge: %s. Payment Method: %s', 'woo-stripe-payment' ), $charge->captured ? __ ( 'charge', 'woo-stripe-payment' ) : __ ( 'authorization', 'woo-stripe-payment' ), $order->get_transaction_id (), $order->get_payment_method_title () ) );
 			}
 			WC ()->cart->empty_cart ();
 			
@@ -107,7 +111,7 @@ abstract class WC_Payment_Gateway_Stripe_Payment_Intent extends WC_Payment_Gatew
 			);
 		}
 		if ($intent->status === 'requires_source' || $intent->status === 'requires_payment_method') {
-			wc_add_notice ( __ ( 'A new payment method is required.', 'woo-stripe' ), 'error' );
+			wc_add_notice ( __ ( 'A new payment method is required.', 'woo-stripe-payment' ), 'error' );
 			return $this->order_error ();
 		}
 	}
@@ -144,7 +148,7 @@ abstract class WC_Payment_Gateway_Stripe_Payment_Intent extends WC_Payment_Gatew
 		if ($order->get_meta ( '_payment_method_token', true ) !== $this->get_payment_method_from_request ()) {
 			$args[ 'payment_method' ] = $this->get_payment_method_from_request ();
 		}
-		if (( $customer_id = wc_stripe_get_customer_id ( get_current_user_id () ) )) {
+		if (( $customer_id = wc_stripe_get_customer_id ( $order->get_customer_id () ) )) {
 			$args[ 'customer' ] = $customer_id;
 		}
 		if ($this->should_save_payment_method ( $order )) {
@@ -185,11 +189,11 @@ abstract class WC_Payment_Gateway_Stripe_Payment_Intent extends WC_Payment_Gatew
 		), wc_stripe_order_mode ( $order ) );
 		if (! is_wp_error ( $result )) {
 			$order->payment_complete ();
-			$order->add_order_note ( sprintf ( __ ( 'Order amount captured in Stripe. Amount: %s', 'woo-stripe' ), wc_price ( $amount, array( 
+			$order->add_order_note ( sprintf ( __ ( 'Order amount captured in Stripe. Amount: %s', 'woo-stripe-payment' ), wc_price ( $amount, array( 
 					'currency' => $order->get_currency () 
 			) ) ) );
 		} else {
-			$order->add_order_note ( sprintf ( __ ( 'Error capturing charge in Stripe. Reason: %s', 'woo-stripe' ), wc_price ( $amount, array( 
+			$order->add_order_note ( sprintf ( __ ( 'Error capturing charge in Stripe. Reason: %s', 'woo-stripe-payment' ), wc_price ( $amount, array( 
 					'currency' => $order->get_currency () 
 			) ) ) );
 		}
@@ -199,9 +203,9 @@ abstract class WC_Payment_Gateway_Stripe_Payment_Intent extends WC_Payment_Gatew
 	public function void_charge($order) {
 		$result = $this->gateway->cancel_payment_intent ( $order->get_meta ( '_payment_intent_id', true ), wc_stripe_order_mode ( $order ) );
 		if (is_wp_error ( $result )) {
-			$order->add_order_note ( sprintf ( __ ( 'Error voiding charge. Reason: %s', 'woo-stripe' ), $result->get_error_message () ) );
+			$order->add_order_note ( sprintf ( __ ( 'Error voiding charge. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message () ) );
 		} else {
-			$order->add_order_note ( __ ( 'Charge voided in Stripe.', 'woo-stripe' ) );
+			$order->add_order_note ( __ ( 'Charge voided in Stripe.', 'woo-stripe-payment' ) );
 		}
 	}
 
@@ -215,13 +219,17 @@ abstract class WC_Payment_Gateway_Stripe_Payment_Intent extends WC_Payment_Gatew
 		$args = array_merge ( $this->get_payment_intent_args ( $order ), [ 
 				'amount' => wc_stripe_add_number_precision ( $amount ), 
 				'payment_method' => $order->get_meta ( '_payment_method_token', true ), 
+				'customer' => $order->get_meta ( '_wc_stripe_customer', true ), 
 				'confirm' => true, 'off_session' => true 
 		] );
+		if (empty ( $args[ 'customer' ] )) {
+			unset ( $args[ 'customer' ] );
+		}
 		$intent = $this->gateway->create_payment_intent ( $args, wc_stripe_order_mode ( $order ) );
 		
 		if (is_wp_error ( $intent )) {
 			// payment intent failed
-			$order->update_status ( 'failed', sprintf ( __ ( 'Recurring payment for order failed. Reason: %s', 'woo-stripe' ), $intent->get_error_message () ) );
+			$order->update_status ( 'failed', sprintf ( __ ( 'Recurring payment for order failed. Reason: %s', 'woo-stripe-payment' ), $intent->get_error_message () ) );
 		} else {
 			if ($intent->status === 'succeeded' || $intent->status === 'requires_capture') {
 				$charges = $intent->charges->data;
@@ -232,13 +240,13 @@ abstract class WC_Payment_Gateway_Stripe_Payment_Intent extends WC_Payment_Gatew
 					
 					if ($charge->captured) {
 						$order->payment_complete ( $charge->id );
-						$order->add_order_note ( sprintf ( __ ( 'Recurring payment captured in Stripe. Payment method: %s', 'woo-stripe' ), $order->get_payment_method_title () ) );
+						$order->add_order_note ( sprintf ( __ ( 'Recurring payment captured in Stripe. Payment method: %s', 'woo-stripe-payment' ), $order->get_payment_method_title () ) );
 					} else {
-						$order->update_status ( apply_filters ( 'wc_stripe_authorized_renewal_order_status', 'processing', $order, $this ), sprintf ( __ ( 'Recurring payment authorized in Stripe. Payment method: %s', 'woo-stripe' ), $order->get_payment_method_title () ) );
+						$order->update_status ( apply_filters ( 'wc_stripe_authorized_renewal_order_status', 'processing', $order, $this ), sprintf ( __ ( 'Recurring payment authorized in Stripe. Payment method: %s', 'woo-stripe-payment' ), $order->get_payment_method_title () ) );
 					}
 				}
 			} else {
-				$order->update_status ( 'pending', sprintf ( __ ( 'Customer must manually complete payment for payment method %s', 'woo-stripe' ), $order->get_payment_method_title () ) );
+				$order->update_status ( 'pending', sprintf ( __ ( 'Customer must manually complete payment for payment method %s', 'woo-stripe-payment' ), $order->get_payment_method_title () ) );
 			}
 		}
 	}
@@ -266,7 +274,46 @@ abstract class WC_Payment_Gateway_Stripe_Payment_Intent extends WC_Payment_Gatew
 			$payment_method = $this->gateway->fetch_payment_method ( $token->get_token () );
 			$this->gateway->delete_payment_method ( $payment_method );
 		} catch ( \Stripe\Error\Base $e ) {
-			wc_stripe_log_error ( sprintf ( __ ( 'Error deleting Stripe card. Token Id: %s', 'woo-stripe' ), $token->get_token () ) );
+			wc_stripe_log_error ( sprintf ( __ ( 'Error deleting Stripe card. Token Id: %s', 'woo-stripe-payment' ), $token->get_token () ) );
+		}
+	}
+
+	/**
+	 *
+	 * @param WC_Order $order        	
+	 */
+	public function process_pre_order_payment($order) {
+		$args = array_merge ( $this->get_payment_intent_args ( $order ), [ 
+				'amount' => wc_stripe_add_number_precision ( $order->get_total () ), 
+				'payment_method' => $order->get_meta ( '_payment_method_token', true ), 
+				'confirm' => true, 'off_session' => true 
+		] );
+		if (empty ( $args[ 'customer' ] )) {
+			unset ( $args[ 'customer' ] );
+		}
+		$intent = $this->gateway->create_payment_intent ( $args, wc_stripe_order_mode ( $order ) );
+		
+		if (is_wp_error ( $intent )) {
+			// payment intent failed
+			$order->update_status ( 'failed', sprintf ( __ ( 'Pre-order payment for order failed. Reason: %s', 'woo-stripe-payment' ), $intent->get_error_message () ) );
+		} else {
+			if ($intent->status === 'succeeded' || $intent->status === 'requires_capture') {
+				$charges = $intent->charges->data;
+				if (isset ( $charges[ 0 ] )) {
+					$charge = $charges[ 0 ];
+					
+					$this->save_order_meta ( $order, $charge );
+					
+					if ($charge->captured) {
+						$order->payment_complete ( $charge->id );
+						$order->add_order_note ( sprintf ( __ ( 'Pre-order payment captured in Stripe. Payment method: %s', 'woo-stripe-payment' ), $order->get_payment_method_title () ) );
+					} else {
+						$order->update_status ( apply_filters ( 'wc_stripe_authorized_renewal_order_status', 'processing', $order, $this ), sprintf ( __ ( 'Recurring payment authorized in Stripe. Payment method: %s', 'woo-stripe-payment' ), $order->get_payment_method_title () ) );
+					}
+				}
+			} else {
+				$order->update_status ( 'pending', sprintf ( __ ( 'Customer must manually complete payment for payment method %s', 'woo-stripe-payment' ), $order->get_payment_method_title () ) );
+			}
 		}
 	}
 }

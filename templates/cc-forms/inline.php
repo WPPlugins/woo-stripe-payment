@@ -7,20 +7,20 @@
 <div class="wc-stripe-inline-form">
 	<fieldset>
 		<div class="row">
-			<label for="stripe-card-number"><?php _e('Card Number', 'woo-stripe')?></label> 
+			<label for="stripe-card-number"><?php _e('Card Number', 'woo-stripe-payment')?></label> 
 			<div id="stripe-card-number" class="input"></div>
 		</div>
 		<div class="row">
-			<label for="stripe-exp"><?php _e('Exp Date', 'woo-stripe')?></label> 
+			<label for="stripe-exp"><?php _e('Exp Date', 'woo-stripe-payment')?></label> 
 			<div id="stripe-exp" class="input"></div>
 		</div>
 		<div class="row">
-			<label for="stripe-cvv"><?php _e('CVC', 'woo-stripe')?></label>
+			<label for="stripe-cvv"><?php _e('CVC', 'woo-stripe-payment')?></label>
 			<div id="stripe-cvv" class="input"></div>
 		</div>
 		<?php if($gateway->postal_enabled()):?>
 			<div class="row">
-				<label for="stripe-postal-code"><?php _e('ZIP', 'woo-stripe')?></label>
+				<label for="stripe-postal-code"><?php _e('ZIP', 'woo-stripe-payment')?></label>
 				<input type="text" id="stripe-postal-code" class="input empty" placeholder="78703" value="<?php echo WC ()->checkout ()->get_value('billing_postcode')?>"/>
 			</div>
 		<?php endif;?>

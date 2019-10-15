@@ -14,7 +14,7 @@
 <?php endif;?>
 <?php if($gateway->show_save_source()):?>
 <div class="wc-stripe-save-source">
-	<label class="save-source-label"><?php _e('Save Card', 'woo-stripe')?></label>
+	<label class="save-source-label"><?php _e('Save Card', 'woo-stripe-payment')?></label>
 	<label class="checkbox"> <input type="checkbox"
 		id="<?php echo $gateway->save_source_key?>"
 		name="<?php echo $gateway->save_source_key?>" value="yes" /> <span

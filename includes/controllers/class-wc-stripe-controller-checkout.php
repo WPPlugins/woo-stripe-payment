@@ -13,6 +13,14 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 
 	protected $namespace = '';
 
+	private $order_review = false;
+
+	/**
+	 *
+	 * @var WC_Payment_Gateway_Stripe
+	 */
+	private $gateway = null;
+
 	public function register_routes() {
 		register_rest_route ( $this->rest_uri (), 'checkout', [ 
 				'methods' => WP_REST_Server::CREATABLE, 
@@ -36,9 +44,11 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 		 *
 		 * @var WC_Payment_Gateway_Stripe $gateway
 		 */
-		$gateway = WC ()->payment_gateways ()->payment_gateways ()[ $payment_method ];
+		$this->gateway = $gateway = WC ()->payment_gateways ()->payment_gateways ()[ $payment_method ];
 		
 		$this->required_post_data ();
+		
+		$this->order_review = ! is_null ( $request->get_param ( 'order_review' ) ) && 'true' === $request->get_param ( 'order_review' );
 		
 		try {
 			do_action ( 'wc_stripe_rest_process_checkout', $request, $gateway );
@@ -106,6 +116,9 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 		add_action ( 'woocommerce_after_checkout_validation', array( 
 				$this, 'after_checkout_validation' 
 		), 10, 2 );
+		add_action ( 'woocommerce_checkout_order_processed', array( 
+				$this, 'checkout_order_processed' 
+		), 10, 3 );
 	}
 
 	/**
@@ -115,7 +128,7 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 	 */
 	public function after_checkout_validation($data, $errors) {
 		if ($errors->get_error_message ( 'required-field' )) {
-			wc_add_notice ( apply_filters ( 'wc_stripe_after_checkout_validation_notice', sprintf ( __ ( 'Some required fields were missing. Please click %shere%s to complete your payment.', 'woo-stripe-payments' ), '<a href="' . wc_get_checkout_url () . '">', '</a>' ), $data, $errors ), 'notice' );
+			wc_add_notice ( apply_filters ( 'wc_stripe_after_checkout_validation_notice', sprintf ( __ ( 'Some required fields were missing. Please click %shere%s to complete your payment.', 'woo-stripe-payment' ), '<a href="' . $this->get_order_review_url () . '">', '</a>' ), $data, $errors ), 'notice' );
 			wp_send_json ( array( 'result' => 'failure', 
 					'messages' => $this->get_messages ( 'notice' ), 
 					'reload' => false 
@@ -129,6 +142,29 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 		}
 		if (wc_get_page_id ( 'terms' ) > 0) {
 			$_POST[ 'terms' ] = 1;
+		}
+	}
+
+	private function get_order_review_url() {
+		return add_query_arg ( array( 
+				'order_review' => 'true', 
+				'payment_method' => $this->gateway->id, 
+				'payment_nonce' => $this->gateway->get_payment_source () 
+		), wc_get_checkout_url () );
+	}
+
+	/**
+	 *
+	 * @param int $order_id        	
+	 * @param array $posted_data        	
+	 * @param WC_Order $order        	
+	 */
+	public function checkout_order_processed($order_id, $posted_data, $order) {
+		if ($this->order_review) {
+			wc_add_notice ( __ ( 'Please review your order details then click Place Order.', 'woo-stripe-payment' ), 'notice' );
+			wp_send_json ( array( 'result' => 'success', 
+					'redirect' => $this->get_order_review_url () 
+			), 200 );
 		}
 	}
 }

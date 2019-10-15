@@ -9,11 +9,11 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe_Payment_Int
 
 	public function __construct() {
 		$this->id = 'stripe_cc';
-		$this->tab_title = __ ( 'Credit Cards', 'woo-stripe' );
+		$this->tab_title = __ ( 'Credit Cards', 'woo-stripe-payment' );
 		$this->template_name = 'credit-card.php';
 		$this->token_type = 'Stripe_CC';
-		$this->method_title = __ ( 'Stripe Credit Cards', 'woo-stripe' );
-		$this->method_description = __ ( 'Credit card gateway that integrates with your Stripe account.', 'woo-stripe' );
+		$this->method_title = __ ( 'Stripe Credit Cards', 'woo-stripe-payment' );
+		$this->method_description = __ ( 'Credit card gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
 		parent::__construct ();
 	}
 

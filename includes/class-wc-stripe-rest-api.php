@@ -39,7 +39,7 @@ class WC_Stripe_Rest_API {
 	public function __get($key) {
 		$controller = isset ( $this->controllers[ $key ] ) ? $this->controllers[ $key ] : '';
 		if (empty ( $controller )) {
-			wc_doing_it_wrong ( __FUNCTION__, sprintf ( __ ( '%1$s is an invalid controller name.', 'woo-stripe' ), $key ), wc_stripe ()->version );
+			wc_doing_it_wrong ( __FUNCTION__, sprintf ( __ ( '%1$s is an invalid controller name.', 'woo-stripe-payment' ), $key ), wc_stripe ()->version );
 		}
 		return $controller;
 	}

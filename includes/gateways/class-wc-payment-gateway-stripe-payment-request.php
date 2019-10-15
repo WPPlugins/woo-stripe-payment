@@ -13,11 +13,11 @@ class WC_Payment_Gateway_Stripe_Payment_Request extends WC_Payment_Gateway_Strip
 
 	public function __construct() {
 		$this->id = 'stripe_payment_request';
-		$this->tab_title = __ ( 'PaymentRequest Gateway', 'woo-stripe' );
+		$this->tab_title = __ ( 'PaymentRequest Gateway', 'woo-stripe-payment' );
 		$this->template_name = 'payment-request.php';
 		$this->token_type = 'Stripe_CC';
-		$this->method_title = __ ( 'Stripe Payment Request', 'woo-stripe' );
-		$this->method_description = __ ( 'Gateway that renders based on the user\'s browser. Chrome payment methods, Microsoft pay, etc.', 'woo-stripe' );
+		$this->method_title = __ ( 'Stripe Payment Request', 'woo-stripe-payment' );
+		$this->method_description = __ ( 'Gateway that renders based on the user\'s browser. Chrome payment methods, Microsoft pay, etc.', 'woo-stripe-payment' );
 		parent::__construct ();
 	}
 
@@ -60,8 +60,8 @@ class WC_Payment_Gateway_Stripe_Payment_Request extends WC_Payment_Gateway_Strip
 						'chrome' => wc_stripe ()->assets_url ( 'img/chrome.svg' ) 
 				], 
 				'messages' => [ 
-						'add_to_cart' => __ ( 'Adding to cart...', 'woo-stripe' ), 
-						'choose_product' => __ ( 'Please select a product option before updating quantity.', 'woo-stripe' ) 
+						'add_to_cart' => __ ( 'Adding to cart...', 'woo-stripe-payment' ), 
+						'choose_product' => __ ( 'Please select a product option before updating quantity.', 'woo-stripe-payment' ) 
 				] 
 		] );
 	}

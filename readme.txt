@@ -4,7 +4,7 @@ Tags: stripe, credit cards, apple pay, google pay, ideal, sepa, sofort
 Requires at least: 3.0.1
 Tested up to: 5.2.2
 Requires PHP: 5.4
-Stable tag: 3.0.0
+Stable tag: 3.0.1
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -49,7 +49,13 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 5. Configuration pages
 
 == Changelog ==
-3.0.0 - First commit
+= 3.0.1 = 
+* Updated - Google Pay paymentDataCallbacks in JavaScript
+* Updated - Text domain to match plugin slug
+* Added - Dynamic price option for Google Pay
+* Added - Pre-orders support
+= 3.0.0 = 
+* First commit
 
 == Upgrade Notice ==
 = 3.0.0 = 

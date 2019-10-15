@@ -66,7 +66,7 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 	 */
 	public function validate_quantity($qty, $request) {
 		if ($qty == 0) {
-			return $this->add_validation_error ( new WP_Error ( 'cart-error', __ ( 'Quantity must be greater than zero.', 'woo-stripe' ) ) );
+			return $this->add_validation_error ( new WP_Error ( 'cart-error', __ ( 'Quantity must be greater than zero.', 'woo-stripe-payment' ) ) );
 		}
 		return true;
 	}
@@ -96,7 +96,7 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 								'status' => 'success', 
 								'total' => [ 
 										'amount' => wc_stripe_add_number_precision ( WC ()->cart->total ), 
-										'label' => __ ( 'Total', 'woo-stripe' ), 
+										'label' => __ ( 'Total', 'woo-stripe-payment' ), 
 										'pending' => false 
 								], 
 								'displayItems' => wc_stripe_get_display_items (), 
@@ -136,7 +136,7 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 									'status' => 'success', 
 									'total' => [ 
 											'amount' => wc_stripe_add_number_precision ( WC ()->cart->total ), 
-											'label' => __ ( 'Total', 'woo-stripe' ), 
+											'label' => __ ( 'Total', 'woo-stripe-payment' ), 
 											'pending' => false 
 									], 
 									'displayItems' => wc_stripe_get_display_items (), 

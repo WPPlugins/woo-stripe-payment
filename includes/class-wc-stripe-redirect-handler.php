@@ -37,18 +37,18 @@ class WC_Stripe_Redirect_Handler {
 		
 		$source = $stripe_gateway->fetch_payment_source ( wc_clean ( $_GET[ 'source' ] ) );
 		if (is_wp_error ( $source )) {
-			wc_add_notice ( sprintf ( __ ( 'Error retrieving payment source. Reason: %s', 'woo-stripe' ), $source->get_error_message () ), 'error' );
+			wc_add_notice ( sprintf ( __ ( 'Error retrieving payment source. Reason: %s', 'woo-stripe-payment' ), $source->get_error_message () ), 'error' );
 			return;
 		} else {
 			if ('failed' === $source->status) {
-				wc_add_notice ( __ ( 'Payment authorization failed. Please select another payment method.', 'woo-stripe' ), 'error' );
+				wc_add_notice ( __ ( 'Payment authorization failed. Please select another payment method.', 'woo-stripe-payment' ), 'error' );
 				return;
 			}
 		}
 		$transaction_id = $order->get_transaction_id ();
 		// if there is no transaction ID then the order hasn't been processed via webhooks yet.
 		if (! $$transaction_id) {
-			$order->update_status ( 'on-hold', __ ( 'Status updated to on hold. Charge will be created when source.chargeable webhook received.', 'woo-stripe' ) );
+			$order->update_status ( 'on-hold', __ ( 'Status updated to on hold. Charge will be created when source.chargeable webhook received.', 'woo-stripe-payment' ) );
 		}
 		wp_safe_redirect ( $order->get_checkout_order_received_url () );
 		exit ();

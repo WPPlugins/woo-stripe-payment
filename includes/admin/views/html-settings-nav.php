@@ -14,5 +14,5 @@ $tabs = apply_filters('wc_stripe_settings_nav_tabs', array());
 </div>
 <div class="clear"></div>
 <div class="wc-stripe-docs">
-	<a target="_blank" class="button button-secondary" href="https://docs.paymentplugins.com/wc-stripe/config/#/<?php echo $current_section?>"><?php _e('Documentation', 'woo-stripe')?></a>
+	<a target="_blank" class="button button-secondary" href="https://docs.paymentplugins.com/wc-stripe/config/#/<?php echo $current_section?>"><?php _e('Documentation', 'woo-stripe-payment')?></a>
 </div>

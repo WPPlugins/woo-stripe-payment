@@ -25,7 +25,7 @@ class WC_Payment_Token_Stripe_Local extends WC_Payment_Token_Stripe {
 	public function get_formats() {
 		return [ 
 				'gateway_title' => [ 
-						'label' => __ ( 'Gateway Title', 'woo-stripe' ), 
+						'label' => __ ( 'Gateway Title', 'woo-stripe-payment' ), 
 						'example' => 'P24', 
 						'format' => '{gateway_title}' 
 				] 

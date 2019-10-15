@@ -22,6 +22,10 @@
         this.initialize();
     }
 
+    wc_stripe.BaseGateway.prototype.set_nonce = function(value) {
+        $(this.token_selector).val(value);
+    }
+
     /**
      * [get_element_options description]
      * @return {[type]} [description]
@@ -545,7 +549,7 @@
                 url: this.params.routes.checkout,
                 method: 'POST',
                 dataType: 'json',
-                data: this.serialize_form(this.get_form()),
+                data: $.extend({}, this.serialize_form(this.get_form()), { payment_method: this.gateway_id }),
                 beforeSend: function(xhr) {
                     xhr.setRequestHeader('X-WP-Nonce', this.params.rest_nonce);
                 }.bind(this)
@@ -692,6 +696,22 @@
         if (this.banner_enabled()) {
             if ($('.woocommerce-billing-fields').length) {
                 $(this.banner_container).css('max-width', $('.woocommerce-billing-fields').outerWidth(true));
+            }
+        }
+
+        this.order_review();
+    }
+
+    wc_stripe.CheckoutGateway.prototype.order_review = function() {
+        var url = window.location.href;
+        var matches = url.match(/order_review.+payment_method=([\w]+).+payment_nonce=(.+)/);
+        if (matches && matches.length > 1) {
+            var payment_method = matches[1],
+                nonce = matches[2];
+            if (this.gateway_id === payment_method) {
+                this.payment_token_received = true;
+                this.set_nonce(nonce);
+                this.set_use_new_option(true);
             }
         }
     }
@@ -1149,6 +1169,12 @@
         }
     }
 
+    wc_stripe.GooglePay.prototype.serialize_form = function($form) {
+        return $.extend({}, wc_stripe.BaseGateway.prototype.serialize_form.apply(this, arguments), {
+            order_review: !this.dynamic_price_enabled()
+        });
+    }
+
     /**
      * Populate the WC checkout fields.
      * @param  {[type]}
@@ -1273,10 +1299,22 @@
      * @return {[type]}
      */
     wc_stripe.GooglePay.prototype.get_merchant_info = function() {
-        return {
+        var options = {
             merchantId: this.params.merchant_id,
             merchantName: this.params.merchant_name
         }
+        if (this.params.environment === 'TEST') {
+            delete options.merchantId;
+        }
+        return options;
+    }
+
+    /**
+     * Return true if dynamic pricing is enabled.
+     * @return {[type]} [description]
+     */
+    wc_stripe.GooglePay.prototype.dynamic_price_enabled = function() {
+        return this.params.dynamic_price === "1";
     }
 
     /**
@@ -1287,16 +1325,23 @@
             environment: this.params.environment,
             merchantInfo: this.get_merchant_info()
         }
-        if (this.needs_shipping() && (this.get_total_price_cents() > 0)) {
-            options.paymentDataCallbacks = {
-                onPaymentDataChanged: this.on_payment_data_changed.bind(this)
-            }
-        } else {
-            options.paymentDataCallbacks = {
-                onPaymentAuthorized: function(data) {
-                    return new Promise(function(resolve, reject) {
-                        resolve({ transactionState: "SUCCESS" })
-                    }.bind(this))
+        if (this.dynamic_price_enabled()) {
+            if (this.needs_shipping() && (this.get_total_price_cents() > 0)) {
+                options.paymentDataCallbacks = {
+                    onPaymentDataChanged: this.on_payment_data_changed.bind(this),
+                    onPaymentAuthorized: function(data) {
+                        return new Promise(function(resolve, reject) {
+                            resolve({ transactionState: "SUCCESS" })
+                        }.bind(this))
+                    }.bind(this)
+                }
+            } else {
+                options.paymentDataCallbacks = {
+                    onPaymentAuthorized: function(data) {
+                        return new Promise(function(resolve, reject) {
+                            resolve({ transactionState: "SUCCESS" })
+                        }.bind(this))
+                    }
                 }
             }
         }
@@ -1322,7 +1367,6 @@
                 }
             }, baseCardPaymentMethod)],
             shippingAddressRequired: this.needs_shipping() && this.get_total_price_cents() > 0,
-            shippingOptionRequired: this.needs_shipping() && this.get_total_price_cents() > 0,
             transactionInfo: {
                 currencyCode: this.get_currency(),
                 totalPriceStatus: "ESTIMATED",
@@ -1336,14 +1380,17 @@
             format: "FULL",
             phoneNumberRequired: $('#billing_phone').length > 0
         }
-        if (this.needs_shipping() && (this.get_total_price_cents() > 0)) {
-            request['shippingAddressParameters'] = {};
-            request['shippingOptionParameters'] = {
-                shippingOptions: this.get_shipping_options(),
-            };
-            request['callbackIntents'] = ["SHIPPING_ADDRESS", "SHIPPING_OPTION"];
-        } else {
-            request['callbackIntents'] = ["PAYMENT_AUTHORIZATION"];
+        if (this.dynamic_price_enabled()) {
+            if (this.needs_shipping() && (this.get_total_price_cents() > 0)) {
+                request['shippingAddressParameters'] = {};
+                request['shippingOptionRequired'] = true;
+                request['shippingOptionParameters'] = {
+                    shippingOptions: this.get_shipping_options(),
+                };
+                request['callbackIntents'] = ["SHIPPING_ADDRESS", "SHIPPING_OPTION", "PAYMENT_AUTHORIZATION"];
+            } else {
+                request['callbackIntents'] = ["PAYMENT_AUTHORIZATION"];
+            }
         }
         return request;
     }

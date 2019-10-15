@@ -31,7 +31,7 @@ class WC_Stripe_Gateway {
 			$customer = \Stripe\Customer::create ( apply_filters ( 'wc_stripe_create_customer_args', $args ), $this->get_api_options () );
 			return $customer->id;
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ();
+			$err = $e->getJsonBody ()[ 'error' ];
 			return new WP_Error ( 'customer-error', $err[ 'message' ] );
 		}
 	}
@@ -40,7 +40,7 @@ class WC_Stripe_Gateway {
 		try {
 			return \Stripe\Customer::update ( $id, $args, $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ();
+			$err = $e->getJsonBody ()[ 'error' ];
 			return new WP_Error ( 'customer-error', $err[ 'message' ] );
 		}
 	}
@@ -170,7 +170,7 @@ class WC_Stripe_Gateway {
 			try {
 				return $charge->capture ( $args, $this->get_api_options ( $mode ) );
 			} catch ( \Stripe\Error\Base $e ) {
-				return new WP_Error ( 'capture-error', sprintf ( __ ( 'Error capturing charge. Reason: %s', 'woo-stripe' ), $e->getMessage () ) );
+				return new WP_Error ( 'capture-error', sprintf ( __ ( 'Error capturing charge. Reason: %s', 'woo-stripe-payment' ), $e->getMessage () ) );
 			}
 		} else {
 			return $charge;

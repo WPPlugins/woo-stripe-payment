@@ -51,14 +51,14 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 		try {
 			$api_key = wc_stripe_get_secret_key ( 'live' );
 			if (empty ( $api_key )) {
-				throw new Exception ( __ ( 'You cannot register your domain until you have configured your Live API keys.', 'woo-stripe' ) );
+				throw new Exception ( __ ( 'You cannot register your domain until you have configured your Live API keys.', 'woo-stripe-payment' ) );
 			}
 			$result = $gateway->register_domain ( $server_name, 'live' );
 			if (is_wp_error ( $result )) {
 				throw new Exception ( $result->get_error_message () );
 			}
 			return rest_ensure_response ( [ 
-					'message' => sprintf ( __ ( 'Domain %s registered successfully. You can confirm in your Stripe Dashboard at https://dashboard.stripe.com/account/apple_pay.', 'woo-stripe' ), $server_name ) 
+					'message' => sprintf ( __ ( 'Domain %s registered successfully. You can confirm in your Stripe Dashboard at https://dashboard.stripe.com/account/apple_pay.', 'woo-stripe-payment' ), $server_name ) 
 			] );
 		} catch ( Exception $e ) {
 			return new WP_Error ( 'domain-error', $e->getMessage (), [ 

@@ -341,21 +341,21 @@ function wc_stripe_get_display_items($encode = false, $order = null) {
 		}
 		if (WC ()->cart->needs_shipping ()) {
 			$items[] = [ 
-					'label' => __ ( 'Shipping', 'woo-stripe' ), 
+					'label' => __ ( 'Shipping', 'woo-stripe-payment' ), 
 					'pending' => false, 
 					'amount' => wc_stripe_add_number_precision ( WC ()->cart->shipping_total ) 
 			];
 		}
 		if (wc_tax_enabled ()) {
 			$items[] = [ 
-					'label' => __ ( 'Tax', 'woo-stripe' ), 
+					'label' => __ ( 'Tax', 'woo-stripe-payment' ), 
 					'pending' => false, 
 					'amount' => wc_stripe_add_number_precision ( WC ()->cart->get_taxes_total () ) 
 			];
 		}
 	} else {
 		$items[] = [ 
-				'label' => __ ( 'Subscription', 'woo-stripe' ), 
+				'label' => __ ( 'Subscription', 'woo-stripe-payment' ), 
 				'pending' => false, 
 				'amount' => wc_stripe_add_number_precision ( $order->get_total () ) 
 		];
@@ -406,8 +406,8 @@ function wc_stripe_get_shipping_options($encode = false, $order = null) {
 		if (empty ( $methods )) {
 			// GPay does not like empty shipping methods. Make a temporary one;
 			$methods[] = [ 'id' => 'default', 
-					'label' => __ ( 'Waiting...', 'woo-stripe' ), 
-					'detail' => __ ( 'loading shipping methods...', 'woo-stripe' ), 
+					'label' => __ ( 'Waiting...', 'woo-stripe-payment' ), 
+					'detail' => __ ( 'loading shipping methods...', 'woo-stripe-payment' ), 
 					'amount' => 0 
 			];
 		}
@@ -628,7 +628,7 @@ function wc_stripe_get_custom_forms() {
 	return apply_filters ( 'wc_stripe_get_custom_forms', [ 
 			'simple' => [ 
 					'template' => 'cc-forms/simple.php', 
-					'label' => __ ( 'Simple form', 'woo-stripe' ), 
+					'label' => __ ( 'Simple form', 'woo-stripe-payment' ), 
 					'cardBrand' => wc_stripe ()->assets_url ( 'img/card_brand2.svg' ), 
 					'elementStyles' => [ 
 							'base' => [ 
@@ -661,7 +661,7 @@ function wc_stripe_get_custom_forms() {
 			], 
 			'inline' => [ 
 					'template' => 'cc-forms/inline.php', 
-					'label' => __ ( 'Inline Form', 'woo-stripe' ), 
+					'label' => __ ( 'Inline Form', 'woo-stripe-payment' ), 
 					'cardBrand' => wc_stripe ()->assets_url ( 'img/card_brand.svg' ), 
 					'elementStyles' => [ 
 							'base' => [ 
@@ -697,7 +697,7 @@ function wc_stripe_get_custom_forms() {
 			], 
 			'rounded' => [ 
 					'template' => 'cc-forms/round.php', 
-					'label' => __ ( 'Rounded Form', 'woo-stripe' ), 
+					'label' => __ ( 'Rounded Form', 'woo-stripe-payment' ), 
 					'cardBrand' => wc_stripe ()->assets_url ( 'img/card_brand.svg' ), 
 					'elementStyles' => [ 
 							'base' => [ 
@@ -768,4 +768,13 @@ function wc_stripe_display_prices_including_tax() {
 		$customer_exempt = $customer && $customer->get_is_vat_exempt ();
 		'incl' === $cart->tax_display_cart && ! $customer_exempt;
 	}
+}
+
+/**
+ * Return true if the WC pre-orders plugin is active
+ * @since 3.0.1
+ * @package Stripe/Functions
+ */
+function wc_stripe_pre_orders_active(){
+	return class_exists('WC_Pre_Orders');
 }

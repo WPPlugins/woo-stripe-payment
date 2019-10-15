@@ -1,6 +1,6 @@
 <p class="form-field form-field-wide">
-	<button class="button button-secondary wc-stripe-pay-order"><?php _e('Pay for Order', 'woo-stripe')?></button>
-			<?php echo wc_help_tip(__('Admins can process customer orders over the phone using this functionality.', 'woo-stripe'))?>
+	<button class="button button-secondary wc-stripe-pay-order"><?php _e('Pay for Order', 'woo-stripe-payment')?></button>
+			<?php echo wc_help_tip(__('Admins can process customer orders over the phone using this functionality.', 'woo-stripe-payment'))?>
 </p>
 <script type="text/template" id="tmpl-wc-stripe-modal-pay-order">
 <div class="wc-backbone-modal">
@@ -18,16 +18,16 @@
 					<input type="hidden" name="wc_stripe_payment_method" value="stripe_cc"/>
 					<input type="hidden" name="order_id" value="{{{data.order_id}}}"/>
 					<div class="modal-wide option">
-						<label><?php _e('Charge Type', 'woo-stripe')?></label>
+						<label><?php _e('Charge Type', 'woo-stripe-payment')?></label>
 						<select name="wc_stripe_charge_type" class="wc-select2">
-							<option value="capture"><?php _e('Capture', 'woo-stripe')?></value>
-							<option value="authorize"><?php _e('Authorize', 'woo-stripe')?></value>
+							<option value="capture"><?php _e('Capture', 'woo-stripe-payment')?></value>
+							<option value="authorize"><?php _e('Authorize', 'woo-stripe-payment')?></value>
 						</select>
 					</div>
 					<#if(data.payment_methods.length){#>					
 						<div class="modal-wide">
 							<input type="radio" value="token" name="payment_type" checked/>
-							<label class=""><?php _e('Saved Cards', 'woo-stripe')?></label>
+							<label class=""><?php _e('Saved Cards', 'woo-stripe-payment')?></label>
 							<div class="token-container show_if_token hide_if_nonce">
 								<select name="payment_token_id" class="wc-select2">
 								<#_.each(data.payment_methods, function(method){#>
@@ -39,7 +39,7 @@
 					<#}#>
 					<div class="modal-wide">
 						<input type="radio" value="nonce" name="payment_type" class="" <#if(!data.payment_methods.length){#>checked<#}#>/>
-						<label class=""><?php _e('New Card', 'woo-stripe')?></label>
+						<label class=""><?php _e('New Card', 'woo-stripe-payment')?></label>
 						<input type="hidden" name="payment_nonce"/>
 						<div id="wc-stripe-card-container" class="wc-stripe-card-container show_if_nonce hide_if_token">
 							<div id="card-element"></div>
@@ -49,7 +49,7 @@
 			</article>
 			<footer>
 				<div class="inner">
-					<button id="pay-order" class="button button-primary button-large"><?php esc_html_e( 'Pay', 'woo-stripe' ); ?></button>
+					<button id="pay-order" class="button button-primary button-large"><?php esc_html_e( 'Pay', 'woo-stripe-payment' ); ?></button>
 				</div>
 			</footer>
 		</section>

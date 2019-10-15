@@ -13,11 +13,11 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe_Char
 
 	public function __construct() {
 		$this->id = 'stripe_googlepay';
-		$this->tab_title = __ ( 'Google Pay', 'woo-stripe' );
+		$this->tab_title = __ ( 'Google Pay', 'woo-stripe-payment' );
 		$this->template_name = 'googlepay.php';
 		$this->token_type = 'Stripe_GooglePay';
-		$this->method_title = __ ( 'Stripe Google Pay', 'woo-stripe' );
-		$this->method_description = __ ( 'Google Pay gateway that integrates with your Stripe account.', 'woo-stripe' );
+		$this->method_title = __ ( 'Stripe Google Pay', 'woo-stripe-payment' );
+		$this->method_description = __ ( 'Google Pay gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
 		parent::__construct ();
 		$this->icon = wc_stripe ()->assets_url ( 'img/' . $this->get_option ( 'icon' ) . '.svg' );
 	}
@@ -67,13 +67,14 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe_Char
 				'merchant_name' => $this->get_option ( 'merchant_name' ), 
 				'button_color' => $this->get_option ( 'button_color' ), 
 				'button_style' => $this->get_option ( 'button_style' ), 
-				'total_price_label' => __ ( 'Total', 'woo-stripe' ), 
+				'total_price_label' => __ ( 'Total', 'woo-stripe-payment' ), 
 				'routes' => [ 
 						'payment_data' => wc_stripe ()->rest_api->googlepay->rest_url ( 'shipping-data' ) 
 				], 
 				'messages' => [ 
-						'invalid_amount' => __ ( 'Please update you product quantity before using Google Pay.', 'woo-stripe' ) 
-				] 
+						'invalid_amount' => __ ( 'Please update you product quantity before using Google Pay.', 'woo-stripe-payment' ) 
+				], 
+				'dynamic_price' => $this->is_active ( 'dynamic_price' ) 
 		] );
 		return $data;
 	}
@@ -83,7 +84,7 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe_Char
 		if (wcs_stripe_active () && WC_Subscriptions_Change_Payment_Gateway::$is_request_to_change_payment) {
 			$subscription = wcs_get_subscription ( absint ( $_GET[ 'change_payment_method' ] ) );
 			$items[] = [ 
-					'label' => __ ( 'Subscription', 'woo-stripe' ), 
+					'label' => __ ( 'Subscription', 'woo-stripe-payment' ), 
 					'type' => 'SUBTOTAL', 
 					'price' => strval ( $subscription->get_total () ) 
 			];
@@ -103,14 +104,14 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe_Char
 			}
 			if (WC ()->cart->needs_shipping ()) {
 				$items[] = [ 
-						'label' => __ ( 'Shipping', 'woo-stripe' ), 
+						'label' => __ ( 'Shipping', 'woo-stripe-payment' ), 
 						'type' => 'LINE_ITEM', 
 						'price' => strval ( WC ()->cart->shipping_total ) 
 				];
 			}
 			if (wc_tax_enabled ()) {
 				$items[] = [ 
-						'label' => __ ( 'Tax', 'woo-stripe' ), 
+						'label' => __ ( 'Tax', 'woo-stripe-payment' ), 
 						'type' => 'LINE_ITEM', 
 						'price' => strval ( WC ()->cart->get_taxes_total () ) 
 				];
@@ -141,8 +142,8 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe_Char
 			if (empty ( $methods )) {
 				// GPay does not like empty shipping methods. Make a temporary one;
 				$methods[] = [ 'id' => 'default', 
-						'label' => __ ( 'Waiting...', 'woo-stripe' ), 
-						'description' => __ ( 'loading shipping methods...', 'woo-stripe' ) 
+						'label' => __ ( 'Waiting...', 'woo-stripe-payment' ), 
+						'description' => __ ( 'loading shipping methods...', 'woo-stripe-payment' ) 
 				];
 			}
 		}

@@ -15,13 +15,13 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 				'DKK', 'GBP', 'USD' 
 		];
 		$this->id = 'stripe_klarna';
-		$this->tab_title = __ ( 'Klarna', 'woo-stripe' );
+		$this->tab_title = __ ( 'Klarna', 'woo-stripe-payment' );
 		$this->template_name = 'local-payment.php';
 		$this->token_type = 'Stripe_Local';
-		$this->method_title = __ ( 'Klarna', 'woo-stripe' );
-		$this->method_description = __ ( 'Klarna gateway that integrates with your Stripe account.', 'woo-stripe' );
+		$this->method_title = __ ( 'Klarna', 'woo-stripe-payment' );
+		$this->method_description = __ ( 'Klarna gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
 		$this->icon = wc_stripe ()->assets_url ( 'img/klarna.svg' );
-		$this->order_button_text = __ ( 'Klarna', 'woo-stripe' );
+		$this->order_button_text = __ ( 'Klarna', 'woo-stripe-payment' );
 		parent::__construct ();
 	}
 
@@ -31,26 +31,26 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 						'description' => $this->get_payment_description()
 				), 
 				'enabled' => array( 
-						'title' => __ ( 'Enabled', 'woo-stripe' ), 
+						'title' => __ ( 'Enabled', 'woo-stripe-payment' ), 
 						'type' => 'checkbox', 
 						'default' => 'no', 'value' => 'yes', 
 						'desc_tip' => true, 
-						'description' => __ ( 'If enabled, your site can accept Klarna payments through Stripe.', 'woo-stripe' ) 
+						'description' => __ ( 'If enabled, your site can accept Klarna payments through Stripe.', 'woo-stripe-payment' ) 
 				), 
 				'general_settings' => array( 
 						'type' => 'title', 
-						'title' => __ ( 'General Settings', 'woo-stripe' ) 
+						'title' => __ ( 'General Settings', 'woo-stripe-payment' ) 
 				), 
 				'title_text' => array( 'type' => 'text', 
-						'title' => __ ( 'Title', 'woo-stripe' ), 
-						'default' => __ ( 'Klarna', 'woo-stripe' ), 
+						'title' => __ ( 'Title', 'woo-stripe-payment' ), 
+						'default' => __ ( 'Klarna', 'woo-stripe-payment' ), 
 						'desc_tip' => true, 
 						'description' => __ ( 'Title of the Klarna gateway' ) 
 				), 
 				'description' => array( 
-						'title' => __ ( 'Description', 'woo-stripe' ), 
+						'title' => __ ( 'Description', 'woo-stripe-payment' ), 
 						'type' => 'text', 'default' => '', 
-						'description' => __ ( 'Leave blank if you don\'t want a description to show for the gateway.', 'woo-stripe' ), 
+						'description' => __ ( 'Leave blank if you don\'t want a description to show for the gateway.', 'woo-stripe-payment' ), 
 						'desc_tip' => true 
 				) 
 		];

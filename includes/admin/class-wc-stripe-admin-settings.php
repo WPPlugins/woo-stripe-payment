@@ -70,7 +70,7 @@ class WC_Stripe_Admin_Settings {
 	}
 
 	public static function admin_settings_tabs($tabs) {
-		$tabs[ 'stripe_local_gateways' ] = __ ( 'Local Gateways', 'woo-stripe' );
+		$tabs[ 'stripe_local_gateways' ] = __ ( 'Local Gateways', 'woo-stripe-payment' );
 		return $tabs;
 	}
 

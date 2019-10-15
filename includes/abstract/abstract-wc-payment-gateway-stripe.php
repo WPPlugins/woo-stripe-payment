@@ -118,6 +118,9 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 					'subscription_payment_method_updated' 
 			] );
 		}
+		add_action ( 'wc_pre_orders_process_pre_order_completion_payment_' . $this->id, array( 
+				$this, 'process_pre_order_payment' 
+		) );
 	}
 
 	public function init_supports() {
@@ -299,7 +302,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 				'needs_shipping' => $this->get_needs_shipping (), 
 				'banner_enabled' => $this->banner_checkout_enabled (), 
 				'currency' => get_woocommerce_currency (), 
-				'total_label' => __ ( 'Total', 'woo-stripe' ), 
+				'total_label' => __ ( 'Total', 'woo-stripe-payment' ), 
 				'country_code' => wc_get_base_location ()[ 'country' ] 
 		);
 	}
@@ -357,7 +360,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		try {
 			$result = $this->create_payment_method ( $this->get_new_source_id (), $customer_id );
 			if (is_wp_error ( $result )) {
-				wc_add_notice ( sprintf ( __ ( 'Error saving your payment method. Reason: %s', 'woo-stripe' ), $result->get_error_message () ), 'error' );
+				wc_add_notice ( sprintf ( __ ( 'Error saving your payment method. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message () ), 'error' );
 				return array( 'result' => 'error' 
 				);
 			}
@@ -368,7 +371,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 					'redirect' => wc_get_account_endpoint_url ( 'payment-methods' ) 
 			);
 		} catch ( \Stripe\Error\Base $e ) {
-			wc_add_notice ( sprintf ( __ ( 'Error saving payment method. Reason: %s', 'woo-stripe' ), $e->getMessage () ), 'error' );
+			wc_add_notice ( sprintf ( __ ( 'Error saving payment method. Reason: %s', 'woo-stripe-payment' ), $e->getMessage () ), 'error' );
 			return array( 'result' => 'error' 
 			);
 		}
@@ -380,14 +383,14 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		$charge = $order->get_transaction_id ();
 		try {
 			if (empty ( $charge )) {
-				throw new Exception ( __ ( 'Transaction Id cannot be empty.', 'woo-stripe' ) );
+				throw new Exception ( __ ( 'Transaction Id cannot be empty.', 'woo-stripe-payment' ) );
 			}
 			$result = $this->gateway->refund ( array( 
 					'charge' => $charge, 
 					'amount' => $amount_in_cents 
 			), wc_stripe_order_mode ( $order ) );
 			if (! is_wp_error ( $result )) {
-				$order->add_order_note ( sprintf ( __ ( 'Order refunded in Stripe. Amount: %s', 'woo-stripe' ), wc_price ( $amount, array( 
+				$order->add_order_note ( sprintf ( __ ( 'Order refunded in Stripe. Amount: %s', 'woo-stripe-payment' ), wc_price ( $amount, array( 
 						'currency' => $order->get_currency () 
 				) ) ) );
 				return true;
@@ -572,11 +575,11 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	}
 
 	public function get_new_method_label() {
-		return __ ( 'New Card', 'woo-stripe' );
+		return __ ( 'New Card', 'woo-stripe-payment' );
 	}
 
 	public function get_saved_methods_label() {
-		return __ ( 'Saved Cards', 'woo-stripe' );
+		return __ ( 'Saved Cards', 'woo-stripe-payment' );
 	}
 
 	/**
@@ -755,8 +758,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 			 *
 			 * @var WC_Order_Item_Product $item
 			 */
-			$product = $item->get_product ();
-			$meta_data[ 'product_' . $product->get_id () ] = sprintf ( '%s x %s', $product->get_name (), $item->get_quantity () );
+			$meta_data[ 'product_' . $item->get_product_id () ] = sprintf ( '%s x %s', $item->get_name (), $item->get_quantity () );
 		}
 		return apply_filters ( 'wc_stripe_order_meta_data', $meta_data, $order );
 	}
@@ -774,7 +776,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		$token = $this->create_payment_method ( $id, wc_stripe_get_customer_id ( $order->get_user_id () ) );
 		if (is_wp_error ( $token )) {
 			$this->wp_error = $token;
-			$order->add_order_note ( sprintf ( __ ( 'Attemp to save payment method failed. Reason: %s', 'woo-stripe' ), $token->get_error_message () ) );
+			$order->add_order_note ( sprintf ( __ ( 'Attemp to save payment method failed. Reason: %s', 'woo-stripe-payment' ), $token->get_error_message () ) );
 			return $token;
 		}
 		$token->set_user_id ( $order->get_user_id () );
@@ -794,9 +796,9 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 */
 	protected function set_payment_save_error($order, $error) {
 		if (wcs_stripe_active () && wcs_order_contains_subscription ( $order )) {
-			$message = __ ( 'We were not able to save your payment method. To prevent billing issues with your subscription, please add a payment method to the subscription.', 'woo-stripe' );
+			$message = __ ( 'We were not able to save your payment method. To prevent billing issues with your subscription, please add a payment method to the subscription.', 'woo-stripe-payment' );
 		} else {
-			$message = sprintf ( __ ( 'We were not able to save your payment method. Reason: %s', 'woo-stripe' ), $error->get_error_message () );
+			$message = sprintf ( __ ( 'We were not able to save your payment method. Reason: %s', 'woo-stripe-payment' ), $error->get_error_message () );
 		}
 		$order->update_meta_data ( '_wc_stripe_order_error', $message );
 		$order->save ();
@@ -854,7 +856,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 			if (! $this->use_saved_source ()) {
 				$result = $this->save_payment_method ( $this->get_new_source_id (), $subscription );
 				if (is_wp_error ( $result )) {
-					wc_add_notice ( sprintf ( __ ( 'Error saving payment method for subscription. Reason: %s', 'woo-stripe' ), $result->get_error_message () ), 'error' );
+					wc_add_notice ( sprintf ( __ ( 'Error saving payment method for subscription. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message () ), 'error' );
 					// redirect to change payment method page.
 					wp_safe_redirect ( $subscription->get_view_order_url () );
 				}
@@ -903,7 +905,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 * @param WC_Order $order        	
 	 */
 	public function get_order_description($order) {
-		return sprintf ( __ ( 'Order %s from %s', 'woo-stripe' ), $order->get_order_number (), get_bloginfo ( 'name' ) );
+		return sprintf ( __ ( 'Order %s from %s', 'woo-stripe-payment' ), $order->get_order_number (), get_bloginfo ( 'name' ) );
 	}
 
 	public function get_custom_attribute_html($attribs) {
@@ -945,6 +947,23 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		);
 	}
 
+	public function process_pre_order($order) {
+		// maybe save payment method
+		if (! $this->use_saved_source ()) {
+			$result = $this->save_payment_method ( $this->get_new_source_id (), $order );
+			if (is_wp_error ( $result )) {
+				return $this->order_error ();
+			}
+		} else {
+			$this->payment_method_token = $this->get_saved_source_id ();
+		}
+		WC_Pre_Orders_Order::mark_order_as_pre_ordered ( $order );
+		$this->save_zero_total_meta ( $order );
+		return array( 'result' => 'success', 
+				'redirect' => $order->get_checkout_order_received_url () 
+		);
+	}
+
 	/**
 	 *
 	 * @param WC_Order $order        	
@@ -969,5 +988,23 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 				$subscription->save ();
 			}
 		}
+	}
+
+	/**
+	 * Pre orders can't be mixed with regular products.
+	 *
+	 * @param WC_Order $order        	
+	 */
+	protected function order_contains_pre_order($order) {
+		return wc_stripe_pre_orders_active () && WC_Pre_Orders_Order::order_contains_pre_order ( $order );
+	}
+
+	/**
+	 *
+	 * @param WC_Order $order        	
+	 * @return boolean
+	 */
+	protected function pre_order_requires_tokenization($order) {
+		return WC_Pre_Orders_Order::order_requires_payment_tokenization ( $order );
 	}
 }

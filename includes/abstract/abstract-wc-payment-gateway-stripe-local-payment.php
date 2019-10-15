@@ -6,7 +6,7 @@ if (! class_exists ( 'WC_Payment_Gateway_Stripe_Charge' )) {
  * Local payment method classes should extend this abstract class
  *
  * @package Stripe/Abstract
- * @author User
+ * @author Payment Plugins
  *        
  */
 abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gateway_Stripe_Charge {
@@ -73,7 +73,7 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 			}
 			
 			if (is_wp_error ( $source )) {
-				wc_add_notice ( sprintf ( __ ( 'Error creating payment source. Reason: %s', 'woo-stripe' ), $source->get_error_message () ), 'error' );
+				wc_add_notice ( sprintf ( __ ( 'Error creating payment source. Reason: %s', 'woo-stripe-payment' ), $source->get_error_message () ), 'error' );
 				return $this->order_error ();
 			}
 			
@@ -171,7 +171,7 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 		return [ 'type' => $this->local_payment_type, 
 				'amount' => wc_stripe_add_number_precision ( $order->get_total () ), 
 				'currency' => $order->get_currency (), 
-				'statement_descriptor' => sprintf ( __ ( 'Order %s', 'woo-stripe' ), $order->get_order_number () ), 
+				'statement_descriptor' => sprintf ( __ ( 'Order %s', 'woo-stripe-payment' ), $order->get_order_number () ), 
 				'owner' => [ 
 						'name' => $this->get_name_from_order ( $order, 'billing' ), 
 						'email' => $order->get_billing_email () 
@@ -208,10 +208,10 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 	protected function get_payment_description() {
 		$desc = '';
 		if ($this->currencies) {
-			$desc .= sprintf ( __ ( 'Gateway will appear when store currency is <strong>%s</strong>.', 'woo-stripe' ), implode ( ', ', $this->currencies ) );
+			$desc .= sprintf ( __ ( 'Gateway will appear when store currency is <strong>%s</strong>.', 'woo-stripe-payment' ), implode ( ', ', $this->currencies ) );
 		}
 		if ($this->countries) {
-			$desc .= '<p>' . sprintf ( __ ( '& billing country is <strong>%s</strong>', 'woo-stripe' ), implode ( ', ', $this->countries ) ) . '</p>';
+			$desc .= '<p>' . sprintf ( __ ( '& billing country is <strong>%s</strong>', 'woo-stripe-payment' ), implode ( ', ', $this->countries ) ) . '</p>';
 		}
 		return $desc;
 	}

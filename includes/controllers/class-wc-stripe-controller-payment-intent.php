@@ -37,7 +37,7 @@ class WC_Stripe_Controller_Payment_Intent extends WC_Stripe_Rest_Controller {
 					) 
 			) );
 		} catch ( Exception $e ) {
-			return new WP_Error ( 'payment-intent-error', sprintf ( __ ( 'Error creating payment intent. Reason: %s', 'woo-stripe' ), $e->getMessage () ), array( 
+			return new WP_Error ( 'payment-intent-error', sprintf ( __ ( 'Error creating payment intent. Reason: %s', 'woo-stripe-payment' ), $e->getMessage () ), array( 
 					'status' => 200 
 			) );
 		}

@@ -14,13 +14,13 @@ class WC_Payment_Gateway_Stripe_EPS extends WC_Payment_Gateway_Stripe_Local_Paym
 		$this->currencies = [ 'EUR' 
 		];
 		$this->id = 'stripe_eps';
-		$this->tab_title = __ ( 'EPS', 'woo-stripe' );
+		$this->tab_title = __ ( 'EPS', 'woo-stripe-payment' );
 		$this->template_name = 'local-payment.php';
 		$this->token_type = 'Stripe_Local';
-		$this->method_title = __ ( 'EPS', 'woo-stripe' );
-		$this->method_description = __ ( 'EPS gateway that integrates with your Stripe account.', 'woo-stripe' );
+		$this->method_title = __ ( 'EPS', 'woo-stripe-payment' );
+		$this->method_description = __ ( 'EPS gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
 		$this->icon = wc_stripe ()->assets_url ( 'img/eps.svg' );
-		$this->order_button_text = __ ( 'EPS', 'woo-stripe' );
+		$this->order_button_text = __ ( 'EPS', 'woo-stripe-payment' );
 		parent::__construct ();
 	}
 
@@ -30,26 +30,26 @@ class WC_Payment_Gateway_Stripe_EPS extends WC_Payment_Gateway_Stripe_Local_Paym
 						'description' => $this->get_payment_description()
 				), 
 				'enabled' => array( 
-						'title' => __ ( 'Enabled', 'woo-stripe' ), 
+						'title' => __ ( 'Enabled', 'woo-stripe-payment' ), 
 						'type' => 'checkbox', 
 						'default' => 'no', 'value' => 'yes', 
 						'desc_tip' => true, 
-						'description' => __ ( 'If enabled, your site can accept P24 payments through Stripe.', 'woo-stripe' ) 
+						'description' => __ ( 'If enabled, your site can accept P24 payments through Stripe.', 'woo-stripe-payment' ) 
 				), 
 				'general_settings' => array( 
 						'type' => 'title', 
-						'title' => __ ( 'General Settings', 'woo-stripe' ) 
+						'title' => __ ( 'General Settings', 'woo-stripe-payment' ) 
 				), 
 				'title_text' => array( 'type' => 'text', 
-						'title' => __ ( 'Title', 'woo-stripe' ), 
-						'default' => __ ( 'EPS', 'woo-stripe' ), 
+						'title' => __ ( 'Title', 'woo-stripe-payment' ), 
+						'default' => __ ( 'EPS', 'woo-stripe-payment' ), 
 						'desc_tip' => true, 
 						'description' => __ ( 'Title of the p24 gateway' ) 
 				), 
 				'description' => array( 
-						'title' => __ ( 'Description', 'woo-stripe' ), 
+						'title' => __ ( 'Description', 'woo-stripe-payment' ), 
 						'type' => 'text', 'default' => '', 
-						'description' => __ ( 'Leave blank if you don\'t want a description to show for the gateway.', 'woo-stripe' ), 
+						'description' => __ ( 'Leave blank if you don\'t want a description to show for the gateway.', 'woo-stripe-payment' ), 
 						'desc_tip' => true 
 				) 
 		];

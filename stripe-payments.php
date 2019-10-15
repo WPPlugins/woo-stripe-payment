@@ -4,16 +4,16 @@
  * Plugin Name: Stripe For WooCommerce
  * Plugin URI: https://docs.paymentplugins.com/wc-stripe/config/
  * Description: Accept credit cards, Google Pay, & Apple Pay using Stripe.
- * Version: 3.0.0
+ * Version: 3.0.1
  * Author: Payment Plugins, support@paymentplugins.com
- * Text Domain: woo-stripe
+ * Text Domain: woo-stripe-payment
  * Domain Path: /i18n/languages/
  * Tested up to: 5.2
  * WC requires at least: 3.0.0
- * WC tested up to: 3.7.0
+ * WC tested up to: 3.7.1
  */
 function wc_stripe_php_version_notice() {
-	$message = sprintf ( __ ( 'Your PHP version is %s but Stripe requires version 5.4+.', 'woo-stripe' ), PHP_VERSION );
+	$message = sprintf ( __ ( 'Your PHP version is %s but Stripe requires version 5.4+.', 'woo-stripe-payment' ), PHP_VERSION );
 	echo '<div class="notice notice-error"><p style="font-size: 16px">' . $message . '</p></div>';
 }
 
