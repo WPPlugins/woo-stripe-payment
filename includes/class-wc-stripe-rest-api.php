@@ -49,15 +49,15 @@ class WC_Stripe_Rest_API {
 	}
 
 	private function include_classes() {
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/abstract/abstract-wc-stripe-rest-controller.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/controllers/class-wc-stripe-controller-order-actions.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/controllers/class-wc-stripe-controller-payment-intent.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/controllers/class-wc-stripe-controller-cart.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/controllers/class-wc-stripe-controller-checkout.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/controllers/class-wc-stripe-controller-googlepay.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/controllers/class-wc-stripe-controller-payment-method.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/controllers/class-wc-stripe-controller-gateway-settings.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/controllers/class-wc-stripe-controller-webhook.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/abstract/abstract-wc-stripe-rest-controller.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/controllers/class-wc-stripe-controller-order-actions.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/controllers/class-wc-stripe-controller-payment-intent.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/controllers/class-wc-stripe-controller-cart.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/controllers/class-wc-stripe-controller-checkout.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/controllers/class-wc-stripe-controller-googlepay.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/controllers/class-wc-stripe-controller-payment-method.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/controllers/class-wc-stripe-controller-gateway-settings.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/controllers/class-wc-stripe-controller-webhook.php';
 		
 		foreach ( $this->get_controllers () as $key => $class_name ) {
 			if (class_exists ( $class_name )) {
@@ -100,7 +100,7 @@ class WC_Stripe_Rest_API {
 	}
 
 	/**
-	 * Added after WC 3.6 so WC_STRIPE_PLUGIN_PATH, and Session are loaded for Stripe rest requests.
+	 * Added after WC 3.6 so WC_STRIPE_PLUGIN_FILE_PATH, and Session are loaded for Stripe rest requests.
 	 *
 	 * @param bool $bool        	
 	 */

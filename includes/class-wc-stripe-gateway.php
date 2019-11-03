@@ -327,6 +327,22 @@ class WC_Stripe_Gateway {
 		}
 	}
 
+	/**
+	 *
+	 * @since 3.0.2
+	 * @param string $source_id        	
+	 * @param array $args        	
+	 * @param string $mode        	
+	 */
+	public function update_source($source_id, $args, $mode = '') {
+		try {
+			return \Stripe\Source::update ( $source_id, $args, $this->get_api_options ( $mode ) );
+		} catch ( \Stripe\Error\Base $e ) {
+			$err = $e->getJsonBody ()[ 'error' ];
+			return new WP_Error ( 'source-error', $err[ 'message' ] );
+		}
+	}
+
 	public function fetch_customer($customer_id, $mode = '') {
 		try {
 			return \Stripe\Customer::retrieve ( $customer_id, $this->get_api_options ( $mode ) );

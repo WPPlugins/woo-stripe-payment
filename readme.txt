@@ -1,16 +1,16 @@
 === Stripe For WooCommerce ===
 Contributors: mr.clayton
-Tags: stripe, credit cards, apple pay, google pay, ideal, sepa, sofort
+Tags: stripe, klarna, credit card, apple pay, google pay, ideal, sepa, sofort
 Requires at least: 3.0.1
 Tested up to: 5.2.2
 Requires PHP: 5.4
-Stable tag: 3.0.1
+Stable tag: 3.0.2
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
 == Description ==
-Accept Credit Cards, Google Pay, ApplePay, P24, iDEAL and more all in one plugin for free!
+Accept Credit Cards, Google Pay, ApplePay, P24, Klarna, iDEAL and more all in one plugin for free!
 
 = Boost conversion by offering product and cart page checkout =
 Stripe for WooCommerce is made to supercharge your conversion rate by decreasing payment friction for your customer.
@@ -45,10 +45,16 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 1. Let customers pay directly from product pages
 2. Apple pay on the cart page
 3. Custom credit card forms
-4. Local payment methods liek iDEAL and P24
-5. Configuration pages
+4. Klarna on checkout page
+5. Local payment methods like iDEAL and P24
+6. Configuration pages
+7. Payment options at top of checkout page for easy one click checkout
 
 == Changelog ==
+= 3.0.2 = 
+* Added - Klarna payments now supported
+* Added - Bancontact
+* Updated - Local payments webhook
 = 3.0.1 = 
 * Updated - Google Pay paymentDataCallbacks in JavaScript
 * Updated - Text domain to match plugin slug

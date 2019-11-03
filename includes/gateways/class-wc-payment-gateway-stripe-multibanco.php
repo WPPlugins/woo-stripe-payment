@@ -14,6 +14,8 @@ class WC_Payment_Gateway_Stripe_Multibanco extends WC_Payment_Gateway_Stripe_Loc
 		$this->local_payment_type = 'multibanco';
 		$this->currencies = [ 'EUR' 
 		];
+		$this->countries = [ 'PT' 
+		];
 		$this->id = 'stripe_multibanco';
 		$this->tab_title = __ ( 'Multibanco', 'woo-stripe-payment' );
 		$this->template_name = 'local-payment.php';
@@ -28,7 +30,7 @@ class WC_Payment_Gateway_Stripe_Multibanco extends WC_Payment_Gateway_Stripe_Loc
 	public function get_local_payment_settings() {
 		return [ 
 				'desc' => array( 'type' => 'description', 
-						'description' => $this->get_payment_description()
+						'description' => $this->get_payment_description () 
 				), 
 				'enabled' => array( 
 						'title' => __ ( 'Enabled', 'woo-stripe-payment' ), 

@@ -3,15 +3,18 @@ if (! class_exists ( 'WC_Payment_Gateway_Local_Payment' )) {
 	return;
 }
 /**
+ *
  * @package Stripe/Gateways
  * @author PaymentPlugins
- *
+ *        
  */
 class WC_Payment_Gateway_Stripe_P24 extends WC_Payment_Gateway_Stripe_Local_Payment {
 
 	public function __construct() {
 		$this->local_payment_type = 'p24';
 		$this->currencies = [ 'EUR', 'PLN' 
+		];
+		$this->countries = [ 'PL' 
 		];
 		$this->id = 'stripe_p24';
 		$this->tab_title = __ ( 'Przelewy24', 'woo-stripe-payment' );
@@ -27,7 +30,7 @@ class WC_Payment_Gateway_Stripe_P24 extends WC_Payment_Gateway_Stripe_Local_Paym
 	public function get_local_payment_settings() {
 		return [ 
 				'desc' => array( 'type' => 'description', 
-						'description' => $this->get_payment_description()
+						'description' => $this->get_payment_description () 
 				), 
 				'enabled' => array( 
 						'title' => __ ( 'Enabled', 'woo-stripe-payment' ), 

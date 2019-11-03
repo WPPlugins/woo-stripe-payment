@@ -49,14 +49,17 @@ ul.payment_methods li[class*=payment_method_stripe_] label>img:first-of-type{
 	-webkit-transition: box-shadow 150ms ease;
 	transition: box-shadow 150ms ease;
 }
-input.wc-stripe-payment-type{
+input.wc-stripe-payment-type,
+input.wc-stripe-klarna-category{
 	display: none;
 }
-label.wc-stripe-label-payment-type{
+label.wc-stripe-label-payment-type,
+label.wc-stripe-label-klarna-category{
 	margin-bottom: 1em;
 	display: block;
 }
-label.wc-stripe-label-payment-type:before{
+label.wc-stripe-label-payment-type:before,
+label.wc-stripe-label-klarna-category:before{
 	content: "";
     display: inline-block;
     width: 14px;
@@ -71,7 +74,8 @@ label.wc-stripe-label-payment-type:before{
     -ms-transform: translateY(2px);
     transform: translateY(2px);
 }
-input.wc-stripe-payment-type:checked+label.wc-stripe-label-payment-type:before{
+input.wc-stripe-payment-type:checked+label.wc-stripe-label-payment-type:before,
+input.wc-stripe-klarna-category:checked+label.wc-stripe-label-klarna-category:before{
 	background: #000;
 }
 .select2-container .select2-selection--single .wc-stripe-select2-container, 
@@ -328,6 +332,13 @@ ul.payment_methods li.payment_method_stripe_sofort img{
 	max-width: 70px;
 	width: 70px;
 	max-height: 21px;
+}
+ul.payment_methods li.payment_method_stripe_bancontact img,
+label[for=payment_method_braintree_bancontact] img{
+	width: 60px;
+	height: 42px;
+	max-width: 60px;
+	max-height: 42px;
 }
 ul.payment_methods li.payment_method_stripe_wechat img{
 	max-width: 82px;

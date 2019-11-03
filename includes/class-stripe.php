@@ -21,7 +21,7 @@ class WC_Stripe_Manager {
 	 *
 	 * @var string
 	 */
-	public $version = '3.0.1';
+	public $version = '3.0.2';
 
 	/**
 	 *
@@ -90,7 +90,7 @@ class WC_Stripe_Manager {
 	 * @return string
 	 */
 	public function plugin_path() {
-		return WC_STRIPE_PLUGIN_PATH;
+		return WC_STRIPE_PLUGIN_FILE_PATH;
 	}
 
 	public function plugins_loaded() {
@@ -103,15 +103,15 @@ class WC_Stripe_Manager {
 	public function init() {}
 
 	public function includes() {
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/class-wc-stripe-install.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/class-wc-stripe-rest-api.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-install.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-rest-api.php';
 		
 		if (is_admin ()) {
-			include_once WC_STRIPE_PLUGIN_PATH . 'includes/admin/class-wc-stripe-admin-menus.php';
-			include_once WC_STRIPE_PLUGIN_PATH . 'includes/admin/class-wc-stripe-admin-assets.php';
-			include_once WC_STRIPE_PLUGIN_PATH . 'includes/admin/class-wc-stripe-admin-settings.php';
-			include_once WC_STRIPE_PLUGIN_PATH . 'includes/admin/meta-boxes/class-wc-stripe-admin-order-metaboxes.php';
-			include_once WC_STRIPE_PLUGIN_PATH . 'includes/admin/class-wc-stripe-admin-user-edit.php';
+			include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/class-wc-stripe-admin-menus.php';
+			include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/class-wc-stripe-admin-assets.php';
+			include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/class-wc-stripe-admin-settings.php';
+			include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/meta-boxes/class-wc-stripe-admin-order-metaboxes.php';
+			include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/class-wc-stripe-admin-user-edit.php';
 		}
 	}
 
@@ -122,48 +122,49 @@ class WC_Stripe_Manager {
 
 	public function woocommerce_dependencies() {
 		// load functions
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/wc-stripe-functions.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/wc-stripe-webhook-functions.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/wc-stripe-hooks.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/wc-stripe-functions.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/wc-stripe-webhook-functions.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/wc-stripe-hooks.php';
 		
 		// load gateways
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/abstract/abstract-wc-payment-gateway-stripe.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/abstract/abstract-wc-payment-gateway-stripe-charge.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/abstract/abstract-wc-payment-gateway-stripe-payment-intent.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-cc.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-applepay.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-googlepay.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-payment-request.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-ideal.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-p24.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-klarna.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-giropay.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-eps.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-multibanco.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-sepa.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-sofort.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-wechat.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/abstract/abstract-wc-payment-gateway-stripe.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/abstract/abstract-wc-payment-gateway-stripe-charge.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/abstract/abstract-wc-payment-gateway-stripe-payment-intent.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-cc.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-applepay.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-googlepay.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-payment-request.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-ideal.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-p24.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-klarna.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-giropay.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-eps.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-multibanco.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-sepa.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-sofort.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-wechat.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-bancontact.php';
 		
 		// tokens
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/abstract/abstract-wc-payment-token-stripe.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/tokens/class-wc-payment-token-stripe-cc.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/tokens/class-wc-payment-token-stripe-applepay.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/tokens/class-wc-payment-token-stripe-googlepay.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/tokens/class-wc-payment-token-stripe-local-payment.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/abstract/abstract-wc-payment-token-stripe.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/tokens/class-wc-payment-token-stripe-cc.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/tokens/class-wc-payment-token-stripe-applepay.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/tokens/class-wc-payment-token-stripe-googlepay.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/tokens/class-wc-payment-token-stripe-local-payment.php';
 		
 		// main classes
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/class-wc-stripe-frontend-scripts.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/class-wc-stripe-field-manager.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/class-wc-stripe-rest-api.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/class-wc-stripe-gateway.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/class-wc-stripe-customer-manager.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/class-wc-stripe-frontend-notices.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/class-wc-stripe-redirect-handler.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-frontend-scripts.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-field-manager.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-rest-api.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-gateway.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-customer-manager.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-frontend-notices.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-redirect-handler.php';
 		
 		// settings
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/abstract/abstract-wc-stripe-settings.php';
-		include_once WC_STRIPE_PLUGIN_PATH . 'includes/admin/settings/class-wc-stripe-api-settings.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/abstract/abstract-wc-stripe-settings.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/settings/class-wc-stripe-api-settings.php';
 		
 		$this->payment_gateways = apply_filters ( 'wc_stripe_payment_gateways', array( 
 				'WC_Payment_Gateway_Stripe_CC', 
@@ -172,7 +173,8 @@ class WC_Stripe_Manager {
 				'WC_Payment_Gateway_Stripe_Payment_Request', 
 				'WC_Payment_Gateway_Stripe_Ideal', 
 				'WC_Payment_Gateway_Stripe_P24', 
-				// 'WC_Payment_Gateway_Stripe_Klarna',
+				'WC_Payment_Gateway_Stripe_Klarna', 
+				'WC_Payment_Gateway_Stripe_Bancontact', 
 				'WC_Payment_Gateway_Stripe_Giropay', 
 				'WC_Payment_Gateway_Stripe_EPS', 
 				'WC_Payment_Gateway_Stripe_Multibanco', 
@@ -207,7 +209,7 @@ class WC_Stripe_Manager {
 	 * Return the plguins default directory path for template files.
 	 */
 	public function default_template_path() {
-		return WC_STRIPE_PLUGIN_PATH . 'templates/';
+		return WC_STRIPE_PLUGIN_FILE_PATH . 'templates/';
 	}
 
 	/**

@@ -28,9 +28,9 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 	public function register_apple_domain($request) {
 		$gateway = new WC_Stripe_Gateway ();
 		// try to add domain association file.
-		if (defined ( 'ABSPATH' )) {
-			$path = ABSPATH . '.well-known';
-			$file = $path . '/apple-developer-merchantid-domain-association';
+		if (isset ( $_SERVER[ 'DOCUMENT_ROOT' ] )) {
+			$path = $_SERVER[ 'DOCUMENT_ROOT' ] . DIRECTORY_SEPARATOR . '.well-known';
+			$file = $path . DIRECTORY_SEPARATOR . 'apple-developer-merchantid-domain-association';
 			if (! file_exists ( $file )) {
 				require_once ( ABSPATH . '/wp-admin/includes/file.php' );
 				if (function_exists ( 'WP_Filesystem' ) && ( WP_Filesystem () )) {
@@ -42,7 +42,7 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 					if (! $wp_filesystem->is_dir ( $path )) {
 						$wp_filesystem->mkdir ( $path );
 					}
-					$contents = $wp_filesystem->get_contents ( WC_STRIPE_PLUGIN_PATH . 'apple-developer-merchantid-domain-association' );
+					$contents = $wp_filesystem->get_contents ( WC_STRIPE_PLUGIN_FILE_PATH . 'apple-developer-merchantid-domain-association' );
 					$wp_filesystem->put_contents ( $file, $contents, 0755 );
 				}
 			}

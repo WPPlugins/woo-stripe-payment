@@ -24,6 +24,9 @@ class WC_Stripe_Frontend_Scripts {
 		add_action ( 'wp_enqueue_scripts', array( $this, 
 				'enqueue_scripts' 
 		) );
+		add_action ( 'woocommerce_review_order_before_payment', array( 
+				$this, 'enqueue_checkout_scripts' 
+		) );
 	}
 
 	/**
@@ -47,6 +50,14 @@ class WC_Stripe_Frontend_Scripts {
 		wp_localize_script ( $this->get_handle ( 'wc-stripe' ), 'wc_stripe_params', [ 
 				'api_key' => wc_stripe_get_publishable_key () 
 		] );
+	}
+
+	public function enqueue_checkout_scripts() {
+		$this->enqueue_script ( 'local-payment', $this->assets_url ( 'js/frontend/local-payment.js' ), [ 
+				$this->get_handle ( 'external' ), 
+				$this->get_handle ( 'wc-stripe' ) 
+		] );
+		$this->localize_script ( 'local-payment', wc_stripe_get_local_payment_params () );
 	}
 
 	public function register_script($handle, $src, $deps = array(), $version = '', $footer = true) {

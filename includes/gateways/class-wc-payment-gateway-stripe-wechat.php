@@ -15,6 +15,8 @@ class WC_Payment_Gateway_Stripe_WeChat extends WC_Payment_Gateway_Stripe_Local_P
 		$this->currencies = [ 'AUD', 'CAD', 'EUR', 
 				'GBP', 'HKD', 'JPY', 'SGD', 'USD' 
 		];
+		$this->countries = [ 'CN' 
+		];
 		$this->id = 'stripe_wechat';
 		$this->tab_title = __ ( 'WeChat', 'woo-stripe-payment' );
 		$this->template_name = 'local-payment.php';
@@ -29,7 +31,7 @@ class WC_Payment_Gateway_Stripe_WeChat extends WC_Payment_Gateway_Stripe_Local_P
 	public function get_local_payment_settings() {
 		return [ 
 				'desc' => array( 'type' => 'description', 
-						'description' => $this->get_payment_description()
+						'description' => $this->get_payment_description () 
 				), 
 				'enabled' => array( 
 						'title' => __ ( 'Enabled', 'woo-stripe-payment' ), 
@@ -57,7 +59,7 @@ class WC_Payment_Gateway_Stripe_WeChat extends WC_Payment_Gateway_Stripe_Local_P
 		];
 	}
 
-	protected function get_source_redirect_url($source) {
+	protected function get_source_redirect_url($source, $order) {
 		return $source->wechat->qr_code_url;
 	}
 }

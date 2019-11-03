@@ -3,15 +3,18 @@ if (! class_exists ( 'WC_Payment_Gateway_Local_Payment' )) {
 	return;
 }
 /**
+ *
  * @package Stripe/Gateways
  * @author PaymentPlugins
- *
+ *        
  */
 class WC_Payment_Gateway_Stripe_Ideal extends WC_Payment_Gateway_Stripe_Local_Payment {
 
 	public function __construct() {
 		$this->local_payment_type = 'ideal';
 		$this->currencies = [ 'EUR' 
+		];
+		$this->countries = [ 'NL' 
 		];
 		$this->id = 'stripe_ideal';
 		$this->tab_title = __ ( 'iDEAL', 'woo-stripe-payment' );
@@ -25,7 +28,7 @@ class WC_Payment_Gateway_Stripe_Ideal extends WC_Payment_Gateway_Stripe_Local_Pa
 	public function get_local_payment_settings() {
 		return [ 
 				'desc' => array( 'type' => 'description', 
-						'description' => $this->get_payment_description()
+						'description' => $this->get_payment_description () 
 				), 
 				'enabled' => array( 
 						'title' => __ ( 'Enabled', 'woo-stripe-payment' ), 

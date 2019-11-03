@@ -99,6 +99,14 @@
         }, 1000);
     }
 
+    wc_stripe.BaseGateway.prototype.get_first_name = function(prefix) {
+        return $('#' + prefix + '_first_name').val();
+    }
+
+    wc_stripe.BaseGateway.prototype.get_last_name = function(prefix) {
+        return $('#' + prefix + '_last_name').val();
+    }
+
     /**
      * Return true if the source should be saved.
      * 

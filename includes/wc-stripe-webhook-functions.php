@@ -14,7 +14,7 @@ function wc_stripe_process_source_chargeable($source, $request) {
 	
 	$order_id = $wpdb->get_var ( $wpdb->prepare ( "SELECT ID FROM {$wpdb->posts} AS posts LEFT JOIN {$wpdb->postmeta} AS meta ON posts.ID = meta.post_id WHERE meta.meta_key = %s AND meta.meta_value = %s LIMIT 1", '_stripe_source_id', $source->id ) );
 	if (! $order_id) {
-		wc_stripe_log_error ( sprintf ( 'Could not create a charge for source %s. No order ID was found in your Wordpress database.' ), $source->id );
+		wc_stripe_log_error ( sprintf ( 'Could not create a charge for source %s. No order ID was found in your Wordpress database.', $source->id ) );
 		return;
 	}
 	// get the gateway
@@ -39,7 +39,11 @@ function wc_stripe_process_source_chargeable($source, $request) {
 	if ($gateway instanceof WC_Payment_Gateway_Stripe_Local_Payment) {
 		$gateway->processing_payment = true;
 		
+		$gateway->set_order_lock ( $order );
+		
 		// if the payment fails, then should rety be performed?
 		$gateway->process_payment ( $order_id );
+		
+		$gateway->release_order_lock ( $order );
 	}
 }

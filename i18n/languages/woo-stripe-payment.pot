@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: woo-stripe-payment\n"
-"POT-Creation-Date: 2019-10-15 15:32-0500\n"
+"POT-Creation-Date: 2019-10-22 13:13-0700\n"
 "PO-Revision-Date: 2019-08-16 14:27-0700\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -99,19 +99,19 @@ msgstr ""
 msgid "Error creating payment source. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:174
+#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:165
 #, php-format
 msgid "Order %s"
 msgstr ""
 
 #: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:211
 #, php-format
-msgid "Gateway will appear when store currency is <strong>%s</strong>."
+msgid "Gateway will appear when store currency is <strong>%s</strong>"
 msgstr ""
 
 #: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:214
 #, php-format
-msgid "& billing country is <strong>%s</strong>"
+msgid " & billing country is <strong>%s</strong>"
 msgstr ""
 
 #: includes/abstract/abstract-wc-payment-gateway-stripe-payment-intent.php:86
@@ -306,15 +306,16 @@ msgid "Payment Method"
 msgstr ""
 
 #: includes/admin/meta-boxes/views/html-charge-data-subview.php:47
-#: includes/gateways/class-wc-payment-gateway-stripe-eps.php:44
+#: includes/gateways/class-wc-payment-gateway-stripe-bancontact.php:48
+#: includes/gateways/class-wc-payment-gateway-stripe-eps.php:47
 #: includes/gateways/class-wc-payment-gateway-stripe-giropay.php:46
-#: includes/gateways/class-wc-payment-gateway-stripe-ideal.php:42
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:45
-#: includes/gateways/class-wc-payment-gateway-stripe-multibanco.php:45
-#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:44
+#: includes/gateways/class-wc-payment-gateway-stripe-ideal.php:45
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:60
+#: includes/gateways/class-wc-payment-gateway-stripe-multibanco.php:47
+#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:47
 #: includes/gateways/class-wc-payment-gateway-stripe-sepa.php:46
 #: includes/gateways/class-wc-payment-gateway-stripe-sofort.php:49
-#: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:46
+#: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:48
 #: includes/gateways/settings/applepay-settings.php:16
 #: includes/gateways/settings/cc-settings.php:16
 #: includes/gateways/settings/googlepay-settings.php:30
@@ -560,16 +561,16 @@ msgstr ""
 msgid "Error capturing charge. Reason: %s"
 msgstr ""
 
-#: includes/class-wc-stripe-redirect-handler.php:40
+#: includes/class-wc-stripe-redirect-handler.php:50
 #, php-format
 msgid "Error retrieving payment source. Reason: %s"
 msgstr ""
 
-#: includes/class-wc-stripe-redirect-handler.php:44
+#: includes/class-wc-stripe-redirect-handler.php:54
 msgid "Payment authorization failed. Please select another payment method."
 msgstr ""
 
-#: includes/class-wc-stripe-redirect-handler.php:51
+#: includes/class-wc-stripe-redirect-handler.php:61
 msgid ""
 "Status updated to on hold. Charge will be created when source.chargeable "
 "webhook received."
@@ -657,6 +658,94 @@ msgstr ""
 msgid "Please update you product quantity before using Apple Pay."
 msgstr ""
 
+#: includes/gateways/class-wc-payment-gateway-stripe-bancontact.php:21
+#: includes/gateways/class-wc-payment-gateway-stripe-bancontact.php:24
+#: includes/gateways/class-wc-payment-gateway-stripe-bancontact.php:27
+#: includes/gateways/class-wc-payment-gateway-stripe-bancontact.php:49
+msgid "Bancontact"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-bancontact.php:25
+msgid "Bancontact gateway that integrates with your Stripe account."
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-bancontact.php:37
+#: includes/gateways/class-wc-payment-gateway-stripe-eps.php:36
+#: includes/gateways/class-wc-payment-gateway-stripe-giropay.php:35
+#: includes/gateways/class-wc-payment-gateway-stripe-ideal.php:34
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:49
+#: includes/gateways/class-wc-payment-gateway-stripe-multibanco.php:36
+#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:36
+#: includes/gateways/class-wc-payment-gateway-stripe-sepa.php:35
+#: includes/gateways/class-wc-payment-gateway-stripe-sofort.php:38
+#: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:37
+#: includes/gateways/settings/applepay-settings.php:7
+#: includes/gateways/settings/cc-settings.php:4
+#: includes/gateways/settings/googlepay-settings.php:10
+#: includes/gateways/settings/payment-request-settings.php:8
+msgid "Enabled"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-bancontact.php:41
+msgid "If enabled, your site can accept Bancontact payments through Stripe."
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-bancontact.php:45
+#: includes/gateways/class-wc-payment-gateway-stripe-eps.php:44
+#: includes/gateways/class-wc-payment-gateway-stripe-giropay.php:43
+#: includes/gateways/class-wc-payment-gateway-stripe-ideal.php:42
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:57
+#: includes/gateways/class-wc-payment-gateway-stripe-multibanco.php:44
+#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:44
+#: includes/gateways/class-wc-payment-gateway-stripe-sepa.php:43
+#: includes/gateways/class-wc-payment-gateway-stripe-sofort.php:46
+#: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:45
+#: includes/gateways/settings/applepay-settings.php:13
+#: includes/gateways/settings/cc-settings.php:13
+#: includes/gateways/settings/googlepay-settings.php:16
+#: includes/gateways/settings/payment-request-settings.php:14
+msgid "General Settings"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-bancontact.php:51
+#: includes/gateways/class-wc-payment-gateway-stripe-sofort.php:52
+msgid "Title of the Sofort gateway"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-bancontact.php:54
+#: includes/gateways/class-wc-payment-gateway-stripe-eps.php:53
+#: includes/gateways/class-wc-payment-gateway-stripe-giropay.php:52
+#: includes/gateways/class-wc-payment-gateway-stripe-ideal.php:51
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:66
+#: includes/gateways/class-wc-payment-gateway-stripe-multibanco.php:53
+#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:53
+#: includes/gateways/class-wc-payment-gateway-stripe-sepa.php:52
+#: includes/gateways/class-wc-payment-gateway-stripe-sofort.php:55
+#: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:54
+#: includes/gateways/settings/applepay-settings.php:22
+#: includes/gateways/settings/cc-settings.php:22
+#: includes/gateways/settings/googlepay-settings.php:36
+#: includes/gateways/settings/payment-request-settings.php:23
+msgid "Description"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-bancontact.php:56
+#: includes/gateways/class-wc-payment-gateway-stripe-eps.php:55
+#: includes/gateways/class-wc-payment-gateway-stripe-giropay.php:54
+#: includes/gateways/class-wc-payment-gateway-stripe-ideal.php:53
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:68
+#: includes/gateways/class-wc-payment-gateway-stripe-multibanco.php:55
+#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:55
+#: includes/gateways/class-wc-payment-gateway-stripe-sepa.php:54
+#: includes/gateways/class-wc-payment-gateway-stripe-sofort.php:57
+#: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:56
+#: includes/gateways/settings/applepay-settings.php:24
+#: includes/gateways/settings/cc-settings.php:24
+#: includes/gateways/settings/googlepay-settings.php:38
+#: includes/gateways/settings/payment-request-settings.php:25
+msgid "Leave blank if you don't want a description to show for the gateway."
+msgstr ""
+
 #: includes/gateways/class-wc-payment-gateway-stripe-cc.php:12
 #: includes/gateways/settings/cc-settings.php:17
 msgid "Credit Cards"
@@ -670,92 +759,28 @@ msgstr ""
 msgid "Credit card gateway that integrates with your Stripe account."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-eps.php:17
 #: includes/gateways/class-wc-payment-gateway-stripe-eps.php:20
 #: includes/gateways/class-wc-payment-gateway-stripe-eps.php:23
-#: includes/gateways/class-wc-payment-gateway-stripe-eps.php:45
-#: includes/gateways/class-wc-payment-gateway-stripe-multibanco.php:21
+#: includes/gateways/class-wc-payment-gateway-stripe-eps.php:26
+#: includes/gateways/class-wc-payment-gateway-stripe-eps.php:48
+#: includes/gateways/class-wc-payment-gateway-stripe-multibanco.php:23
 msgid "EPS"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-eps.php:21
+#: includes/gateways/class-wc-payment-gateway-stripe-eps.php:24
 msgid "EPS gateway that integrates with your Stripe account."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-eps.php:33
-#: includes/gateways/class-wc-payment-gateway-stripe-giropay.php:35
-#: includes/gateways/class-wc-payment-gateway-stripe-ideal.php:31
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:34
-#: includes/gateways/class-wc-payment-gateway-stripe-multibanco.php:34
-#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:33
-#: includes/gateways/class-wc-payment-gateway-stripe-sepa.php:35
-#: includes/gateways/class-wc-payment-gateway-stripe-sofort.php:38
-#: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:35
-#: includes/gateways/settings/applepay-settings.php:7
-#: includes/gateways/settings/cc-settings.php:4
-#: includes/gateways/settings/googlepay-settings.php:10
-#: includes/gateways/settings/payment-request-settings.php:8
-msgid "Enabled"
-msgstr ""
-
-#: includes/gateways/class-wc-payment-gateway-stripe-eps.php:37
-#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:37
+#: includes/gateways/class-wc-payment-gateway-stripe-eps.php:40
+#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:40
 #: includes/gateways/class-wc-payment-gateway-stripe-sepa.php:39
-#: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:39
+#: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:41
 msgid "If enabled, your site can accept P24 payments through Stripe."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-eps.php:41
-#: includes/gateways/class-wc-payment-gateway-stripe-giropay.php:43
-#: includes/gateways/class-wc-payment-gateway-stripe-ideal.php:39
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:42
-#: includes/gateways/class-wc-payment-gateway-stripe-multibanco.php:42
-#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:41
-#: includes/gateways/class-wc-payment-gateway-stripe-sepa.php:43
-#: includes/gateways/class-wc-payment-gateway-stripe-sofort.php:46
-#: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:43
-#: includes/gateways/settings/applepay-settings.php:13
-#: includes/gateways/settings/cc-settings.php:13
-#: includes/gateways/settings/googlepay-settings.php:16
-#: includes/gateways/settings/payment-request-settings.php:14
-msgid "General Settings"
-msgstr ""
-
-#: includes/gateways/class-wc-payment-gateway-stripe-eps.php:47
-#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:47
-msgid "Title of the p24 gateway"
-msgstr ""
-
 #: includes/gateways/class-wc-payment-gateway-stripe-eps.php:50
-#: includes/gateways/class-wc-payment-gateway-stripe-giropay.php:52
-#: includes/gateways/class-wc-payment-gateway-stripe-ideal.php:48
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:51
-#: includes/gateways/class-wc-payment-gateway-stripe-multibanco.php:51
 #: includes/gateways/class-wc-payment-gateway-stripe-p24.php:50
-#: includes/gateways/class-wc-payment-gateway-stripe-sepa.php:52
-#: includes/gateways/class-wc-payment-gateway-stripe-sofort.php:55
-#: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:52
-#: includes/gateways/settings/applepay-settings.php:22
-#: includes/gateways/settings/cc-settings.php:22
-#: includes/gateways/settings/googlepay-settings.php:36
-#: includes/gateways/settings/payment-request-settings.php:23
-msgid "Description"
-msgstr ""
-
-#: includes/gateways/class-wc-payment-gateway-stripe-eps.php:52
-#: includes/gateways/class-wc-payment-gateway-stripe-giropay.php:54
-#: includes/gateways/class-wc-payment-gateway-stripe-ideal.php:50
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:53
-#: includes/gateways/class-wc-payment-gateway-stripe-multibanco.php:53
-#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:52
-#: includes/gateways/class-wc-payment-gateway-stripe-sepa.php:54
-#: includes/gateways/class-wc-payment-gateway-stripe-sofort.php:57
-#: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:54
-#: includes/gateways/settings/applepay-settings.php:24
-#: includes/gateways/settings/cc-settings.php:24
-#: includes/gateways/settings/googlepay-settings.php:38
-#: includes/gateways/settings/payment-request-settings.php:25
-msgid "Leave blank if you don't want a description to show for the gateway."
+msgid "Title of the p24 gateway"
 msgstr ""
 
 #: includes/gateways/class-wc-payment-gateway-stripe-giropay.php:19
@@ -805,6 +830,7 @@ msgid "Shipping"
 msgstr ""
 
 #: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:114
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:194
 #: includes/wc-stripe-functions.php:351
 msgid "Tax"
 msgstr ""
@@ -819,74 +845,86 @@ msgstr ""
 msgid "loading shipping methods..."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-ideal.php:17
-#: includes/gateways/class-wc-payment-gateway-stripe-ideal.php:18
+#: includes/gateways/class-wc-payment-gateway-stripe-ideal.php:20
 #: includes/gateways/class-wc-payment-gateway-stripe-ideal.php:21
-#: includes/gateways/class-wc-payment-gateway-stripe-ideal.php:43
+#: includes/gateways/class-wc-payment-gateway-stripe-ideal.php:24
+#: includes/gateways/class-wc-payment-gateway-stripe-ideal.php:46
 msgid "iDEAL"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-ideal.php:19
+#: includes/gateways/class-wc-payment-gateway-stripe-ideal.php:22
 msgid "Ideal gateway that integrates with your Stripe account."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-ideal.php:35
+#: includes/gateways/class-wc-payment-gateway-stripe-ideal.php:38
 #: includes/gateways/settings/cc-settings.php:7
 msgid "If enabled, your site can accept credit card payments through Stripe."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-ideal.php:45
+#: includes/gateways/class-wc-payment-gateway-stripe-ideal.php:48
 msgid "Title of the iDEAL gateway"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:18
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:21
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:24
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:46
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:19
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:22
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:25
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:61
 msgid "Klarna"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:22
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:23
 msgid "Klarna gateway that integrates with your Stripe account."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:38
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:53
 msgid "If enabled, your site can accept Klarna payments through Stripe."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:48
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:63
 msgid "Title of the Klarna gateway"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-multibanco.php:18
-#: includes/gateways/class-wc-payment-gateway-stripe-multibanco.php:24
-#: includes/gateways/class-wc-payment-gateway-stripe-multibanco.php:46
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:221
+msgid "Pay Now"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:222
+msgid "Pay Later"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:223
+msgid "Pay Over Time"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-multibanco.php:20
+#: includes/gateways/class-wc-payment-gateway-stripe-multibanco.php:26
+#: includes/gateways/class-wc-payment-gateway-stripe-multibanco.php:48
 msgid "Multibanco"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-multibanco.php:22
+#: includes/gateways/class-wc-payment-gateway-stripe-multibanco.php:24
 msgid "Multibanco gateway that integrates with your Stripe account."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-multibanco.php:38
+#: includes/gateways/class-wc-payment-gateway-stripe-multibanco.php:40
 msgid "If enabled, your site can accept Multibanco payments through Stripe."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-multibanco.php:48
+#: includes/gateways/class-wc-payment-gateway-stripe-multibanco.php:50
 msgid "Title of the Multibanco gateway"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:17
 #: includes/gateways/class-wc-payment-gateway-stripe-p24.php:20
+#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:23
 msgid "Przelewy24"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:21
+#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:24
 msgid "P24 gateway that integrates with your Stripe account."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:23
-#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:45
+#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:26
+#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:48
 msgid "P24"
 msgstr ""
 
@@ -951,22 +989,18 @@ msgstr ""
 msgid "If enabled, your site can accept Sofort payments through Stripe."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-sofort.php:52
-msgid "Title of the Sofort gateway"
-msgstr ""
-
-#: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:19
-#: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:22
-#: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:25
-#: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:47
+#: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:21
+#: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:24
+#: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:27
+#: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:49
 msgid "WeChat"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:23
+#: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:25
 msgid "WeChat gateway that integrates with your Stripe account."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:49
+#: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:51
 msgid "Title of the WeChat gateway"
 msgstr ""
 
