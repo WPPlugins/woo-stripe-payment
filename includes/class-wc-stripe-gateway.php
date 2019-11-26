@@ -17,7 +17,7 @@ class WC_Stripe_Gateway {
 
 	public static function init() {
 		\Stripe\Stripe::setAppInfo ( 'Wordpress woo-stripe-payment', wc_stripe ()->version (), 'https://wordpress.org/plugins/woo-stripe-payment/', 'pp_partner_FdPtriN2Q7JLOe' );
-		\Stripe\Stripe::setApiVersion ( '2019-05-16' );
+		\Stripe\Stripe::setApiVersion ( '2019-11-05' );
 	}
 
 	/**
@@ -139,9 +139,18 @@ class WC_Stripe_Gateway {
 		}
 	}
 
+	/**
+	 *
+	 * @param \Stripe\PaymentIntent|string $id        	
+	 * @param string $mode        	
+	 */
 	public function cancel_payment_intent($id, $mode = '') {
 		try {
-			$payment_intent = $this->fetch_payment_intent ( $id, $mode );
+			if (! is_object ( $id )) {
+				$payment_intent = $this->fetch_payment_intent ( $id, $mode );
+			} else {
+				$payment_intent = $id;
+			}
 			return $payment_intent->cancel ( [], $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
 			$err = $e->getJsonBody ()[ 'error' ];

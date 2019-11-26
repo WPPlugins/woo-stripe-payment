@@ -201,11 +201,26 @@ abstract class WC_Payment_Gateway_Stripe_Payment_Intent extends WC_Payment_Gatew
 	}
 
 	public function void_charge($order) {
-		$result = $this->gateway->cancel_payment_intent ( $order->get_meta ( '_payment_intent_id', true ), wc_stripe_order_mode ( $order ) );
-		if (is_wp_error ( $result )) {
-			$order->add_order_note ( sprintf ( __ ( 'Error voiding charge. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message () ) );
-		} else {
-			$order->add_order_note ( __ ( 'Charge voided in Stripe.', 'woo-stripe-payment' ) );
+		// fetch the intent and check its status
+		$payment_intent = $this->gateway->fetch_payment_intent ( $order->get_meta ( '_payment_intent_id', true ), wc_stripe_order_mode ( $order ) );
+		if (is_wp_error ( $payment_intent )) {
+			return;
+		}
+		$statuses = array( 'requires_payment_method', 
+				'requires_capture', 'requires_confirmation', 
+				'requires_action' 
+		);
+		if ('canceled' !== $payment_intent->status) {
+			if (in_array ( $payment_intent->status, $statuses )) {
+				$result = $this->gateway->cancel_payment_intent ( $payment_intent, wc_stripe_order_mode ( $order ) );
+				if (is_wp_error ( $result )) {
+					$order->add_order_note ( sprintf ( __ ( 'Error voiding charge. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message () ) );
+				} else {
+					$order->add_order_note ( __ ( 'Charge voided in Stripe.', 'woo-stripe-payment' ) );
+				}
+			} elseif ('succeeded' === $payment_intent->status) {
+				$this->process_refund ( $order->get_id (), $order->get_total () );
+			}
 		}
 	}
 

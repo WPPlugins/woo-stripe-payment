@@ -214,27 +214,34 @@ function wc_stripe_payment_gateways($gateways) {
  * @param WC_Order $order        	
  */
 function wc_stripe_order_cancelled($order_id, $order) {
+	$gateways = WC ()->payment_gateways ()->payment_gateways ();
 	/**
 	 *
 	 * @var WC_Payment_Gateway_Stripe $gateway
 	 */
-	$gateway = WC ()->payment_gateways ()->payment_gateways ()[ $order->get_payment_method () ];
-	$gateway->void_charge ( $order );
+	$gateway = isset ( $gateways[ $order->get_payment_method () ] ) ? $gateways[ $order->get_payment_method () ] : null;
+	
+	if ($gateway && $gateway instanceof WC_Payment_Gateway_Stripe) {
+		$gateway->void_charge ( $order );
+	}
 }
 
 /**
  *
+ * @since 3.0.0
  * @package Stripe/Functions
  * @param int $order_id        	
  * @param WC_Order $order        	
  */
 function wc_stripe_order_status_completed($order_id, $order) {
+	$gateways = WC ()->payment_gateways ()->payment_gateways ();
 	/**
 	 *
 	 * @var WC_Payment_Gateway_Stripe $gateway
 	 */
-	$gateway = WC ()->payment_gateways ()->payment_gateways ()[ $order->get_payment_method () ];
-	if (! $gateway->processing_payment) {
+	$gateway = isset ( $gateways[ $order->get_payment_method () ] ) ? $gateways[ $order->get_payment_method () ] : null;
+	// @since 3.0.3 check added to ensure this is a Stripe gateway.
+	if ($gateway && $gateway instanceof WC_Payment_Gateway_Stripe && ! $gateway->processing_payment) {
 		$gateway->capture_charge ( $order->get_total (), $order );
 	}
 }
@@ -772,9 +779,10 @@ function wc_stripe_display_prices_including_tax() {
 
 /**
  * Return true if the WC pre-orders plugin is active
+ *
  * @since 3.0.1
  * @package Stripe/Functions
  */
-function wc_stripe_pre_orders_active(){
-	return class_exists('WC_Pre_Orders');
+function wc_stripe_pre_orders_active() {
+	return class_exists ( 'WC_Pre_Orders' );
 }

@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: woo-stripe-payment\n"
-"POT-Creation-Date: 2019-10-22 13:13-0700\n"
+"POT-Creation-Date: 2019-11-25 13:29-0800\n"
 "PO-Revision-Date: 2019-08-16 14:27-0700\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -10,7 +10,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Poedit 2.1.1\n"
+"X-Generator: Poedit 2.2.4\n"
 "X-Poedit-Basepath: ../..\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Poedit-KeywordsList: __;_e;_x\n"
@@ -46,13 +46,13 @@ msgid "Error capturing charge in Stripe. Reason: %s"
 msgstr ""
 
 #: includes/abstract/abstract-wc-payment-gateway-stripe-charge.php:136
-#: includes/abstract/abstract-wc-payment-gateway-stripe-payment-intent.php:206
+#: includes/abstract/abstract-wc-payment-gateway-stripe-payment-intent.php:217
 #, php-format
 msgid "Error voiding charge. Reason: %s"
 msgstr ""
 
 #: includes/abstract/abstract-wc-payment-gateway-stripe-charge.php:138
-#: includes/abstract/abstract-wc-payment-gateway-stripe-payment-intent.php:208
+#: includes/abstract/abstract-wc-payment-gateway-stripe-payment-intent.php:219
 msgid "Charge voided in Stripe."
 msgstr ""
 
@@ -63,21 +63,21 @@ msgid ""
 msgstr ""
 
 #: includes/abstract/abstract-wc-payment-gateway-stripe-charge.php:169
-#: includes/abstract/abstract-wc-payment-gateway-stripe-payment-intent.php:243
+#: includes/abstract/abstract-wc-payment-gateway-stripe-payment-intent.php:258
 #, php-format
 msgid "Recurring payment captured in Stripe. Payment method: %s"
 msgstr ""
 
 #: includes/abstract/abstract-wc-payment-gateway-stripe-charge.php:171
 #: includes/abstract/abstract-wc-payment-gateway-stripe-charge.php:209
-#: includes/abstract/abstract-wc-payment-gateway-stripe-payment-intent.php:245
-#: includes/abstract/abstract-wc-payment-gateway-stripe-payment-intent.php:311
+#: includes/abstract/abstract-wc-payment-gateway-stripe-payment-intent.php:260
+#: includes/abstract/abstract-wc-payment-gateway-stripe-payment-intent.php:326
 #, php-format
 msgid "Recurring payment authorized in Stripe. Payment method: %s"
 msgstr ""
 
 #: includes/abstract/abstract-wc-payment-gateway-stripe-charge.php:183
-#: includes/abstract/abstract-wc-payment-gateway-stripe-payment-intent.php:277
+#: includes/abstract/abstract-wc-payment-gateway-stripe-payment-intent.php:292
 #, php-format
 msgid "Error deleting Stripe card. Token Id: %s"
 msgstr ""
@@ -89,7 +89,7 @@ msgid ""
 msgstr ""
 
 #: includes/abstract/abstract-wc-payment-gateway-stripe-charge.php:207
-#: includes/abstract/abstract-wc-payment-gateway-stripe-payment-intent.php:309
+#: includes/abstract/abstract-wc-payment-gateway-stripe-payment-intent.php:324
 #, php-format
 msgid "Pre-order payment captured in Stripe. Payment method: %s"
 msgstr ""
@@ -131,18 +131,18 @@ msgstr ""
 msgid "A new payment method is required."
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe-payment-intent.php:232
+#: includes/abstract/abstract-wc-payment-gateway-stripe-payment-intent.php:247
 #, php-format
 msgid "Recurring payment for order failed. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe-payment-intent.php:249
-#: includes/abstract/abstract-wc-payment-gateway-stripe-payment-intent.php:315
+#: includes/abstract/abstract-wc-payment-gateway-stripe-payment-intent.php:264
+#: includes/abstract/abstract-wc-payment-gateway-stripe-payment-intent.php:330
 #, php-format
 msgid "Customer must manually complete payment for payment method %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe-payment-intent.php:298
+#: includes/abstract/abstract-wc-payment-gateway-stripe-payment-intent.php:313
 #, php-format
 msgid "Pre-order payment for order failed. Reason: %s"
 msgstr ""
@@ -556,7 +556,7 @@ msgid ""
 "the funds are received."
 msgstr ""
 
-#: includes/class-wc-stripe-gateway.php:173
+#: includes/class-wc-stripe-gateway.php:182
 #, php-format
 msgid "Error capturing charge. Reason: %s"
 msgstr ""
@@ -820,28 +820,28 @@ msgid "Please update you product quantity before using Google Pay."
 msgstr ""
 
 #: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:87
-#: includes/wc-stripe-functions.php:358
+#: includes/wc-stripe-functions.php:365
 msgid "Subscription"
 msgstr ""
 
 #: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:107
-#: includes/wc-stripe-functions.php:344
+#: includes/wc-stripe-functions.php:351
 msgid "Shipping"
 msgstr ""
 
 #: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:114
 #: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:194
-#: includes/wc-stripe-functions.php:351
+#: includes/wc-stripe-functions.php:358
 msgid "Tax"
 msgstr ""
 
 #: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:145
-#: includes/wc-stripe-functions.php:409
+#: includes/wc-stripe-functions.php:416
 msgid "Waiting..."
 msgstr ""
 
 #: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:146
-#: includes/wc-stripe-functions.php:410
+#: includes/wc-stripe-functions.php:417
 msgid "loading shipping methods..."
 msgstr ""
 
@@ -1484,19 +1484,19 @@ msgstr ""
 msgid "Gateway Title"
 msgstr ""
 
-#: includes/wc-stripe-functions.php:252
+#: includes/wc-stripe-functions.php:259
 msgid "Please enter a valid postcode / ZIP."
 msgstr ""
 
-#: includes/wc-stripe-functions.php:631
+#: includes/wc-stripe-functions.php:638
 msgid "Simple form"
 msgstr ""
 
-#: includes/wc-stripe-functions.php:664
+#: includes/wc-stripe-functions.php:671
 msgid "Inline Form"
 msgstr ""
 
-#: includes/wc-stripe-functions.php:700
+#: includes/wc-stripe-functions.php:707
 msgid "Rounded Form"
 msgstr ""
 
