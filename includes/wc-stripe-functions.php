@@ -633,6 +633,40 @@ function wc_stripe_add_number_precision($value, $round = true) {
  */
 function wc_stripe_get_custom_forms() {
 	return apply_filters ( 'wc_stripe_get_custom_forms', [ 
+			'bootstrap' => [ 
+					'template' => 'cc-forms/bootstrap.php', 
+					'label' => __ ( 'Bootstrap form', 'woo-stripe-payment' ), 
+					'cardBrand' => wc_stripe ()->assets_url ( 'img/card_brand2.svg' ), 
+					'elementStyles' => [ 
+							'base' => [ 
+									'color' => '#495057', 
+									'fontWeight' => 300, 
+									'fontFamily' => 'Roboto, sans-serif, Source Code Pro, Consolas, Menlo, monospace', 
+									'fontSize' => '16px', 
+									'fontSmoothing' => 'antialiased', 
+									'::placeholder' => [ 
+											'color' => '#fff' ,
+											'fontSize' => '0px'
+									], 
+									':-webkit-autofill' => [ 
+											'color' => '#e39f48' 
+									] 
+							], 
+							'invalid' => [ 
+									'color' => '#E25950', 
+									'::placeholder' => [ 
+											'color' => '#757575' 
+									] 
+							] 
+					], 
+					'elementOptions' => [ 
+							'fonts' => [ 
+									[ 
+											'cssSrc' => 'https://fonts.googleapis.com/css?family=Source+Code+Pro' 
+									] 
+							] 
+					] 
+			], 
 			'simple' => [ 
 					'template' => 'cc-forms/simple.php', 
 					'label' => __ ( 'Simple form', 'woo-stripe-payment' ), 

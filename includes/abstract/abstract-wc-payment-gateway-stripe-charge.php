@@ -62,6 +62,7 @@ abstract class WC_Payment_Gateway_Stripe_Charge extends WC_Payment_Gateway_Strip
 		wc_stripe_log_info ( 'Stripe charge: ' . print_r ( $charge, true ) );
 		if (is_wp_error ( $charge )) {
 			wc_add_notice ( sprintf ( __ ( 'Error processing payment. Reason: %s', 'woo-stripe-payment' ), $charge->get_error_message () ), 'error' );
+			$order->update_status ( 'failed' );
 			$order->add_order_note ( sprintf ( __ ( 'Error processing payment. Reason: %s. Code: %s', 'woo-stripe-payment' ), $charge->get_error_message (), $charge->get_error_code () ) );
 			return $this->order_error ();
 		}

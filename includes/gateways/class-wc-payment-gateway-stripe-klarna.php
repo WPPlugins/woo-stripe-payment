@@ -144,7 +144,6 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 		 * have to be populated.
 		 */
 		if ($order->get_shipping_address_1 ()) {
-			unset ( $args[ 'owner' ][ 'name' ] );
 			$args[ 'klarna' ][ 'shipping_first_name' ] = $order->get_shipping_first_name ();
 			$args[ 'klarna' ][ 'shipping_last_name' ] = $order->get_shipping_last_name ();
 			$args[ 'source_order' ][ 'shipping' ][ 'address' ] = [ 

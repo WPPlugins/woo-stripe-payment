@@ -93,7 +93,7 @@ return array(
 				'title' => __ ( 'Custom Form', 'woo-stripe-payment' ), 
 				'type' => 'select', 
 				'options' => wp_list_pluck ( wc_stripe_get_custom_forms (), 'label' ), 
-				'default' => 'simple', 
+				'default' => 'bootstrap', 
 				'description' => __ ( 'The design of the credit card form.', 'woo-stripe-payment' ), 
 				'desc_tip' => true, 
 				'custom_attributes' => array( 
@@ -104,7 +104,7 @@ return array(
 		), 
 		'postal_enabled' => array( 
 				'title' => __ ( 'Postal Code', 'woo-stripe-payment' ), 
-				'type' => 'checkbox', 'default' => 'yes', 
+				'type' => 'checkbox', 'default' => 'no', 
 				'description' => __ ( 'If enabled, the CC form will show the postal code on the checkout page. If disabled, the billing field\'s postal code will be used. The postal code will show on the Add Payment Method page for security reasons.', 'woo-stripe-payment' ), 
 				'desc_tip' => true, 
 				'custom_attributes' => array( 

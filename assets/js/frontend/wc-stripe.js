@@ -692,6 +692,7 @@
     wc_stripe.CheckoutGateway = function() {
         this.container = this.message_container = 'li.payment_method_' + this.gateway_id;
         this.banner_container = 'li.banner_payment_method_' + this.gateway_id;
+        $(document.body).on('update_checkout', this.update_checkout.bind(this));
         $(document.body).on('updated_checkout', this.updated_checkout.bind(this));
         $(document.body).on('checkout_error', this.checkout_error.bind(this));
         $(this.token_selector).closest('form').on('checkout_place_order_' + this.gateway_id, this.checkout_place_order.bind(this));
@@ -728,6 +729,11 @@
      * Called on the WC updated_checkout event
      */
     wc_stripe.CheckoutGateway.prototype.updated_checkout = function() {}
+
+    /**
+     * Called on the WC update_checkout event
+     */
+    wc_stripe.CheckoutGateway.prototype.update_checkout = function() {}
 
     /**
      * Called on the WC checkout_error event

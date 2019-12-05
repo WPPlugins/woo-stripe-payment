@@ -84,12 +84,12 @@ class WC_Stripe_API_Settings extends WC_Stripe_Settings_API {
 						'title' => __ ( 'Webhook url', 'woo-stripe-payment' ), 
 						'class' => 'wc-stripe-webhook', 
 						'text' => wc_stripe ()->rest_api->webhook->rest_url ( 'webhook' ), 
-						'description' => sprintf ( __ ( '<strong>Important:</strong> the webhook url is called by Stripe when events occur in your account, like a source becomes chargeable. You must add this webhook to your Stripe Dashboard if you are using any of the local gateways. %sWebhook guide%s', 'woo-stripe-payment' ), '<a target="_blank" href="https://docs.paymentplugins.com/wc-stripe/config/#/webhooks?id=confgure-webooks">', '</a>' ) 
+						'description' => sprintf ( __ ( '<strong>Important:</strong> the webhook url is called by Stripe when events occur in your account, like a source becomes chargeable. You must add this webhook to your Stripe Dashboard if you are using any of the local gateways. %sWebhook guide%s', 'woo-stripe-payment' ), '<a target="_blank" href="https://docs.paymentplugins.com/wc-stripe/config/#/webhooks?id=configure-webhooks">', '</a>' ) 
 				), 
 				'webhook_secret' => array( 
 						'type' => 'password', 
 						'title' => __ ( 'Webhook Secret', 'woo-stripe-payment' ), 
-						'description' => __ ( 'The webhook secret is used to authenticate webhooks sent from Stripe. It ensures no 3rd party can send you events, pretending to be Stripe.', 'woo-stripe-payment' ) 
+						'description' => sprintf(__ ( 'The webhook secret is used to authenticate webhooks sent from Stripe. It ensures no 3rd party can send you events, pretending to be Stripe. %sWebhook guide%s', 'woo-stripe-payment' ), '<a target="_blank" href="https://docs.paymentplugins.com/wc-stripe/config/#/webhooks?id=configure-webhooks">', '</a>')
 				), 
 				'debug_log' => array( 
 						'title' => __ ( 'Debug Log', 'woo-stripe-payment' ), 

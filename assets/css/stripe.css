@@ -153,6 +153,7 @@ input.wc-stripe-klarna-category:checked+label.wc-stripe-label-klarna-category:be
 	background-color: white;
 	display: block;
 	border-radius: 3px;
+	border: 1px solid #bababa;
 }
 .wc-stripe_cc-container .save-source-checkbox:after{
 	content: "";
@@ -162,7 +163,7 @@ input.wc-stripe-klarna-category:checked+label.wc-stripe-label-klarna-category:be
 }
 .wc-stripe_cc-container .wc-stripe-save-source input[type="checkbox"]:checked + .save-source-checkbox:after{
 	left: 6px;
-    top: 3px;
+    top: 2px;
     width: 7px;
     height: 12px;
     border: solid #2196F3;
@@ -170,6 +171,9 @@ input.wc-stripe-klarna-category:checked+label.wc-stripe-label-klarna-category:be
     -webkit-transform: rotate(45deg);
     -ms-transform: rotate(45deg);
     transform: rotate(45deg);
+    -webkit-box-sizing: border-box;
+    -moz-box-sizing: border-box;
+    box-sizing: border-box
 }
 li.payment_method_stripe_googlepay,
 li.payment_method_stripe_applepay,
@@ -356,12 +360,14 @@ li.banner_payment_method_stripe_payment_request .StripeElement{
 	background-color: transparent !important;
 }
 #wc-stripe-card{
-	position: absolute;
+	position: absolute !important;
 	top: 50%;
 	right: 8px;
 	transform: translatey(-50%);
 	width: 23px;
 	height: 15px;
+	padding: 0px;
+	border: none;
 }
 #wc-stripe-card.active{
 	width: 32px;

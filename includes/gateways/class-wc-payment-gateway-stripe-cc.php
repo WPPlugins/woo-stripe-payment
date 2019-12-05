@@ -54,7 +54,8 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe_Payment_Int
 						'jcb' => wc_stripe ()->assets_url ( 'img/cards/jcb.svg' ), 
 						'unionpay' => wc_stripe ()->assets_url ( 'img/cards/china_union_pay.svg' ), 
 						'unknown' => $this->get_custom_form ()[ 'cardBrand' ] 
-				] 
+				], 
+				'postal_regex' => $this->get_postal_code_regex () 
 		) );
 	}
 
@@ -123,5 +124,25 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe_Payment_Int
 	 */
 	public function cvv_enabled() {
 		return $this->is_active ( 'cvv_enabled' );
+	}
+
+	public function get_postal_code_regex() {
+		return [ 'AT' => '^([0-9]{4})$', 
+				'BR' => '^([0-9]{5})([-])?([0-9]{3})$', 
+				'CH' => '^([0-9]{4})$', 
+				'DE' => '^([0]{1}[1-9]{1}|[1-9]{1}[0-9]{1})[0-9]{3}$', 
+				'ES' => '^([0-9]{5})$', 
+				'FR' => '^([0-9]{5})$', 
+				'IT' => '^([0-9]{5})$/i', 
+				'IE' => '([AC-FHKNPRTV-Y]\d{2}|D6W)[0-9AC-FHKNPRTV-Y]{4}', 
+				'JP' => '^([0-9]{3})([-])([0-9]{4})$', 
+				'PT' => '^([0-9]{4})([-])([0-9]{3})$', 
+				'US' => '^([0-9]{5})(-[0-9]{4})?$', 
+				'CA' => '^([ABCEGHJKLMNPRSTVXY]\d[ABCEGHJKLMNPRSTVWXYZ])([\ ])?(\d[ABCEGHJKLMNPRSTVWXYZ]\d)$', 
+				'PL' => '^([0-9]{2})([-])([0-9]{3})', 
+				'CZ' => '^([0-9]{3})(\s?)([0-9]{2})$', 
+				'SK' => '^([0-9]{3})(\s?)([0-9]{2})$', 
+				'NL' => '^([1-9][0-9]{3})(\s?)(?!SA|SD|SS)[A-Z]{2}$' 
+		];
 	}
 }

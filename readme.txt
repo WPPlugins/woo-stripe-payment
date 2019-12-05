@@ -4,7 +4,7 @@ Tags: stripe, klarna, credit card, apple pay, google pay, ideal, sepa, sofort
 Requires at least: 3.0.1
 Tested up to: 5.3.0
 Requires PHP: 5.4
-Stable tag: 3.0.3
+Stable tag: 3.0.4
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -51,6 +51,10 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 7. Payment options at top of checkout page for easy one click checkout
 
 == Changelog ==
+= 3.0.4 =
+* Added - Bootstrap form added
+* Updated - WC 3.8.1
+* Fixed - Check for customer object in Admin pages for local payment methods
 = 3.0.3 = 
 * Fixed - Check added to wc_stripe_order_status_completed function to ensure capture charge is only called when Stripe is the payment gateway for the order.
 * Updated - Stripe API version to 2019-11-05

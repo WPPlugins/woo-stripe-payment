@@ -50,6 +50,7 @@ abstract class WC_Payment_Gateway_Stripe_Payment_Intent extends WC_Payment_Gatew
 		
 		if (is_wp_error ( $intent )) {
 			wc_add_notice ( $intent->get_error_message (), 'error' );
+			$order->update_status ( 'failed', sprintf ( __ ( 'Error processing payment. Reason: %s', 'woo-stripe-payment' ), $intent->get_error_message () ) );
 			return $this->order_error ();
 		}
 		
@@ -65,6 +66,9 @@ abstract class WC_Payment_Gateway_Stripe_Payment_Intent extends WC_Payment_Gatew
 			$intent = $this->gateway->confirm_payment_intent ( $intent );
 			if (is_wp_error ( $intent )) {
 				wc_add_notice ( $intent->get_error_message (), 'error' );
+				$order->update_status ( 'failed' );
+				// manually add note because if status is already failed then the note won't get included
+				$order->add_order_note ( sprintf ( __ ( 'Error processing payment. Reason: %s', 'woo-stripe-payment' ), $intent->get_error_message () ) );
 				return $this->order_error ();
 			}
 		}
