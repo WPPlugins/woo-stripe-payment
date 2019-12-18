@@ -79,6 +79,13 @@ class WC_Stripe_API_Settings extends WC_Stripe_Settings_API {
 								) 
 						) 
 				), 
+				'webhook_button' => array( 
+						'type' => 'stripe_button', 
+						'title' => __ ( 'Generate Webhook', 'woo-stripe-payment' ), 
+						'label' => __ ( 'Generate Webhook', 'woo-stripe-payment' ), 
+						'class' => 'wc-stripe-create-webhook button-secondary', 
+						'description' => __ ( 'Click this button to configure webhooks automatically.', 'woo-stripe-payment' ) 
+				), 
 				'webhook_url' => array( 
 						'type' => 'paragraph', 
 						'title' => __ ( 'Webhook url', 'woo-stripe-payment' ), 
@@ -89,7 +96,7 @@ class WC_Stripe_API_Settings extends WC_Stripe_Settings_API {
 				'webhook_secret' => array( 
 						'type' => 'password', 
 						'title' => __ ( 'Webhook Secret', 'woo-stripe-payment' ), 
-						'description' => sprintf(__ ( 'The webhook secret is used to authenticate webhooks sent from Stripe. It ensures no 3rd party can send you events, pretending to be Stripe. %sWebhook guide%s', 'woo-stripe-payment' ), '<a target="_blank" href="https://docs.paymentplugins.com/wc-stripe/config/#/webhooks?id=configure-webhooks">', '</a>')
+						'description' => sprintf ( __ ( 'The webhook secret is used to authenticate webhooks sent from Stripe. It ensures no 3rd party can send you events, pretending to be Stripe. %sWebhook guide%s', 'woo-stripe-payment' ), '<a target="_blank" href="https://docs.paymentplugins.com/wc-stripe/config/#/webhooks?id=configure-webhooks">', '</a>' ) 
 				), 
 				'debug_log' => array( 
 						'title' => __ ( 'Debug Log', 'woo-stripe-payment' ), 

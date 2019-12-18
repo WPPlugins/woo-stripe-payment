@@ -23,7 +23,7 @@
 		<div class="field half-width cvc">
 			<div id="stripe-cvv" class="input empty"></div>
 			<label for="stripe-cvv"
-				data-tid=""><?php _e('CVC', 'woo-stripe-payment')?></label>
+				data-tid=""><?php _e('CVV', 'woo-stripe-payment')?></label>
 			<div class="baseline"></div>
 		</div>
 	</div>

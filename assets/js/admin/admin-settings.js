@@ -17,6 +17,8 @@ jQuery(function($) {
 
         $('.api-register-domain').on('click', this.register_domain.bind(this));
 
+        $('.wc-stripe-create-webhook').on('click', this.create_webhook.bind(this));
+
         this.display_children();
     }
 
@@ -86,6 +88,28 @@ jQuery(function($) {
             if (response.code) {
                 window.alert(response.message);
             } else {
+                window.alert(response.message);
+            }
+        }.bind(this)).fail(function(xhr, textStatus, errorThrown) {
+            this.unblock();
+            window.alert(errorThrown);
+        }.bind(this))
+    }
+
+    Settings.prototype.create_webhook = function(e) {
+        e.preventDefault();
+        this.block();
+        $.ajax({
+            url: this.params.routes.create_webhook,
+            dataType: 'json',
+            method: 'POST',
+            data: { _wpnonce: this.params.rest_nonce }
+        }).done(function(response) {
+            this.unblock();
+            if (response.code) {
+                window.alert(response.message);
+            } else {
+                $('#woocommerce_stripe_api_webhook_secret').val(response.secret);
                 window.alert(response.message);
             }
         }.bind(this)).fail(function(xhr, textStatus, errorThrown) {

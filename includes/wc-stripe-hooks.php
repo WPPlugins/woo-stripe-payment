@@ -9,6 +9,7 @@ add_action ( 'woocommerce_order_status_completed', 'wc_stripe_order_status_compl
  * * Webhook Actions ***
  */
 add_action ( 'wc_stripe_webhook_source_chargeable', 'wc_stripe_process_source_chargeable', 10, 2 );
+add_action ( 'wc_stripe_webhook_charge_succeeded', 'wc_stripe_process_charge_succeeded', 10, 2 );
 
 /**
  * Filters

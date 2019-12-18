@@ -15,7 +15,7 @@
 			<div id="stripe-exp" class="input"></div>
 		</div>
 		<div class="row">
-			<label for="stripe-cvv"><?php _e('CVC', 'woo-stripe-payment')?></label>
+			<label for="stripe-cvv"><?php _e('CVV', 'woo-stripe-payment')?></label>
 			<div id="stripe-cvv" class="input"></div>
 		</div>
 		<?php if($gateway->postal_enabled()):?>
@@ -56,6 +56,7 @@
   -ms-flex-align: center;
   align-items: center;
   margin-left: 15px;
+  margin-right: 0px;
 }
 
 .wc-stripe-inline-form .row + .row {

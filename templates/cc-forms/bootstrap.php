@@ -13,15 +13,15 @@
 	<div class="row">
 		<div class="col-md-4 mb-3">
 			<div id="stripe-exp" class="md-form md-outline stripe-input"></div>
-			<label for="stripe-cvv"><?php _e('Exp', 'woo-stripe-payment')?></label>
+			<label for="stripe-exp"><?php _e('Exp', 'woo-stripe-payment')?></label>
 		</div>
 		<div class="col-md-4 mb-3">
 			<div id="stripe-cvv" class="md-form md-outline stripe-input"></div>
-			<label for="stripe-cvv"><?php _e('CVC', 'woo-stripe-payment')?></label>
+			<label for="stripe-cvv"><?php _e('CVV', 'woo-stripe-payment')?></label>
 		</div>
 		<?php if($gateway->postal_enabled()):?>
 		<div class="col-md-4 mb-3">
-			<input id="stripe-postal-code" class="md-form md-outline stripe-input"/>
+			<input id="stripe-postal-code" class="md-form md-outline stripe-input empty"/>
 			<label for="stripe-postal-code"><?php _e('ZIP', 'woo-stripe-payment')?></label>
 		</div>
 		<?php endif;?>
@@ -130,9 +130,9 @@ li.payment_method_stripe_cc .payment_box{
 .wc-stripe-bootstrap-form .md-form.md-outline.focused+label,
 .wc-stripe-bootstrap-form .md-form.md-outline.invalid+label,
 .wc-stripe-bootstrap-form .md-form.md-outline.StripeElement--complete+label {
-    -webkit-transform: translateY(-150%);
-    -ms-transform: translateY(-150%);
-    transform: translateY(-150%);
+    -webkit-transform: translateY(-155%);
+    -ms-transform: translateY(-155%);
+    transform: translateY(-155%);
     background: #fff;
     font-weight: 500;
     padding-right: 5px;
@@ -163,7 +163,7 @@ li.payment_method_stripe_cc .payment_box{
     background-color: #fff !important;
     -webkit-box-sizing: border-box;
     box-sizing: border-box;
-    padding: 10px 12px;
+z
     height: 40px;
 }
 .wc-stripe-bootstrap-form .stripe-input.focused,

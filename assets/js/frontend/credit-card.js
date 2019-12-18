@@ -9,6 +9,7 @@
         wc_stripe.BaseGateway.call(this, wc_stripe_credit_card_params);
         wc_stripe.CheckoutGateway.call(this);
         window.addEventListener('hashchange', this.hashChange.bind(this));
+        wc_stripe.credit_card = this;
     }
 
     const elementClasses = {
@@ -17,8 +18,7 @@
         invalid: 'invalid'
     }
 
-    CC.prototype = $.extend({}, wc_stripe.BaseGateway.prototype,
-        wc_stripe.CheckoutGateway.prototype);
+    CC.prototype = $.extend({}, wc_stripe.BaseGateway.prototype, wc_stripe.CheckoutGateway.prototype);
 
     /**
      * 
@@ -73,9 +73,18 @@
                 value: {
                     postalCode: $('#billing_postcode').val()
                 },
+                hidePostalCode: $('#billing_postcode').length > 0,
                 style: this.params.style,
                 iconStyle: 'default'
             });
+            $(document.body).on('change', '#billing_postcode', function(e) {
+                if (this.card) {
+                    this.card.update({ value: $('#billing_postcode').val() });
+                }
+            }.bind(this));
+            this.card.addEventListener('change', function(event) {
+
+            }.bind(this))
         }
         // setup a timeout so CC element is always rendered.
         setInterval(this.create_card_element.bind(this), 2000);
@@ -142,7 +151,7 @@
                         }
                     }.bind(this))
                     $('#stripe-postal-code').on('change', this.validate_postal_field.bind(this));
-                    $('#stripe-postal-code').trigger('keyup');
+                    $('#stripe-postal-code').trigger('change');
                 }
             }
         } else {
@@ -197,7 +206,12 @@
         if (this.is_gateway_selected()) {
             if (this.is_add_payment_method_page() || (this.get_total_price_cents() == 0 && !this.is_saved_method_selected())) {
                 e.preventDefault();
-                this.stripe.handleCardSetup(this.client_secret, this.is_custom_form() ? this.cardNumber : this.card).then(function(result) {
+                this.stripe.confirmCardSetup(this.client_secret, {
+                    payment_method: {
+                        card: this.is_custom_form() ? this.cardNumber : this.card,
+                        billing_details: $.extend({}, this.is_custom_form() ? { address: { postal_code: $('#stripe-postal-code').val() } } : {})
+                    }
+                }).then(function(result) {
                     if (result.error) {
                         this.submit_error(result.error.message);
                         return;
@@ -205,26 +219,23 @@
                     this.on_setup_intent_received(result.setupIntent.payment_method);
                 }.bind(this))
             } else {
-                if (!this.payment_token_received &&
-                    !this.is_saved_method_selected()) {
+                if (!this.payment_token_received && !this.is_saved_method_selected()) {
                     e.preventDefault();
-                    this.stripe.createPaymentMethod(
-                        'card',
-                        this.is_custom_form() ? this.cardNumber : this.card, {
-                            billing_details: {
-                                name: $('#billing_first_name').val() + ' ' + $('#billing_last_name').val(),
-                                email: $('#billing_email').val(),
-                                phone: $('#billing_phone').val(),
-                                address: {
-                                    city: $('#billing_city').val(),
-                                    country: $('#billing_country').val(),
-                                    line1: $('#billing_address_1').val(),
-                                    line2: $('#billing_address_2').val(),
-                                    postal_code: this.get_postal_code(),
-                                    state: $('#billing_state').val()
-                                }
+                    this.stripe.createPaymentMethod('card', this.is_custom_form() ? this.cardNumber : this.card, {
+                        billing_details: {
+                            name: $('#billing_first_name').val() + ' ' + $('#billing_last_name').val(),
+                            email: $('#billing_email').val(),
+                            phone: $('#billing_phone').val(),
+                            address: {
+                                city: $('#billing_city').val(),
+                                country: $('#billing_country').val(),
+                                line1: $('#billing_address_1').val(),
+                                line2: $('#billing_address_2').val(),
+                                postal_code: this.get_postal_code(),
+                                state: $('#billing_state').val()
                             }
-                        }).then(function(result) {
+                        }
+                    }).then(function(result) {
                         if (result.error) {
                             this.submit_error(result.error.message);
                             return;
@@ -328,7 +339,7 @@
             }
             return $('#billing_postcode').val();
         }
-        return null;
+        return $('#billing_postcode').val();
     }
 
     CC.prototype.card_number_change = function(data) {

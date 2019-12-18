@@ -12,19 +12,12 @@ function wc_stripe_process_source_chargeable($source, $request) {
 	// first retrieve the order_id using the source ID.
 	global $wpdb;
 	
-	$order_id = $wpdb->get_var ( $wpdb->prepare ( "SELECT ID FROM {$wpdb->posts} AS posts LEFT JOIN {$wpdb->postmeta} AS meta ON posts.ID = meta.post_id WHERE meta.meta_key = %s AND meta.meta_value = %s LIMIT 1", '_stripe_source_id', $source->id ) );
-	if (! $order_id) {
+	$order = wc_stripe_get_order_from_source_id ( $source->id );
+	if (! $order) {
 		wc_stripe_log_error ( sprintf ( 'Could not create a charge for source %s. No order ID was found in your Wordpress database.', $source->id ) );
 		return;
 	}
-	// get the gateway
-	$order = wc_get_order ( $order_id );
 	
-	// if the order has a transaction ID, then a charge has already been created.
-	if (( $transaction_id = $order->get_transaction_id () )) {
-		wc_stripe_log_info ( sprintf ( 'source.chargeable event received. Charge has already been created for order %s. Event exited.', $order_id ) );
-		return;
-	}
 	$payment_method = $order->get_payment_method ();
 	
 	/**
@@ -33,17 +26,41 @@ function wc_stripe_process_source_chargeable($source, $request) {
 	 */
 	$gateway = WC ()->payment_gateways ()->payment_gateways ()[ $payment_method ];
 	
-	$gateway->set_payment_method_token ( $source->id );
+	// if the order has a transaction ID, then a charge has already been created.
+	if ($gateway->has_order_lock ( $order ) || ( $transaction_id = $order->get_transaction_id () )) {
+		wc_stripe_log_info ( sprintf ( 'source.chargeable event received. Charge has already been created for order %s. Event exited.', $order_id ) );
+		return;
+	}
+	$gateway->set_new_source_token ( $source->id );
+	$gateway->processing_payment = true;
+	$gateway->set_order_lock ( $order );
+	wc_stripe_log_info ( 'processing from webhook.' );
+	$gateway->process_payment ( $order->get_id () );
+}
+
+/**
+ * When the charge has succeeded, the order should be completed.
+ *
+ * @version 3.0.5
+ * @package Stripe/Functions
+ *         
+ * @param \Stripe\Charge $source        	
+ * @param WP_REST_Request $request        	
+ */
+function wc_stripe_process_charge_succeeded($charge, $request) {
+	$order = wc_stripe_get_order_from_transaction ( $charge->id );
+	if (! $order) {
+		wc_stripe_log_error ( sprintf ( 'Could not complete payment for charge %s. No order ID was found in your Wordpress database.', $charge->id ) );
+		return;
+	}
+	$payment_method = WC ()->payment_gateways ()->payment_gateways ()[ $order->get_payment_method () ];
 	
-	// only process webhook charges for local payment methods.
-	if ($gateway instanceof WC_Payment_Gateway_Stripe_Local_Payment) {
-		$gateway->processing_payment = true;
-		
-		$gateway->set_order_lock ( $order );
-		
-		// if the payment fails, then should rety be performed?
-		$gateway->process_payment ( $order_id );
-		
-		$gateway->release_order_lock ( $order );
+	// only process payment_complete for asynchronous methods.
+	if (! $payment_method->synchronous) {
+		// want to prevent plugin from processing capture_charge since charge has already been captured.
+		remove_action ( 'woocommerce_order_status_completed', 'wc_stripe_order_status_completed' );
+		// call payment complete so shipping, emails, etc are triggered.
+		$order->payment_complete ();
+		$order->add_order_note ( __ ( 'Charge.succeeded webhook recieved. Payment has been completed.', 'woo-stripe-payment' ) );
 	}
 }

@@ -37,11 +37,6 @@ class WC_Stripe_Redirect_Handler {
 		 */
 		$payment_method = WC ()->payment_gateways ()->payment_gateways ()[ $order->get_payment_method () ];
 		
-		if ($payment_method->has_order_lock ( $order )) {
-			wp_safe_redirect ( $order->get_checkout_order_received_url () );
-			exit ();
-		}
-		// $payment_method = wc_clean ( $_GET[ 'wc-stripe-local-gateway' ] );
 		// first do some validations on the source
 		$stripe_gateway = new WC_Stripe_Gateway ();
 		
@@ -53,12 +48,22 @@ class WC_Stripe_Redirect_Handler {
 			if ('failed' === $source->status) {
 				wc_add_notice ( __ ( 'Payment authorization failed. Please select another payment method.', 'woo-stripe-payment' ), 'error' );
 				return;
+			} elseif ('chargeable' === $source->status) {
+				if ($payment_method->has_order_lock ( $order )) {
+					wp_safe_redirect ( $order->get_checkout_order_received_url () );
+					exit ();
+				}
+				// source can be charged synchronously
+				$payment_method->set_new_source_token ( $source->id );
+				$payment_method->processing_payment = true;
+				$payment_method->set_order_lock ( $order );
+				wc_stripe_log_info ( 'processing from redirect handler.' );
+				$result = $payment_method->process_payment ( $order_id );
+				if ($result[ 'result' ] === 'success') {
+					wp_safe_redirect ( $result[ 'redirect' ] );
+					die ();
+				}
 			}
-		}
-		$transaction_id = $order->get_transaction_id ();
-		// if there is no transaction ID then the order hasn't been processed via webhooks yet.
-		if (! $transaction_id) {
-			$order->update_status ( 'on-hold', __ ( 'Status updated to on hold. Charge will be created when source.chargeable webhook received.', 'woo-stripe-payment' ) );
 		}
 		wp_safe_redirect ( $order->get_checkout_order_received_url () );
 		exit ();

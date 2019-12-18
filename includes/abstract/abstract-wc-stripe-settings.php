@@ -87,4 +87,17 @@ abstract class WC_Stripe_Settings_API extends WC_Settings_API {
 		include wc_stripe ()->plugin_path () . 'includes/admin/views/html-paragraph.php';
 		return ob_get_clean ();
 	}
+
+	public function generate_stripe_button_html($key, $data) {
+		$field_key = $this->get_field_key ( $key );
+		$data = wp_parse_args ( $data, array( 
+				'title' => '', 'class' => '', 'style' => '', 
+				'description' => '', 'desc_tip' => false, 
+				'id' => 'wc-stripe-button_' . $key, 
+				'disabled' => false, 'css' => '' 
+		) );
+		ob_start ();
+		include wc_stripe ()->plugin_path () . 'includes/admin/views/html-button.php';
+		return ob_get_clean ();
+	}
 }

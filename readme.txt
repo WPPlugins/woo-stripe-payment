@@ -1,16 +1,16 @@
 === Stripe For WooCommerce ===
 Contributors: mr.clayton
-Tags: stripe, klarna, credit card, apple pay, google pay, ideal, sepa, sofort
+Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofort
 Requires at least: 3.0.1
-Tested up to: 5.3.0
+Tested up to: 5.3
 Requires PHP: 5.4
-Stable tag: 3.0.4
+Stable tag: 3.0.5
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
 == Description ==
-Accept Credit Cards, Google Pay, ApplePay, P24, Klarna, iDEAL and more all in one plugin for free!
+Accept Credit Cards, Google Pay, ApplePay, ACH, P24, Klarna, iDEAL and more all in one plugin for free!
 
 = Boost conversion by offering product and cart page checkout =
 Stripe for WooCommerce is made to supercharge your conversion rate by decreasing payment friction for your customer.
@@ -25,7 +25,9 @@ To see Apple Pay, visit the site using an iOS device. Google Pay will display fo
 - Credit Cards
 - Google Pay
 - Apple Pay
+- ACH Payments
 - 3DS 2.0
+- Local Payment Methods
 - WooCommerce Subscriptions
 
 == Frequently Asked Questions ==
@@ -51,6 +53,12 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 7. Payment options at top of checkout page for easy one click checkout
 
 == Changelog ==
+= 3.0.5 =
+* Added - ACH payment support
+* Added - New credit card form
+* Fixed - Klarna error if item totals don't equal order total.
+* Updated - API version to 2019-12-03
+* Updated - Local payment logic.
 = 3.0.4 =
 * Added - Bootstrap form added
 * Updated - WC 3.8.1

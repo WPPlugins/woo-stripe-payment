@@ -230,6 +230,12 @@ li.payment_method_stripe_googlepay label:first-of-type img[src*=googlepay_standa
 	width: 60px;
 	max-height: 35px;
 }
+li.payment_method_stripe_ach label:first-of-type img{
+	width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+}
 .gpay-button:hover{
 	background-origin: content-box;
   	background-position: center center;

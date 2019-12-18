@@ -47,7 +47,8 @@ class WC_Stripe_Admin_Assets {
 				;
 				wp_localize_script ( 'wc-stripe-admin-settings', 'wc_stripe_setting_params', [ 
 						'routes' => [ 
-								'apple_domain' => wc_stripe ()->rest_api->settings->rest_url ( 'apple-domain' ) 
+								'apple_domain' => wc_stripe ()->rest_api->settings->rest_url ( 'apple-domain' ), 
+								'create_webhook' => wc_stripe ()->rest_api->settings->rest_url ( 'create-webook' ) 
 						], 
 						'rest_nonce' => wp_create_nonce ( 'wp_rest' ) 
 				] );

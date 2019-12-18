@@ -18,6 +18,14 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 						'admin_permission_check' 
 				) 
 		] );
+		register_rest_route ( $this->rest_uri (), 'create-webook', [ 
+				'methods' => WP_REST_Server::CREATABLE, 
+				'callback' => [ $this, 'create_webhook' 
+				], 
+				'permission_callback' => array( $this, 
+						'admin_permission_check' 
+				) 
+		] );
 	}
 
 	/**
@@ -63,6 +71,54 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 		} catch ( Exception $e ) {
 			return new WP_Error ( 'domain-error', $e->getMessage (), [ 
 					'status' => 200 
+			] );
+		}
+	}
+
+	/**
+	 * Create a Stripe webhook for the site.
+	 *
+	 * @param WP_REST_Request $request        	
+	 */
+	public function create_webhook($request) {
+		$url = wc_stripe ()->rest_api->webhook->rest_url ( 'webhook' );
+		$api_settings = wc_stripe ()->api_settings;
+		$gateway = new WC_Stripe_Gateway ( $api_settings->get_option ( 'mode' ) );
+		// first fetch all webhooks
+		$private_key = wc_stripe_get_secret_key ( $api_settings->get_option ( 'mode' ) );
+		if (empty ( $private_key )) {
+			return new WP_Error ( 'webhook-error', __ ( 'You must configure your secret key before creating webhooks.', 'woo-stripe-payment' ), [ 
+					'status' => 200 
+			] );
+		}
+		$webhooks = $gateway->webhooks ();
+		if (! is_wp_error ( $webhooks )) {
+			// validate that the webhook hasn't already been created.
+			foreach ( $webhooks->data as $webhook ) {
+				if ($webhook[ 'url' ] === $url) {
+					return new WP_Error ( 'webhook-error', __ ( 'There is already a webhook configured for this site. If you want to delete the webhook, login to your Stripe Dashboard.', 'woo-stripe-payment' ), [ 
+							'status' => 200 
+					] );
+				}
+			}
+		}
+		
+		// create the webhooks and save it to the api settings.
+		$webhook = $gateway->create_webhook ( $url, apply_filters ( 'wc_stripe_webhook_events', [ 
+				'charge.failed', 'charge.succeeded', 
+				'source.chargeable' 
+		] ) );
+		if (is_wp_error ( $webhook )) {
+			return new WP_Error ( $webhook->get_error_code (), $webhook->get_error_message (), [ 
+					'status' => 200 
+			] );
+		} else {
+			$api_settings->update_option ( 'webhook_url', $webhook[ 'url' ] );
+			$api_settings->update_option ( 'webhook_secret', $webhook[ 'secret' ] );
+			$api_settings->update_option ( 'webhook_id', $webhook[ 'id' ] );
+			return rest_ensure_response ( [ 
+					'message' => __ ( 'Webhook created in Stripe. You can test your webhook by logging in to the Stripe dashboard', 'woo-stripe-payment' ), 
+					'secret' => $api_settings->get_option ( 'webhook_secret' ) 
 			] );
 		}
 	}

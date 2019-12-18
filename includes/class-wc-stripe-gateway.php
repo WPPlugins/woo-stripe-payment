@@ -13,11 +13,22 @@ use Stripe\ApiOperations\All;
  */
 class WC_Stripe_Gateway {
 
-	public function __construct() {}
+	/**
+	 *
+	 * @since 3.0.5
+	 * @var Stripe mode (test, live)
+	 */
+	private $mode = null;
+
+	public function __construct($mode = null) {
+		if (null != $mode) {
+			$this->mode = $mode;
+		}
+	}
 
 	public static function init() {
 		\Stripe\Stripe::setAppInfo ( 'Wordpress woo-stripe-payment', wc_stripe ()->version (), 'https://wordpress.org/plugins/woo-stripe-payment/', 'pp_partner_FdPtriN2Q7JLOe' );
-		\Stripe\Stripe::setApiVersion ( '2019-11-05' );
+		\Stripe\Stripe::setApiVersion ( '2019-12-03' );
 	}
 
 	/**
@@ -380,11 +391,37 @@ class WC_Stripe_Gateway {
 			], $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
 			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'source-error', $err[ 'message' ] );
+			return new WP_Error ( 'domain-error', $err[ 'message' ] );
+		}
+	}
+
+	public function webhooks($mode = '') {
+		try {
+			return \Stripe\WebhookEndpoint::all ( [ 
+					'limit' => 100
+			], $this->get_api_options ( $mode ) );
+		} catch ( \Stripe\Error\Base $e ) {
+			$err = $e->getJsonBody ()[ 'error' ];
+			return new WP_Error ( 'webhook-error', $err[ 'message' ] );
+		}
+	}
+
+	public function create_webhook($url, $events, $mode = '') {
+		try {
+			return \Stripe\WebhookEndpoint::create ( [ 
+					'url' => $url, 
+					'enabled_events' => $events 
+			], $this->get_api_options ( $mode ) );
+		} catch ( \Stripe\Error\Base $e ) {
+			$err = $e->getJsonBody ()[ 'error' ];
+			return new WP_Error ( 'webhook-error', $err[ 'message' ] );
 		}
 	}
 
 	private function get_api_options($mode = '') {
+		if (empty ( $mode ) && $this->mode != null) {
+			$mode = $this->mode;
+		}
 		return apply_filters ( 'wc_stripe_api_options', [ 
 				'api_key' => wc_stripe_get_secret_key ( $mode ) 
 		] );

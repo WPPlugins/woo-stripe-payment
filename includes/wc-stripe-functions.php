@@ -519,7 +519,7 @@ function wc_stripe_get_local_payment_params() {
 	$data = [];
 	$gateways = WC ()->payment_gateways ()->payment_gateways ();
 	foreach ( $gateways as $gateway ) {
-		if ($gateway instanceof WC_Payment_Gateway_Stripe_Local_Payment) {
+		if ($gateway instanceof WC_Payment_Gateway_Stripe_Local_Payment && $gateway->is_available ()) {
 			$data[ 'gateways' ][ $gateway->id ] = $gateway->get_localized_params ();
 		}
 	}
@@ -645,8 +645,8 @@ function wc_stripe_get_custom_forms() {
 									'fontSize' => '16px', 
 									'fontSmoothing' => 'antialiased', 
 									'::placeholder' => [ 
-											'color' => '#fff' ,
-											'fontSize' => '0px'
+											'color' => '#fff', 
+											'fontSize' => '0px' 
 									], 
 									':-webkit-autofill' => [ 
 											'color' => '#e39f48' 
@@ -689,6 +689,40 @@ function wc_stripe_get_custom_forms() {
 									'color' => '#E25950', 
 									'::placeholder' => [ 
 											'color' => '#FFCCA5' 
+									] 
+							] 
+					], 
+					'elementOptions' => [ 
+							'fonts' => [ 
+									[ 
+											'cssSrc' => 'https://fonts.googleapis.com/css?family=Source+Code+Pro' 
+									] 
+							] 
+					] 
+			], 
+			'minimalist' => [ 
+					'template' => 'cc-forms/minimalist.php', 
+					'label' => __ ( 'Minimalist form', 'woo-stripe-payment' ), 
+					'cardBrand' => wc_stripe ()->assets_url ( 'img/card_brand2.svg' ), 
+					'elementStyles' => [ 
+							'base' => [ 
+									'color' => '#495057', 
+									'fontWeight' => 300, 
+									'fontFamily' => 'Roboto, sans-serif, Source Code Pro, Consolas, Menlo, monospace', 
+									'fontSize' => '30px', 
+									'fontSmoothing' => 'antialiased', 
+									'::placeholder' => [ 
+											'color' => '#fff', 
+											'fontSize' => '0px' 
+									], 
+									':-webkit-autofill' => [ 
+											'color' => '#e39f48' 
+									] 
+							], 
+							'invalid' => [ 
+									'color' => '#495057', 
+									'::placeholder' => [ 
+											'color' => '#495057' 
 									] 
 							] 
 					], 
@@ -819,4 +853,27 @@ function wc_stripe_display_prices_including_tax() {
  */
 function wc_stripe_pre_orders_active() {
 	return class_exists ( 'WC_Pre_Orders' );
+}
+
+/**
+ *
+ * @since 3.0.5
+ * @param string $source_id        	
+ */
+function wc_stripe_get_order_from_source_id($source_id) {
+	global $wpdb;
+	$order_id = $wpdb->get_var ( $wpdb->prepare ( "SELECT ID FROM {$wpdb->posts} AS posts LEFT JOIN {$wpdb->postmeta} AS meta ON posts.ID = meta.post_id WHERE meta.meta_key = %s AND meta.meta_value = %s LIMIT 1", '_stripe_source_id', $source_id ) );
+	return wc_get_order ( $order_id );
+}
+
+/**
+ *
+ * @since 3.0.5
+ * @param string $transaction_id        	
+ * @return WC_Order|WC_Refund|boolean|WC_Order_Refund
+ */
+function wc_stripe_get_order_from_transaction($transaction_id) {
+	global $wpdb;
+	$order_id = $wpdb->get_var ( $wpdb->prepare ( "SELECT ID FROM {$wpdb->posts} AS posts LEFT JOIN {$wpdb->postmeta} AS meta ON posts.ID = meta.post_id WHERE meta.meta_key = %s AND meta.meta_value = %s LIMIT 1", '_transaction_id', $transaction_id ) );
+	return wc_get_order ( $order_id );
 }

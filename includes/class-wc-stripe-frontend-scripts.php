@@ -17,7 +17,8 @@ class WC_Stripe_Frontend_Scripts {
 
 	public $global_scripts = array( 
 			'external' => 'https://js.stripe.com/v3/', 
-			'gpay' => 'https://pay.google.com/gp/p/js/pay.js' 
+			'gpay' => 'https://pay.google.com/gp/p/js/pay.js', 
+			'plaid' => 'https://cdn.plaid.com/link/v2/stable/link-initialize.js' 
 	);
 
 	public function __construct() {

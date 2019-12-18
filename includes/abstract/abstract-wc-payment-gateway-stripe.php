@@ -54,12 +54,14 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 */
 	protected $payment_method_token = null;
 
+	protected $new_source_token = null;
+
 	/**
 	 * Is the payment method synchronous or asynchronous
 	 *
 	 * @var bool
 	 */
-	protected $synchronous = true;
+	public $synchronous = true;
 
 	/**
 	 *
@@ -74,10 +76,10 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		$this->payment_type_key = $this->id . '_payment_type_key';
 		$this->payment_intent_key = $this->id . '_payment_intent_key';
 		$this->has_fields = true;
-		$this->title = $this->get_option ( 'title_text' );
-		$this->description = $this->get_option ( 'description' );
 		$this->init_form_fields ();
 		$this->init_settings ();
+		$this->title = $this->get_option ( 'title_text' );
+		$this->description = $this->get_option ( 'description' );
 		$this->hooks ();
 		$this->init_supports ();
 		$this->gateway = new WC_Stripe_Gateway ();
@@ -316,7 +318,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		if ($this->use_saved_source ()) {
 			return $this->get_saved_source_id ();
 		}
-		return $this->get_new_source_id ();
+		return $this->get_new_source_token ();
 	}
 
 	/**
@@ -358,7 +360,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 			$customer_id = $this->create_customer ( get_current_user_id () );
 		}
 		try {
-			$result = $this->create_payment_method ( $this->get_new_source_id (), $customer_id );
+			$result = $this->create_payment_method ( $this->get_new_source_token (), $customer_id );
 			if (is_wp_error ( $result )) {
 				wc_add_notice ( sprintf ( __ ( 'Error saving your payment method. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message () ), 'error' );
 				return array( 'result' => 'error' 
@@ -492,7 +494,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 			if ($this->payment_method_token) {
 				return $this->payment_method_token;
 			}
-			return $this->get_new_source_id ();
+			return $this->get_new_source_token ();
 		}
 	}
 
@@ -507,8 +509,17 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		return ( ! empty ( $_POST[ $this->payment_type_key ] ) && $_POST[ $this->payment_type_key ] === 'saved' ) || $this->payment_method_token;
 	}
 
+	/**
+	 *
+	 * @deprecated
+	 *
+	 */
 	public function get_new_source_id() {
-		return ! empty ( $_POST[ $this->token_key ] ) ? $_POST[ $this->token_key ] : '';
+		return $this->get_new_source_token ();
+	}
+
+	public function get_new_source_token() {
+		return null != $this->new_source_token ? $this->new_source_token : ( ! empty ( $_POST[ $this->token_key ] ) ? $_POST[ $this->token_key ] : '' );
 	}
 
 	public function get_saved_source_id() {
@@ -728,6 +739,18 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		return ob_get_clean ();
 	}
 
+	public function generate_stripe_button_html($key, $data) {
+		$field_key = $this->get_field_key ( $key );
+		$data = wp_parse_args ( $data, array( 
+				'title' => '', 'class' => '', 'style' => '', 
+				'description' => '', 'desc_tip' => false, 
+				'id' => 'wc-stripe-button_' . $key 
+		) );
+		ob_start ();
+		include wc_stripe ()->plugin_path () . 'includes/admin/views/html-button.php';
+		return ob_get_clean ();
+	}
+
 	public function generate_description_html($key, $data) {
 		$field_key = $this->get_field_key ( $key );
 		$data = wp_parse_args ( $data, array( 
@@ -854,7 +877,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		if ($new_payment_method === $this->id) {
 			// customer is using a new payment method so we need to save it.
 			if (! $this->use_saved_source ()) {
-				$result = $this->save_payment_method ( $this->get_new_source_id (), $subscription );
+				$result = $this->save_payment_method ( $this->get_new_source_token (), $subscription );
 				if (is_wp_error ( $result )) {
 					wc_add_notice ( sprintf ( __ ( 'Error saving payment method for subscription. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message () ), 'error' );
 					// redirect to change payment method page.
@@ -900,6 +923,10 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		$this->payment_method_token = $id;
 	}
 
+	public function set_new_source_token($token) {
+		$this->new_source_token = $token;
+	}
+
 	/**
 	 *
 	 * @param WC_Order $order        	
@@ -926,7 +953,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	public function process_zero_total_order($order) {
 		// save payment method if necessary
 		if ($this->should_save_payment_method ( $order )) {
-			$result = $this->save_payment_method ( $this->get_new_source_id (), $order );
+			$result = $this->save_payment_method ( $this->get_new_source_token (), $order );
 			if (is_wp_error ( $result )) {
 				return $this->order_error ();
 			}
@@ -950,7 +977,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	public function process_pre_order($order) {
 		// maybe save payment method
 		if (! $this->use_saved_source ()) {
-			$result = $this->save_payment_method ( $this->get_new_source_id (), $order );
+			$result = $this->save_payment_method ( $this->get_new_source_token (), $order );
 			if (is_wp_error ( $result )) {
 				return $this->order_error ();
 			}
@@ -1006,5 +1033,36 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 */
 	protected function pre_order_requires_tokenization($order) {
 		return WC_Pre_Orders_Order::order_requires_payment_tokenization ( $order );
+	}
+
+	/**
+	 * Sets a lock on the order.
+	 * Default behavior is a 2 minute lock.
+	 *
+	 * @param WC_Order|int $order        	
+	 */
+	public function set_order_lock($order) {
+		set_transient ( '_stripe_lock_order_' . ( is_object ( $order ) ? $order->get_id () : $order ), apply_filters ( 'wc_stripe_set_order_lock', time () + 2 * MINUTE_IN_SECONDS ) );
+	}
+
+	/**
+	 * Removes the lock on the order
+	 *
+	 * @param WC_Order|int $order        	
+	 */
+	public function release_order_lock($order) {
+		delete_transient ( '_stripe_lock_order_' . ( is_object ( $order ) ? $order->get_id () : $order ) );
+	}
+
+	/**
+	 * Returns true of the order has been locked.
+	 * If the lock exists and is greater than current time
+	 * method returns true;
+	 *
+	 * @param WC_Order|int $order        	
+	 */
+	public function has_order_lock($order) {
+		$lock = get_transient ( '_stripe_lock_order_' . ( is_object ( $order ) ? $order->get_id () : $order ) );
+		return $lock != false;
 	}
 }

@@ -43,10 +43,15 @@ abstract class WC_Payment_Gateway_Stripe_Charge extends WC_Payment_Gateway_Strip
 		 * can only be used once. Save the token then it can be used.
 		 */
 		if ($this->should_save_payment_method ( $order )) {
-			if (is_wp_error ( $this->save_payment_method ( $this->get_new_source_id (), $order ) )) {
+			if (is_wp_error ( $this->save_payment_method ( $this->get_new_source_token (), $order ) )) {
 				$this->set_payment_save_error ( $order, $this->wp_error );
 			}
 		}
+		
+		/**
+		 * Set a lock on the order so webhooks don't cause issues with payment processing.
+		 */
+		$this->set_order_lock ( $order );
 		
 		$args = $this->get_order_charge_args ( $order );
 		
@@ -66,15 +71,22 @@ abstract class WC_Payment_Gateway_Stripe_Charge extends WC_Payment_Gateway_Strip
 			$order->add_order_note ( sprintf ( __ ( 'Error processing payment. Reason: %s. Code: %s', 'woo-stripe-payment' ), $charge->get_error_message (), $charge->get_error_code () ) );
 			return $this->order_error ();
 		}
-		if ($charge->captured) {
-			$order->payment_complete ( $charge->id );
-		} else {
-			$order_status = $this->get_option ( 'order_status' );
-			$order->update_status ( apply_filters ( 'wc_stripe_authorized_order_status', 'default' === $order_status ? 'processing' : $order_status, $order, $this ) );
-		}
+		
 		$this->save_order_meta ( $order, $charge );
 		
-		$order->add_order_note ( sprintf ( __ ( 'Order charge successful in Stripe. Charge: %s. Payment Method: %s', 'woo-stripe-payment' ), $order->get_transaction_id (), $order->get_payment_method_title () ) );
+		// pending status is for asynchronous payment methods
+		if ('pending' === $charge->status) {
+			$order->update_status ( apply_filters ( 'wc_stripe_pending_charge_status', 'on-hold', $order, $this ), sprintf ( __ ( 'Charge %s is pending. Payment Method: %s. Payment will be completed once charge.succeeded webhook received from Stripe.', 'woo-stripe-payment' ), $order->get_transaction_id (), $order->get_payment_method_title () ) );
+		} else {
+			if ($charge->captured) {
+				$order->payment_complete ( $charge->id );
+			} else {
+				$order_status = $this->get_option ( 'order_status' );
+				$order->update_status ( apply_filters ( 'wc_stripe_authorized_order_status', 'default' === $order_status ? 'processing' : $order_status, $order, $this ) );
+			}
+			$order->add_order_note ( sprintf ( __ ( 'Order charge successful in Stripe. Charge: %s. Payment Method: %s', 'woo-stripe-payment' ), $order->get_transaction_id (), $order->get_payment_method_title () ) );
+		}
+		
 		WC ()->cart->empty_cart ();
 		
 		return array( 'result' => 'success', 
@@ -122,9 +134,7 @@ abstract class WC_Payment_Gateway_Stripe_Charge extends WC_Payment_Gateway_Strip
 					'currency' => $order->get_currency () 
 			) ) ) );
 		} else {
-			$order->add_order_note ( sprintf ( __ ( 'Error capturing charge in Stripe. Reason: %s', 'woo-stripe-payment' ), wc_price ( $amount, array( 
-					'currency' => $order->get_currency () 
-			) ) ) );
+			$order->add_order_note ( sprintf ( __ ( 'Error capturing charge in Stripe. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message () ) );
 		}
 		return $result;
 	}

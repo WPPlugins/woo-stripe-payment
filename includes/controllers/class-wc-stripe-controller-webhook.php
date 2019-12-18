@@ -29,6 +29,7 @@ class WC_Stripe_Controller_Webhook extends WC_Stripe_Rest_Controller {
 		$header = isset ( $_SERVER[ 'HTTP_STRIPE_SIGNATURE' ] ) ? $_SERVER[ 'HTTP_STRIPE_SIGNATURE' ] : '';
 		try {
 			$event = \Stripe\Webhook::constructEvent ( $payload, $header, $this->secret );
+			//$event = \Stripe\StripeObject::constructFrom(json_decode($payload, true));
 			wc_stripe_log_info ( sprintf ( 'Webhook notficiation received: Event: %s. Payload: %s', $event->type, print_r ( $payload, true ) ) );
 			$type = $event->type;
 			$type = str_replace ( '.', '_', $type );

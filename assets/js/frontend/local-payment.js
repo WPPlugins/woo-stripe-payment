@@ -19,13 +19,15 @@
         this.mount_button();
     }
 
+    LocalPayment.prototype.elementType = null;
+
     /**
      * [createSource description]
      * @return {[type]} [description]
      */
     LocalPayment.prototype.createSource = function() {
         return new Promise(function(resolve, reject) {
-            this.stripe.createSource(this.element, this.getSourceArgs()).then(function(result) {
+            var handler = function(result) {
                 if (result.error) {
                     this.submit_error(result.error.message);
                 } else {
@@ -34,9 +36,15 @@
                     $(this.container).closest('form').submit();
                 }
                 resolve();
-            }.bind(this)).catch(function(e) {
-                this.submit_error(e.message);
-            }.bind(this))
+            }.bind(this);
+            if (this.elementType == null) {
+                this.payment_token_received = true;
+                $(this.container).closest('form').submit();
+            } else {
+                this.stripe.createSource(this.element, this.getSourceArgs()).then(handler).catch(function(e) {
+                    this.submit_error(e.message);
+                }.bind(this))
+            }
         }.bind(this));
     }
 
@@ -80,7 +88,8 @@
             amount: this.get_total_price_cents(),
             currency: this.get_currency(),
             owner: {
-                name: this.get_customer_name('#billing')
+                name: this.get_customer_name('#billing'),
+                email: $('#billing_email').val()
             },
             redirect: {
                 return_url: this.params.return_url
@@ -94,7 +103,7 @@
 
     LocalPayment.prototype.mount_button = function() {
         var id = '#wc_stripe_local_payment_' + this.gateway_id;
-        if ($(id).length) {
+        if ($(id).length && this.elementType != null) {
             $(id).empty();
             if (!this.element) {
                 this.element = this.elements.create(this.elementType, this.params.element_params);
@@ -235,6 +244,8 @@
         var params = wc_stripe_local_payment_params.gateways[i];
         if (types[params.local_payment_type]) {
             new types[params.local_payment_type](params);
+        } else {
+            new LocalPayment(params);
         }
     }
 

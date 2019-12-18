@@ -16,7 +16,7 @@ return array(
 				'title' => __ ( 'Title', 'woo-stripe-payment' ), 
 				'default' => __ ( 'Apple Pay', 'woo-stripe-payment' ), 
 				'desc_tip' => true, 
-				'description' => __ ( 'Title of the credit card gateway' ) 
+				'description' => __ ( 'Title of the Apple Pay gateway' ) 
 		), 
 		'description' => array( 
 				'title' => __ ( 'Description', 'woo-stripe-payment' ), 

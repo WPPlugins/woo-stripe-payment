@@ -56,10 +56,9 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 	}
 
 	public function process_payment($order_id) {
+		$order = wc_get_order ( $order_id );
 		if (! $this->processing_payment) {
-			$order = wc_get_order ( $order_id );
-			
-			$source_id = $this->get_new_source_id ();
+			$source_id = $this->get_new_source_token ();
 			if (! empty ( $source_id )) {
 				// source was created client side.
 				$source = $this->gateway->fetch_payment_source ( $source_id );
@@ -215,29 +214,5 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 			$desc .= sprintf ( __ ( ' & billing country is <strong>%s</strong>', 'woo-stripe-payment' ), implode ( ', ', $this->countries ) );
 		}
 		return $desc;
-	}
-
-	/**
-	 *
-	 * @param WC_Order $order        	
-	 */
-	public function set_order_lock($order) {
-		update_post_meta ( $order->get_id (), '_stripe_lock', true );
-	}
-
-	/**
-	 *
-	 * @param WC_Order $order        	
-	 */
-	public function release_order_lock($order) {
-		delete_post_meta ( $order->get_id (), '_stripe_lock' );
-	}
-
-	/**
-	 *
-	 * @param WC_Order $order        	
-	 */
-	public function has_order_lock($order) {
-		return get_post_meta ( $order->get_id (), '_stripe_lock', true );
 	}
 }

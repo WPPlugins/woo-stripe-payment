@@ -4,7 +4,7 @@
  */
 ?>
 <?php if(!$order->has_status('cancelled')):?>
-<?php if($charge->status === 'pending' || ($charge->status === 'succeeded' && !$charge->captured)):?>
+<?php if(($charge->status === 'pending' && !$charge->captured) || ($charge->status === 'succeeded' && !$charge->captured)):?>
 <div class="charge-actions">
 	<h2><?php _e('Actions', 'woo-stripe-payment')?></h2>
 		<div>

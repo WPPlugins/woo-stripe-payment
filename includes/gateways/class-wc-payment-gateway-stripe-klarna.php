@@ -139,10 +139,7 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 				] 
 		] );
 		$args[ 'source_order' ] = [];
-		/**
-		 * Stripe's Klarna integration appears to have a bug where the shipping_first_name, and shipping_last_name always
-		 * have to be populated.
-		 */
+		
 		if ($order->get_shipping_address_1 ()) {
 			$args[ 'klarna' ][ 'shipping_first_name' ] = $order->get_shipping_first_name ();
 			$args[ 'klarna' ][ 'shipping_last_name' ] = $order->get_shipping_last_name ();
@@ -154,9 +151,6 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 					'postal_code' => $order->get_shipping_postcode (), 
 					'state' => $order->get_shipping_state () 
 			];
-		} else {
-			$args[ 'klarna' ][ 'shipping_first_name' ] = $order->get_billing_first_name ();
-			$args[ 'klarna' ][ 'shipping_last_name' ] = $order->get_billing_last_name ();
 		}
 		$types = [ 'line_item', 'tax', 'shipping', 
 				'fee', 'coupon' 
@@ -175,7 +169,7 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 			if ($item instanceof WC_Order_Item_Product) {
 				$source_item[ 'type' ] = 'sku';
 				// $source_item[ 'parent' ] = $item->get_id ();
-				$source_item[ 'amount' ] = wc_stripe_add_number_precision ( $order->get_item_subtotal ( $item, false ) );
+				$source_item[ 'amount' ] = wc_stripe_add_number_precision ( $item->get_subtotal () );
 			} elseif ($item instanceof WC_Order_Item_Shipping) {
 				$source_item[ 'type' ] = 'shipping';
 				$source_item[ 'amount' ] = wc_stripe_add_number_precision ( $item->get_total () );
