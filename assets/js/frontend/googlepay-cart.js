@@ -20,7 +20,7 @@
     GPay.prototype.initialize = function() {
         this.createPaymentsClient();
         this.isReadyToPay().then(function() {
-            $(this.container).show().addClass('active');
+            $(this.container).show().addClass('active').parent().addClass('active');
         }.bind(this))
     }
 

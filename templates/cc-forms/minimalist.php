@@ -36,7 +36,7 @@ wc_stripe()->scripts()->enqueue_script('cc-forms', wc_stripe()->assets_url('js/f
 	</div>
 	<?php endif;?>
 </div>
-<style>
+<style type="text/css">
 .wc-stripe_cc-new-method-container{
 	padding-top: 20px;
 }

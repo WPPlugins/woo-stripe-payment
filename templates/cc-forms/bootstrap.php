@@ -1,6 +1,6 @@
 <?php
 /**
- * @version 3.0.4
+ * @version 3.0.6
  */
 ?>
 <div class="wc-stripe-bootstrap-form">
@@ -27,7 +27,7 @@
 		<?php endif;?>
 	</div>
 </div>
-<style>
+<style type="text/css">
 .wc-stripe-bootstrap-form #stripe-postal-code{
 	width: 100%;
 	padding: 10px 12px;
@@ -37,6 +37,10 @@
 	line-height: normal;
 	color: #495057;
 	-webkit-appearance: none;
+	margin: 0;
+}
+.wc-stripe_cc-container .wc-stripe-save-source .save-source-label{
+	margin-top: 0 !important;
 }
 #stripe-postal-code:focused{
 	background: transparent;
@@ -69,6 +73,7 @@ li.payment_method_stripe_cc .payment_box{
 }
 .wc-stripe-bootstrap-form{
 	background: #fff !important;
+	margin-top: 10px;
 }
 .wc-stripe-bootstrap-form .row {
     display: -ms-flexbox;
@@ -133,7 +138,7 @@ li.payment_method_stripe_cc .payment_box{
     -webkit-transform: translateY(-155%);
     -ms-transform: translateY(-155%);
     transform: translateY(-155%);
-    background: #fff;
+    background: #fff !important;
     font-weight: 500;
     padding-right: 5px;
     padding-left: 5px;

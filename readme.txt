@@ -4,7 +4,7 @@ Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofo
 Requires at least: 3.0.1
 Tested up to: 5.3
 Requires PHP: 5.4
-Stable tag: 3.0.5
+Stable tag: 3.0.6
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -53,6 +53,10 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 7. Payment options at top of checkout page for easy one click checkout
 
 == Changelog ==
+= 3.0.6 = 
+* Added - ACH subscription support
+* Updated - Top of checkout styling
+* Updated =Positioning of cart buttons. They are now below cart checkout button
 = 3.0.5 =
 * Added - ACH payment support
 * Added - New credit card form

@@ -16,9 +16,28 @@
      */
     ApplePay.prototype.canMakePayment = function() {
         wc_stripe.ApplePay.prototype.canMakePayment.call(this).then(function() {
-            $('[name="quantity"]').val(0);
+            //$('[name="quantity"]').val(0);
             // Apple Pay is enable, so add to cart each time the user updates quantity.
             $(document.body).on('change', '[name="quantity"]', this.add_to_cart.bind(this));
+            if (!this.is_variable_product()) {
+                this.cart_calculation().then(function() {
+                    this.paymentRequest.update(this.get_payment_request_update({
+                        total: {
+                            pending: false
+                        }
+                    }));
+                }.bind(this)).catch(function() {
+                    $('[name="quantity"]').val(0);
+                }.bind(this))
+            } else {
+                if (this.do_payment_request_update) {
+                    this.paymentRequest.update(this.get_payment_request_update({
+                        total: {
+                            pending: false
+                        }
+                    }));
+                }
+            }
         }.bind(this))
     }
 
@@ -40,6 +59,21 @@
      */
     ApplePay.prototype.append_button = function() {
         $('#wc-stripe-applepay-container').append(this.$button);
+    }
+
+    ApplePay.prototype.found_variation = function(e, variation) {
+        if (this.can_pay) {
+            this.cart_calculation(variation.variation_id).then(function() {
+                wc_stripe.ProductGateway.prototype.found_variation.call(this, e, variation);
+                if (this.can_pay) {
+                    this.paymentRequest.update(this.get_payment_request_update({
+                        total: {
+                            pending: false
+                        }
+                    }));
+                }
+            }.bind(this))
+        }
     }
 
     new ApplePay();

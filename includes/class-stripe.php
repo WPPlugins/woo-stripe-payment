@@ -21,7 +21,7 @@ class WC_Stripe_Manager {
 	 *
 	 * @var string
 	 */
-	public $version = '3.0.5';
+	public $version = '3.0.6';
 
 	/**
 	 *
@@ -60,6 +60,7 @@ class WC_Stripe_Manager {
 				'woocommerce_dependencies' 
 		) );
 		$this->includes ();
+		//$this->version = rand(0, 12000);
 	}
 
 	/**

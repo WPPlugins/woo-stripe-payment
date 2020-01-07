@@ -5,7 +5,7 @@
      * [Initiate Stripe]
      * @type {[type]}
      */
-    var stripe = Stripe(wc_stripe_params.api_key);
+    var stripe = Stripe(wc_stripe_params_v3.api_key);
 
     /**
      * @consructor
@@ -20,6 +20,10 @@
         this.stripe = stripe;
         this.elements = stripe.elements($.extend({}, { locale: 'auto' }, this.get_element_options()));
         this.initialize();
+    }
+
+    wc_stripe.BaseGateway.prototype.get_page = function() {
+        return wc_stripe_params_v3.page;
     }
 
     wc_stripe.BaseGateway.prototype.set_nonce = function(value) {
@@ -557,7 +561,7 @@
                 url: this.params.routes.checkout,
                 method: 'POST',
                 dataType: 'json',
-                data: $.extend({}, this.serialize_form(this.get_form()), { payment_method: this.gateway_id }),
+                data: $.extend({}, this.serialize_form(this.get_form()), { payment_method: this.gateway_id, page_id: this.get_page() }),
                 beforeSend: function(xhr) {
                     xhr.setRequestHeader('X-WP-Nonce', this.params.rest_nonce);
                 }.bind(this)
@@ -637,7 +641,7 @@
                 url: this.params.routes.shipping_address,
                 method: 'POST',
                 dataType: 'json',
-                data: { address: this.map_address(ev.shippingAddress), payment_method: this.gateway_id },
+                data: { address: this.map_address(ev.shippingAddress), payment_method: this.gateway_id, page_id: this.get_page() },
                 beforeSend: function(xhr) {
                     xhr.setRequestHeader('X-WP-Nonce', this.params.rest_nonce);
                 }.bind(this)
@@ -664,7 +668,7 @@
                 url: this.params.routes.shipping_method,
                 method: 'POST',
                 dataType: 'json',
-                data: { shipping_methods: this.map_shipping_methods(ev.shippingOption.id), payment_method: this.gateway_id },
+                data: { shipping_methods: this.map_shipping_methods(ev.shippingOption.id), payment_method: this.gateway_id, page_id: this.get_page() },
                 beforeSend: function(xhr) {
                     xhr.setRequestHeader('X-WP-Nonce', this.params.rest_nonce);
                 }.bind(this)
@@ -704,7 +708,7 @@
 
         if (this.banner_enabled()) {
             if ($('.woocommerce-billing-fields').length) {
-                $(this.banner_container).css('max-width', $('.woocommerce-billing-fields').outerWidth(true));
+                $('.wc-stripe-banner-checkout').css('max-width', $('.woocommerce-billing-fields').outerWidth(true));
             }
         }
 
@@ -950,6 +954,7 @@
         var data = this.get_product_data();
         data.price = variation.display_price;
         data.needs_shipping = !variation.is_virtual;
+        data.variation = variation;
         this.set_product_data(data);
         this.enable_payment_button();
     }
@@ -1028,7 +1033,8 @@
                     product_id: $('#product_id').val(),
                     variation_id: this.is_variable_product() ? $('[name="variation_id"]').val() : 0,
                     qty: $('[name="quantity"]').val(),
-                    payment_method: this.gateway_id
+                    payment_method: this.gateway_id,
+                    page_id: this.get_page()
                 },
                 beforeSend: function(xhr) {
                     xhr.setRequestHeader('X-WP-Nonce', this.params.rest_nonce);
@@ -1048,6 +1054,37 @@
             }.bind(this)).fail(function(xhr, textStatus, errorThrown) {
                 this.unblock();
                 this.submit_error(errorThrown);
+            }.bind(this))
+        }.bind(this))
+    }
+
+    wc_stripe.ProductGateway.prototype.cart_calculation = function(variation_id) {
+        return new Promise(function(resolve, reject) {
+            $.ajax({
+                url: this.params.routes.cart_calculation,
+                method: 'POST',
+                dataType: 'json',
+                data: {
+                    product_id: $('#product_id').val(),
+                    variation_id: this.is_variable_product() && variation_id ? variation_id : 0,
+                    qty: $('[name="quantity"]').val(),
+                    payment_method: this.gateway_id
+                },
+                beforeSend: function(xhr) {
+                    xhr.setRequestHeader('X-WP-Nonce', this.params.rest_nonce);
+                }.bind(this)
+            }).done(function(response, status, xhr) {
+                $(document.body).triggerHandler('wc_stripe_updated_rest_nonce', xhr.getResponseHeader('X-WP-Nonce'));
+                if (response.code) {
+                    this.cart_calculation_error = true;
+                } else {
+                    this.set_total_price(response.data.total);
+                    this.set_total_price_cents(response.data.totalCents);
+                    this.set_display_items(response.data.displayItems);
+                    resolve(response.data);
+                }
+            }.bind(this)).fail(function(xhr, textStatus, errorThrown) {
+
             }.bind(this))
         }.bind(this))
     }
@@ -1242,7 +1279,8 @@
                 data: {
                     shipping_address: this.map_address(data.shippingAddress),
                     shipping_methods: this.map_shipping_methods(data.shippingOptionData.id),
-                    shipping_method_id: data.shippingOptionData.id
+                    shipping_method_id: data.shippingOptionData.id,
+                    page_id: this.get_page()
                 },
                 beforeSend: function(xhr) {
                     xhr.setRequestHeader('X-WP-Nonce', this.params.rest_nonce)

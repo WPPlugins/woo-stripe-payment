@@ -11,6 +11,9 @@ class WC_Stripe_Redirect_Handler {
 		add_action ( 'template_redirect', [ __CLASS__, 
 				'local_payment_redirect' 
 		] );
+		add_action ( 'get_header', [ __CLASS__, 
+				'maybe_restore_cart' 
+		], 100 );
 	}
 
 	/**
@@ -67,6 +70,13 @@ class WC_Stripe_Redirect_Handler {
 		}
 		wp_safe_redirect ( $order->get_checkout_order_received_url () );
 		exit ();
+	}
+
+	public static function maybe_restore_cart() {
+		global $wp;
+		if (isset ( $wp->query_vars[ 'order-received' ] ) && isset ( $_GET[ 'wc_stripe_product_checkout' ] )) {
+			add_action ( 'woocommerce_cart_emptied', 'wc_stripe_restore_cart_after_product_checkout' );
+		}
 	}
 }
 WC_Stripe_Redirect_Handler::init ();

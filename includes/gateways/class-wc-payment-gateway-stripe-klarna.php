@@ -84,7 +84,7 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 
 	public function is_local_payment_available() {
 		$currency = get_woocommerce_currency ();
-		$country = WC ()->customer->get_billing_country ();
+		$country = WC ()->customer ? WC ()->customer->get_billing_country () : null;
 		if ($country) {
 			$params = $this->get_required_parameters ();
 			return isset ( $params[ $currency ] ) && array_search ( $country, $params[ $currency ] ) !== false;

@@ -7,6 +7,8 @@
  */
 class WC_Stripe_Field_Manager {
 
+	private static $_cart_priority = 30;
+
 	public static function init() {
 		add_action ( 'woocommerce_checkout_before_customer_details', array( 
 				__CLASS__, 'output_banner_checkout_fields' 
@@ -14,8 +16,8 @@ class WC_Stripe_Field_Manager {
 		add_action ( 'woocommerce_after_add_to_cart_button', array( 
 				__CLASS__, 'output_product_checkout_fields' 
 		) );
-		add_action ( 'woocommerce_proceed_to_checkout', [ 
-				__CLASS__, 'output_cart_fields' 
+		add_action ( 'template_redirect', [ __CLASS__, 
+				'template_redirect' 
 		] );
 		add_action ( 'woocommerce_review_order_after_order_total', [ 
 				__CLASS__, 'output_checkout_fields' 
@@ -26,6 +28,21 @@ class WC_Stripe_Field_Manager {
 		add_action ( 'before_woocommerce_pay', array( 
 				__CLASS__, 'change_payment_request' 
 		) );
+		add_action ( 'woocommerce_quantity_input_args', array( 
+				__CLASS__, 'quantity_input_value' 
+		) );
+		add_action ( 'woocommerce_pay_order_after_submit', array( 
+				__CLASS__, 'pay_order_fields' 
+		) );
+	}
+
+	public static function template_redirect() {
+		if (is_cart ()) {
+			self::$_cart_priority = apply_filters ( 'wc_stripe_cart_buttons_order', 30 );
+			add_action ( 'woocommerce_proceed_to_checkout', [ 
+					__CLASS__, 'output_cart_fields' 
+			], apply_filters ( 'wc_stripe_cart_buttons_order', self::$_cart_priority ) );
+		}
 	}
 
 	public static function output_banner_checkout_fields() {
@@ -115,7 +132,8 @@ class WC_Stripe_Field_Manager {
 			}
 			
 			wc_stripe_get_template ( 'cart/payment-methods.php', [ 
-					'gateways' => $gateways 
+					'gateways' => $gateways, 
+					'after' => self::$_cart_priority > 20 
 			] );
 			echo '</form>';
 		}
@@ -131,6 +149,12 @@ class WC_Stripe_Field_Manager {
 	public static function add_payment_method_fields() {
 		wc_stripe_hidden_field ( 'billing_first_name', '', WC ()->customer->get_first_name () );
 		wc_stripe_hidden_field ( 'billing_last_name', '', WC ()->customer->get_last_name () );
+	}
+
+	public static function pay_order_fields() {
+		global $wp;
+		$order = wc_get_order ( absint ( $wp->query_vars[ 'order-pay' ] ) );
+		self::output_required_fields ( $order );
 	}
 
 	/**
@@ -156,6 +180,18 @@ class WC_Stripe_Field_Manager {
 
 	public static function output_needs_shipping($needs_shipping) {
 		printf ( '<input type="hidden" id="wc_stripe_needs_shipping" data-value="%s" />', $needs_shipping );
+	}
+
+	public static function quantity_input_value($args) {
+		if (is_product ()) {
+			foreach ( WC ()->payment_gateways ()->get_available_payment_gateways () as $id => $gateway ) {
+				if ($gateway->supports ( 'wc_stripe_product_checkout' )) {
+					$args[ 'min_value' ] = 0;
+					break;
+				}
+			}
+		}
+		return $args;
 	}
 }
 if (! is_admin ()) {

@@ -26,7 +26,7 @@
 		<?php endif;?>
 	</fieldset>
 </div>
-<style>
+<style type="text/css">
 .wc-stripe-inline-form {
   background-color: transparent;
   padding: 20px 10px;

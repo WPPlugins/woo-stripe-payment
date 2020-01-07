@@ -6,7 +6,7 @@
  */
 ?>
 <?php if(($desc = $gateway->get_description())):?>
-	<div class="wc-stripe-gateway-desc">
+	<div class="wc-stripe-gateway-desc<?php if($tokens):?> has_tokens<?php endif;?>">
 		<?php echo wpautop( wptexturize( $desc ) )?>
 	</div>
 <?php endif;?>

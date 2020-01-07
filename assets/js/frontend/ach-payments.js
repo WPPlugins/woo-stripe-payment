@@ -38,7 +38,7 @@
 
 	ACH.prototype.place_order = function(e) {
 		if (this.is_gateway_selected()) {
-			if (!this.payment_token_received) {
+			if (!this.payment_token_received && !this.is_saved_method_selected()) {
 				e.preventDefault();
 				this.linkHandler.open();
 			}

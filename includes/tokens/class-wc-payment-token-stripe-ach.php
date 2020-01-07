@@ -10,7 +10,7 @@ class WC_Payment_Token_Stripe_ACH extends WC_Payment_Token_Stripe {
 	protected $type = 'Stripe_ACH';
 
 	protected $stripe_data = array( 'bank_name' => '', 
-			'routing' => '', 'last4' => '' 
+			'routing_number' => '', 'last4' => '' 
 	);
 
 	/**
@@ -22,10 +22,13 @@ class WC_Payment_Token_Stripe_ACH extends WC_Payment_Token_Stripe {
 	public function details_to_props($details) {
 		if (isset ( $details[ 'ach_debit' ] )) {
 			$bank = $details[ 'ach_debit' ];
-			$this->set_bank_name ( $bank[ 'bank_name' ] );
-			$this->set_last4 ( $bank[ 'last4' ] );
-			$this->set_routing_number ( $bank[ 'routing_number' ] );
+		} elseif ($details instanceof \Stripe\BankAccount) {
+			$bank = $details;
 		}
+		$this->set_brand ( $bank[ 'bank_name' ] );
+		$this->set_bank_name ( $bank[ 'bank_name' ] );
+		$this->set_last4 ( $bank[ 'last4' ] );
+		$this->set_routing_number ( $bank[ 'routing_number' ] );
 	}
 
 	public function get_bank_name($context = 'view') {
@@ -45,7 +48,7 @@ class WC_Payment_Token_Stripe_ACH extends WC_Payment_Token_Stripe {
 	}
 
 	public function set_routing_number($value) {
-		$this->set_prop ( 'routing', $value );
+		$this->set_prop ( 'routing_number', $value );
 	}
 
 	public function set_last4($value) {
@@ -65,5 +68,9 @@ class WC_Payment_Token_Stripe_ACH extends WC_Payment_Token_Stripe {
 						'format' => __ ( '{bank_name} **** {last4}', 'woo-stripe-payment' ) 
 				) 
 		);
+	}
+
+	public function get_html_classes() {
+		return 'wc-stripe-ach';
 	}
 }

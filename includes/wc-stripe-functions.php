@@ -332,8 +332,9 @@ function wc_stripe_shipping_address_serviceable() {
  */
 function wc_stripe_get_display_items($encode = false, $order = null) {
 	$items = [];
+	$cart = WC ()->cart;
 	if (! $order) {
-		foreach ( WC ()->cart->get_cart () as $cart_item ) {
+		foreach ( $cart->get_cart () as $cart_item ) {
 			/**
 			 *
 			 * @var WC_Product $product
@@ -346,18 +347,18 @@ function wc_stripe_get_display_items($encode = false, $order = null) {
 					'amount' => wc_stripe_add_number_precision ( $product->get_price () * $qty ) 
 			];
 		}
-		if (WC ()->cart->needs_shipping ()) {
+		if ($cart->needs_shipping ()) {
 			$items[] = [ 
 					'label' => __ ( 'Shipping', 'woo-stripe-payment' ), 
 					'pending' => false, 
-					'amount' => wc_stripe_add_number_precision ( WC ()->cart->shipping_total ) 
+					'amount' => wc_stripe_add_number_precision ( $cart->shipping_total ) 
 			];
 		}
 		if (wc_tax_enabled ()) {
 			$items[] = [ 
 					'label' => __ ( 'Tax', 'woo-stripe-payment' ), 
 					'pending' => false, 
-					'amount' => wc_stripe_add_number_precision ( WC ()->cart->get_taxes_total () ) 
+					'amount' => wc_stripe_add_number_precision ( $cart->get_taxes_total () ) 
 			];
 		}
 	} else {
@@ -876,4 +877,67 @@ function wc_stripe_get_order_from_transaction($transaction_id) {
 	global $wpdb;
 	$order_id = $wpdb->get_var ( $wpdb->prepare ( "SELECT ID FROM {$wpdb->posts} AS posts LEFT JOIN {$wpdb->postmeta} AS meta ON posts.ID = meta.post_id WHERE meta.meta_key = %s AND meta.meta_value = %s LIMIT 1", '_transaction_id', $transaction_id ) );
 	return wc_get_order ( $order_id );
+}
+
+/**
+ * Stash the WC cart contents in the session and empty it's contents.
+ * If $product_cart is true, add the stashed product(s)
+ * to the cart.
+ *
+ * @since 3.0.6
+ *       
+ * @param WC_Cart $cart        	
+ */
+function wc_stripe_stash_cart($cart, $product_cart = true) {
+	$data = WC ()->session->get ( 'wc_stripe_cart', [] );
+	$data[ 'cart' ] = $cart->get_cart_for_session ();
+	WC ()->session->set ( 'wc_stripe_cart', $data );
+	$cart->empty_cart ( false );
+	if ($product_cart && isset ( $data[ 'product_cart' ] )) {
+		foreach ( $data[ 'product_cart' ] as $cart_item ) {
+			$cart->add_to_cart ( $cart_item[ 'product_id' ], $cart_item[ 'quantity' ], $cart_item[ 'variation_id' ] );
+		}
+	}
+}
+
+/**
+ *
+ * @since 3.0.6
+ * @param number $product_id        	
+ * @param number $qty        	
+ * @param number $variation_id        	
+ */
+function wc_stripe_stash_product_cart($cart) {
+	$data = WC ()->session->get ( 'wc_stripe_cart', [] );
+	$data[ 'product_cart' ] = $cart->get_cart_for_session ();
+	WC ()->session->set ( 'wc_stripe_cart', $data );
+	WC ()->cart->set_session ();
+}
+
+/**
+ *
+ * @since 3.0.6
+ * @param WC_Cart $cart        	
+ */
+function wc_stripe_restore_cart($cart) {
+	$data = WC ()->session->get ( 'wc_stripe_cart', [ 
+			'cart' => [] 
+	] );
+	$cart->cart_contents = $data[ 'cart' ];
+	$cart->set_session ();
+}
+
+/**
+ *
+ * @since 3.0.6
+ */
+function wc_stripe_restore_cart_after_product_checkout() {
+	wc_stripe_restore_cart ( WC ()->cart );
+	$cart_contents = [];
+	foreach ( WC ()->cart->get_cart () as $key => $cart_item ) {
+		$cart_item[ 'data' ] = wc_get_product ( $cart_item[ 'variation_id' ] ? $cart_item[ 'variation_id' ] : $cart_item[ 'product_id' ] );
+		$cart_contents[ $key ] = $cart_item;
+	}
+	WC ()->cart->cart_contents = $cart_contents;
+	WC ()->cart->calculate_totals ();
 }

@@ -47,9 +47,13 @@ class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe_Charge {
 	 * @see WC_Payment_Gateway_Stripe::init_supports()
 	 */
 	public function init_supports() {
-		$this->supports = [ 'tokenization', 'products', 
-				'refunds' 
-		];
+		/*
+		 * $this->supports = [ 'tokenization', 'products',
+		 * 'refunds'
+		 * ];
+		 */
+		parent::init_supports ();
+		unset ( $this->supports[ 'add_payment_method' ] );
 	}
 
 	/**
@@ -85,17 +89,18 @@ class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe_Charge {
 		$order = wc_get_order ( $order_id );
 		
 		// generate the access token first.
-		try {
-			$result = $this->fetch_access_token ( $this->get_public_token () );
-			
-			$result = $this->fetch_bank_token ( $result->access_token );
-			
-			$this->set_new_source_token ( $result->stripe_bank_account_token );
-			
-			return parent::process_payment ( $order_id );
-		} catch ( Exception $e ) {
-			wc_add_notice ( sprintf ( __ ( 'Error processing payment. Reason: %s', 'woo-stripe-payment' ), $e->getMessage () ), 'error' );
+		if (! $this->use_saved_source ()) {
+			try {
+				$result = $this->fetch_access_token ( $this->get_public_token () );
+				
+				$result = $this->fetch_bank_token ( $result->access_token );
+				
+				$this->set_new_source_token ( $result->stripe_bank_account_token );
+			} catch ( Exception $e ) {
+				wc_add_notice ( sprintf ( __ ( 'Error processing payment. Reason: %s', 'woo-stripe-payment' ), $e->getMessage () ), 'error' );
+			}
 		}
+		return parent::process_payment ( $order_id );
 	}
 
 	private function do_api_request($uri, $body, $method = 'POST') {
@@ -171,5 +176,13 @@ class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe_Charge {
 
 	private function get_public_token() {
 		return $this->get_new_source_token ();
+	}
+
+	public function get_saved_methods_label() {
+		return __ ( 'Saved Banks', 'woo-stripe-payment' );
+	}
+
+	public function get_new_method_label() {
+		return __ ( 'New Bank', 'woo-stripe-payment' );
 	}
 }

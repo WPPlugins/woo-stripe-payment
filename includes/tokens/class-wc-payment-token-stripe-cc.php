@@ -4,11 +4,14 @@ if (! class_exists ( 'WC_Payment_Token_Stripe' )) {
 }
 /**
  * @sin 3.0.0
+ * 
  * @author PaymentPlugins
  * @package Stripe/Tokens
- *
+ *         
  */
 class WC_Payment_Token_Stripe_CC extends WC_Payment_Token_Stripe {
+
+	protected $has_expiration = true;
 
 	protected $type = 'Stripe_CC';
 
@@ -30,14 +33,6 @@ class WC_Payment_Token_Stripe_CC extends WC_Payment_Token_Stripe {
 		$this->set_exp_month ( $card[ 'exp_month' ] );
 		$this->set_exp_year ( $card[ 'exp_year' ] );
 		$this->set_masked_number ( sprintf ( '********%s', $card[ 'last4' ] ) );
-	}
-
-	public function get_brand($context = 'view') {
-		return $this->get_prop ( 'brand', $context );
-	}
-
-	public function set_brand($value) {
-		$this->set_prop ( 'brand', $value );
 	}
 
 	public function get_last4($context = 'view') {

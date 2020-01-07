@@ -15,7 +15,7 @@
 		<?php endif;?>
 	</div>
 </div>
-<style>
+<style type="text/css">
 .wc-stripe-round-form .StripeElement {
 	box-shadow: none !important;
 }

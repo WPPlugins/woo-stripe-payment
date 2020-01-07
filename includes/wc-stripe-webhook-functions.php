@@ -28,7 +28,7 @@ function wc_stripe_process_source_chargeable($source, $request) {
 	
 	// if the order has a transaction ID, then a charge has already been created.
 	if ($gateway->has_order_lock ( $order ) || ( $transaction_id = $order->get_transaction_id () )) {
-		wc_stripe_log_info ( sprintf ( 'source.chargeable event received. Charge has already been created for order %s. Event exited.', $order_id ) );
+		wc_stripe_log_info ( sprintf ( 'source.chargeable event received. Charge has already been created for order %s. Event exited.', $order->get_id () ) );
 		return;
 	}
 	$gateway->set_new_source_token ( $source->id );
@@ -62,5 +62,14 @@ function wc_stripe_process_charge_succeeded($charge, $request) {
 		// call payment complete so shipping, emails, etc are triggered.
 		$order->payment_complete ();
 		$order->add_order_note ( __ ( 'Charge.succeeded webhook recieved. Payment has been completed.', 'woo-stripe-payment' ) );
+		
+		if (wcs_stripe_active () && wcs_order_contains_subscription ( $order )) {
+			/**
+			 *
+			 * @var WC_Payment_Gateway_Stripe $gateway
+			 */
+			$gateway = WC ()->payment_gateways ()->payment_gateways ()[ $order->get_payment_method () ];
+			$gateway->save_order_meta ( $order, $charge );
+		}
 	}
 }

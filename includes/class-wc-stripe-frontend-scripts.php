@@ -48,8 +48,9 @@ class WC_Stripe_Frontend_Scripts {
 				'jquery' 
 		) );
 		
-		wp_localize_script ( $this->get_handle ( 'wc-stripe' ), 'wc_stripe_params', [ 
-				'api_key' => wc_stripe_get_publishable_key () 
+		wp_localize_script ( $this->get_handle ( 'wc-stripe' ), 'wc_stripe_params_v3', [ 
+				'api_key' => wc_stripe_get_publishable_key (), 
+				'page' => $this->get_page_id () 
 		] );
 	}
 
@@ -109,5 +110,21 @@ class WC_Stripe_Frontend_Scripts {
 
 	public function get_min() {
 		return $suffix = SCRIPT_DEBUG ? '' : '.min';
+	}
+
+	private function get_page_id() {
+		if (is_product ()) {
+			return 'product';
+		}
+		if (is_cart ()) {
+			return 'cart';
+		}
+		if (is_checkout ()) {
+			return 'checkout';
+		}
+		if (is_add_payment_method_page ()) {
+			return 'add_payment_method';
+		}
+		return '';
 	}
 }

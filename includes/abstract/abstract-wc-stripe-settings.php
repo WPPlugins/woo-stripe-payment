@@ -9,6 +9,8 @@ abstract class WC_Stripe_Settings_API extends WC_Settings_API {
 
 	protected $tab_title;
 
+	private $admin_output = false;
+
 	public function __construct() {
 		$this->init_form_fields ();
 		$this->init_settings ();
@@ -27,11 +29,15 @@ abstract class WC_Stripe_Settings_API extends WC_Settings_API {
 	}
 
 	public function admin_options() {
+		if ($this->admin_output) {
+			return;
+		}
 		$this->output_settings_nav ();
 		printf ( '<input type="hidden" id="wc_stripe_prefix" name="wc_stripe_prefix" value="%1$s"/>', $this->get_prefix () );
 		echo '<div class="wc-stripe-settings-container ' . $this->id . '">';
 		parent::admin_options ();
 		echo '</div>';
+		$this->admin_output = true;
 	}
 
 	public function output_settings_nav() {

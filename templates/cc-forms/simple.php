@@ -37,7 +37,7 @@
 		</div>
 	<?php endif;?>
 </div>
-<style>
+<style type="text/css">
 .wc-stripe-simple-form {
   background-color: #fff;
   padding: 10px 0;

@@ -7,15 +7,17 @@ if (! defined ( 'ABSPATH' )) {
  * @since 3.0.0
  * @author PaymentPlugins
  * @package Stripe/Abstract
- *        
+ *         
  */
 abstract class WC_Payment_Token_Stripe extends WC_Payment_Token {
+
+	protected $has_expiration = false;
 
 	protected $object_type = 'payment_token';
 
 	protected $extra_data = array( 'format' => '', 
 			'method_type' => '', 
-			'environment' => 'production' 
+			'environment' => 'production', 'brand' => '' 
 	);
 
 	protected $stripe_data = array();
@@ -123,7 +125,19 @@ abstract class WC_Payment_Token_Stripe extends WC_Payment_Token {
 	 */
 	public abstract function get_formats();
 
+	public function get_brand($context = 'view') {
+		return $this->get_prop ( 'brand', $context );
+	}
+
+	public function set_brand($value) {
+		$this->set_prop ( 'brand', $value );
+	}
+
 	public function get_html_classes() {
 		return '';
+	}
+
+	public function has_expiration() {
+		return $this->has_expiration;
 	}
 }

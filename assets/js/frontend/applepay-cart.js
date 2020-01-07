@@ -7,7 +7,7 @@
         wc_stripe.BaseGateway.call(this, wc_stripe_applepay_cart_params);
         wc_stripe.CartGateway.call(this);
         this.canMakePayment().then(function() {
-            $(this.container).addClass('active');
+            $(this.container).addClass('active').parent().addClass('active');
         }.bind(this));
 
     }

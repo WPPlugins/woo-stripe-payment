@@ -60,6 +60,7 @@ class WC_Payment_Gateway_Stripe_Payment_Request extends WC_Payment_Gateway_Strip
 						'chrome' => wc_stripe ()->assets_url ( 'img/chrome.svg' ) 
 				], 
 				'messages' => [ 
+						'invalid_amount' => __ ( 'Please update you product quantity before paying.', 'woo-stripe-payment' ), 
 						'add_to_cart' => __ ( 'Adding to cart...', 'woo-stripe-payment' ), 
 						'choose_product' => __ ( 'Please select a product option before updating quantity.', 'woo-stripe-payment' ) 
 				] 

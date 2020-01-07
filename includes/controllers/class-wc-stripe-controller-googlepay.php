@@ -70,6 +70,9 @@ class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
 		$this->gateway = WC ()->payment_gateways ()->payment_gateways ()[ 'stripe_googlepay' ];
 		
 		try {
+			if ('product' == $request->get_param ( 'page_id' )) {
+				wc_stripe_stash_cart ( WC ()->cart );
+			}
 			wc_stripe_update_customer_location ( $address );
 			
 			wc_stripe_update_shipping_methods ( $this->shipping_methods );
@@ -83,12 +86,16 @@ class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
 				throw new Exception ( __ ( 'Your shipping address is not serviceable.', 'woo-stripe-payment' ) );
 			}
 			
-			return rest_ensure_response ( apply_filters ( 'wc_stripe_googlepay_paymentdata_response', [ 
+			$response = rest_ensure_response ( apply_filters ( 'wc_stripe_googlepay_paymentdata_response', [ 
 					'data' => [ 
 							'shipping_methods' => $this->get_shipping_methods (), 
 							'paymentRequestUpdate' => $this->get_payment_response_data () 
 					] 
 			] ) );
+			if ('product' == $request->get_param ( 'page_id' )) {
+				wc_stripe_restore_cart ( WC ()->cart );
+			}
+			return $response;
 		} catch ( Exception $e ) {
 			return new WP_Error ( 'payment-data-error', $e->getMessage (), [ 
 					'status' => 200, 

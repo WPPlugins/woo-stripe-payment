@@ -11,6 +11,8 @@ if (! class_exists ( 'WC_Payment_Gateway' )) {
  */
 abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 
+	private $admin_output = false;
+
 	public $token_key;
 
 	public $saved_method_key;
@@ -63,6 +65,8 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 */
 	public $synchronous = true;
 
+	protected $post_payment_processes = [];
+
 	/**
 	 *
 	 * @var bool
@@ -94,9 +98,6 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		] );
 		add_action ( 'woocommerce_update_options_payment_gateways_' . $this->id, [ 
 				$this, 'process_admin_options' 
-		] );
-		add_action ( 'woocommerce_settings_checkout_' . $this->id, [ 
-				$this, 'enqueue_admin_scripts' 
 		] );
 		add_filter ( 'woocommerce_payment_methods_list_item', [ 
 				$this, 'payment_methods_list_item' 
@@ -155,11 +156,15 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	}
 
 	public function admin_options() {
+		if ($this->admin_output) {
+			return;
+		}
 		$this->output_settings_nav ();
 		printf ( '<input type="hidden" id="wc_stripe_prefix" name="wc_stripe_prefix" value="%1$s"/>', $this->get_prefix () );
 		echo '<div class="wc-stripe-settings-container ' . $this->id . '">';
 		parent::admin_options ();
 		echo '</div>';
+		$this->admin_output = true;
 	}
 
 	public function output_settings_nav() {
@@ -296,6 +301,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 				'routes' => array( 
 						'setup_intent' => wc_stripe ()->rest_api->payment_intent->rest_url ( 'setup-intent' ), 
 						'add_to_cart' => wc_stripe ()->rest_api->cart->rest_url ( 'add-to-cart' ), 
+						'cart_calculation' => wc_stripe ()->rest_api->cart->rest_url ( 'cart-calculation' ), 
 						'shipping_method' => wc_stripe ()->rest_api->cart->rest_url ( 'shipping-method' ), 
 						'shipping_address' => wc_stripe ()->rest_api->cart->rest_url ( 'shipping-address' ), 
 						'checkout' => wc_stripe ()->rest_api->checkout->rest_url ( 'checkout' ) 
@@ -332,7 +338,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		 *
 		 * @var WC_Payment_Token_Stripe $token
 		 */
-		$token = $this->get_payment_token ( $charge->payment_method, $charge->payment_method_details );
+		$token = $this->get_payment_token ( $this->get_payment_method_from_charge ( $charge ), $charge->payment_method_details );
 		$order->set_transaction_id ( $charge->id );
 		$order->set_payment_method_title ( $token->get_payment_method_title () );
 		$order->update_meta_data ( '_wc_stripe_mode', wc_stripe_mode () );
@@ -353,6 +359,14 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 			}
 		}
 	}
+
+	/**
+	 * Given a charge object, return the ID of the payment method used for the charge.
+	 *
+	 * @since 3.0.6
+	 * @param \Stripe\Charge $charge        	
+	 */
+	public abstract function get_payment_method_from_charge($charge);
 
 	public function add_payment_method() {
 		$customer_id = wc_stripe_get_customer_id ();
@@ -566,7 +580,11 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		if ($payment_token->get_type () === $this->token_type) {
 			$item[ 'method' ][ 'last4' ] = $payment_token->get_last4 ();
 			$item[ 'method' ][ 'brand' ] = ucfirst ( $payment_token->get_brand () );
-			$item[ 'expires' ] = sprintf ( '%s / %s', $payment_token->get_exp_month (), $payment_token->get_exp_year () );
+			if ($payment_token->has_expiration ()) {
+				$item[ 'expires' ] = sprintf ( '%s / %s', $payment_token->get_exp_month (), $payment_token->get_exp_year () );
+			} else {
+				$item[ 'expires' ] = __ ( 'n/a', 'woo-stripe-payment' );
+			}
 			$item[ 'wc_stripe_method' ] = true;
 		}
 		return $item;
@@ -679,7 +697,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 * @return bool
 	 */
 	public function product_checkout_enabled() {
-		return in_array ( 'product', $this->get_option ( 'payment_sections' ) );
+		return in_array ( 'product', $this->get_option ( 'payment_sections', [] ) );
 	}
 
 	/**
@@ -688,7 +706,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 * @return bool
 	 */
 	public function cart_checkout_enabled() {
-		return in_array ( 'cart', $this->get_option ( 'payment_sections' ) );
+		return in_array ( 'cart', $this->get_option ( 'payment_sections', [] ) );
 	}
 
 	/**
@@ -697,7 +715,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 * @return bool
 	 */
 	public function banner_checkout_enabled() {
-		return $this->supports ( 'wc_stripe_banner_checkout' ) && in_array ( 'checkout_banner', $this->get_option ( 'payment_sections' ) );
+		return $this->supports ( 'wc_stripe_banner_checkout' ) && in_array ( 'checkout_banner', $this->get_option ( 'payment_sections', [] ) );
 	}
 
 	/**
@@ -1064,5 +1082,27 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	public function has_order_lock($order) {
 		$lock = get_transient ( '_stripe_lock_order_' . ( is_object ( $order ) ? $order->get_id () : $order ) );
 		return $lock != false;
+	}
+
+	public function set_post_payment_process($callback) {
+		$this->post_payment_processes[] = $callback;
+	}
+
+	/**
+	 *
+	 * @param WC_Order $order        	
+	 * @param WC_Payment_Gateway_Stripe $gateway        	
+	 */
+	public function trigger_post_payment_processes($order, $gateway) {
+		foreach ( $this->post_payment_processes as $callback ) {
+			call_user_func_array ( $callback, func_get_args () );
+		}
+	}
+
+	public function validate_payment_sections_field($key, $value) {
+		if (empty ( $value )) {
+			$value = [];
+		}
+		return $value;
 	}
 }

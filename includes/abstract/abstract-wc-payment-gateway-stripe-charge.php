@@ -89,6 +89,8 @@ abstract class WC_Payment_Gateway_Stripe_Charge extends WC_Payment_Gateway_Strip
 		
 		WC ()->cart->empty_cart ();
 		
+		$this->trigger_post_payment_processes ( $order, $this );
+		
 		return array( 'result' => 'success', 
 				'redirect' => $order->get_checkout_order_received_url () 
 		);
@@ -221,5 +223,15 @@ abstract class WC_Payment_Gateway_Stripe_Charge extends WC_Payment_Gateway_Strip
 			}
 			$this->save_order_meta ( $order, $charge );
 		}
+	}
+
+	/**
+	 *
+	 * {@inheritDoc}
+	 *
+	 * @see WC_Payment_Gateway_Stripe::get_payment_method_from_charge()
+	 */
+	public function get_payment_method_from_charge($charge) {
+		return $charge->source->id;
 	}
 }

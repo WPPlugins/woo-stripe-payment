@@ -3,9 +3,6 @@
 	float: right;
 	display: inline-block;
 }
-.wc-stripe-gateway-desc{
-	margin-bottom: 10px;
-}
 li.payment_method_stripe_cc .wc-stripe-card-icons-container img.wc-stripe-card-icon,
 li.payment_method_stripe_payment_request .wc-stripe-paymentRequest-icons-container img{
 	max-width: 44px;
@@ -33,7 +30,7 @@ li.payment_method_stripe_cc .wc-stripe-card-icons-container img.wc-stripe-card-i
 	padding-top: 2px;
 }
 ul.payment_methods li[class*=payment_method_stripe_] label>img:first-of-type{
-	float: right;
+	float: right !important;
 }
 .wc-stripe_cc-new-method-container{
 	margin-bottom: 1em;
@@ -51,12 +48,23 @@ ul.payment_methods li[class*=payment_method_stripe_] label>img:first-of-type{
 }
 input.wc-stripe-payment-type,
 input.wc-stripe-klarna-category{
-	display: none;
+	display: none !important;
+}
+body .wfacp_main_form.woocommerce .wc-stripe-save-source label.checkbox{
+	padding: 0 !important;
 }
 label.wc-stripe-label-payment-type,
+input[type=radio] + label.wc-stripe-label-payment-type,
 label.wc-stripe-label-klarna-category{
 	margin-bottom: 1em;
 	display: block;
+	padding: 0 !important;
+}
+.theme-flatsome div.wc-stripe-saved-methods-container{
+	margin: 0 0 1em 0;
+}
+.wc-stripe-gateway-desc.has_tokens{
+	margin-bottom: 10px;
 }
 label.wc-stripe-label-payment-type:before,
 label.wc-stripe-label-klarna-category:before{
@@ -199,11 +207,12 @@ li.payment_method_stripe_payment_request{
 }
 .wc-stripe-product-checkout-container ul.wc_stripe_product_payment_methods li[class*=payment_method_stripe_],
 .wc-stripe-cart-checkout-container ul.wc_stripe_cart_payment_methods li[class*=payment_method_stripe_]{
-	margin-bottom: 1em;
+	margin: 0  0 1em 0;
 }
 .wc_stripe_product_payment_methods .gpay-button,
 .wc_stripe_cart_payment_methods .gpay-button{
-	width: 100%;
+	width: 100% !important;
+	margin: 0;
 }
 .wc_stripe_product_payment_methods .disabled{
 	opacity: 0.45;
@@ -215,8 +224,13 @@ li.payment_method_stripe_payment_request{
 li.wc-stripe-payment-method.or{
 	display: none;
 }
+.wc-stripe-cart-checkout-container ul.wc_stripe_cart_payment_methods.active li.wc-stripe-payment-method.or{
+	display: block;
+	margin: 0;
+}
 li[class*=payment_method_stripe_].active ~ li.wc-stripe-payment-method.or{
 	display: block;
+	margin: 0;
 }
 li.payment_method_stripe_applepay label:first-of-type img{
 	width: 49px;
@@ -276,13 +290,50 @@ li.payment_method_stripe_ach label:first-of-type img{
 		max-width: 240px;
 	}
 }
+.wc-stripe-banner-checkout{
+	padding: 1em 15px 0 15px;
+    border: 1px solid #d1d1d1;
+    border-width: 0 0 1px;
+    position: relative;
+    margin: 1em 0;
+    
+}
+.wc-stripe-banner-checkout span.banner-title{
+	position: absolute;
+	display: flex;
+	align-items: center;
+	top: -13px;
+	right: 0;
+	left: 0;
+	background: transparent;
+	white-space: nowrap;
+	font-size: 16px;
+}
+.wc-stripe-banner-checkout span.banner-title:before,
+.wc-stripe-banner-checkout span.banner-title:after{
+	content: ' ';
+    height: 1px;
+    background: #d1d1d1;
+    display: block;
+    width: 50%;
+}
+.wc-stripe-banner-checkout span.banner-title:before{
+	margin-right: 8px;
+}
+.wc-stripe-banner-checkout span.banner-title:after{
+	margin-left: 8px;
+}
 .wc-stripe-banner-checkout ul.wc_stripe_checkout_banner_gateways{
 	list-style: none;
-	margin: 0 0 1.5em 0;
+	margin: 0;
 	padding: 0;
 }
 .wc-stripe-banner-checkout ul.wc_stripe_checkout_banner_gateways li.wc-stripe-checkout-banner-gateway{
-	margin-bottom: 1em;
+	margin: 0 0 1em 0;
+	display: none;
+}
+.wc-stripe-banner-checkout ul.wc_stripe_checkout_banner_gateways li.wc-stripe-checkout-banner-gateway .gpay-button{
+	margin: 0;
 }
 .wc-stripe-banner-checkout ul.wc_stripe_checkout_banner_gateways .gpay-button{
 	width: 100%;
@@ -403,4 +454,7 @@ li[class*="payment_method_stripe"] .select2-container--default .select2-selectio
 }
 .wc-stripe-paymentRequest-icons-container img{
 	float: none;
+}
+.select2-container .select2-selection--single .wc-stripe-select2-container.wc-stripe-ach:before{
+	display: none;
 }

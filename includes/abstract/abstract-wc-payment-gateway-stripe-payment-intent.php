@@ -102,6 +102,7 @@ abstract class WC_Payment_Gateway_Stripe_Payment_Intent extends WC_Payment_Gatew
 					$this->set_payment_save_error ( $order, $this->wp_error );
 				}
 			}
+			$this->trigger_post_payment_processes ( $order, $this );
 			
 			return array( 'result' => 'success', 
 					'redirect' => $order->get_checkout_order_received_url () 
@@ -334,5 +335,14 @@ abstract class WC_Payment_Gateway_Stripe_Payment_Intent extends WC_Payment_Gatew
 				$order->update_status ( 'pending', sprintf ( __ ( 'Customer must manually complete payment for payment method %s', 'woo-stripe-payment' ), $order->get_payment_method_title () ) );
 			}
 		}
+	}
+	
+	/**
+	 * 
+	 * {@inheritDoc}
+	 * @see WC_Payment_Gateway_Stripe::get_payment_method_from_charge()
+	 */
+	public function get_payment_method_from_charge($charge) {
+		return $charge->payment_method;
 	}
 }

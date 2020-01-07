@@ -57,6 +57,16 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 			}
 			// set the checkout nonce so no exceptions are thrown.
 			$_REQUEST[ '_wpnonce' ] = $_POST[ '_wpnonce' ] = wp_create_nonce ( 'woocommerce-process_checkout' );
+			
+			if ('product' == $request->get_param ( 'page_id' )) {
+				wc_stripe_stash_cart ( WC ()->cart );
+				$gateway->set_post_payment_process ( [ 
+						$this, 'post_payment_processes' 
+				] );
+				add_filter ( 'woocommerce_get_checkout_order_received_url', function ($url, $order) {
+					return add_query_arg ( 'wc_stripe_product_checkout', $order->get_payment_method (), $url );
+				}, 10, 2 );
+			}
 			$checkout->process_checkout ();
 		} catch ( Exception $e ) {
 			wc_add_notice ( $e->getMessage (), 'error' );
@@ -123,6 +133,15 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 
 	/**
 	 *
+	 * @param WC_Order $order        	
+	 * @param WC_Payment_Gateway_Stripe $gateway        	
+	 */
+	public function set_stashed_cart($order, $gateway) {
+		wc_stripe_restore_cart ( WC ()->cart );
+	}
+
+	/**
+	 *
 	 * @param array $data        	
 	 * @param WP_Error $errors        	
 	 */
@@ -166,5 +185,12 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 					'redirect' => $this->get_order_review_url () 
 			), 200 );
 		}
+	}
+
+	public function post_payment_processes($order, $gateway) {
+		wc_stripe_restore_cart ( WC ()->cart );
+		$data = WC ()->session->get ( 'wc_stripe_cart', [] );
+		unset ( $data[ 'product_cart' ] );
+		WC ()->session->set ( 'wc_stripe_cart', $data );
 	}
 }
