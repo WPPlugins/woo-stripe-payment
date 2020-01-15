@@ -74,5 +74,19 @@ return array(
 				'value' => '', 'default' => 'type_ending_in', 
 				'desc_tip' => true, 
 				'description' => __ ( 'This option allows you to customize how the credit card will display for your customers on orders, subscriptions, etc.' ) 
+		), 
+		'fee' => array( 
+				'title' => __ ( 'ACH Fee', 'woo-stripe-payment' ), 
+				'type' => 'ach_fee', 'class' => '', 
+				'value' => '', 
+				'default' => [ 'type' => 'none', 
+						'taxable' => 'no', 'value' => '0' 
+				], 
+				'options' => [ 
+						'none' => __ ( 'None', 'woo-stripe-payment' ), 
+						'amount' => __ ( 'Amount', 'woo-stripe-payment' ), 
+						'percent' => __ ( 'Percentage', 'woo-stripe-payment' ) 
+				], 'desc_tip' => true, 
+				'description' => __ ( 'You can assign a fee to the order for ACH payments. Amount is a static amount and percentage is a percentage of the cart amount.', 'woo-stripe-payment' ) 
 		) 
 );

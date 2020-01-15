@@ -9,6 +9,13 @@ class WC_Stripe_Install {
 		add_filter ( 'plugin_action_links_' . WC_STRIPE_PLUGIN_NAME, array( 
 				__CLASS__, 'plugin_action_links' 
 		) );
+		register_activation_hook ( WC_STRIPE_PLUGIN_NAME, array( 
+				__CLASS__, 'install' 
+		) );
+	}
+
+	public static function install() {
+		update_option ( 'stripe_wc_version', wc_stripe ()->version () );
 	}
 
 	/**

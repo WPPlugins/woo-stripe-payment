@@ -136,3 +136,26 @@
 .wc-stripe-user-info{
 	padding: 10px 0;
 }
+.woocommerce table.form-table [id="woocommerce_stripe_ach_fee[type]"] + .select2-container{
+    width: 125px !important;
+    min-width: 125px !important;
+}
+[id="woocommerce_stripe_ach_fee[type]"] {
+    width: 150px !important;
+}
+.wc-stripe-fee-container{
+	display: flex;
+	flex-direction: row;
+	flex-flow: wrap;
+}
+.wc-stripe-fee-col{
+	display: flex;
+	flex-direction: column;
+}
+.wc-stripe-fee-col{
+	margin-right: 15px;
+}
+.wc-stripe-fee-container input{
+	display: block;
+	margin-top: 1px;
+}

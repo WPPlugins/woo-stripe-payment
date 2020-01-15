@@ -29,6 +29,12 @@ class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe_Charge {
 		$this->settings[ 'charge_type' ] = 'capture';
 	}
 
+	public static function init() {
+		add_action ( 'woocommerce_checkout_update_order_review', [ 
+				__CLASS__, 'update_order_review' 
+		] );
+	}
+
 	/**
 	 *
 	 * {@inheritDoc}
@@ -75,7 +81,8 @@ class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe_Charge {
 				'env' => $this->get_plaid_environment (), 
 				'client_name' => $this->get_option ( 'client_name' ), 
 				'public_key' => $this->get_option ( 'public_key' ), 
-				'metadata_key' => '[name="' . $this->metadata_key . '"]' 
+				'metadata_key' => '[name="' . $this->metadata_key . '"]', 
+				'fees_enabled' => $this->fees_enabled () 
 		) );
 	}
 
@@ -185,4 +192,88 @@ class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe_Charge {
 	public function get_new_method_label() {
 		return __ ( 'New Bank', 'woo-stripe-payment' );
 	}
+
+	public function generate_ach_fee_html($key, $data) {
+		$field_key = $this->get_field_key ( $key );
+		$defaults = array( 'title' => '', 
+				'disabled' => false, 'class' => '', 
+				'css' => 'max-width: 150px; min-width: 150px;', 
+				'placeholder' => '', 'type' => 'text', 
+				'desc_tip' => false, 'description' => '', 
+				'custom_attributes' => array(), 
+				'options' => array() 
+		);
+		$data = wp_parse_args ( $data, $defaults );
+		ob_start ();
+		include wc_stripe ()->plugin_path () . 'includes/admin/views/html-ach-fee.php';
+		return ob_get_clean ();
+	}
+
+	public function validate_ach_fee_field($key, $value) {
+		$value = empty ( $value ) ? [ 'type' => 'none', 
+				'taxable' => 'no', 'value' => '0' 
+		] : $value;
+		if (! isset ( $value[ 'taxable' ] )) {
+			$value[ 'taxable' ] = 'no';
+		}
+		return $value;
+	}
+
+	public function fees_enabled() {
+		$fee = $this->get_option ( 'fee', [ 
+				'type' => 'none', 'value' => '0' 
+		] );
+		return ! empty ( $fee ) && $fee[ 'type' ] != 'none';
+	}
+
+	/**
+	 *
+	 * @param WC_Cart $cart        	
+	 */
+	public function after_calculate_totals($cart) {
+		remove_action ( 'woocommerce_after_calculate_totals', [ 
+				$this, 'after_calculate_totals' 
+		] );
+		
+		add_action ( 'woocommerce_cart_calculate_fees', array( 
+				$this, 'calculate_fees' 
+		) );
+		
+		WC ()->session->set ( 'wc_stripe_cart_total', $cart->total );
+		$cart->calculate_totals ();
+	}
+
+	/**
+	 *
+	 * @param WC_Cart $cart        	
+	 */
+	public function calculate_fees($cart) {
+		remove_action ( 'woocommerce_cart_calculate_fees', array( 
+				$this, 'calculate_fees' 
+		) );
+		$fee = $this->get_option ( 'fee' );
+		$taxable = $fee[ 'taxable' ] == 'yes';
+		switch ($fee[ 'type' ]) {
+			case 'amount' :
+				$cart->add_fee ( __ ( 'ACH Fee' ), $fee[ 'value' ], $taxable );
+				break;
+			case 'percent' :
+				$cart->add_fee ( __ ( 'ACH Fee' ), $fee[ 'value' ] * WC ()->session->get ( 'wc_stripe_cart_total', 0 ), $taxable );
+				break;
+		}
+		unset ( WC ()->session->wc_stripe_cart_total );
+	}
+
+	public static function update_order_review() {
+		if (! empty ( $_POST[ 'payment_method' ] ) && $_POST[ 'payment_method' ] == 'stripe_ach') {
+			$payment_method = new WC_Payment_Gateway_Stripe_ACH ();
+			if ($payment_method->fees_enabled ()) {
+				add_action ( 'woocommerce_after_calculate_totals', [ 
+						$payment_method, 
+						'after_calculate_totals' 
+				] );
+			}
+		}
+	}
 }
+WC_Payment_Gateway_Stripe_ACH::init ();

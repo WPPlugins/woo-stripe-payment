@@ -368,13 +368,24 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 */
 	public abstract function get_payment_method_from_charge($charge);
 
+	/**
+	 *
+	 * {@inheritDoc}
+	 *
+	 * @see WC_Payment_Gateway::add_payment_method()
+	 */
 	public function add_payment_method() {
 		$customer_id = wc_stripe_get_customer_id ();
-		if (empty ( $customer_id )) {
-			$customer_id = $this->create_customer ( get_current_user_id () );
-		}
 		try {
+			if (! is_user_logged_in ()) {
+				throw new Exception ( __ ( 'User must be logged in.', 'woo-stripe-payment' ) );
+			}
+			if (empty ( $customer_id )) {
+				$customer_id = $this->create_customer ( get_current_user_id () );
+			}
+			
 			$result = $this->create_payment_method ( $this->get_new_source_token (), $customer_id );
+			
 			if (is_wp_error ( $result )) {
 				wc_add_notice ( sprintf ( __ ( 'Error saving your payment method. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message () ), 'error' );
 				return array( 'result' => 'error' 
@@ -383,6 +394,9 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 			$result->set_user_id ( get_current_user_id () );
 			$result->save ();
 			WC_Payment_Tokens::set_users_default ( get_current_user_id (), $result->get_id () );
+			
+			do_action ( 'wc_stripe_add_payment_method_success', $result );
+			
 			return array( 'result' => 'success', 
 					'redirect' => wc_get_account_endpoint_url ( 'payment-methods' ) 
 			);
@@ -569,7 +583,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 *        	WC Stripe customer ID
 	 * @return WC_Payment_Token_Stripe|WP_Error
 	 */
-	public function create_payment_method($id, $customer_id) {}
+	abstract public function create_payment_method($id, $customer_id);
 
 	/**
 	 *

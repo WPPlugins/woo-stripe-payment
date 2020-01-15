@@ -99,17 +99,18 @@ jQuery(function($) {
     Settings.prototype.create_webhook = function(e) {
         e.preventDefault();
         this.block();
+        var env = $('#woocommerce_stripe_api_mode').val();
         $.ajax({
             url: this.params.routes.create_webhook,
             dataType: 'json',
             method: 'POST',
-            data: { _wpnonce: this.params.rest_nonce }
+            data: { _wpnonce: this.params.rest_nonce, environment: env }
         }).done(function(response) {
             this.unblock();
             if (response.code) {
                 window.alert(response.message);
             } else {
-                $('#woocommerce_stripe_api_webhook_secret').val(response.secret);
+                $('#woocommerce_stripe_api_webhook_secret_' + env).val(response.secret);
                 window.alert(response.message);
             }
         }.bind(this)).fail(function(xhr, textStatus, errorThrown) {

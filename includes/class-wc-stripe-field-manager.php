@@ -16,8 +16,8 @@ class WC_Stripe_Field_Manager {
 		add_action ( 'woocommerce_after_add_to_cart_button', array( 
 				__CLASS__, 'output_product_checkout_fields' 
 		) );
-		add_action ( 'template_redirect', [ __CLASS__, 
-				'template_redirect' 
+		add_action ( 'init', [ __CLASS__, 
+				'init_action' 
 		] );
 		add_action ( 'woocommerce_review_order_after_order_total', [ 
 				__CLASS__, 'output_checkout_fields' 
@@ -36,13 +36,11 @@ class WC_Stripe_Field_Manager {
 		) );
 	}
 
-	public static function template_redirect() {
-		if (is_cart ()) {
-			self::$_cart_priority = apply_filters ( 'wc_stripe_cart_buttons_order', 30 );
-			add_action ( 'woocommerce_proceed_to_checkout', [ 
-					__CLASS__, 'output_cart_fields' 
-			], apply_filters ( 'wc_stripe_cart_buttons_order', self::$_cart_priority ) );
-		}
+	public static function init_action() {
+		self::$_cart_priority = apply_filters ( 'wc_stripe_cart_buttons_order', 30 );
+		add_action ( 'woocommerce_proceed_to_checkout', [ 
+				__CLASS__, 'output_cart_fields' 
+		], apply_filters ( 'wc_stripe_cart_buttons_order', self::$_cart_priority ) );
 	}
 
 	public static function output_banner_checkout_fields() {

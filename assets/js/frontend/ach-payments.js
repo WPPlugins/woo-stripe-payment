@@ -4,6 +4,8 @@
 		wc_stripe.BaseGateway.call(this, wc_stripe_ach_params);
 		wc_stripe.CheckoutGateway.call(this);
 		this.metadata_key = this.params.metadata_key;
+
+		$(document.body).on('payment_method_selected', this.payment_method_selected.bind(this));
 	}
 
 	ACH.prototype = $.extend({}, wc_stripe.BaseGateway.prototype, wc_stripe.CheckoutGateway.prototype);
@@ -55,6 +57,16 @@
 
 	ACH.prototype.set_metadata = function(metadata) {
 		$(this.metadata_key).val(JSON.stringify(metadata));
+	}
+
+	ACH.prototype.fees_enabled = function() {
+		return this.params.fees_enabled == "1";
+	}
+
+	ACH.prototype.payment_method_selected = function() {
+		if (this.fees_enabled()) {
+			$(document.body).trigger('update_checkout');
+		}
 	}
 
 	new ACH();

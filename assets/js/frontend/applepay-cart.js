@@ -31,7 +31,7 @@
     ApplePay.prototype.updated_html = function() {
         if (this.can_pay) {
             this.create_button();
-            $(this.container).show().addClass('active');
+            $(this.container).show().addClass('active').parent().addClass('active');
         }
     }
 

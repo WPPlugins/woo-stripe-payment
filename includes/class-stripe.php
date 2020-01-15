@@ -21,7 +21,7 @@ class WC_Stripe_Manager {
 	 *
 	 * @var string
 	 */
-	public $version = '3.0.6';
+	public $version = '3.0.7';
 
 	/**
 	 *
@@ -60,7 +60,7 @@ class WC_Stripe_Manager {
 				'woocommerce_dependencies' 
 		) );
 		$this->includes ();
-		//$this->version = rand(0, 12000);
+		// $this->version = rand(0, 12000);
 	}
 
 	/**
@@ -105,6 +105,7 @@ class WC_Stripe_Manager {
 
 	public function includes() {
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-install.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-update.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-rest-api.php';
 		
 		if (is_admin ()) {
