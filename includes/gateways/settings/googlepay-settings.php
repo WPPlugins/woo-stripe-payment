@@ -94,31 +94,7 @@ return array(
 				), 'default' => 'googlepay_standard', 
 				'desc_tip' => true, 
 				'description' => __ ( 'This is the icon style that appears next to the gateway on the checkout page.', 'woo-stripe-payment' ) 
-		), 
-/* 		'order_prefix' => array( 'type' => 'text', 
-				'title' => __ ( 'Order Prefix', 'woo-stripe-payment' ), 
-				'value' => '', 'default' => '', 
-				'class' => '', 'desc_tip' => true, 
-				'description' => __ ( 'The order prefix is prepended to the WooCommerce order id and will appear within Braintree as the Order ID. This setting can be helpful if you want to distinguish
-						orders that came from this particular site, plugin, or gateway.', 'woo-stripe-payment' ) 
-		), 
-		'order_suffix' => array( 'type' => 'text', 
-				'title' => __ ( 'Order Suffix', 'woo-stripe-payment' ), 
-				'value' => '', 'default' => '', 
-				'class' => '', 'desc_tip' => true, 
-				'description' => __ ( 'The order suffix is appended to the WooCommerce order id and will appear within Braintree as the Order ID. This setting can be helpful if you want to distinguish
-						orders that came from this particular site, plugin, or gateway.', 'woo-stripe-payment' ) 
-		),  */
-		/* 'order_status' => array( 'type' => 'select', 
-				'title' => __ ( 'Order Status', 'woo-stripe-payment' ), 
-				'default' => 'default', 
-				'class' => 'wc-enhanced-select', 
-				'options' => array_merge ( array( 
-						'default' => __ ( 'Default', 'woo-stripe-payment' ) 
-				), wc_get_order_statuses () ), 
-				'tool_tip' => true, 
-				'description' => __ ( 'This is the status of the order once payment is complete. If <b>Default</b> is selected, then WooCommerce will set the order status automatically based on internal logic which states if a product is virtual and downloadable then status is set to complete. Products that require shipping are set to Processing. Default is the recommended setting as it allows standard WooCommerce code to process the order status.', 'woo-stripe-payment' ) 
-		),  */
+		),
 		'button_section' => array( 'type' => 'title', 
 				'title' => __ ( 'Button Options', 'woo-stripe-payment' ) 
 		), 

@@ -79,6 +79,13 @@ class WC_Stripe_API_Settings extends WC_Stripe_Settings_API {
 								) 
 						) 
 				), 
+				'connection_test' => array( 
+						'type' => 'stripe_button', 
+						'title' => __ ( 'Connection Test', 'woo-stripe-payment' ), 
+						'label' => __ ( 'Connection Test', 'woo-stripe-payment' ), 
+						'class' => 'wc-stripe-connection-test button-secondary', 
+						'description' => __ ( 'Click this button to perform a connection test. If successful, you have entered your API keys correctly.', 'woo-stripe-payment' ) 
+				), 
 				'webhook_button' => array( 
 						'type' => 'stripe_button', 
 						'title' => __ ( 'Generate Webhook', 'woo-stripe-payment' ), 
@@ -122,4 +129,20 @@ class WC_Stripe_API_Settings extends WC_Stripe_Settings_API {
 				) 
 		);
 	}
+	
+	/*
+	 * public function validate_publishable_key_test_field($key, $value) {
+	 * if (! strstr ( $value, 'test' )) {
+	 * throw new Exception ( __ ( 'You have entered an invalid publishable key for Test mode', 'woo-stripe-payment' ) );
+	 * }
+	 * return $value;
+	 * }
+	 *
+	 * public function validate_publishable_key_live_field($key, $value) {
+	 * if (! strstr ( $value, 'live' )) {
+	 * throw new Exception ( __ ( 'You have entered an invalid publishable key for Live mode', 'woo-stripe-payment' ) );
+	 * }
+	 * return $value;
+	 * }
+	 */
 }

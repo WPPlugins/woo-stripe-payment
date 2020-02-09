@@ -8,6 +8,7 @@
         wc_stripe.CartGateway.call(this);
         this.canMakePayment().then(function() {
             $(this.container).addClass('active').parent().addClass('active');
+            this.add_cart_totals_class();
         }.bind(this));
 
     }
@@ -32,6 +33,7 @@
         if (this.can_pay) {
             this.create_button();
             $(this.container).show().addClass('active').parent().addClass('active');
+            this.add_cart_totals_class();
         }
     }
 

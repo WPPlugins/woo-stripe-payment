@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: woo-stripe-payment\n"
-"POT-Creation-Date: 2020-01-15 13:16-0800\n"
+"POT-Creation-Date: 2020-02-03 09:29-0800\n"
 "PO-Revision-Date: 2019-08-16 14:27-0700\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -256,7 +256,7 @@ msgstr ""
 
 #: includes/admin/class-wc-stripe-admin-menus.php:34
 #: includes/admin/views/html-settings-nav.php:17
-#: includes/class-wc-stripe-install.php:21
+#: includes/class-wc-stripe-install.php:28
 msgid "Documentation"
 msgstr ""
 
@@ -298,13 +298,13 @@ msgstr ""
 
 #: includes/admin/meta-boxes/views/html-charge-data-subview.php:25
 #: includes/admin/settings/class-wc-stripe-api-settings.php:33
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:134
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:143
 msgid "Live"
 msgstr ""
 
 #: includes/admin/meta-boxes/views/html-charge-data-subview.php:25
 #: includes/admin/settings/class-wc-stripe-api-settings.php:32
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:134
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:143
 msgid "Test"
 msgstr ""
 
@@ -347,7 +347,7 @@ msgstr ""
 
 #: includes/admin/meta-boxes/views/html-charge-data-subview.php:51
 #: includes/admin/views/html-ach-fee.php:10
-#: includes/gateways/settings/payment-request-settings.php:87
+#: includes/gateways/settings/payment-request-settings.php:73
 msgid "Type"
 msgstr ""
 
@@ -465,18 +465,29 @@ msgstr ""
 
 #: includes/admin/settings/class-wc-stripe-api-settings.php:84
 #: includes/admin/settings/class-wc-stripe-api-settings.php:85
-msgid "Generate Webhook"
+msgid "Connection Test"
 msgstr ""
 
 #: includes/admin/settings/class-wc-stripe-api-settings.php:87
-msgid "Click this button to configure webhooks automatically."
+msgid ""
+"Click this button to perform a connection test. If successful, you have "
+"entered your API keys correctly."
 msgstr ""
 
 #: includes/admin/settings/class-wc-stripe-api-settings.php:91
-msgid "Webhook url"
+#: includes/admin/settings/class-wc-stripe-api-settings.php:92
+msgid "Generate Webhook"
 msgstr ""
 
 #: includes/admin/settings/class-wc-stripe-api-settings.php:94
+msgid "Click this button to configure webhooks automatically."
+msgstr ""
+
+#: includes/admin/settings/class-wc-stripe-api-settings.php:98
+msgid "Webhook url"
+msgstr ""
+
+#: includes/admin/settings/class-wc-stripe-api-settings.php:101
 #, php-format
 msgid ""
 "<strong>Important:</strong> the webhook url is called by Stripe when events "
@@ -485,12 +496,12 @@ msgid ""
 "%sWebhook guide%s"
 msgstr ""
 
-#: includes/admin/settings/class-wc-stripe-api-settings.php:98
+#: includes/admin/settings/class-wc-stripe-api-settings.php:105
 msgid "Live Webhook Secret"
 msgstr ""
 
-#: includes/admin/settings/class-wc-stripe-api-settings.php:99
-#: includes/admin/settings/class-wc-stripe-api-settings.php:109
+#: includes/admin/settings/class-wc-stripe-api-settings.php:106
+#: includes/admin/settings/class-wc-stripe-api-settings.php:116
 #, php-format
 msgid ""
 "The webhook secret is used to authenticate webhooks sent from Stripe. It "
@@ -498,15 +509,15 @@ msgid ""
 "guide%s"
 msgstr ""
 
-#: includes/admin/settings/class-wc-stripe-api-settings.php:108
+#: includes/admin/settings/class-wc-stripe-api-settings.php:115
 msgid "Test Webhook Secret"
 msgstr ""
 
-#: includes/admin/settings/class-wc-stripe-api-settings.php:117
+#: includes/admin/settings/class-wc-stripe-api-settings.php:124
 msgid "Debug Log"
 msgstr ""
 
-#: includes/admin/settings/class-wc-stripe-api-settings.php:121
+#: includes/admin/settings/class-wc-stripe-api-settings.php:128
 msgid ""
 "When enabled, the plugin logs important errors and info that can help you "
 "troubleshoot potential issues."
@@ -604,7 +615,7 @@ msgid ""
 "the funds are received."
 msgstr ""
 
-#: includes/class-wc-stripe-gateway.php:193
+#: includes/class-wc-stripe-gateway.php:203
 #, php-format
 msgid "Error capturing charge. Reason: %s"
 msgstr ""
@@ -643,32 +654,56 @@ msgstr ""
 msgid "Please review your order details then click Place Order."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:71
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:80
 msgid ""
 "You cannot register your domain until you have configured your Live API keys."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:87
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:96
 msgid ""
 "Domain registered successfully. You can confirm in your Stripe Dashboard at "
 "https://dashboard.stripe.com/account/apple_pay."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:104
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:113
 msgid "You must configure your secret key before creating webhooks."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:113
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:122
 msgid ""
 "There is already a webhook configured for this site. If you want to delete "
 "the webhook, login to your Stripe Dashboard."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:134
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:143
 #, php-format
 msgid ""
 "Webhook created in Stripe for %s environment. You can test your webhook by "
 "logging in to the Stripe dashboard"
+msgstr ""
+
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:162
+msgid "Secret key cannot be empty."
+msgstr ""
+
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:165
+msgid "Publishable key cannot be empty."
+msgstr ""
+
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:171
+#, php-format
+msgid "Mode: %s. Invalid secret key. Please check your entry."
+msgstr ""
+
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:186
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:189
+#, php-format
+msgid "Mode: %s. Invalid publishable key. Please check your entry."
+msgstr ""
+
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:198
+#, php-format
+msgid "Connection test to Stripe was successful. Mode: %s."
 msgstr ""
 
 #: includes/controllers/class-wc-stripe-controller-googlepay.php:86
@@ -734,21 +769,26 @@ msgstr ""
 msgid "ACH Fee"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-applepay.php:14
+#: includes/gateways/class-wc-payment-gateway-stripe-applepay.php:15
 #: includes/gateways/settings/applepay-settings.php:17
 msgid "Apple Pay"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-applepay.php:17
+#: includes/gateways/class-wc-payment-gateway-stripe-applepay.php:18
 msgid "Stripe Apple Pay"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-applepay.php:18
+#: includes/gateways/class-wc-payment-gateway-stripe-applepay.php:19
 msgid "Apple Pay gateway that integrates with your Stripe account."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-applepay.php:57
+#: includes/gateways/class-wc-payment-gateway-stripe-applepay.php:58
 msgid "Please update you product quantity before using Apple Pay."
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-applepay.php:59
+#: includes/gateways/class-wc-payment-gateway-stripe-payment-request.php:65
+msgid "Please select a product option before updating quantity."
 msgstr ""
 
 #: includes/gateways/class-wc-payment-gateway-stripe-bancontact.php:21
@@ -1047,10 +1087,6 @@ msgstr ""
 msgid "Adding to cart..."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-payment-request.php:65
-msgid "Please select a product option before updating quantity."
-msgstr ""
-
 #: includes/gateways/class-wc-payment-gateway-stripe-sepa.php:19
 #: includes/gateways/class-wc-payment-gateway-stripe-sepa.php:25
 msgid "SEPA"
@@ -1281,21 +1317,21 @@ msgstr ""
 #: includes/gateways/settings/applepay-settings.php:59
 #: includes/gateways/settings/cc-settings.php:47
 #: includes/gateways/settings/googlepay-settings.php:73
-#: includes/gateways/settings/payment-request-settings.php:74
+#: includes/gateways/settings/payment-request-settings.php:60
 msgid "Order Status"
 msgstr ""
 
 #: includes/gateways/settings/applepay-settings.php:63
 #: includes/gateways/settings/cc-settings.php:51
 #: includes/gateways/settings/googlepay-settings.php:77
-#: includes/gateways/settings/payment-request-settings.php:78
+#: includes/gateways/settings/payment-request-settings.php:64
 msgid "Default"
 msgstr ""
 
 #: includes/gateways/settings/applepay-settings.php:66
 #: includes/gateways/settings/cc-settings.php:54
 #: includes/gateways/settings/googlepay-settings.php:80
-#: includes/gateways/settings/payment-request-settings.php:81
+#: includes/gateways/settings/payment-request-settings.php:67
 msgid ""
 "This is the status of the order once payment is complete. If <b>Default</b> "
 "is selected, then WooCommerce will set the order status automatically based "
@@ -1305,53 +1341,53 @@ msgid ""
 "WooCommerce code to process the order status."
 msgstr ""
 
-#: includes/gateways/settings/applepay-settings.php:83
-#: includes/gateways/settings/payment-request-settings.php:84
+#: includes/gateways/settings/applepay-settings.php:69
+#: includes/gateways/settings/payment-request-settings.php:70
 msgid "Button Settings"
 msgstr ""
 
-#: includes/gateways/settings/applepay-settings.php:86
-#: includes/gateways/settings/googlepay-settings.php:146
+#: includes/gateways/settings/applepay-settings.php:72
+#: includes/gateways/settings/googlepay-settings.php:122
 msgid "Button Design"
 msgstr ""
 
-#: includes/gateways/settings/applepay-settings.php:90
+#: includes/gateways/settings/applepay-settings.php:76
 msgid "Black Button"
 msgstr ""
 
-#: includes/gateways/settings/applepay-settings.php:91
+#: includes/gateways/settings/applepay-settings.php:77
 msgid "White With Black Line"
 msgstr ""
 
-#: includes/gateways/settings/applepay-settings.php:92
+#: includes/gateways/settings/applepay-settings.php:78
 msgid "White Button"
 msgstr ""
 
-#: includes/gateways/settings/applepay-settings.php:94
+#: includes/gateways/settings/applepay-settings.php:80
 msgid "This is the style for all Apple Pay buttons presented on your store."
 msgstr ""
 
-#: includes/gateways/settings/applepay-settings.php:97
+#: includes/gateways/settings/applepay-settings.php:83
 msgid "Checkout button type"
 msgstr ""
 
-#: includes/gateways/settings/applepay-settings.php:100
-#: includes/gateways/settings/applepay-settings.php:110
-#: includes/gateways/settings/applepay-settings.php:120
+#: includes/gateways/settings/applepay-settings.php:86
+#: includes/gateways/settings/applepay-settings.php:96
+#: includes/gateways/settings/applepay-settings.php:106
 msgid "Standard Button"
 msgstr ""
 
-#: includes/gateways/settings/applepay-settings.php:101
-#: includes/gateways/settings/applepay-settings.php:111
-#: includes/gateways/settings/applepay-settings.php:121
+#: includes/gateways/settings/applepay-settings.php:87
+#: includes/gateways/settings/applepay-settings.php:97
+#: includes/gateways/settings/applepay-settings.php:107
 msgid "Buy with Apple Pay"
 msgstr ""
 
-#: includes/gateways/settings/applepay-settings.php:107
+#: includes/gateways/settings/applepay-settings.php:93
 msgid "Cart button type"
 msgstr ""
 
-#: includes/gateways/settings/applepay-settings.php:117
+#: includes/gateways/settings/applepay-settings.php:103
 msgid "Product button type"
 msgstr ""
 
@@ -1553,43 +1589,43 @@ msgid ""
 "This is the icon style that appears next to the gateway on the checkout page."
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:123
+#: includes/gateways/settings/googlepay-settings.php:99
 msgid "Button Options"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:126
+#: includes/gateways/settings/googlepay-settings.php:102
 msgid "Button Color"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:130
+#: includes/gateways/settings/googlepay-settings.php:106
 msgid "Black"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:131
+#: includes/gateways/settings/googlepay-settings.php:107
 msgid "White"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:133
+#: includes/gateways/settings/googlepay-settings.php:109
 msgid "The button color of the GPay button."
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:136
+#: includes/gateways/settings/googlepay-settings.php:112
 msgid "Button Style"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:140
+#: includes/gateways/settings/googlepay-settings.php:116
 msgid "Long"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:141
+#: includes/gateways/settings/googlepay-settings.php:117
 msgid "Short"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:143
+#: includes/gateways/settings/googlepay-settings.php:119
 msgid "The button style of the GPay button."
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:148
+#: includes/gateways/settings/googlepay-settings.php:124
 msgid ""
 "If you can't see the Google Pay button, try switching to a Chrome browser."
 msgstr ""
@@ -1607,43 +1643,43 @@ msgstr ""
 msgid "Browser Payments"
 msgstr ""
 
-#: includes/gateways/settings/payment-request-settings.php:89
+#: includes/gateways/settings/payment-request-settings.php:75
 msgid "default"
 msgstr ""
 
-#: includes/gateways/settings/payment-request-settings.php:91
+#: includes/gateways/settings/payment-request-settings.php:77
 msgid "buy"
 msgstr ""
 
-#: includes/gateways/settings/payment-request-settings.php:93
+#: includes/gateways/settings/payment-request-settings.php:79
 msgid "This defines the type of button that will display."
 msgstr ""
 
-#: includes/gateways/settings/payment-request-settings.php:96
+#: includes/gateways/settings/payment-request-settings.php:82
 msgid "Theme"
 msgstr ""
 
-#: includes/gateways/settings/payment-request-settings.php:98
+#: includes/gateways/settings/payment-request-settings.php:84
 msgid "dark"
 msgstr ""
 
-#: includes/gateways/settings/payment-request-settings.php:99
+#: includes/gateways/settings/payment-request-settings.php:85
 msgid "light"
 msgstr ""
 
-#: includes/gateways/settings/payment-request-settings.php:100
+#: includes/gateways/settings/payment-request-settings.php:86
 msgid "light-outline"
 msgstr ""
 
-#: includes/gateways/settings/payment-request-settings.php:102
+#: includes/gateways/settings/payment-request-settings.php:88
 msgid "This defines the color scheme for the button."
 msgstr ""
 
-#: includes/gateways/settings/payment-request-settings.php:105
+#: includes/gateways/settings/payment-request-settings.php:91
 msgid "Height"
 msgstr ""
 
-#: includes/gateways/settings/payment-request-settings.php:107
+#: includes/gateways/settings/payment-request-settings.php:93
 msgid "The height of the button. Max height is 64"
 msgstr ""
 

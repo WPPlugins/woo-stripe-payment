@@ -200,7 +200,7 @@ class WC_Stripe_Controller_Order_Actions extends WC_Stripe_Rest_Controller {
 				$gateway->set_payment_method_token ( $token->get_token () );
 			}
 			
-			// set intent atttribute off_session. Stripe requires confirm to be true to use off session.
+			// set intent attribute off_session. Stripe requires confirm to be true to use off session.
 			add_filter ( 'wc_stripe_payment_intent_args', function ($args) {
 				$args[ 'confirm' ] = true;
 				$args[ 'off_session' ] = true;
@@ -236,11 +236,10 @@ class WC_Stripe_Controller_Order_Actions extends WC_Stripe_Rest_Controller {
 		$customer_id = $request->get_param ( 'customer_id' );
 		$tokens = array();
 		foreach ( WC ()->payment_gateways ()->payment_gateways () as $gateway ) {
-			if ($gateway instanceof WC_Braintree_Payment_Gateway) {
+			if ($gateway instanceof WC_Payment_Gateway_Stripe) {
 				$tokens = array_merge ( $tokens, WC_Payment_Tokens::get_customer_tokens ( $customer_id, $gateway->id ) );
 			}
 		}
-		$tokens = array_values ( WC_Payment_Tokens::get_customer_tokens ( $customer_id, 'braintree_cc' ) );
 		return rest_ensure_response ( array( 
 				'payment_methods' => array_map ( function ($payment_method) {
 					return $payment_method->to_json ();

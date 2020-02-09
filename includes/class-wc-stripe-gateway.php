@@ -20,9 +20,19 @@ class WC_Stripe_Gateway {
 	 */
 	private $mode = null;
 
-	public function __construct($mode = null) {
+	/**
+	 *
+	 * @since 3.0.8
+	 * @var unknown
+	 */
+	private $secret_key = null;
+
+	public function __construct($mode = null, $secret_key = null) {
 		if (null != $mode) {
 			$this->mode = $mode;
+		}
+		if (null != $secret_key) {
+			$this->secret_key = $secret_key;
 		}
 	}
 
@@ -372,6 +382,17 @@ class WC_Stripe_Gateway {
 		}
 	}
 
+	public function fetch_customers($mode = '') {
+		try {
+			return \Stripe\Customer::all ( [ 
+					'limit' => 1 
+			], $this->get_api_options ( $mode ) );
+		} catch ( \Stripe\Error\Base $e ) {
+			$err = $e->getJsonBody ()[ 'error' ];
+			return new WP_Error ( 'customer-error', $err[ 'message' ] );
+		}
+	}
+
 	public function fetch_payment_methods($customer_id, $mode = '') {
 		try {
 			return \Stripe\PaymentMethod::all ( [ 
@@ -398,7 +419,7 @@ class WC_Stripe_Gateway {
 	public function webhooks($mode = '') {
 		try {
 			return \Stripe\WebhookEndpoint::all ( [ 
-					'limit' => 100
+					'limit' => 100 
 			], $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
 			$err = $e->getJsonBody ()[ 'error' ];
@@ -423,7 +444,7 @@ class WC_Stripe_Gateway {
 			$mode = $this->mode;
 		}
 		return apply_filters ( 'wc_stripe_api_options', [ 
-				'api_key' => wc_stripe_get_secret_key ( $mode ) 
+				'api_key' => $this->secret_key ? $this->secret_key : wc_stripe_get_secret_key ( $mode ) 
 		] );
 	}
 }

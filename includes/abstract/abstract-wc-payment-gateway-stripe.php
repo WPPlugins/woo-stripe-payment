@@ -204,7 +204,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		$this->enqueue_frontend_scripts ();
 		wc_stripe_token_field ( $this );
 		wc_stripe_payment_intent_field ( $this );
-		wc_stripe_get_template ( 'checkout/payment-method.php', array( 
+		wc_stripe_get_template ( 'checkout/stripe-payment-method.php', array( 
 				'gateway' => $this, 
 				'tokens' => is_add_payment_method_page () ? null : $this->get_tokens () 
 		) );
@@ -885,7 +885,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 				'post_meta' => array( 
 						'_payment_method_token' => array( 
 								'value' => $subscription->get_meta ( '_payment_method_token', true ), 
-								'label' => __ ( 'Payment Method Token', 'braintree-payments' ) 
+								'label' => __ ( 'Payment Method Token', 'woo-stripe-payment' ) 
 						) 
 				) 
 		);

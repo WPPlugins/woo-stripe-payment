@@ -8,6 +8,7 @@
         function PaymentRequest() {
             wc_stripe.BaseGateway.call(this, wc_stripe_payment_request_params);
             wc_stripe.ProductGateway.call(this);
+            this.old_qty = this.get_quantity();
         }
 
         PaymentRequest.prototype = $.extend({}, wc_stripe.BaseGateway.prototype, wc_stripe.ProductGateway.prototype, wc_stripe.PaymentRequest.prototype);
@@ -18,7 +19,6 @@
          */
         PaymentRequest.prototype.canMakePayment = function() {
             wc_stripe.PaymentRequest.prototype.canMakePayment.apply(this, arguments).then(function(result) {
-                //$('[name="quantity"]').val(0);
                 $(document.body).on('change', '[name="quantity"]', this.add_to_cart.bind(this));
                 if (!this.is_variable_product()) {
                     this.cart_calculation().then(function() {
@@ -28,7 +28,7 @@
                             }
                         }));
                     }.bind(this)).catch(function() {
-                        $('[name="quantity"]').val(0);
+
                     }.bind(this))
                 } else {
                     if (this.$button.not('.disabled')) {
@@ -55,12 +55,13 @@
         /**
          * [add_to_cart description]
          */
-        PaymentRequest.prototype.add_to_cart = function() {
+        PaymentRequest.prototype.add_to_cart = function(e) {
             if (this.$button.is('.disabled') && this.can_pay) {
-                $('[name="quantity"]').val(0);
+                $('[name="quantity"]').val(this.old_qty);
                 this.submit_error(this.params.messages.choose_product);
                 return;
             }
+            this.old_qty = this.get_quantity();
             this.adding_to_cart = true;
             wc_stripe.ProductGateway.prototype.add_to_cart.apply(this, arguments).then(function() {
                 this.paymentRequest.update(this.get_payment_request_update({
@@ -85,7 +86,6 @@
                     }
                 }.bind(this)).catch(function() {
                     wc_stripe.ProductGateway.prototype.found_variation.call(this, e, variation);
-                    $('[name="quantity"]').val(0);
                 }.bind(this))
             }
         }
@@ -223,6 +223,13 @@
         PaymentRequest.prototype.banner_checkout = function(e) {
             this.set_payment_method(this.gateway_id);
             this.set_use_new_option(true);
+        }
+
+        PaymentRequest.prototype.on_token_received = function() {
+            wc_stripe.CheckoutGateway.prototype.on_token_received.apply(this, arguments);
+            if (this.checkout_fields_valid()) {
+                this.get_form().submit();
+            }
         }
     }
 

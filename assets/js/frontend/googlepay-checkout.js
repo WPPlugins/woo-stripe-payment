@@ -65,6 +65,13 @@
         wc_stripe.GooglePay.prototype.start.apply(this, arguments);
     }
 
+    GPay.prototype.on_token_received = function() {
+        wc_stripe.CheckoutGateway.prototype.on_token_received.apply(this, arguments);
+        if (this.checkout_fields_valid()) {
+            this.get_form().submit();
+        }
+    }
+
     new GPay();
 
 }(jQuery, window.wc_stripe))

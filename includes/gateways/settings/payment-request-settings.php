@@ -56,20 +56,6 @@ return array(
 				], 
 				'description' => __ ( 'Increase your conversion rate by offering Apple Pay on your Product and Cart pages, or at the top of the checkout page.', 'woo-stripe-payment' ) 
 		), 
-/* 		'order_prefix' => array( 'type' => 'text', 
-				'title' => __ ( 'Order Prefix', 'woo-stripe-payment' ), 
-				'value' => '', 'default' => '', 
-				'class' => '', 'desc_tip' => true, 
-				'description' => __ ( 'The order prefix is prepended to the WooCommerce order id and will appear within Braintree as the Order ID. This setting can be helpful if you want to distinguish
-						orders that came from this particular site, plugin, or gateway.', 'woo-stripe-payment' ) 
-		), 
-		'order_suffix' => array( 'type' => 'text', 
-				'title' => __ ( 'Order Suffix', 'woo-stripe-payment' ), 
-				'value' => '', 'default' => '', 
-				'class' => '', 'desc_tip' => true, 
-				'description' => __ ( 'The order suffix is appended to the WooCommerce order id and will appear within Braintree as the Order ID. This setting can be helpful if you want to distinguish
-						orders that came from this particular site, plugin, or gateway.', 'woo-stripe-payment' ) 
-		),  */
 		'order_status' => array( 'type' => 'select', 
 				'title' => __ ( 'Order Status', 'woo-stripe-payment' ), 
 				'default' => 'default', 

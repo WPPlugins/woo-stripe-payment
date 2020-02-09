@@ -3,9 +3,10 @@ if (! class_exists ( 'WC_Payment_Gateway_Stripe' )) {
 	return;
 }
 /**
+ *
  * @package Stripe/Gateways
  * @author PaymentPlugins
- *
+ *        
  */
 class WC_Payment_Gateway_Stripe_ApplePay extends WC_Payment_Gateway_Stripe_Payment_Intent {
 
@@ -54,7 +55,8 @@ class WC_Payment_Gateway_Stripe_ApplePay extends WC_Payment_Gateway_Stripe_Payme
 	public function get_localized_params() {
 		return array_merge_recursive ( parent::get_localized_params (), [ 
 				'messages' => [ 
-						'invalid_amount' => __ ( 'Please update you product quantity before using Apple Pay.', 'woo-stripe-payment' ) 
+						'invalid_amount' => __ ( 'Please update you product quantity before using Apple Pay.', 'woo-stripe-payment' ), 
+						'choose_product' => __ ( 'Please select a product option before updating quantity.', 'woo-stripe-payment' ) 
 				], 
 				'button' => wc_stripe_get_template_html ( 'applepay-button.php', [ 
 						'style' => $this->get_option ( 'button_style' ), 

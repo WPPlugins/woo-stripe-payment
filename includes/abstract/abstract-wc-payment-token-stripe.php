@@ -116,7 +116,8 @@ abstract class WC_Payment_Token_Stripe extends WC_Payment_Token {
 				'type' => $this->get_type (), 
 				'method_type' => $this->get_method_type (), 
 				'token' => $this->get_token (), 
-				'title' => $this->get_payment_method_title () 
+				'title' => $this->get_payment_method_title (), 
+				'gateway' => $this->get_gateway_id () 
 		) );
 	}
 

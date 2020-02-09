@@ -592,13 +592,13 @@ function wc_stripe_api_options($options) {
  * @param WC_Order $order        	
  */
 function wc_stripe_payment_complete_order_status($order_status, $order_id, $order) {
-	if (is_checkout ()) {
+	if (is_checkout () && $order->get_payment_method ()) {
 		/**
 		 *
 		 * @var WC_Payment_Gateway_Stripe $gateway
 		 */
 		$gateway = WC ()->payment_gateways ()->payment_gateways ()[ $order->get_payment_method () ];
-		if ('default' !== $gateway->get_option ( 'order_status' )) {
+		if ($gateway instanceof WC_Payment_Gateway_Stripe && 'default' !== $gateway->get_option ( 'order_status' )) {
 			$order_status = $gateway->get_option ( 'order_status' );
 		}
 	}

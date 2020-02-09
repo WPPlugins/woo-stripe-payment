@@ -4,7 +4,7 @@ Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofo
 Requires at least: 3.0.1
 Tested up to: 5.3
 Requires PHP: 5.4
-Stable tag: 3.0.7
+Stable tag: 3.0.8
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -53,6 +53,12 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 7. Payment options at top of checkout page for easy one click checkout
 
 == Changelog ==
+= 3.0.8 = 
+* Updated - billing phone and email check added for card payment
+* Updated - template checkout/payment-method.php name changed to checkout/stripe-payment-method.php
+* Updated - cart checkout button styling
+* Added - Connection test in admin API settings
+* Misc - WC 3.9.1
 = 3.0.7 = 
 * Added - WPML support for gateway titles and descriptions
 * Added - ACH fee option

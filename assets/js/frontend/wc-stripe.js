@@ -915,6 +915,33 @@
         return this.params.banner_enabled === "1";
     }
 
+    wc_stripe.CheckoutGateway.prototype.checkout_fields_valid = function() {
+        var billing = Object.keys(wc_stripe_checkout_fields.billing),
+            shipping = Object.keys(wc_stripe_checkout_fields.shipping);
+        valid = true;
+
+        function validateFields(keys, fields) {
+            for (var i = 0; i < keys.length; i++) {
+                var field = fields[keys[i]];
+                if (field.required) {
+                    var val = $('#' + keys[i]).val();
+                    if ((typeof val == 'undefined' || val.length == 0)) {
+                        valid = false;
+                        return
+                    }
+                }
+            }
+        }
+
+        validateFields(billing, wc_stripe_checkout_fields.billing);
+
+        if (this.needs_shipping() && $('#ship-to-different-address-checkbox').is(':checked')) {
+            validateFields(shipping, wc_stripe_checkout_fields.shipping);
+        }
+        valid = this.is_valid_checkout();
+        return valid;
+    }
+
     /************** Product Gateway ***************/
 
     wc_stripe.ProductGateway = function() {
@@ -1121,6 +1148,10 @@
      */
     wc_stripe.CartGateway.prototype.updated_html = function(e) {
 
+    }
+
+    wc_stripe.CartGateway.prototype.add_cart_totals_class = function() {
+        $('.cart_totals').addClass('stripe_cart_gateway_active');
     }
 
     /************* Google Pay Mixins **************/

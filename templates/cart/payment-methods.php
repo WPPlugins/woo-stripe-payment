@@ -10,7 +10,7 @@
 		<?php if($after):?>
 				<li class="wc-stripe-payment-method or">
 					<p class="wc-stripe-cart-or">
-						&mdash;&nbsp;<?php _e('or', 'woo-stripe-payment')?>&mdash;&nbsp;
+						&mdash;&nbsp;<?php _e('or', 'woo-stripe-payment')?>&nbsp;&mdash;
 					</p>
 				</li>
 		<?php endif;?>
@@ -25,7 +25,7 @@
 		<?php if(!$after):?>
 				<li class="wc-stripe-payment-method or">
 					<p class="wc-stripe-cart-or">
-						&mdash;&nbsp;<?php _e('or', 'woo-stripe-payment')?>&mdash;&nbsp;
+						&mdash;&nbsp;<?php _e('or', 'woo-stripe-payment')?>&nbsp;&mdash;
 					</p>
 				</li>
 		<?php endif;?>

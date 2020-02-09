@@ -63,6 +63,11 @@ class WC_Stripe_Field_Manager {
 		
 		self::output_required_fields ();
 		
+		wp_localize_script ( 'wc-checkout', 'wc_stripe_checkout_fields', [ 
+				'billing' => WC ()->checkout ()->get_checkout_fields ( 'billing' ), 
+				'shipping' => WC ()->checkout ()->get_checkout_fields ( 'billing' ) 
+		] );
+		
 		do_action ( 'wc_stripe_output_checkout_fields' );
 	}
 
@@ -117,7 +122,7 @@ class WC_Stripe_Field_Manager {
 			}
 		}
 		if (! empty ( $gateways )) {
-			echo '<form>';
+			echo '<form id="wc-stripe-cart-form">';
 			self::output_required_fields ();
 			
 			self::output_fields ( 'billing' );

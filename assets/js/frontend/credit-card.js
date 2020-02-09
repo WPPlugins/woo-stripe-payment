@@ -221,20 +221,10 @@
             } else {
                 if (!this.payment_token_received && !this.is_saved_method_selected()) {
                     e.preventDefault();
-                    this.stripe.createPaymentMethod('card', this.is_custom_form() ? this.cardNumber : this.card, {
-                        billing_details: {
-                            name: $('#billing_first_name').val() + ' ' + $('#billing_last_name').val(),
-                            email: $('#billing_email').val(),
-                            phone: $('#billing_phone').val(),
-                            address: {
-                                city: $('#billing_city').val(),
-                                country: $('#billing_country').val(),
-                                line1: $('#billing_address_1').val(),
-                                line2: $('#billing_address_2').val(),
-                                postal_code: this.get_postal_code(),
-                                state: $('#billing_state').val()
-                            }
-                        }
+                    this.stripe.createPaymentMethod({
+                        type: 'card',
+                        card: this.is_custom_form() ? this.cardNumber : this.card,
+                        billing_details: this.get_billing_details()
                     }).then(function(result) {
                         if (result.error) {
                             this.submit_error(result.error.message);
@@ -358,6 +348,34 @@
                 this[elements[i]].clear();
             }
         }
+    }
+
+    CC.prototype.checkout_error = function() {
+        if (this.is_gateway_selected()) {
+            this.payment_token_received = false;
+        }
+        wc_stripe.CheckoutGateway.prototype.checkout_error.call(this);
+    }
+
+    CC.prototype.get_billing_details = function() {
+        var details = {
+            name: $('#billing_first_name').val() + ' ' + $('#billing_last_name').val(),
+            address: {
+                city: $('#billing_city').val(),
+                country: $('#billing_country').val(),
+                line1: $('#billing_address_1').val(),
+                line2: $('#billing_address_2').val(),
+                postal_code: this.get_postal_code(),
+                state: $('#billing_state').val()
+            }
+        }
+        if ($('#billing_email').length && $('#billing_email').val() != '') {
+            details.email = $('#billing_email').val();
+        }
+        if ($('#billing_phone').length && $('#billing_phone').val() != '') {
+            details.phone = $('#billing_phone').val();
+        }
+        return details;
     }
 
     new CC();

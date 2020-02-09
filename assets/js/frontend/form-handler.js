@@ -18,8 +18,14 @@
         $(document.body).on('change', '[name="payment_method"]', this.payment_method_selected.bind(this));
         $(document.body).on('updated_checkout', this.updated_checkout.bind(this));
         $(document.body).on('change', '.wc-stripe-payment-type', this.payment_type_change.bind(this));
+        $(document.body).on('updated_wc_div, updated_cart_totals', this.cart_html.bind(this));
 
         this.saved_payment_methods();
+
+        if ($(document.body).is('.woocommerce-cart')) {
+            $(window).on('resize', this.cart_html);
+            this.cart_html();
+        }
     }
 
 
@@ -107,6 +113,17 @@
         $(container).addClass('wc-stripe-select2-container ' + classes);
         $(document.body).triggerHandler('wc_stripe_payment_method_template', [data, container]);
         return data.text;
+    }
+
+    Handler.prototype.cart_html = function() {
+        var $button = $('.checkout-button'),
+            width = $button.outerWidth();
+        if (width && $('.wc_stripe_cart_payment_methods').length) {
+            $('.wc_stripe_cart_payment_methods ').width(width);
+        }
+        if ($button.css('float') !== 'none') {
+            $('.wc_stripe_cart_payment_methods ').css('float', $button.css('float'));
+        }
     }
 
     new Handler();

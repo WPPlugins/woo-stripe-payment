@@ -3,6 +3,7 @@
     function ApplePay() {
         wc_stripe.BaseGateway.call(this, wc_stripe_applepay_product_params);
         wc_stripe.ProductGateway.call(this);
+        this.old_qty = this.get_quantity();
     }
 
     /**
@@ -74,6 +75,16 @@
                 }
             }.bind(this))
         }
+    }
+
+    ApplePay.prototype.add_to_cart = function(e) {
+        if (this.$button.is('.disabled') && this.can_pay) {
+            $('[name="quantity"]').val(this.old_qty);
+            this.submit_error(this.params.messages.choose_product);
+            return;
+        }
+        this.old_qty = this.get_quantity();
+        wc_stripe.ProductGateway.prototype.add_to_cart.apply(this, arguments);
     }
 
     new ApplePay();
