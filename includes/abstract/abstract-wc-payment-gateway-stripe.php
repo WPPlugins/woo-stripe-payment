@@ -633,7 +633,13 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 */
 	public function get_needs_shipping() {
 		if (is_checkout () || is_cart ()) {
+			global $wp;
 			if (wcs_stripe_active () && WC_Subscriptions_Change_Payment_Gateway::$is_request_to_change_payment) {
+				return false;
+			}
+			// return false if this is the order pay page. Gateways that have payment sheets don't need
+			// to make any changes to the order.
+			if (! empty ( $wp->query_vars[ 'order-pay' ] )) {
 				return false;
 			}
 			return WC ()->cart->needs_shipping ();
@@ -729,7 +735,8 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 * @return bool
 	 */
 	public function banner_checkout_enabled() {
-		return $this->supports ( 'wc_stripe_banner_checkout' ) && in_array ( 'checkout_banner', $this->get_option ( 'payment_sections', [] ) );
+		global $wp;
+		return empty ( $wp->query_vars[ 'order-pay' ] ) && $this->supports ( 'wc_stripe_banner_checkout' ) && in_array ( 'checkout_banner', $this->get_option ( 'payment_sections', [] ) );
 	}
 
 	/**

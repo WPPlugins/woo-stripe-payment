@@ -89,7 +89,6 @@ abstract class WC_Payment_Gateway_Stripe_Payment_Intent extends WC_Payment_Gatew
 				$this->save_order_meta ( $order, $charge );
 				$order->add_order_note ( sprintf ( __ ( 'Order %s successful in Stripe. Charge: %s. Payment Method: %s', 'woo-stripe-payment' ), $charge->captured ? __ ( 'charge', 'woo-stripe-payment' ) : __ ( 'authorization', 'woo-stripe-payment' ), $order->get_transaction_id (), $order->get_payment_method_title () ) );
 			}
-			WC ()->cart->empty_cart ();
 			
 			/**
 			 * Save the payment method if appropriate.
@@ -336,10 +335,11 @@ abstract class WC_Payment_Gateway_Stripe_Payment_Intent extends WC_Payment_Gatew
 			}
 		}
 	}
-	
+
 	/**
-	 * 
+	 *
 	 * {@inheritDoc}
+	 *
 	 * @see WC_Payment_Gateway_Stripe::get_payment_method_from_charge()
 	 */
 	public function get_payment_method_from_charge($charge) {

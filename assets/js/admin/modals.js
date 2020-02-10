@@ -43,7 +43,8 @@
                         }
 
                     }
-                }
+                },
+                hidePostalCode: true
             });
             this.card.mount('#card-element');
         },
@@ -60,12 +61,17 @@
                             country: $('#_billing_country').val(),
                             line1: $('#_billing_address_1').val(),
                             line2: $('#_billing_address_2').val(),
-                            state: $('#_billing_state').val()
+                            state: $('#_billing_state').val(),
+                            postal_code: $('#_billing_postcode').val()
                         }
                     }
                 }).then(function(result) {
-                    $('[name="payment_nonce"]').val(result.paymentMethod.id);
-                    this.api_pay_order();
+                    if (result.error) {
+                        this.add_messages(result.error.message);
+                    } else {
+                        $('[name="payment_nonce"]').val(result.paymentMethod.id);
+                        this.api_pay_order();
+                    }
                 }.bind(this));
             } else {
                 this.api_pay_order()
@@ -114,6 +120,9 @@
         },
         add_messages: function(messages) {
             this.$el.find('.woocommerce-error').remove();
+            if (messages.indexOf('woocommerce-error') == -1) {
+                messages = '<div class="woocommerce-error">' + messages + '</div>';
+            }
             this.$el.find('form').prepend(messages);
         },
         use_token: function() {

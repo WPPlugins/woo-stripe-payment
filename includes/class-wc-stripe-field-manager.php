@@ -136,7 +136,8 @@ class WC_Stripe_Field_Manager {
 			
 			wc_stripe_get_template ( 'cart/payment-methods.php', [ 
 					'gateways' => $gateways, 
-					'after' => self::$_cart_priority > 20 
+					'after' => self::$_cart_priority > 20, 
+					'cart_total' => WC ()->cart->total 
 			] );
 			echo '</form>';
 		}

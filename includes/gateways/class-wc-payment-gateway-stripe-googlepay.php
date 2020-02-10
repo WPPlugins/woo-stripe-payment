@@ -81,6 +81,7 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe_Char
 
 	public function get_display_items($encode = false) {
 		$items = [];
+		global $wp;
 		if (wcs_stripe_active () && WC_Subscriptions_Change_Payment_Gateway::$is_request_to_change_payment) {
 			$subscription = wcs_get_subscription ( absint ( $_GET[ 'change_payment_method' ] ) );
 			$items[] = [ 
@@ -88,6 +89,64 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe_Char
 					'type' => 'SUBTOTAL', 
 					'price' => strval ( $subscription->get_total () ) 
 			];
+		} elseif (is_product ()) {
+			global $product;
+			$items[] = [ 
+					'label' => esc_attr ( $product->get_name () ), 
+					'type' => 'LINE_ITEM', 
+					'price' => strval ( $product->get_price () ) 
+			];
+		} elseif (is_checkout () && isset ( $wp->query_vars[ 'order-pay' ] )) {
+			$order = wc_get_order ( absint ( $wp->query_vars[ 'order-pay' ] ) );
+			// add all order items
+			foreach ( $order->get_items () as $item ) {
+				/**
+				 *
+				 * @var WC_Order_Item_Product $item
+				 */
+				$qty = $item->get_quantity ();
+				
+				$items[] = [ 
+						'label' => $qty > 1 ? sprintf ( '%s X %s', $item->get_name (), $qty ) : $item->get_name (), 
+						'type' => 'LINE_ITEM', 
+						'price' => strval ( $item->get_subtotal () ) 
+				];
+			}
+			// shipping total
+			if ($order->get_shipping_total ()) {
+				$items[] = [ 
+						'label' => __ ( 'Shipping', 'woo-stripe-payment' ), 
+						'type' => 'LINE_ITEM', 
+						'price' => strval ( $order->get_shipping_total () ) 
+				];
+			}
+			// discount total
+			if ($order->get_total_discount ()) {
+				$items[] = [ 
+						'label' => __ ( 'Discount', 'woo-stripe-payment' ), 
+						'type' => 'LINE_ITEM', 
+						'price' => strval ( $order->get_total_discount () ) 
+				];
+			}
+			if ($order->get_fees ()) {
+				$fee_total = 0;
+				foreach ( $order->get_fees () as $fee ) {
+					$fee_total += $fee->get_total ();
+				}
+				$items[] = [ 
+						'label' => __ ( 'Fees', 'woo-stripe-payment' ), 
+						'type' => 'LINE_ITEM', 
+						'price' => strval ( $fee_total ) 
+				];
+			}
+			// tax total
+			if ($order->get_total_tax ()) {
+				$items[] = [ 
+						'label' => __ ( 'Tax', 'woocommerce' ), 
+						'type' => 'TAX', 
+						'price' => strval ( $order->get_total_tax () ) 
+				];
+			}
 		} else {
 			foreach ( WC ()->cart->get_cart () as $cart_item ) {
 				/**
@@ -109,10 +168,32 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe_Char
 						'price' => strval ( WC ()->cart->shipping_total ) 
 				];
 			}
+			
+			// fees
+			foreach ( WC ()->cart->get_fees () as $fee_item ) {
+				/**
+				 *
+				 * @var WC_Order_I
+				 */
+				$items[] = [ 'label' => $fee_item->name, 
+						'type' => 'LINE_ITEM', 
+						'price' => strval ( $fee_item->total ) 
+				];
+			}
+			
+			// coupons
+			if (WC ()->cart->discount_cart != 0) {
+				$items[] = [ 
+						'label' => __ ( 'Discount', 'woo-stripe-payment' ), 
+						'type' => 'LINE_ITEM', 
+						'price' => strval ( - 1 * abs ( WC ()->cart->discount_cart ) ) 
+				];
+			}
+			
 			if (wc_tax_enabled ()) {
 				$items[] = [ 
 						'label' => __ ( 'Tax', 'woo-stripe-payment' ), 
-						'type' => 'LINE_ITEM', 
+						'type' => 'TAX', 
 						'price' => strval ( WC ()->cart->get_taxes_total () ) 
 				];
 			}

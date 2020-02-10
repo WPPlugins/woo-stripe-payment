@@ -916,6 +916,9 @@
     }
 
     wc_stripe.CheckoutGateway.prototype.checkout_fields_valid = function() {
+        if (typeof wc_stripe_checkout_fields == 'undefined') {
+            return true;
+        }
         var billing = Object.keys(wc_stripe_checkout_fields.billing),
             shipping = Object.keys(wc_stripe_checkout_fields.shipping);
         valid = true;

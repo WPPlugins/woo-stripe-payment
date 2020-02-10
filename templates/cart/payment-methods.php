@@ -1,11 +1,11 @@
 <?php
 /**
- * @version 3.0.0
+ * @version 3.0.9
  * 
  * @var WC_Payment_Gateway_Stripe[] $gateways
  */
 ?>
-<div class="wc-stripe-cart-checkout-container">
+<div class="wc-stripe-cart-checkout-container" <?php if($cart_total == 0){?>style="display: none"<?php }?>>
 	<ul class="wc_stripe_cart_payment_methods">
 		<?php if($after):?>
 				<li class="wc-stripe-payment-method or">

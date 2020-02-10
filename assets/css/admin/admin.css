@@ -76,13 +76,20 @@
 .wc-transaction-data .data-container .metadata{
 	margin-bottom: 0.5em;
 }
-#wc-stripe-card-container{
+#wc-stripe-card-container #card-element{
 	margin: 1em 0;
 	border: 1px solid #e8e8e8;
 }
 #wc-stripe-card-container #card-element{
 	background-color: #fff;
 	padding: 12px 6px;
+}
+.wc-stripe-save-card label{
+	display: block;
+	margin-bottom: 8px;
+}
+#pay-order{
+	min-width: 75px;
 }
 #wc-stripe-pay-order-form .modal-wide{
 	width: 100%;

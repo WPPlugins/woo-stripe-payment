@@ -332,8 +332,8 @@ function wc_stripe_shipping_address_serviceable() {
  */
 function wc_stripe_get_display_items($encode = false, $order = null) {
 	$items = [];
-	$cart = WC ()->cart;
 	if (! $order) {
+		$cart = WC ()->cart;
 		foreach ( $cart->get_cart () as $cart_item ) {
 			/**
 			 *
@@ -354,6 +354,23 @@ function wc_stripe_get_display_items($encode = false, $order = null) {
 					'amount' => wc_stripe_add_number_precision ( $cart->shipping_total ) 
 			];
 		}
+		
+		// fees
+		foreach ( $cart->get_fees () as $fee ) {
+			$items[] = [ 'label' => $fee->name, 
+					'pending' => false, 
+					'amount' => wc_stripe_add_number_precision ( $fee->total ) 
+			];
+		}
+		// coupons
+		if ($cart->discount_cart != 0) {
+			$items[] = [ 
+					'label' => __ ( 'Discount', 'woo-stripe-payment' ), 
+					'pending' => false, 
+					'amount' => wc_stripe_add_number_precision ( - 1 * abs ( $cart->discount_cart ) ) 
+			];
+		}
+		
 		if (wc_tax_enabled ()) {
 			$items[] = [ 
 					'label' => __ ( 'Tax', 'woo-stripe-payment' ), 
@@ -362,11 +379,55 @@ function wc_stripe_get_display_items($encode = false, $order = null) {
 			];
 		}
 	} else {
-		$items[] = [ 
-				'label' => __ ( 'Subscription', 'woo-stripe-payment' ), 
-				'pending' => false, 
-				'amount' => wc_stripe_add_number_precision ( $order->get_total () ) 
-		];
+		// add all order items
+		foreach ( $order->get_items () as $item ) {
+			/**
+			 *
+			 * @var WC_Order_Item_Product $item
+			 */
+			$qty = $item->get_quantity ();
+			
+			$items[] = [ 
+					'label' => $qty > 1 ? sprintf ( '%s X %s', $item->get_name (), $qty ) : $item->get_name (), 
+					'pending' => false, 
+					'amount' => wc_stripe_add_number_precision ( $item->get_subtotal () ) 
+			];
+		}
+		// shipping total
+		if ($order->get_shipping_total ()) {
+			$items[] = [ 
+					'label' => __ ( 'Shipping', 'woo-stripe-payment' ), 
+					'pending' => false, 
+					'amount' => wc_stripe_add_number_precision ( $order->get_shipping_total () ) 
+			];
+		}
+		// discount total
+		if ($order->get_total_discount ()) {
+			$items[] = [ 
+					'label' => __ ( 'Discount', 'woo-stripe-payment' ), 
+					'pending' => false, 
+					'amount' => wc_stripe_add_number_precision ( $order->get_total_discount () ) 
+			];
+		}
+		if ($order->get_fees ()) {
+			$fee_total = 0;
+			foreach ( $order->get_fees () as $fee ) {
+				$fee_total += $fee->get_total ();
+			}
+			$items[] = [ 
+					'label' => __ ( 'Fees', 'woo-stripe-payment' ), 
+					'pending' => false, 
+					'amount' => wc_stripe_add_number_precision ( $fee_total ) 
+			];
+		}
+		// tax total
+		if ($order->get_total_tax ()) {
+			$items[] = [ 
+					'label' => __ ( 'Tax', 'woocommerce' ), 
+					'pending' => false, 
+					'amount' => wc_stripe_add_number_precision ( $order->get_total_tax () ) 
+			];
+		}
 	}
 	$items = apply_filters ( 'wc_stripe_get_display_items', $items, $order );
 	return $encode ? htmlspecialchars ( wp_json_encode ( $items ) ) : $items;
@@ -593,10 +654,6 @@ function wc_stripe_api_options($options) {
  */
 function wc_stripe_payment_complete_order_status($order_status, $order_id, $order) {
 	if (is_checkout () && $order->get_payment_method ()) {
-		/**
-		 *
-		 * @var WC_Payment_Gateway_Stripe $gateway
-		 */
 		$gateway = WC ()->payment_gateways ()->payment_gateways ()[ $order->get_payment_method () ];
 		if ($gateway instanceof WC_Payment_Gateway_Stripe && 'default' !== $gateway->get_option ( 'order_status' )) {
 			$order_status = $gateway->get_option ( 'order_status' );

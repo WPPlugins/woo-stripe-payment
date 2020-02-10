@@ -115,6 +115,7 @@
         $(e.target).WCStripePayOrderBackboneModal({
             template: 'wc-stripe-modal-pay-order',
             params: {
+                customer_id: $('#customer_user').val(),
                 payment_methods: wc_stripe_order_pay_params.payment_methods,
                 order_id: $('#post_ID').val()
             }

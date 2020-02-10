@@ -87,8 +87,6 @@ abstract class WC_Payment_Gateway_Stripe_Charge extends WC_Payment_Gateway_Strip
 			$order->add_order_note ( sprintf ( __ ( 'Order charge successful in Stripe. Charge: %s. Payment Method: %s', 'woo-stripe-payment' ), $order->get_transaction_id (), $order->get_payment_method_title () ) );
 		}
 		
-		WC ()->cart->empty_cart ();
-		
 		$this->trigger_post_payment_processes ( $order, $this );
 		
 		return array( 'result' => 'success', 
