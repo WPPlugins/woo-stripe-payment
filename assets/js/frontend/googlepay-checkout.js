@@ -29,7 +29,7 @@
                     buttonColor: this.params.button_color,
                     buttonType: this.params.button_style
                 }));
-                $(this.banner_container).show();
+                $(this.banner_container).show().parent().parent().addClass('active');
                 $(this.banner_container).append($button);
             }
         }.bind(this))

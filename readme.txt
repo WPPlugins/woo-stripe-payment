@@ -4,7 +4,7 @@ Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofo
 Requires at least: 3.0.1
 Tested up to: 5.3
 Requires PHP: 5.4
-Stable tag: 3.0.9
+Stable tag: 3.0.10
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -53,6 +53,9 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 7. Payment options at top of checkout page for easy one click checkout
 
 == Changelog ==
+= 3.0.10 =
+* Fixed - Subscription error when capture_charge function called on order complete status.
+* Fixed - Pre-order error for payment intent when capture_charge called.
 = 3.0.9 = 
 * Added - Payment methods with payment sheets like Apple Pay now show order items on order pay page instead of just total.
 * Fixed - Error if 100% off coupon is used on checkout page.

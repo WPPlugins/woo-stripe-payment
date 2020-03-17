@@ -162,6 +162,8 @@ abstract class WC_Payment_Gateway_Stripe_Charge extends WC_Payment_Gateway_Strip
 	}
 
 	public function scheduled_subscription_payment($amount, $order) {
+		$this->processing_payment = true;
+		
 		$args = $this->get_order_charge_args ( $order, [ 
 				'customer' => $order->get_meta ( '_wc_stripe_customer', true ), 
 				'source' => $order->get_meta ( '_payment_method_token', true ), 
@@ -200,6 +202,8 @@ abstract class WC_Payment_Gateway_Stripe_Charge extends WC_Payment_Gateway_Strip
 	 * @param WC_Order $order        	
 	 */
 	public function process_pre_order_payment($order) {
+		$this->processing_payment = true;
+		
 		$args = $this->get_order_charge_args ( $order, [ 
 				'customer' => wc_stripe_get_customer_id ( $order->get_customer_id (), wc_stripe_order_mode ( $order ) ), 
 				'source' => $order->get_meta ( '_payment_method_token', true ), 

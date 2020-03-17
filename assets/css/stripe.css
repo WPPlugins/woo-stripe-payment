@@ -317,12 +317,16 @@ li.payment_method_stripe_ach label:first-of-type img{
 	}
 }
 .wc-stripe-banner-checkout{
+	display: none;
 	padding: 20px 15px 0 15px;
     border: 1px solid #d1d1d1;
     border-width: 0 0 1px;
     position: relative;
     margin: 1em 0;
     
+}
+.wc-stripe-banner-checkout.active{
+	display: block;
 }
 .wc-stripe-banner-checkout span.banner-title{
 	position: absolute;

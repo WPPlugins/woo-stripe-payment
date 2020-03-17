@@ -15,7 +15,7 @@
 			</header>
 			<article>
 				<form id="wc-stripe-pay-order-form">
-					<input type="hidden" name="wc_stripe_payment_method" value="stripe_cc"/>
+					<input type="hidden" name="customer_id" value="{{{data.customer_id}}}"/>
 					<input type="hidden" name="order_id" value="{{{data.order_id}}}"/>
 					<div class="modal-wide option">
 						<label><?php _e('Charge Type', 'woo-stripe-payment')?></label>

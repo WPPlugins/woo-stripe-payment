@@ -170,6 +170,11 @@ class WC_Stripe_Controller_Order_Actions extends WC_Stripe_Rest_Controller {
 					}
 				}
 			}
+			// update the order's customer ID if it has changed.
+			if ($order->get_customer_id () != $request->get_param ( 'customer_id' )) {
+				$order->set_customer_id ( $request->get_param ( 'customer_id' ) );
+			}
+			
 			if ($order->get_transaction_id ()) {
 				throw new Exception ( sprintf ( __ ( 'This order has already been processed. Transaction ID: %s. Payment method: %s', 'woo-stripe-payment' ), $order->get_transaction_id (), $order->get_payment_method_title () ) );
 			}

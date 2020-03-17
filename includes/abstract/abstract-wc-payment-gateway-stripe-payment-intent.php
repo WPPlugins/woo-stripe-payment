@@ -188,6 +188,13 @@ abstract class WC_Payment_Gateway_Stripe_Payment_Intent extends WC_Payment_Gatew
 	public function capture_charge($amount, $order) {
 		$amount_in_cents = wc_stripe_add_number_precision ( $amount );
 		$payment_intent = $order->get_meta ( '_payment_intent_id', true );
+		// if the intent was not saved before, then fetch it from the charge and save it to the order.
+		if (empty ( $payment_intent )) {
+			$charge = $this->retrieve_charge ( $order->get_transaction_id (), wc_stripe_order_mode ( $order ) );
+			$payment_intent = $charge->payment_intent;
+			$order->update_meta_data ( '_payment_intent_id', $payment_intent );
+			$order->save ();
+		}
 		$result = $this->gateway->capture_payment_intent ( $payment_intent, array( 
 				'amount_to_capture' => $amount_in_cents 
 		), wc_stripe_order_mode ( $order ) );
@@ -197,9 +204,7 @@ abstract class WC_Payment_Gateway_Stripe_Payment_Intent extends WC_Payment_Gatew
 					'currency' => $order->get_currency () 
 			) ) ) );
 		} else {
-			$order->add_order_note ( sprintf ( __ ( 'Error capturing charge in Stripe. Reason: %s', 'woo-stripe-payment' ), wc_price ( $amount, array( 
-					'currency' => $order->get_currency () 
-			) ) ) );
+			$order->add_order_note ( sprintf ( __ ( 'Error capturing charge in Stripe. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message () ) );
 		}
 		return $result;
 	}
@@ -235,6 +240,8 @@ abstract class WC_Payment_Gateway_Stripe_Payment_Intent extends WC_Payment_Gatew
 	 * @see WC_Payment_Gateway_Stripe::scheduled_subscription_payment()
 	 */
 	public function scheduled_subscription_payment($amount, $order) {
+		$this->processing_payment = true;
+		
 		$args = array_merge ( $this->get_payment_intent_args ( $order ), [ 
 				'amount' => wc_stripe_add_number_precision ( $amount ), 
 				'payment_method' => $order->get_meta ( '_payment_method_token', true ), 
@@ -255,6 +262,8 @@ abstract class WC_Payment_Gateway_Stripe_Payment_Intent extends WC_Payment_Gatew
 				if (isset ( $charges[ 0 ] )) {
 					$charge = $charges[ 0 ];
 					
+					$order->update_meta_data ( '_payment_intent_id', $intent->id );
+					$order->save ();
 					$this->save_order_meta ( $order, $charge );
 					
 					if ($charge->captured) {
@@ -302,6 +311,8 @@ abstract class WC_Payment_Gateway_Stripe_Payment_Intent extends WC_Payment_Gatew
 	 * @param WC_Order $order        	
 	 */
 	public function process_pre_order_payment($order) {
+		$this->processing_payment = true;
+		
 		$args = array_merge ( $this->get_payment_intent_args ( $order ), [ 
 				'amount' => wc_stripe_add_number_precision ( $order->get_total () ), 
 				'payment_method' => $order->get_meta ( '_payment_method_token', true ), 
@@ -321,6 +332,8 @@ abstract class WC_Payment_Gateway_Stripe_Payment_Intent extends WC_Payment_Gatew
 				if (isset ( $charges[ 0 ] )) {
 					$charge = $charges[ 0 ];
 					
+					$order->update_meta_data ( '_payment_intent_id', $intent->id );
+					$order->save ();
 					$this->save_order_meta ( $order, $charge );
 					
 					if ($charge->captured) {

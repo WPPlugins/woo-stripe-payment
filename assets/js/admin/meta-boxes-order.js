@@ -11,7 +11,8 @@
         $(document.body).on('click', '.do-transaction-view',
             this.render_charge_view.bind(this)).on('click',
             '.do-api-capture', this.do_api_capture.bind(this)).on('click',
-            '.do-api-cancel', this.do_api_cancel.bind(this)).on('click', '.wc-stripe-pay-order', this.open_pay_order_modal.bind(this));
+            '.do-api-cancel', this.do_api_cancel.bind(this)).on('click', '.wc-stripe-pay-order', this.open_pay_order_modal.bind(this)).on(
+            'change', '#customer_user', this.fetch_payment_methods.bind(this));
     }
 
     /**
@@ -120,6 +121,26 @@
                 order_id: $('#post_ID').val()
             }
         })
+    }
+
+    MetaBox.prototype.fetch_payment_methods = function(e) {
+        wc_stripe_order_pay_params.payment_methods = [];
+        var customer_id = $('#customer_user').val();
+        if (customer_id) {
+            $.ajax({
+                method: 'GET',
+                dataType: 'json',
+                url: this.params.routes.payment_methods,
+                data: {
+                    _wpnonce: this.params._wpnonce,
+                    customer_id: customer_id
+                }
+            }).done(function(response) {
+                wc_stripe_order_pay_params.payment_methods = response.payment_methods;
+            }.bind(this)).fail(function() {
+
+            }.bind(this))
+        }
     }
 
     /**

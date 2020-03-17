@@ -172,6 +172,7 @@
             wc_stripe.PaymentRequest.prototype.canMakePayment.apply(this, arguments).then(function(result) {
                 if (this.banner_enabled()) {
                     $(this.banner_container).show().append('<div id="wc-stripe-payment-request-banner"></div>');
+                    $(this.banner_container).show().parent().parent().addClass('active');
                     var elements = this.stripe.elements();
                     var button = elements.create("paymentRequestButton", {
                         paymentRequest: this.paymentRequest,
