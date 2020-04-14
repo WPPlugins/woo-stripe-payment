@@ -41,26 +41,45 @@ class WC_Stripe_Redirect_Handler {
 		$payment_method = WC ()->payment_gateways ()->payment_gateways ()[ $order->get_payment_method () ];
 		
 		// first do some validations on the source
-		$stripe_gateway = new WC_Stripe_Gateway ();
+		$stripe_gateway = WC_Stripe_Gateway::load ();
 		
-		$source = $stripe_gateway->fetch_payment_source ( wc_clean ( $_GET[ 'source' ] ) );
-		if (is_wp_error ( $source )) {
-			wc_add_notice ( sprintf ( __ ( 'Error retrieving payment source. Reason: %s', 'woo-stripe-payment' ), $source->get_error_message () ), 'error' );
+		if (isset ( $_GET[ 'source' ] )) {
+			$result = $stripe_gateway->fetch_payment_source ( wc_clean ( $_GET[ 'source' ] ) );
+		} else {
+			$result = $stripe_gateway->fetch_payment_intent ( wc_clean ( $_GET[ 'payment_intent' ] ) );
+		}
+		if (is_wp_error ( $result )) {
+			wc_add_notice ( sprintf ( __ ( 'Error retrieving payment source. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message () ), 'error' );
 			return;
 		} else {
-			if ('failed' === $source->status) {
+			if ('failed' === $result->status || 'requires_payment_method' == $result->status) {
 				wc_add_notice ( __ ( 'Payment authorization failed. Please select another payment method.', 'woo-stripe-payment' ), 'error' );
+				$order->update_status ( 'failed', __ ( 'Payment authorization failed.', 'woo-stripe-payment' ) );
+				if ($result instanceof \Stripe\PaymentIntent) {
+					$order->update_meta_data ( WC_Stripe_Constants::PAYMENT_INTENT, $result->jsonSerialize () );
+				}
 				return;
-			} elseif ('chargeable' === $source->status) {
+			} elseif ('chargeable' === $result->status) {
 				if ($payment_method->has_order_lock ( $order )) {
 					wp_safe_redirect ( $order->get_checkout_order_received_url () );
 					exit ();
 				}
 				// source can be charged synchronously
-				$payment_method->set_new_source_token ( $source->id );
+				$payment_method->set_new_source_token ( $result->id );
 				$payment_method->processing_payment = true;
 				$payment_method->set_order_lock ( $order );
 				wc_stripe_log_info ( 'processing from redirect handler.' );
+				$result = $payment_method->process_payment ( $order_id );
+				if ($result[ 'result' ] === 'success') {
+					wp_safe_redirect ( $result[ 'redirect' ] );
+					die ();
+				}
+			} elseif ('succeeded' == $result->status) {
+				if ($payment_method->has_order_lock ( $order )) {
+					wp_safe_redirect ( $order->get_checkout_order_received_url () );
+					exit ();
+				}
+				$payment_method->set_order_lock ( $order );
 				$result = $payment_method->process_payment ( $order_id );
 				if ($result[ 'result' ] === 'success') {
 					wp_safe_redirect ( $result[ 'redirect' ] );

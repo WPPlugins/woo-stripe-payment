@@ -6,6 +6,8 @@
  *
  */
 class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
+	
+	use WC_Stripe_Controller_Cart_Trait;
 
 	protected $namespace = 'cart/';
 
@@ -112,6 +114,8 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 		
 		wc_stripe_update_shipping_methods ( $shipping_methods );
 		
+		$this->add_ready_to_calc_shipping ();
+		
 		// if this request is coming from product page, stash cart and use product cart
 		if ('product' == $request->get_param ( 'page_id' )) {
 			wc_stripe_stash_cart ( WC ()->cart );
@@ -155,6 +159,8 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 		$gateway = WC ()->payment_gateways ()->payment_gateways ()[ $payment_method ];
 		try {
 			wc_stripe_update_customer_location ( $address );
+			
+			$this->add_ready_to_calc_shipping ();
 			
 			if ('product' == $request->get_param ( 'page_id' )) {
 				wc_stripe_stash_cart ( WC ()->cart );

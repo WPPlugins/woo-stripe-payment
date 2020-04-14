@@ -40,35 +40,43 @@ class WC_Stripe_Frontend_Scripts {
 		}
 		
 		// register scripts that aren't part of gateways
-		$this->register_script ( 'wc-stripe', $this->assets_url ( 'js/frontend/wc-stripe' . $this->get_min () . '.js' ), array( 
+		$this->register_script ( 'wc-stripe', $this->assets_url ( 'js/frontend/wc-stripe' . $this->get_min () . '.js' ), [ 
 				'jquery', $this->get_handle ( 'external' ) 
-		) );
+		] );
 		
-		$this->register_script ( 'form-handler', $this->assets_url ( 'js/frontend/form-handler.js' ), array( 
-				'jquery' 
-		) );
+		$this->register_script ( 'form-handler', $this->assets_url ( 'js/frontend/form-handler.js' ), [ 
+				'selectWoo' 
+		] );
 		
 		wp_localize_script ( $this->get_handle ( 'wc-stripe' ), 'wc_stripe_params_v3', [ 
 				'api_key' => wc_stripe_get_publishable_key (), 
 				'page' => $this->get_page_id () 
 		] );
+		
+		wp_localize_script ( $this->get_handle ( 'form-handler' ), 'wc_stripe_form_handler_params', [ 
+				'no_results' => __ ( 'No matches found', 'woo-stripe-payment' ) 
+		] );
 	}
 
 	public function enqueue_checkout_scripts() {
-		$this->enqueue_script ( 'local-payment', $this->assets_url ( 'js/frontend/local-payment.js' ), [ 
-				$this->get_handle ( 'external' ), 
-				$this->get_handle ( 'wc-stripe' ) 
-		] );
-		$this->localize_script ( 'local-payment', wc_stripe_get_local_payment_params () );
+		$data = wc_stripe_get_local_payment_params ();
+		// only enqueue local payment script if there are local payment gateways that have been enabled.
+		if (! empty ( $data[ 'gateways' ] )) {
+			$this->enqueue_script ( 'local-payment', $this->assets_url ( 'js/frontend/local-payment.js' ), [ 
+					$this->get_handle ( 'external' ), 
+					$this->get_handle ( 'wc-stripe' ) 
+			] );
+			$this->localize_script ( 'local-payment', $data );
+		}
 	}
 
-	public function register_script($handle, $src, $deps = array(), $version = '', $footer = true) {
+	public function register_script($handle, $src, $deps = [], $version = '', $footer = true) {
 		$version = empty ( $version ) ? wc_stripe ()->version () : $version;
 		$this->registered_scripts[] = $this->get_handle ( $handle );
 		wp_register_script ( $this->get_handle ( $handle ), $src, $deps, $version, $footer );
 	}
 
-	public function enqueue_script($handle, $src = '', $deps = array(), $version = '', $footer = true) {
+	public function enqueue_script($handle, $src = '', $deps = [], $version = '', $footer = true) {
 		$handle = $this->get_handle ( $handle );
 		$version = empty ( $version ) ? wc_stripe ()->version () : $version;
 		if (! in_array ( $handle, $this->registered_scripts )) {

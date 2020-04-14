@@ -30,11 +30,8 @@
 <style>
 #order_data .order_data_column .transaction-data a.disabled:before {
 	content: '';
-}
-
-#order_data .order_data_column .transaction-data a.disabled {
 	background: url(<?php echo plugins_url('assets/images/wpspin.gif', WC_PLUGIN_FILE)?>)
 		no-repeat center top;
-	padding: 2px 10px;
+	padding: 0px 10px;
 }
 </style>

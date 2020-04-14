@@ -32,7 +32,6 @@
 	font-size: 16px;
 	font-weight: 600;
 }
-
 .wc-stripe-round-form .fieldset {
 	margin: 15px;
 	padding: 0;
@@ -44,6 +43,7 @@
 	-ms-flex-pack: justify;
 }
 
+.wc-stripe_cc-container .wc-stripe-round-form .field.StripeElement,
 .wc-stripe-round-form .field {
 	position: relative;
 	padding: 10px 20px 11px;

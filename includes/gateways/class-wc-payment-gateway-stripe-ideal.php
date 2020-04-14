@@ -1,5 +1,5 @@
 <?php
-if (! class_exists ( 'WC_Payment_Gateway_Local_Payment' )) {
+if (! class_exists ( 'WC_Payment_Gateway_Stripe_Local_Payment' )) {
 	return;
 }
 /**
@@ -9,6 +9,12 @@ if (! class_exists ( 'WC_Payment_Gateway_Local_Payment' )) {
  *        
  */
 class WC_Payment_Gateway_Stripe_Ideal extends WC_Payment_Gateway_Stripe_Local_Payment {
+
+	protected $payment_method_type = 'ideal';
+	
+	// use WC_Stripe_Local_Payment_Charge_Trait;
+	
+	use WC_Stripe_Local_Payment_Intent_Trait;
 
 	public function __construct() {
 		$this->local_payment_type = 'ideal';
@@ -23,36 +29,5 @@ class WC_Payment_Gateway_Stripe_Ideal extends WC_Payment_Gateway_Stripe_Local_Pa
 		$this->icon = wc_stripe ()->assets_url ( 'img/ideal.svg' );
 		$this->order_button_text = __ ( 'iDEAL', 'woo-stripe-payment' );
 		parent::__construct ();
-	}
-
-	public function get_local_payment_settings() {
-		return [ 
-				'desc' => array( 'type' => 'description', 
-						'description' => $this->get_payment_description () 
-				), 
-				'enabled' => array( 
-						'title' => __ ( 'Enabled', 'woo-stripe-payment' ), 
-						'type' => 'checkbox', 
-						'default' => 'no', 'value' => 'yes', 
-						'desc_tip' => true, 
-						'description' => __ ( 'If enabled, your site can accept credit card payments through Stripe.', 'woo-stripe-payment' ) 
-				), 
-				'general_settings' => array( 
-						'type' => 'title', 
-						'title' => __ ( 'General Settings', 'woo-stripe-payment' ) 
-				), 
-				'title_text' => array( 'type' => 'text', 
-						'title' => __ ( 'Title', 'woo-stripe-payment' ), 
-						'default' => __ ( 'iDEAL', 'woo-stripe-payment' ), 
-						'desc_tip' => true, 
-						'description' => __ ( 'Title of the iDEAL gateway' ) 
-				), 
-				'description' => array( 
-						'title' => __ ( 'Description', 'woo-stripe-payment' ), 
-						'type' => 'text', 'default' => '', 
-						'description' => __ ( 'Leave blank if you don\'t want a description to show for the gateway.', 'woo-stripe-payment' ), 
-						'desc_tip' => true 
-				) 
-		];
 	}
 }

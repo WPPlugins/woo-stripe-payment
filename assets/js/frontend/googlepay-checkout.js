@@ -41,7 +41,6 @@
     GPay.prototype.create_button = function() {
         wc_stripe.GooglePay.prototype.create_button.apply(this, arguments);
         $("#place_order").parent().append(this.$button);
-        var position = $('#place_order').css('float');
         this.trigger_payment_method_selected();
     }
 

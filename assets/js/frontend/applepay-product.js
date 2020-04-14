@@ -17,9 +17,8 @@
      */
     ApplePay.prototype.canMakePayment = function() {
         wc_stripe.ApplePay.prototype.canMakePayment.call(this).then(function() {
-            //$('[name="quantity"]').val(0);
-            // Apple Pay is enable, so add to cart each time the user updates quantity.
             $(document.body).on('change', '[name="quantity"]', this.add_to_cart.bind(this));
+            $(this.container).parent().parent().addClass('active');
             if (!this.is_variable_product()) {
                 this.cart_calculation().then(function() {
                     this.paymentRequest.update(this.get_payment_request_update({

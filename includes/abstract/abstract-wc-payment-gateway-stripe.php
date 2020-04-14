@@ -2,6 +2,12 @@
 if (! class_exists ( 'WC_Payment_Gateway' )) {
 	return;
 }
+
+require_once ( WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-payment-intent.php' );
+require_once ( WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-payment-charge.php' );
+
+require_once ( WC_STRIPE_PLUGIN_FILE_PATH . 'includes/traits/wc-stripe-payment-traits.php' );
+
 /**
  *
  * @since 3.0.0
@@ -10,25 +16,55 @@ if (! class_exists ( 'WC_Payment_Gateway' )) {
  *         
  */
 abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
+	
+	use WC_Stripe_Settings_Trait;
 
-	private $admin_output = false;
+	/**
+	 *
+	 * @var WC_Stripe_Payment
+	 */
+	public $payment_object;
 
+	/**
+	 *
+	 * @var string
+	 */
 	public $token_key;
 
+	/**
+	 *
+	 * @var string
+	 */
 	public $saved_method_key;
 
+	/**
+	 *
+	 * @var string
+	 */
 	public $payment_type_key;
 
+	/**
+	 *
+	 * @var string
+	 */
 	public $payment_intent_key;
 
+	/**
+	 *
+	 * @var string
+	 */
 	public $save_source_key;
 
-	protected $tab_title;
-
+	/**
+	 *
+	 * @var string
+	 */
 	public $template_name;
 
-	public $product_template;
-
+	/**
+	 *
+	 * @var bool
+	 */
 	protected $checkout_error = false;
 
 	/**
@@ -56,6 +92,10 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 */
 	protected $payment_method_token = null;
 
+	/**
+	 *
+	 * @var string
+	 */
 	protected $new_source_token = null;
 
 	/**
@@ -65,6 +105,10 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 */
 	public $synchronous = true;
 
+	/**
+	 *
+	 * @var array
+	 */
 	protected $post_payment_processes = [];
 
 	/**
@@ -86,7 +130,9 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		$this->description = $this->get_option ( 'description' );
 		$this->hooks ();
 		$this->init_supports ();
-		$this->gateway = new WC_Stripe_Gateway ();
+		$this->gateway = WC_Stripe_Gateway::load ();
+		
+		$this->payment_object = $this->get_payment_object ();
 	}
 
 	public function hooks() {
@@ -142,47 +188,12 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		);
 	}
 
-	public function admin_nav_tab($tabs) {
-		$tabs[ $this->id ] = $this->tab_title;
-		return $tabs;
-	}
-
 	public function init_form_fields() {
 		$this->form_fields = include wc_stripe ()->plugin_path () . 'includes/gateways/settings/' . str_replace ( [ 
 				'stripe_', '_' 
 		], [ '', '-' 
 		], $this->id ) . '-settings.php';
 		$this->form_fields = apply_filters ( 'wc_stripe_form_fields_' . $this->id, $this->form_fields );
-	}
-
-	public function admin_options() {
-		if ($this->admin_output) {
-			return;
-		}
-		$this->output_settings_nav ();
-		printf ( '<input type="hidden" id="wc_stripe_prefix" name="wc_stripe_prefix" value="%1$s"/>', $this->get_prefix () );
-		echo '<div class="wc-stripe-settings-container ' . $this->id . '">';
-		parent::admin_options ();
-		echo '</div>';
-		$this->admin_output = true;
-	}
-
-	public function output_settings_nav() {
-		include wc_stripe ()->plugin_path () . 'includes/admin/views/html-settings-nav.php';
-	}
-
-	public function get_prefix() {
-		return $this->plugin_id . $this->id . '_';
-	}
-
-	public function generate_multiselect_html($key, $data) {
-		$value = ( array ) $this->get_option ( $key, array() );
-		$data[ 'options' ] = array_merge ( array_flip ( $value ), $data[ 'options' ] );
-		return parent::generate_multiselect_html ( $key, $data );
-	}
-
-	public function is_active($key) {
-		return $this->get_option ( $key ) === 'yes';
 	}
 
 	public function get_method_formats() {
@@ -287,6 +298,71 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 
 	/**
 	 *
+	 * {@inheritDoc}
+	 *
+	 * @see WC_Payment_Gateway::process_payment()
+	 */
+	public function process_payment($order_id) {
+		$order = wc_get_order ( $order_id );
+		
+		if ($this->is_change_payment_method_request ()) {
+			return [ 'result' => 'success', 
+					'redirect' => $order->get_view_order_url () 
+			];
+		}
+		
+		do_action ( 'wc_stripe_before_process_payment', $order, $this->id );
+		
+		if (wc_notice_count ( 'error' ) > 0) {
+			return $this->get_order_error ();
+		}
+		$this->processing_payment = true;
+		
+		if ($this->order_contains_pre_order ( $order ) && $this->pre_order_requires_tokenization ( $order )) {
+			return $this->process_pre_order ( $order );
+		}
+		
+		// if order total is zero, then save meta but don't process payment.
+		if ($order->get_total () == 0) {
+			return $this->process_zero_total_order ( $order );
+		}
+		
+		$result = $this->payment_object->process_payment ( $order, $this );
+		
+		if (is_wp_error ( $result )) {
+			wc_add_notice ( $result->get_error_message (), 'error' );
+			$order->update_status ( 'failed', sprintf ( __ ( 'Error processing payment. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message () ) );
+			return $this->get_order_error ();
+		}
+		
+		if ($result->complete_payment) {
+			$this->save_order_meta ( $order, $result->charge );
+			if ('pending' === $result->charge->status) {
+				$order->update_status ( apply_filters ( 'wc_stripe_pending_charge_status', 'on-hold', $order, $this ), sprintf ( __ ( 'Charge %s is pending. Payment Method: %s. Payment will be completed once charge.succeeded webhook received from Stripe.', 'woo-stripe-payment' ), $order->get_transaction_id (), $order->get_payment_method_title () ) );
+			} else {
+				if ($result->charge->captured) {
+					$order->payment_complete ( $result->charge->id );
+				} else {
+					$order_status = $this->get_option ( 'order_status' );
+					$order->update_status ( apply_filters ( 'wc_stripe_authorized_order_status', 'default' === $order_status ? 'on-hold' : $order_status, $order, $this ) );
+				}
+				$order->add_order_note ( sprintf ( __ ( 'Order %s successful in Stripe. Charge: %s. Payment Method: %s', 'woo-stripe-payment' ), $result->charge->captured ? __ ( 'charge', 'woo-stripe-payment' ) : __ ( 'authorization', 'woo-stripe-payment' ), $order->get_transaction_id (), $order->get_payment_method_title () ) );
+			}
+			
+			$this->trigger_post_payment_processes ( $order, $this );
+			
+			return array( 'result' => 'success', 
+					'redirect' => $order->get_checkout_order_received_url () 
+			);
+		} else {
+			return [ 'result' => 'success', 
+					'redirect' => $result->redirect 
+			];
+		}
+	}
+
+	/**
+	 *
 	 * @return array
 	 */
 	public function get_localized_params() {
@@ -300,6 +376,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 				), 
 				'routes' => array( 
 						'setup_intent' => wc_stripe ()->rest_api->payment_intent->rest_url ( 'setup-intent' ), 
+						'sync_intent' => wc_stripe ()->rest_api->payment_intent->rest_url ( 'sync-payment-intent' ), 
 						'add_to_cart' => wc_stripe ()->rest_api->cart->rest_url ( 'add-to-cart' ), 
 						'cart_calculation' => wc_stripe ()->rest_api->cart->rest_url ( 'cart-calculation' ), 
 						'shipping_method' => wc_stripe ()->rest_api->cart->rest_url ( 'shipping-method' ), 
@@ -316,18 +393,6 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	}
 
 	/**
-	 * Returns the payment method the customer wants to use.
-	 * This can be a saved payment method
-	 * or a new payment method.
-	 */
-	protected function get_payment_method_from_request() {
-		if ($this->use_saved_source ()) {
-			return $this->get_saved_source_id ();
-		}
-		return $this->get_new_source_token ();
-	}
-
-	/**
 	 * Save the Stripe data to the order.
 	 *
 	 * @param WC_Order $order        	
@@ -341,9 +406,9 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		$token = $this->get_payment_token ( $this->get_payment_method_from_charge ( $charge ), $charge->payment_method_details );
 		$order->set_transaction_id ( $charge->id );
 		$order->set_payment_method_title ( $token->get_payment_method_title () );
-		$order->update_meta_data ( '_wc_stripe_mode', wc_stripe_mode () );
-		$order->update_meta_data ( '_wc_stripe_charge_status', $charge->status );
-		$order->update_meta_data ( '_payment_method_token', $token->get_token () );
+		$order->update_meta_data ( WC_Stripe_Constants::MODE, wc_stripe_mode () );
+		$order->update_meta_data ( WC_Stripe_Constants::CHARGE_STATUS, $charge->status );
+		$order->update_meta_data ( WC_Stripe_Constants::PAYMENT_METHOD_TOKEN, $token->get_token () );
 		$order->save ();
 		
 		// if WCS is active and there are subscriptions in the order, save meta data
@@ -351,10 +416,10 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 			foreach ( wcs_get_subscriptions_for_order ( $order ) as $subscription ) {
 				$subscription->set_transaction_id ( $charge->id );
 				$subscription->set_payment_method_title ( $token->get_payment_method_title () );
-				$subscription->update_meta_data ( '_wc_stripe_mode', wc_stripe_mode () );
-				$subscription->update_meta_data ( '_wc_stripe_charge_status', $charge->status );
-				$subscription->update_meta_data ( '_payment_method_token', $token->get_token () );
-				$subscription->update_meta_data ( '_wc_stripe_customer', wc_stripe_get_customer_id ( $order->get_user_id () ) );
+				$subscription->update_meta_data ( WC_Stripe_Constants::MODE, wc_stripe_mode () );
+				$subscription->update_meta_data ( WC_Stripe_Constants::CHARGE_STATUS, $charge->status );
+				$subscription->update_meta_data ( WC_Stripe_Constants::PAYMENT_METHOD_TOKEN, $token->get_token () );
+				$subscription->update_meta_data ( WC_Stripe_Constants::CUSTOMER_ID, wc_stripe_get_customer_id ( $order->get_user_id () ) );
 				$subscription->save ();
 			}
 		}
@@ -366,7 +431,9 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 * @since 3.0.6
 	 * @param \Stripe\Charge $charge        	
 	 */
-	public abstract function get_payment_method_from_charge($charge);
+	public function get_payment_method_from_charge($charge) {
+		return $this->payment_object->get_payment_method_from_charge ( $charge );
+	}
 
 	/**
 	 *
@@ -375,13 +442,16 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 * @see WC_Payment_Gateway::add_payment_method()
 	 */
 	public function add_payment_method() {
-		$customer_id = wc_stripe_get_customer_id ();
+		$user_id = get_current_user_id ();
 		try {
 			if (! is_user_logged_in ()) {
 				throw new Exception ( __ ( 'User must be logged in.', 'woo-stripe-payment' ) );
 			}
+			
+			$customer_id = wc_stripe_get_customer_id ( $user_id );
+			
 			if (empty ( $customer_id )) {
-				$customer_id = $this->create_customer ( get_current_user_id () );
+				$customer_id = $this->create_customer ( $user_id );
 			}
 			
 			$result = $this->create_payment_method ( $this->get_new_source_token (), $customer_id );
@@ -391,9 +461,9 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 				return array( 'result' => 'error' 
 				);
 			}
-			$result->set_user_id ( get_current_user_id () );
+			$result->set_user_id ( $user_id );
 			$result->save ();
-			WC_Payment_Tokens::set_users_default ( get_current_user_id (), $result->get_id () );
+			WC_Payment_Tokens::set_users_default ( $user_id, $result->get_id () );
 			
 			do_action ( 'wc_stripe_add_payment_method_success', $result );
 			
@@ -407,28 +477,22 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		}
 	}
 
+	/**
+	 *
+	 * {@inheritDoc}
+	 *
+	 * @see WC_Payment_Gateway::process_refund()
+	 */
 	public function process_refund($order_id, $amount = null, $reason = '') {
 		$order = wc_get_order ( $order_id );
-		$amount_in_cents = wc_stripe_add_number_precision ( $amount );
-		$charge = $order->get_transaction_id ();
-		try {
-			if (empty ( $charge )) {
-				throw new Exception ( __ ( 'Transaction Id cannot be empty.', 'woo-stripe-payment' ) );
-			}
-			$result = $this->gateway->refund ( array( 
-					'charge' => $charge, 
-					'amount' => $amount_in_cents 
-			), wc_stripe_order_mode ( $order ) );
-			if (! is_wp_error ( $result )) {
-				$order->add_order_note ( sprintf ( __ ( 'Order refunded in Stripe. Amount: %s', 'woo-stripe-payment' ), wc_price ( $amount, array( 
-						'currency' => $order->get_currency () 
-				) ) ) );
-				return true;
-			}
-			return $result;
-		} catch ( Exception $e ) {
-			return new WP_Error ( 'refund-error', $e->getMessage () );
+		$result = $this->payment_object->process_refund ( $order, $amount, $reason );
+		
+		if (! is_wp_error ( $result )) {
+			$order->add_order_note ( sprintf ( __ ( 'Order refunded in Stripe. Amount: %s', 'woo-stripe-payment' ), wc_price ( $amount, array( 
+					'currency' => $order->get_currency () 
+			) ) ) );
 		}
+		return $result;
 	}
 
 	/**
@@ -437,14 +501,47 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 * @param float $amount        	
 	 * @param WC_Order $order        	
 	 */
-	public function capture_charge($amount, $order) {}
+	public function capture_charge($amount, $order) {
+		$result = $this->retrieve_charge ( $order->get_transaction_id (), wc_stripe_order_mode ( $order ) );
+		
+		if (is_wp_error ( $result )) {
+			return;
+		} else {
+			if (! $result->captured) {
+				$result = $this->payment_object->capture_charge ( $amount, $order );
+				
+				if (! is_wp_error ( $result )) {
+					remove_action ( 'woocommerce_order_status_completed', 'wc_stripe_order_status_completed' );
+					$order->payment_complete ();
+					if ($amount != $order->get_total ()) {
+						$order->set_total ( $amount );
+						$order->save ();
+					}
+					$order->add_order_note ( sprintf ( __ ( 'Order amount captured in Stripe. Amount: %s', 'woo-stripe-payment' ), wc_price ( $amount, array( 
+							'currency' => $order->get_currency () 
+					) ) ) );
+				} else {
+					$order->add_order_note ( sprintf ( __ ( 'Error capturing charge in Stripe. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message () ) );
+				}
+			}
+		}
+		return $result;
+	}
 
 	/**
 	 * Void the Stripe charge.
 	 *
 	 * @param WC_Order $order        	
 	 */
-	public function void_charge($order) {}
+	public function void_charge($order) {
+		$result = $this->payment_object->void_charge ( $order );
+		
+		if (is_wp_error ( $result )) {
+			$order->add_order_note ( sprintf ( __ ( 'Error voiding charge. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message () ) );
+		} else {
+			$order->add_order_note ( __ ( 'Charge voided in Stripe.', 'woo-stripe-payment' ) );
+		}
+	}
 
 	/**
 	 * Return the \Stripe\Charge object
@@ -462,7 +559,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 * @param string $method_id        	
 	 * @param \Stripe\Card|array $method_details        	
 	 */
-	public function get_payment_token($method_id, $method_details) {
+	public function get_payment_token($method_id, $method_details = null) {
 		$class_name = 'WC_Payment_Token_' . $this->token_type;
 		if (class_exists ( $class_name )) {
 			/**
@@ -470,11 +567,13 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 			 * @var WC_Payment_Token_Stripe $token
 			 */
 			$token = new $class_name ( '', $method_details );
-			$token->details_to_props ( $method_details );
 			$token->set_token ( $method_id );
 			$token->set_gateway_id ( $this->id );
 			$token->set_format ( $this->get_option ( 'method_format' ) );
 			$token->set_environment ( wc_stripe_mode () );
+			if ($method_details) {
+				$token->details_to_props ( $method_details );
+			}
 			return $token;
 		}
 	}
@@ -484,30 +583,10 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 *
 	 * @return array
 	 */
-	public function order_error() {
+	public function get_order_error() {
 		wc_stripe_set_checkout_error ();
 		return array( 'result' => 'failure' 
 		);
-	}
-
-	/**
-	 *
-	 * @param WC_Order $order        	
-	 */
-	protected function get_order_identifier($order) {
-		return sprintf ( '%s%s%s', $this->get_option ( 'order_prefix' ), $order->get_order_number (), $this->get_option ( 'order_suffix' ) );
-	}
-
-	/**
-	 *
-	 * @param WC_Order $order        	
-	 */
-	protected function get_name_from_order($order, $type) {
-		if ($type === 'billing') {
-			return sprintf ( '%s %s', $order->get_billing_first_name (), $order->get_billing_last_name () );
-		} else {
-			return sprintf ( '%s %s', $order->get_shipping_first_name (), $order->get_shipping_last_name () );
-		}
 	}
 
 	/**
@@ -524,6 +603,15 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 			}
 			return $this->get_new_source_token ();
 		}
+	}
+
+	/**
+	 * Returns the payment method the customer wants to use.
+	 * This can be a saved payment method
+	 * or a new payment method.
+	 */
+	public function get_payment_method_from_request() {
+		return $this->get_payment_source ();
 	}
 
 	public function get_payment_intent_id() {
@@ -583,7 +671,20 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 *        	WC Stripe customer ID
 	 * @return WC_Payment_Token_Stripe|WP_Error
 	 */
-	abstract public function create_payment_method($id, $customer_id);
+	public function create_payment_method($id, $customer_id) {
+		$token = $this->get_payment_token ( $id );
+		$token->set_customer_id ( $customer_id );
+		
+		$result = $token->save_payment_method ();
+		
+		if (is_wp_error ( $result )) {
+			return $result;
+		} else {
+			$token->set_token ( $result->id );
+			$token->details_to_props ( $result );
+			return $token;
+		}
+	}
 
 	/**
 	 *
@@ -609,7 +710,9 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 * @param string $token_id        	
 	 * @param WC_Payment_Token_Stripe $token        	
 	 */
-	public function delete_payment_method($token_id, $token) {}
+	public function delete_payment_method($token_id, $token) {
+		$token->delete_from_stripe ();
+	}
 
 	public function saved_payment_methods($tokens = array()) {
 		wc_stripe_get_template ( 'payment-methods.php', array( 
@@ -766,69 +869,10 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		return apply_filters ( 'wc_stripe_update_shipping_address_response', $data );
 	}
 
-	public function generate_button_demo_html($key, $data) {
-		$field_key = $this->get_field_key ( $key );
-		$data = wp_parse_args ( $data, array( 
-				'title' => '', 'class' => '', 'style' => '', 
-				'description' => '', 'desc_tip' => false, 
-				'id' => 'wc-stripe-button-demo' 
-		) );
-		ob_start ();
-		include wc_stripe ()->plugin_path () . 'includes/admin/views/html-button-demo.php';
-		return ob_get_clean ();
-	}
-
-	public function generate_stripe_button_html($key, $data) {
-		$field_key = $this->get_field_key ( $key );
-		$data = wp_parse_args ( $data, array( 
-				'title' => '', 'class' => '', 'style' => '', 
-				'description' => '', 'desc_tip' => false, 
-				'id' => 'wc-stripe-button_' . $key 
-		) );
-		ob_start ();
-		include wc_stripe ()->plugin_path () . 'includes/admin/views/html-button.php';
-		return ob_get_clean ();
-	}
-
-	public function generate_description_html($key, $data) {
-		$field_key = $this->get_field_key ( $key );
-		$data = wp_parse_args ( $data, array( 
-				'class' => '', 'style' => '', 
-				'description' => '' 
-		) );
-		ob_start ();
-		include wc_stripe ()->plugin_path () . 'includes/admin/views/html-description.php';
-		return ob_get_clean ();
-	}
-
-	/**
-	 * Returns an array of metadata for the transaction.
-	 *
-	 * @param WC_Order $order        	
-	 */
-	protected function get_order_meta_data($order) {
-		$meta_data = [ 'gateway_id' => $this->id, 
-				'order_id' => $order->get_order_number (), 
-				'user_id' => $order->get_user_id (), 
-				'customer_id' => wc_stripe_get_customer_id ( $order->get_user_id () ), 
-				'ip_address' => $order->get_customer_ip_address (), 
-				'user_agent' => isset ( $_SERVER[ 'HTTP_USER_AGENT' ] ) ? $_SERVER[ 'HTTP_USER_AGENT' ] : 'unavailable', 
-				'partner' => 'PaymentPlugins' 
-		];
-		foreach ( $order->get_items ( 'line_item' ) as $item ) {
-			/**
-			 *
-			 * @var WC_Order_Item_Product $item
-			 */
-			$meta_data[ 'product_' . $item->get_product_id () ] = sprintf ( '%s x %s', $item->get_name (), $item->get_quantity () );
-		}
-		return apply_filters ( 'wc_stripe_order_meta_data', $meta_data, $order );
-	}
-
 	/**
 	 * Save the customer's payment method.
 	 * If the payment method has already been saved to the customer
-	 * the simply return true.
+	 * then simply return true.
 	 *
 	 * @param string $id        	
 	 * @param WC_Order $order        	
@@ -856,7 +900,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 * @param WC_Order $order        	
 	 * @param WP_Error $error        	
 	 */
-	protected function set_payment_save_error($order, $error) {
+	public function set_payment_save_error($order, $error) {
 		if (wcs_stripe_active () && wcs_order_contains_subscription ( $order )) {
 			$message = __ ( 'We were not able to save your payment method. To prevent billing issues with your subscription, please add a payment method to the subscription.', 'woo-stripe-payment' );
 		} else {
@@ -890,8 +934,8 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	public function subscription_payment_meta($payment_meta, $subscription) {
 		$payment_meta[ $this->id ] = array( 
 				'post_meta' => array( 
-						'_payment_method_token' => array( 
-								'value' => $subscription->get_meta ( '_payment_method_token', true ), 
+						WC_Stripe_Constants::PAYMENT_METHOD_TOKEN => array( 
+								'value' => $this->get_order_meta_data ( WC_Stripe_Constants::PAYMENT_METHOD_TOKEN, $subscription ), 
 								'label' => __ ( 'Payment Method Token', 'woo-stripe-payment' ) 
 						) 
 				) 
@@ -904,7 +948,30 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 * @param float $amount        	
 	 * @param WC_Order $order        	
 	 */
-	public function scheduled_subscription_payment($amount, $order) {}
+	public function scheduled_subscription_payment($amount, $order) {
+		$this->processing_payment = true;
+		
+		$result = $this->payment_object->scheduled_subscription_payment ( $amount, $order );
+		
+		if (is_wp_error ( $result )) {
+			$order->update_status ( 'failed' );
+			$order->add_order_note ( sprintf ( __ ( 'Recurring payment for order failed. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message () ) );
+			return;
+		}
+		
+		$this->save_order_meta ( $order, $result->charge );
+		
+		if ($result->complete_payment) {
+			if ($result->charge->captured) {
+				$order->payment_complete ( $result->charge->id );
+				$order->add_order_note ( sprintf ( __ ( 'Recurring payment captured in Stripe. Payment method: %s', 'woo-stripe-payment' ), $order->get_payment_method_title () ) );
+			} else {
+				$order->update_status ( apply_filters ( 'wc_stripe_authorized_renewal_order_status', 'on-hold', $order, $this ), sprintf ( __ ( 'Recurring payment authorized in Stripe. Payment method: %s', 'woo-stripe-payment' ), $order->get_payment_method_title () ) );
+			}
+		} else {
+			$order->update_status ( 'pending', sprintf ( __ ( 'Customer must manually complete payment for payment method %s', 'woo-stripe-payment' ), $order->get_payment_method_title () ) );
+		}
+	}
 
 	/**
 	 *
@@ -939,7 +1006,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		$token = $this->get_token ( $this->payment_method_token, $subscription->get_user_id () );
 		
 		// update the meta data needed by the gateway to process a subscription payment.
-		$subscription->update_meta_data ( '_payment_method_token', $this->payment_method_token );
+		$subscription->update_meta_data ( WC_Stripe_Constants::PAYMENT_METHOD_TOKEN, $this->payment_method_token );
 		$subscription->set_payment_method_title ( $token->get_payment_method_title () );
 		$subscription->save ();
 	}
@@ -968,21 +1035,12 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 
 	/**
 	 *
+	 * @deprecated
+	 *
 	 * @param WC_Order $order        	
 	 */
 	public function get_order_description($order) {
 		return sprintf ( __ ( 'Order %s from %s', 'woo-stripe-payment' ), $order->get_order_number (), get_bloginfo ( 'name' ) );
-	}
-
-	public function get_custom_attribute_html($attribs) {
-		if (! empty ( $attribs[ 'custom_attributes' ] ) && is_array ( $attribs[ 'custom_attributes' ] )) {
-			foreach ( $attribs[ 'custom_attributes' ] as $k => $v ) {
-				if (is_array ( $v )) {
-					$attribs[ 'custom_attributes' ][ $k ] = htmlspecialchars ( wp_json_encode ( $v ) );
-				}
-			}
-		}
-		return parent::get_custom_attribute_html ( $attribs );
 	}
 
 	/**
@@ -994,7 +1052,8 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		if ($this->should_save_payment_method ( $order )) {
 			$result = $this->save_payment_method ( $this->get_new_source_token (), $order );
 			if (is_wp_error ( $result )) {
-				return $this->order_error ();
+				wc_add_notice ( $result->get_error_message (), 'error' );
+				return $this->get_order_error ();
 			}
 		} else {
 			$this->payment_method_token = $this->get_saved_source_id ();
@@ -1005,7 +1064,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 			$order->payment_complete ();
 		} else {
 			$order_status = $this->get_option ( 'order_status' );
-			$order->update_status ( apply_filters ( 'wc_stripe_authorized_order_status', 'default' === $order_status ? 'processing' : $order_status, $order, $this ) );
+			$order->update_status ( apply_filters ( 'wc_stripe_authorized_order_status', 'default' === $order_status ? 'on-hold' : $order_status, $order, $this ) );
 		}
 		WC ()->cart->empty_cart ();
 		return array( 'result' => 'success', 
@@ -1018,13 +1077,15 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		if (! $this->use_saved_source ()) {
 			$result = $this->save_payment_method ( $this->get_new_source_token (), $order );
 			if (is_wp_error ( $result )) {
-				return $this->order_error ();
+				wc_add_notice ( $result->get_error_message (), 'error' );
+				return $this->get_order_error ();
 			}
 		} else {
 			$this->payment_method_token = $this->get_saved_source_id ();
 		}
 		WC_Pre_Orders_Order::mark_order_as_pre_ordered ( $order );
 		$this->save_zero_total_meta ( $order );
+		
 		return array( 'result' => 'success', 
 				'redirect' => $order->get_checkout_order_received_url () 
 		);
@@ -1037,8 +1098,9 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	protected function save_zero_total_meta($order) {
 		$token = $this->get_token ( $this->payment_method_token, $order->get_user_id () );
 		$order->set_payment_method_title ( $token->get_payment_method_title () );
-		$order->update_meta_data ( '_wc_stripe_mode', wc_stripe_mode () );
-		$order->update_meta_data ( '_payment_method_token', $token->get_token () );
+		$order->update_meta_data ( WC_Stripe_Constants::MODE, wc_stripe_mode () );
+		$order->update_meta_data ( WC_Stripe_Constants::PAYMENT_METHOD_TOKEN, $token->get_token () );
+		$order->update_meta_data ( WC_Stripe_Constants::CUSTOMER_ID, wc_stripe_get_customer_id ( $order->get_user_id () ) );
 		$order->save ();
 		
 		if (wcs_stripe_active () && wcs_order_contains_subscription ( $order )) {
@@ -1048,9 +1110,9 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 				 * @var WC_Subscription $subscription
 				 */
 				$subscription->set_payment_method_title ( $token->get_payment_method_title () );
-				$subscription->update_meta_data ( '_wc_stripe_mode', wc_stripe_mode () );
-				$subscription->update_meta_data ( '_payment_method_token', $token->get_token () );
-				$subscription->update_meta_data ( '_wc_stripe_customer', wc_stripe_get_customer_id ( $order->get_user_id () ) );
+				$subscription->update_meta_data ( WC_Stripe_Constants::MODE, wc_stripe_mode () );
+				$subscription->update_meta_data ( WC_Stripe_Constants::PAYMENT_METHOD_TOKEN, $token->get_token () );
+				$subscription->update_meta_data ( WC_Stripe_Constants::CUSTOMER_ID, wc_stripe_get_customer_id ( $order->get_user_id () ) );
 				$subscription->save ();
 			}
 		}
@@ -1124,6 +1186,79 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		if (empty ( $value )) {
 			$value = [];
 		}
+		return $value;
+	}
+
+	/**
+	 *
+	 * @param WC_Order $order        	
+	 */
+	public function process_pre_order_payment($order) {
+		$this->processing_payment = true;
+		
+		$result = $this->payment_object->process_pre_order_payment ( $order );
+		
+		if (is_wp_error ( $result )) {
+			$order->update_status ( 'failed' );
+			$order->add_order_note ( sprintf ( __ ( 'Pre-order payment for order failed. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message () ) );
+		} else {
+			if ($result->complete_payment) {
+				
+				$this->save_order_meta ( $order, $result->charge );
+				
+				if ($result->charge->captured) {
+					$order->payment_complete ( $result->charge->id );
+					$order->add_order_note ( sprintf ( __ ( 'Pre-order payment captured in Stripe. Payment method: %s', 'woo-stripe-payment' ), $order->get_payment_method_title () ) );
+				} else {
+					$order->update_status ( apply_filters ( 'wc_stripe_authorized_preorder_order_status', 'on-hold', $order, $this ), sprintf ( __ ( 'Pre-order payment authorized in Stripe. Payment method: %s', 'woo-stripe-payment' ), $order->get_payment_method_title () ) );
+				}
+			} else {
+				$order->update_status ( 'pending', sprintf ( __ ( 'Customer must manually complete payment for payment method %s', 'woo-stripe-payment' ), $order->get_payment_method_title () ) );
+			}
+		}
+	}
+
+	/**
+	 * Given a meta key, see if there is a value for that key in another plugin.
+	 * This acts as a lazy conversion
+	 * method for merchants that have switched to our plugin from other plugins.
+	 *
+	 * @since 3.1.0
+	 * @param string $meta_key        	
+	 * @param WC_Order $order        	
+	 * @param string $context        	
+	 */
+	public function get_order_meta_data($meta_key, $order, $context = 'view') {
+		$value = $order->get_meta ( $meta_key, true, $context );
+		// value is empty so check metadata from other plugins
+		if (empty ( $value )) {
+			$keys = [];
+			switch ($meta_key) {
+				case WC_Stripe_Constants::PAYMENT_METHOD_TOKEN :
+					$keys = [ '_stripe_source_id' 
+					];
+					break;
+				case WC_Stripe_Constants::CUSTOMER_ID :
+					$keys = [ '_stripe_customer_id' 
+					];
+					break;
+				case WC_Stripe_Constants::PAYMENT_INTENT_ID :
+					$keys = [ '_stripe_intent_id' 
+					];
+			}
+			if ($keys) {
+				$meta_data = $order->get_meta_data ();
+				if ($meta_data) {
+					$keys = array_intersect ( wp_list_pluck ( $meta_data, 'key' ), $keys );
+					$array_keys = array_keys ( $keys );
+					if (! empty ( $array_keys )) {
+						$value = $meta_data[ current ( $array_keys ) ]->value;
+						update_post_meta ( $order->get_id (), $meta_key, $value );
+					}
+				}
+			}
+		}
+		
 		return $value;
 	}
 }

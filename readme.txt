@@ -2,15 +2,18 @@
 Contributors: mr.clayton
 Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofort
 Requires at least: 3.0.1
-Tested up to: 5.3
+Tested up to: 5.4
 Requires PHP: 5.4
-Stable tag: 3.0.10
+Stable tag: 3.1.0
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
 == Description ==
 Accept Credit Cards, Google Pay, ApplePay, ACH, P24, Klarna, iDEAL and more all in one plugin for free!
+
+= Official Stripe Partner = 
+Payment Plugins is an official partner of Stripe. 
 
 = Boost conversion by offering product and cart page checkout =
 Stripe for WooCommerce is made to supercharge your conversion rate by decreasing payment friction for your customer.
@@ -53,9 +56,13 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 7. Payment options at top of checkout page for easy one click checkout
 
 == Changelog ==
-= 3.0.10 =
-* Fixed - Subscription error when capture_charge function called on order complete status.
-* Fixed - Pre-order error for payment intent when capture_charge called.
+= 3.1.0 = 
+* Added - FPX payment method
+* Added - Alipay payment method
+* Updated - Stripe connect integration
+* Updated - WeChat support for other countries besides CN
+* Updated - CSS so prevent theme overrides
+* Fixed - WeChat QR code
 = 3.0.9 = 
 * Added - Payment methods with payment sheets like Apple Pay now show order items on order pay page instead of just total.
 * Fixed - Error if 100% off coupon is used on checkout page.

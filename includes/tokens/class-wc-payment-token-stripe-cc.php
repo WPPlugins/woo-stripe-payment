@@ -4,7 +4,7 @@ if (! class_exists ( 'WC_Payment_Token_Stripe' )) {
 }
 /**
  * @sin 3.0.0
- * 
+ *
  * @author PaymentPlugins
  * @package Stripe/Tokens
  *         
@@ -15,10 +15,11 @@ class WC_Payment_Token_Stripe_CC extends WC_Payment_Token_Stripe {
 
 	protected $type = 'Stripe_CC';
 
+	protected $stripe_payment_type = 'payment_method';
+
 	protected $stripe_data = array( 'brand' => '', 
 			'exp_month' => '', 'exp_year' => '', 
-			'last4' => '', 'fingerprint' => '', 
-			'masked_number' => '' 
+			'last4' => '', 'masked_number' => '' 
 	);
 
 	public function details_to_props($details) {
@@ -28,7 +29,7 @@ class WC_Payment_Token_Stripe_CC extends WC_Payment_Token_Stripe {
 		if ($details instanceof \Stripe\Card) {
 			$card = $details;
 		}
-		$this->set_brand ( ucfirst ( $card[ 'brand' ] ) );
+		$this->set_brand ( $card[ 'brand' ] );
 		$this->set_last4 ( $card[ 'last4' ] );
 		$this->set_exp_month ( $card[ 'exp_month' ] );
 		$this->set_exp_year ( $card[ 'exp_year' ] );
@@ -51,14 +52,6 @@ class WC_Payment_Token_Stripe_CC extends WC_Payment_Token_Stripe {
 		$this->set_prop ( 'masked_number', $value );
 	}
 
-	public function set_fingerprint($value) {
-		$this->set_prop ( 'fingerprint', $value );
-	}
-
-	public function get_fingerprint($context = 'view') {
-		return $this->get_prop ( 'fingerprint', $context );
-	}
-
 	public function get_exp_year($context = 'view') {
 		return $this->get_prop ( 'exp_year', $context );
 	}
@@ -76,7 +69,11 @@ class WC_Payment_Token_Stripe_CC extends WC_Payment_Token_Stripe {
 	}
 
 	public function get_html_classes() {
-		return sprintf ( '%s', str_replace ( ' ', '', ucfirst ( $this->get_brand () ) ) );
+		return sprintf ( '%s', str_replace ( ' ', '', strtolower ( $this->get_prop ( 'brand' ) ) ) );
+	}
+
+	public function get_card_type($context = 'view') {
+		return $this->get_brand ( $context );
 	}
 
 	public function get_formats() {

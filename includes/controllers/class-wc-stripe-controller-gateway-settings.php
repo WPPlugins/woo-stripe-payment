@@ -43,7 +43,7 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 	 * @param WP_REST_Request $request        	
 	 */
 	public function register_apple_domain($request) {
-		$gateway = new WC_Stripe_Gateway ();
+		$gateway = WC_Stripe_Gateway::load ();
 		// try to add domain association file.
 		if (isset ( $_SERVER[ 'DOCUMENT_ROOT' ] )) {
 			$path = $_SERVER[ 'DOCUMENT_ROOT' ] . DIRECTORY_SEPARATOR . '.well-known';
@@ -129,7 +129,8 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 		// create the webhooks and save it to the api settings.
 		$webhook = $gateway->create_webhook ( $url, apply_filters ( 'wc_stripe_webhook_events', [ 
 				'charge.failed', 'charge.succeeded', 
-				'source.chargeable' 
+				'source.chargeable', 
+				'payment_intent.succeeded' 
 		] ) );
 		if (is_wp_error ( $webhook )) {
 			return new WP_Error ( $webhook->get_error_code (), $webhook->get_error_message (), [ 
@@ -153,17 +154,9 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 	 */
 	public function connection_test($request) {
 		$mode = $request->get_param ( 'mode' );
-		$secret_key = $request->get_param ( 'secret_key' );
-		$pub_key = $request->get_param ( 'publishable_key' );
-		$gateway = new WC_Stripe_Gateway ( $mode, $secret_key );
+		$gateway = new WC_Stripe_Gateway ( $mode );
 		
 		try {
-			if (empty ( $secret_key )) {
-				throw new Exception ( __ ( 'Secret key cannot be empty.', 'woo-stripe-payment' ) );
-			}
-			if (empty ( $pub_key )) {
-				throw new Exception ( __ ( 'Publishable key cannot be empty.', 'woo-stripe-payment' ) );
-			}
 			// test the secret key
 			$response = $gateway->fetch_customers ();
 			
@@ -171,15 +164,13 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 				throw new Exception ( sprintf ( __ ( 'Mode: %s. Invalid secret key. Please check your entry.', 'woo-stripe-payment' ), $mode ) );
 			}
 			
-			// secret key is good so save it.
-			wc_stripe ()->api_settings->update_option ( "secret_key_{$mode}", $secret_key );
-			
 			// test the publishable key
 			$response = wp_remote_post ( 'https://api.stripe.com/v1/payment_methods', [ 
 					'headers' => [ 
 							'Content-Type' => 'application/x-www-form-urlencoded' 
 					], 
-					'body' => [ 'key' => $pub_key 
+					'body' => [ 
+							'key' => wc_stripe_get_publishable_key ( $mode ) 
 					] 
 			] );
 			if (is_wp_error ( $response )) {
@@ -188,7 +179,6 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 			if ($response[ 'response' ][ 'code' ] == 401) {
 				throw new Exception ( sprintf ( __ ( 'Mode: %s. Invalid publishable key. Please check your entry.', 'woo-stripe-payment' ), $mode ) );
 			}
-			wc_stripe ()->api_settings->update_option ( "publishable_key_{$mode}", $pub_key );
 		} catch ( Exception $e ) {
 			return new WP_Error ( 'connection-failure', $e->getMessage (), [ 
 					'status' => 200 

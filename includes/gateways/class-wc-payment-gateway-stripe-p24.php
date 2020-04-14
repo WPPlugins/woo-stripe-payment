@@ -1,5 +1,5 @@
 <?php
-if (! class_exists ( 'WC_Payment_Gateway_Local_Payment' )) {
+if (! class_exists ( 'WC_Payment_Gateway_Stripe_Local_Payment' )) {
 	return;
 }
 /**
@@ -10,6 +10,8 @@ if (! class_exists ( 'WC_Payment_Gateway_Local_Payment' )) {
  */
 class WC_Payment_Gateway_Stripe_P24 extends WC_Payment_Gateway_Stripe_Local_Payment {
 
+	use WC_Stripe_Local_Payment_Charge_Trait;
+	
 	public function __construct() {
 		$this->local_payment_type = 'p24';
 		$this->currencies = [ 'EUR', 'PLN' 
@@ -25,36 +27,5 @@ class WC_Payment_Gateway_Stripe_P24 extends WC_Payment_Gateway_Stripe_Local_Paym
 		$this->icon = wc_stripe ()->assets_url ( 'img/p24.svg' );
 		$this->order_button_text = __ ( 'P24', 'woo-stripe-payment' );
 		parent::__construct ();
-	}
-
-	public function get_local_payment_settings() {
-		return [ 
-				'desc' => array( 'type' => 'description', 
-						'description' => $this->get_payment_description () 
-				), 
-				'enabled' => array( 
-						'title' => __ ( 'Enabled', 'woo-stripe-payment' ), 
-						'type' => 'checkbox', 
-						'default' => 'no', 'value' => 'yes', 
-						'desc_tip' => true, 
-						'description' => __ ( 'If enabled, your site can accept P24 payments through Stripe.', 'woo-stripe-payment' ) 
-				), 
-				'general_settings' => array( 
-						'type' => 'title', 
-						'title' => __ ( 'General Settings', 'woo-stripe-payment' ) 
-				), 
-				'title_text' => array( 'type' => 'text', 
-						'title' => __ ( 'Title', 'woo-stripe-payment' ), 
-						'default' => __ ( 'P24', 'woo-stripe-payment' ), 
-						'desc_tip' => true, 
-						'description' => __ ( 'Title of the p24 gateway' ) 
-				), 
-				'description' => array( 
-						'title' => __ ( 'Description', 'woo-stripe-payment' ), 
-						'type' => 'text', 'default' => '', 
-						'description' => __ ( 'Leave blank if you don\'t want a description to show for the gateway.', 'woo-stripe-payment' ), 
-						'desc_tip' => true 
-				) 
-		];
 	}
 }

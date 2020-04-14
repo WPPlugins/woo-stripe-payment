@@ -2,7 +2,7 @@
 
 /**
  * Processes the charge via webhooks for local payment methods like iDEAL, EPS, etc.
- * @version 3.0.0
+ * @since 3.0.0
  * @package Stripe/Functions
  * 
  * @param \Stripe\Source $source
@@ -41,7 +41,7 @@ function wc_stripe_process_source_chargeable($source, $request) {
 /**
  * When the charge has succeeded, the order should be completed.
  *
- * @version 3.0.5
+ * @since 3.0.5
  * @package Stripe/Functions
  *         
  * @param \Stripe\Charge $source        	
@@ -71,5 +71,45 @@ function wc_stripe_process_charge_succeeded($charge, $request) {
 			$gateway = WC ()->payment_gateways ()->payment_gateways ()[ $order->get_payment_method () ];
 			$gateway->save_order_meta ( $order, $charge );
 		}
+	}
+}
+
+/**
+ *
+ * @since 3.1.0
+ * @package Stripe/Functions
+ *         
+ * @param \Stripe\PaymentIntent $intent        	
+ * @param WP_REST_Request $request        	
+ */
+function wc_stripe_process_payment_intent_succeeded($intent, $request) {
+	$order = wc_get_order ( $intent->metadata[ 'order_id' ] );
+	if (! $order) {
+		wc_stripe_log_error ( sprintf ( 'Could not complete payment for paymentintent %s. No order ID was found in your Wordpress database.', $intent->id ) );
+		return;
+	}
+	$payment_method = WC ()->payment_gateways ()->payment_gateways ()[ $order->get_payment_method () ];
+	
+	if ($payment_method instanceof WC_Payment_Gateway_Stripe_Local_Payment) {
+		// this webhook is executed immediately by Stripe so add some delay so the redirect
+		// can potentially be used first.
+		sleep ( 1 );
+		
+		if ($payment_method->has_order_lock ( $order ) || ( $transaction_id = $order->get_transaction_id () )) {
+			wc_stripe_log_info ( sprintf ( 'payment_intent.succeeded event received. Intent has been completed and been created for order %s. Event exited.', $order->get_id () ) );
+			return;
+		}
+		
+		$payment_method->set_order_lock ( $order );
+		
+		// want to prevent plugin from processing capture_charge since charge has already been captured.
+		remove_action ( 'woocommerce_order_status_completed', 'wc_stripe_order_status_completed' );
+		
+		$payment_method->save_order_meta ( $order, $intent->charges->data[ 0 ] );
+		
+		// call payment complete so shipping, emails, etc are triggered.
+		$order->payment_complete ( $intent->charges->data[ 0 ]->id );
+		
+		$order->add_order_note ( __ ( 'payment_intent.succeeded webhook recieved. Payment has been completed.', 'woo-stripe-payment' ) );
 	}
 }

@@ -32,7 +32,6 @@ class WC_Stripe_Customer_Manager {
 			}
 		} else {
 			// create the customer
-			$gateway = new WC_Stripe_Gateway ();
 			$customer_id = $this->create_customer ( $customer );
 			if (! is_wp_error ( $customer_id )) {
 				wc_stripe_save_customer ( $customer_id, $customer->get_id () );
@@ -47,8 +46,7 @@ class WC_Stripe_Customer_Manager {
 	 * @param WC_Customer $customer        	
 	 */
 	private function create_customer($customer) {
-		$gateway = new WC_Stripe_Gateway ();
-		return $gateway->create_customer ( apply_filters ( 'wc_stripe_customer_args', array( 
+		return WC_Stripe_Gateway::load ()->create_customer ( apply_filters ( 'wc_stripe_customer_args', array( 
 				'email' => $customer->get_email (), 
 				'name' => sprintf ( '%s %s', $customer->get_first_name (), $customer->get_last_name () ), 
 				'phone' => $customer->get_billing_phone (), 
@@ -65,10 +63,9 @@ class WC_Stripe_Customer_Manager {
 	 * @param WC_Customer $customer        	
 	 */
 	private function update_customer($customer) {
-		$gateway = new WC_Stripe_Gateway ();
-		return $gateway->update_customer ( wc_stripe_get_customer_id ( $customer->get_id () ), array( 
-				'email' => $customer->get_email (), 
-				'name' => sprintf ( '%s %s', $customer->get_first_name (), $customer->get_last_name () ), 
+		return WC_Stripe_Gateway::load ()->update_customer ( wc_stripe_get_customer_id ( $customer->get_id () ), array( 
+				'email' => $customer->get_billing_email (), 
+				'name' => sprintf ( '%s %s', $customer->get_billing_first_name (), $customer->get_billing_last_name () ), 
 				'phone' => $customer->get_billing_phone () 
 		) );
 	}
@@ -96,7 +93,63 @@ class WC_Stripe_Customer_Manager {
 	 */
 	private function user_has_id($customer) {
 		$id = wc_stripe_get_customer_id ( $customer->get_id () );
+		
+		// this customer may have an ID from another plugin. Check that too.
+		if (empty ( $id )) {
+			$id = get_user_option ( '_stripe_customer_id', $customer->get_id () );
+			if (! empty ( $id )) {
+				// validate that this customer exists in the Stripe gateway
+				$response = WC_Stripe_Gateway::load ()->fetch_customer ( $id );
+				if (! is_wp_error ( $response )) {
+					// id exists so save customer ID to this plugin's format.
+					wc_stripe_save_customer ( $id, $customer->get_id () );
+					
+					// load this customer's payment methods
+					$this->sync_payment_methods ( $id, $customer->get_id () );
+				} else {
+					$id = '';
+				}
+			}
+		}
 		return ! empty ( $id );
+	}
+
+	/**
+	 * Syncs the WC database payment methods with the payment methods stored in Stripe.
+	 *
+	 * @since 3.1.0
+	 * @param string $customer_id        	
+	 * @param int $user_id        	
+	 */
+	public static function sync_payment_methods($customer_id, $user_id) {
+		$payment_methods = WC_Stripe_Gateway::load ()->fetch_payment_methods ( $customer_id );
+		
+		if (! is_wp_error ( $payment_methods )) {
+			foreach ( $payment_methods->data as $payment_method ) {
+				if (! WC_Payment_Token_Stripe::token_exists ( $payment_method->id, $user_id )) {
+					$payment_gateways = WC ()->payment_gateways ()->payment_gateways ();
+					$gateway_id = null;
+					
+					if (strstr ( $payment_method->id, 'pm_' ) || strstr ( $payment_method->id, 'src_' )) {
+						$gateway_id = 'stripe_cc';
+					} elseif (strstr ( $payment_method->id, 'card_' )) {
+						$gateway_id = 'stripe_googlepay';
+					}
+					/**
+					 *
+					 * @var WC_Payment_Gateway_Stripe_CC $payment_gateway
+					 */
+					$payment_gateway = $payment_gateways[ $gateway_id ];
+					$token = $payment_gateway->get_payment_token ( $payment_method->id, $payment_method );
+					$token->set_environment ( $payment_method->livemode ? 'live' : 'test' );
+					$token->set_user_id ( $user_id );
+					$token->set_customer_id ( $customer_id );
+					$token->save ();
+				}
+			}
+		} else {
+			wc_stripe_log_info ( sprintf ( 'Payment methods for customer %s could not be synced. Reason: %s', $customer_id, $payment_methods->get_error_message () ) );
+		}
 	}
 
 	/**

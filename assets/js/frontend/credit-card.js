@@ -178,12 +178,16 @@
      */
     CC.prototype.hashChange = function(e) {
         if (this.is_gateway_selected()) {
-            var matches = e.newURL.match(/payment-intent=(.+):(\d+)/);
-            if (matches[1]) {
-                this.stripe.handleCardAction(matches[1]).then(function(result) {
+            var match = e.newURL.match(/response=(.*)/);
+            if (match) {
+                var obj = JSON.parse(window.atob(match[1]));
+                this.stripe.handleCardAction(obj.client_secret).then(function(result) {
                     if (result.error) {
                         this.payment_token_received = false;
                         this.submit_error(result.error.message);
+                        this.sync_payment_intent(obj.order_id, obj.client_secret).catch(function(response) {
+                            this.submit_error(response.message);
+                        }.bind(this));
                         return;
                     }
                     var $form = $(this.token_selector).closest('form');
@@ -235,6 +239,35 @@
                 }
             }
         }
+    }
+
+    /**
+     * [sync_payment_intent description]
+     * @param  {[type]} order_id      [description]
+     * @param  {[type]} client_secret [description]
+     * @return {[type]}               [description]
+     */
+    CC.prototype.sync_payment_intent = function(order_id, client_secret) {
+        return new Promise(function(resolve, reject) {
+            // call intent api
+            $.when($.ajax({
+                method: 'POST',
+                dataType: 'json',
+                url: this.params.routes.sync_intent,
+                data: { order_id: order_id, client_secret: client_secret },
+                beforeSend: function(xhr) {
+                    xhr.setRequestHeader('X-WP-Nonce', this.params.rest_nonce);
+                }.bind(this)
+            })).done(function(response) {
+                if (response.code) {
+                    reject(response);
+                } else {
+                    resolve(response);
+                }
+            }).fail(function(xhr, textStatus, errorThrown) {
+                this.submit_error(errorThrown);
+            }.bind(this));
+        }.bind(this))
     }
 
     /**

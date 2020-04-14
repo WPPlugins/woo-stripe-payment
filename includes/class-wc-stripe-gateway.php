@@ -42,6 +42,26 @@ class WC_Stripe_Gateway {
 	}
 
 	/**
+	 *
+	 * @since 3.1.0
+	 * @param string $mode        	
+	 * @param string $secret_key        	
+	 */
+	public static function load($mode = null, $secret_key = null) {
+		$class = apply_filters ( 'wc_stripe_gateway_class', 'WC_Stripe_Gateway' );
+		return new $class ( $mode, $secret_key );
+	}
+
+	/**
+	 *
+	 * @since 3.1.0
+	 * @param unknown $mode        	
+	 */
+	public function set_mode($mode) {
+		$this->mode = $mode;
+	}
+
+	/**
 	 * Create a customer within Stripe.
 	 *
 	 * @param array $args        	
@@ -217,7 +237,8 @@ class WC_Stripe_Gateway {
 		try {
 			return \Stripe\Charge::retrieve ( $charge_id, $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			return new WP_Error ( $err[ 'code' ], $err[ 'message' ] );
+			$err = $e->getJsonBody ()[ 'error' ];
+			return new WP_Error ( 'payment-intent-error', $err[ 'message' ] );
 		}
 	}
 
@@ -279,8 +300,7 @@ class WC_Stripe_Gateway {
 
 	/**
 	 *
-	 * @param string $id
-	 *        	card id
+	 * @param string $id        	
 	 * @param string $customer        	
 	 * @param string $mode        	
 	 */
@@ -378,7 +398,7 @@ class WC_Stripe_Gateway {
 			return \Stripe\Customer::retrieve ( $customer_id, $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
 			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'source-error', $err[ 'message' ] );
+			return new WP_Error ( 'customer-error', $err[ 'message' ] );
 		}
 	}
 
@@ -393,11 +413,11 @@ class WC_Stripe_Gateway {
 		}
 	}
 
-	public function fetch_payment_methods($customer_id, $mode = '') {
+	public function fetch_payment_methods($customer_id, $mode = '', $type = 'card') {
 		try {
 			return \Stripe\PaymentMethod::all ( [ 
 					'customer' => $customer_id, 
-					'type' => 'card' 
+					'type' => $type 
 			], $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
 			$err = $e->getJsonBody ()[ 'error' ];
@@ -439,13 +459,32 @@ class WC_Stripe_Gateway {
 		}
 	}
 
+	public function update_webhook($id, $params, $mode = '') {
+		try {
+			return \Stripe\WebhookEndpoint::update ( $id, $params, $this->get_api_options ( $mode ) );
+		} catch ( \Stripe\Error\Base $e ) {
+			$err = $e->getJsonBody ()[ 'error' ];
+			return new WP_Error ( 'webhook-error', $err[ 'message' ] );
+		}
+	}
+
+	public function fetch_webhook($id, $mode = '') {
+		try {
+			return \Stripe\WebhookEndpoint::retrieve ( $id, $this->get_api_options ( $mode ) );
+		} catch ( \Stripe\Error\Base $e ) {
+			$err = $e->getJsonBody ()[ 'error' ];
+			return new WP_Error ( 'webhook-error', $err[ 'message' ] );
+		}
+	}
+
 	private function get_api_options($mode = '') {
 		if (empty ( $mode ) && $this->mode != null) {
 			$mode = $this->mode;
 		}
-		return apply_filters ( 'wc_stripe_api_options', [ 
+		$args = [ 
 				'api_key' => $this->secret_key ? $this->secret_key : wc_stripe_get_secret_key ( $mode ) 
-		] );
+		];
+		return apply_filters ( 'wc_stripe_api_options', $args );
 	}
 }
 WC_Stripe_Gateway::init ();

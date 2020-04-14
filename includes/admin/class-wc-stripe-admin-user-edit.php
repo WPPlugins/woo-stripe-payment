@@ -30,6 +30,7 @@ class WC_Stripe_Admin_User_Edit {
 		// enquue scripts
 		wp_enqueue_style ( 'wc-stripe-admin-style' );
 		
+		remove_filter ( 'woocommerce_get_customer_payment_tokens', 'wc_stripe_get_customer_payment_tokens' );
 		// get payment methods for all environments.
 		$tokens = WC_Payment_Tokens::get_customer_tokens ( $user->ID );
 		$payment_methods = array( 'live' => array(), 
@@ -83,7 +84,7 @@ class WC_Stripe_Admin_User_Edit {
 				'live' => $old_live_id !== wc_stripe_get_customer_id ( $user_id, 'live' ), 
 				'test' => $old_test_id !== wc_stripe_get_customer_id ( $user_id, 'test' ) 
 		);
-		$gateway = new WC_Stripe_Gateway ();
+		$gateway = WC_Stripe_Gateway::load ();
 		
 		// this will prevent the payment method from being deleted in Stripe. We only want to remove the tokens
 		// from the WC tables.
@@ -102,29 +103,7 @@ class WC_Stripe_Admin_User_Edit {
 					}
 				}
 				// import payment methods from Stripe.
-				$payment_methods = $gateway->fetch_payment_methods ( wc_stripe_get_customer_id ( $user_id, $mode ), $mode );
-				if (! is_wp_error ( $payment_methods )) {
-					$gateway_id = '';
-					foreach ( $payment_methods->data as $payment_method ) {
-						if (strpos ( $payment_method->id, 'pm_' ) !== false) {
-							$gateway_id = 'stripe_cc';
-						}
-						if (strpos ( $payment_method->id, 'card_' ) !== false) {
-							$gateway_id = 'stripe_googlepay';
-						}
-						if ($gateway_id) {
-							/**
-							 *
-							 * @var WC_Payment_Gateway_Stripe $gateway
-							 */
-							$gateway = WC ()->payment_gateways ()->payment_gateways ()[ $gateway_id ];
-							$token = $gateway->get_payment_token ( $payment_method->id, $payment_method );
-							$token->set_environment ( $mode );
-							$token->set_user_id ( $user_id );
-							$token->save ();
-						}
-					}
-				}
+				WC_Stripe_Customer_Manager::sync_payment_methods ( wc_stripe_get_customer_id ( $user_id, $mode ), $user_id );
 			}
 		}
 	}

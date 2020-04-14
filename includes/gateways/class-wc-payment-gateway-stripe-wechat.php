@@ -1,5 +1,5 @@
 <?php
-if (! class_exists ( 'WC_Payment_Gateway_Local_Payment' )) {
+if (! class_exists ( 'WC_Payment_Gateway_Stripe_Local_Payment' )) {
 	return;
 }
 /**
@@ -9,14 +9,16 @@ if (! class_exists ( 'WC_Payment_Gateway_Local_Payment' )) {
  *        
  */
 class WC_Payment_Gateway_Stripe_WeChat extends WC_Payment_Gateway_Stripe_Local_Payment {
+	
+	use WC_Stripe_Local_Payment_Charge_Trait;
 
 	public function __construct() {
 		$this->local_payment_type = 'wechat';
 		$this->currencies = [ 'AUD', 'CAD', 'EUR', 
 				'GBP', 'HKD', 'JPY', 'SGD', 'USD' 
 		];
-		$this->countries = [ 'CN' 
-		];
+		// $this->countries = [ 'CN'
+		// ];
 		$this->id = 'stripe_wechat';
 		$this->tab_title = __ ( 'WeChat', 'woo-stripe-payment' );
 		$this->template_name = 'local-payment.php';
@@ -28,38 +30,36 @@ class WC_Payment_Gateway_Stripe_WeChat extends WC_Payment_Gateway_Stripe_Local_P
 		parent::__construct ();
 	}
 
-	public function get_local_payment_settings() {
-		return [ 
-				'desc' => array( 'type' => 'description', 
-						'description' => $this->get_payment_description () 
-				), 
-				'enabled' => array( 
-						'title' => __ ( 'Enabled', 'woo-stripe-payment' ), 
-						'type' => 'checkbox', 
-						'default' => 'no', 'value' => 'yes', 
-						'desc_tip' => true, 
-						'description' => __ ( 'If enabled, your site can accept P24 payments through Stripe.', 'woo-stripe-payment' ) 
-				), 
-				'general_settings' => array( 
-						'type' => 'title', 
-						'title' => __ ( 'General Settings', 'woo-stripe-payment' ) 
-				), 
-				'title_text' => array( 'type' => 'text', 
-						'title' => __ ( 'Title', 'woo-stripe-payment' ), 
-						'default' => __ ( 'WeChat', 'woo-stripe-payment' ), 
-						'desc_tip' => true, 
-						'description' => __ ( 'Title of the WeChat gateway', 'woo-stripe-payment' ) 
-				), 
-				'description' => array( 
-						'title' => __ ( 'Description', 'woo-stripe-payment' ), 
-						'type' => 'text', 'default' => '', 
-						'description' => __ ( 'Leave blank if you don\'t want a description to show for the gateway.', 'woo-stripe-payment' ), 
-						'desc_tip' => true 
-				) 
-		];
+	/**
+	 *
+	 * {@inheritDoc}
+	 *
+	 * @see WC_Payment_Gateway_Stripe_Local_Payment::get_source_redirect_url()
+	 */
+	protected function get_source_redirect_url($source, $order) {
+		if (wc_stripe_mode () == 'live') {
+			return sprintf ( '#qrcode=%s', base64_encode ( wp_json_encode ( [ 
+					'code' => $source->wechat->qr_code_url, 
+					'redirect' => $order->get_checkout_order_received_url () 
+			] ) ) );
+		}
+		// test code
+		// 'code' => 'weixin:\/\/wxpay\/bizpayurl?pr=tMih4Jo'
+		
+		// in test mode just return the redirect url
+		return $source->wechat->qr_code_url;
 	}
 
-	protected function get_source_redirect_url($source, $order) {
-		return $source->wechat->qr_code_url;
+	/**
+	 *
+	 * {@inheritDoc}
+	 *
+	 * @see WC_Payment_Gateway_Stripe_Local_Payment::get_localized_params()
+	 */
+	public function get_localized_params() {
+		$data = parent::get_localized_params ();
+		$data[ 'qr_script' ] = sprintf ( wc_stripe ()->scripts ()->assets_url ( 'js/frontend/qrcode.js?ver=%s' ), wc_stripe ()->version );
+		$data[ 'qr_message' ] = __ ( 'Scan the QR code using your WeChat app. Once scanned click the Place Order button.', 'woo-stripe-payment' );
+		return $data;
 	}
 }

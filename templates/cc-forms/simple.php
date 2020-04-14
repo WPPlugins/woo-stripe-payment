@@ -42,7 +42,8 @@
   background-color: #fff;
   padding: 10px 0;
 }
-.wc-stripe-simple-form .StripeElement{
+.wc-stripe-simple-form .StripeElement, 
+.wc-stripe_cc-container .wc-stripe-simple-form .StripeElement{
 	padding-left: 0px;
 }
 .wc-stripe-simple-form * {
@@ -88,7 +89,8 @@
   transition: background-color 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
 }
 
-.wc-stripe-simple-form label {
+.wc-stripe-simple-form label,
+.woocommerce-checkout .woocommerce-checkout #payment ul.payment_methods li .wc-stripe-simple-form label{
   position: absolute;
   width: 100%;
   left: 0;
@@ -103,6 +105,7 @@
   transition-duration: 0.3s;
   transition-timing-function: cubic-bezier(0.165, 0.84, 0.44, 1);
   margin-bottom: 0;
+  padding: 0;
 }
 
 .wc-stripe-simple-form .input {
@@ -119,7 +122,8 @@
 }
 .wc-stripe-simple-form #stripe-postal-code{
 	height: 40px;
-    padding-left: 0px;
+    padding: 0;
+    margin: 0;
     box-shadow: none;
     border: none;
     outline: none;

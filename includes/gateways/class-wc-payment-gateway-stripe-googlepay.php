@@ -9,7 +9,9 @@ if (! class_exists ( 'WC_Payment_Gateway_Stripe' )) {
  * @package Stripe/Gateways
  *         
  */
-class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe_Charge {
+class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
+	
+	use WC_Stripe_Payment_Charge_Trait;
 
 	public function __construct() {
 		$this->id = 'stripe_googlepay';
@@ -165,7 +167,7 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe_Char
 				$items[] = [ 
 						'label' => __ ( 'Shipping', 'woo-stripe-payment' ), 
 						'type' => 'LINE_ITEM', 
-						'price' => strval ( WC ()->cart->shipping_total ) 
+						'price' => strval ( round ( WC ()->cart->shipping_total, wc_get_price_decimals () ) ) 
 				];
 			}
 			

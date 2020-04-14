@@ -74,13 +74,18 @@
      * @return {[type]}
      */
     Handler.prototype.saved_payment_methods = function() {
-        if ($().select2) {
-            if ($('select.wc-stripe-saved-methods').length && !$('select.wc-stripe-saved-methods').hasClass('select2-hidden-accessible')) {
-                $('select.wc-stripe-saved-methods').select2({
+        if ($().selectWoo) {
+            if ($('select.wc-stripe-saved-methods').length && !$('select.wc-stripe-saved-methods').hasClass('enhanced')) {
+                $('select.wc-stripe-saved-methods').selectWoo({
                     width: "100%",
                     templateResult: this.output_template,
                     templateSelection: this.output_template,
-                }).trigger('change');
+                    language: {
+                        noResults: function() {
+                            return wc_stripe_form_handler_params.no_results;
+                        }.bind(this)
+                    }
+                }).addClass('enhanced').trigger('change');
             }
         }
     }

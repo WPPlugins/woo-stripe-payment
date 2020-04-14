@@ -8,6 +8,8 @@ if (! class_exists ( 'WC_Stripe_Rest_Controller' )) {
  * @package Stripe/Controllers
  */
 class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
+	
+	use WC_Stripe_Controller_Cart_Trait;
 
 	protected $namespace = 'googlepay/';
 
@@ -68,6 +70,8 @@ class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
 		$this->shipping_method_id = $request->get_param ( 'shipping_method_id' );
 		
 		$this->gateway = WC ()->payment_gateways ()->payment_gateways ()[ 'stripe_googlepay' ];
+		
+		$this->add_ready_to_calc_shipping ();
 		
 		try {
 			if ('product' == $request->get_param ( 'page_id' )) {

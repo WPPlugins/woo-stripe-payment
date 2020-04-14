@@ -1,5 +1,5 @@
 <?php
-if (! class_exists ( 'WC_Payment_Gateway_Stripe_Charge' )) {
+if (! class_exists ( 'WC_Payment_Gateway_Stripe' )) {
 	return;
 }
 /**
@@ -9,7 +9,7 @@ if (! class_exists ( 'WC_Payment_Gateway_Stripe_Charge' )) {
  * @author Payment Plugins
  *        
  */
-abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gateway_Stripe_Charge {
+abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gateway_Stripe {
 
 	protected $tab_title = '';
 
@@ -55,41 +55,6 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 		) );
 	}
 
-	public function process_payment($order_id) {
-		$order = wc_get_order ( $order_id );
-		if (! $this->processing_payment) {
-			$source_id = $this->get_new_source_token ();
-			if (! empty ( $source_id )) {
-				// source was created client side.
-				$source = $this->gateway->fetch_payment_source ( $source_id );
-				
-				// save the order ID to the session. Stripe doesn't allow the source object's
-				// redirect url to be updated so we can't pass order_id in url params.
-				WC ()->session->set ( 'wc_stripe_order_id', $order_id );
-			} else {
-				// create the source
-				$source = $this->gateway->create_source ( $this->get_source_args ( $order ) );
-			}
-			
-			if (is_wp_error ( $source )) {
-				wc_add_notice ( sprintf ( __ ( 'Error creating payment source. Reason: %s', 'woo-stripe-payment' ), $source->get_error_message () ), 'error' );
-				$order->update_status ( 'failed', sprintf ( __ ( 'Error creating payment source. Reason: %s', 'woo-stripe-payment' ), $source->get_error_message () ) );
-				return $this->order_error ();
-			}
-			
-			$order->update_meta_data ( '_stripe_source_id', $source->id );
-			$order->update_meta_data ( '_wc_stripe_mode', wc_stripe_mode () );
-			
-			$order->save ();
-			
-			return [ 'result' => 'success', 
-					'redirect' => $this->get_source_redirect_url ( $source, $order ) 
-			];
-		} else {
-			return parent::process_payment ( $order_id );
-		}
-	}
-
 	/**
 	 *
 	 * @param \Stripe\Source $source        	
@@ -120,7 +85,34 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 	 * @return array
 	 */
 	public function get_local_payment_settings() {
-		return [];
+		return [ 
+				'desc' => array( 'type' => 'description', 
+						'description' => $this->get_payment_description () 
+				), 
+				'enabled' => array( 
+						'title' => __ ( 'Enabled', 'woo-stripe-payment' ), 
+						'type' => 'checkbox', 
+						'default' => 'no', 'value' => 'yes', 
+						'desc_tip' => true, 
+						'description' => sprintf ( __ ( 'If enabled, your site can accept %s payments through Stripe.', 'woo-stripe-payment' ), $this->get_method_title () ) 
+				), 
+				'general_settings' => array( 
+						'type' => 'title', 
+						'title' => __ ( 'General Settings', 'woo-stripe-payment' ) 
+				), 
+				'title_text' => array( 'type' => 'text', 
+						'title' => __ ( 'Title', 'woo-stripe-payment' ), 
+						'default' => $this->get_method_title (), 
+						'desc_tip' => true, 
+						'description' => sprintf ( __ ( 'Title of the %s gateway' ), $this->get_method_title () ) 
+				), 
+				'description' => array( 
+						'title' => __ ( 'Description', 'woo-stripe-payment' ), 
+						'type' => 'text', 'default' => '', 
+						'description' => __ ( 'Leave blank if you don\'t want a description to show for the gateway.', 'woo-stripe-payment' ), 
+						'desc_tip' => true 
+				) 
+		];
 	}
 
 	public function get_localized_params() {
@@ -164,7 +156,7 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 				'currency' => $order->get_currency (), 
 				'statement_descriptor' => sprintf ( __ ( 'Order %s', 'woo-stripe-payment' ), $order->get_order_number () ), 
 				'owner' => [ 
-						'name' => $this->get_name_from_order ( $order, 'billing' ), 
+						'name' => $this->payment_object->get_name_from_order ( $order, 'billing' ), 
 						'email' => $order->get_billing_email () 
 				], 
 				'redirect' => [ 
@@ -195,7 +187,7 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 		}
 	}
 
-	public function get_payment_token($method_id, $method_details) {
+	public function get_payment_token($method_id, $method_details = []) {
 		/**
 		 *
 		 * @var WC_Payment_Token_Stripe_Local $token

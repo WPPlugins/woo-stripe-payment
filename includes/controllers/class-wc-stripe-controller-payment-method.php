@@ -28,8 +28,7 @@ class WC_Stripe_Controller_Payment_Method extends WC_Stripe_Rest_Controller {
 	 * @return WP_Error|WP_REST_Response|mixed
 	 */
 	public function payment_method_from_token($request) {
-		$gateway = new WC_Stripe_Gateway ();
-		$result = $gateway->create_payment_method ( [ 
+		$result = WC_Stripe_Gateway::load ()->create_payment_method ( [ 
 				'type' => 'card', 
 				'card' => [ 
 						'token' => $request->get_param ( 'token' ) 

@@ -26,8 +26,8 @@ class WC_Stripe_Controller_Webhook extends WC_Stripe_Rest_Controller {
 	public function webhook($request) {
 		$payload = $request->get_body ();
 		$json_payload = json_decode ( $payload, true );
-		$environment = $json_payload[ 'livemode' ] == true ? 'live' : 'test';
-		$this->secret = wc_stripe ()->api_settings->get_option ( 'webhook_secret_' . $environment );
+		$mode = $json_payload[ 'livemode' ] == true ? 'live' : 'test';
+		$this->secret = wc_stripe ()->api_settings->get_option ( 'webhook_secret_' . $mode );
 		$header = isset ( $_SERVER[ 'HTTP_STRIPE_SIGNATURE' ] ) ? $_SERVER[ 'HTTP_STRIPE_SIGNATURE' ] : '';
 		try {
 			$event = \Stripe\Webhook::constructEvent ( $payload, $header, $this->secret );

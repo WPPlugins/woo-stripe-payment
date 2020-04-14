@@ -2,7 +2,8 @@
 class WC_Stripe_Update {
 
 	private static $updates = [ 
-			'3.0.7' => 'update-3.0.7.php' 
+			'3.0.7' => 'update-3.0.7.php', 
+			'3.1.0' => 'update-3.1.0.php' 
 	];
 
 	public static function init() {

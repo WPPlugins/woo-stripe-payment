@@ -190,10 +190,13 @@ function wc_stripe_log_info($message) {
  *
  * @since 3.0.0
  * @package Stripe/Functions
- * @param WC_Order $order        	
+ * @param WC_Order|int $order        	
  */
 function wc_stripe_order_mode($order) {
-	return $order->get_meta ( '_wc_stripe_mode', true );
+	if (is_object ( $order )) {
+		return $order->get_meta ( WC_Stripe_Constants::MODE, true );
+	}
+	return get_post_meta ( $order, WC_Stripe_Constants::MODE, true );
 }
 
 /**
@@ -539,7 +542,7 @@ function wc_stripe_process_shop_subscription_meta($post_id, $post) {
 	if (isset ( $gateways[ $gateway_id ] )) {
 		$gateway = $gateways[ $gateway_id ];
 		if ($gateway instanceof WC_Payment_Gateway_Stripe) {
-			$token = $gateway->get_token ( $subscription->get_meta ( '_payment_method_token' ), $subscription->get_customer_id () );
+			$token = $gateway->get_token ( $subscription->get_meta ( WC_Stripe_Constants::PAYMENT_METHOD_TOKEN ), $subscription->get_customer_id () );
 			if ($token) {
 				$subscription->set_payment_method_title ( $token->get_payment_method_title () );
 				$subscription->save ();
@@ -663,8 +666,8 @@ function wc_stripe_payment_complete_order_status($order_status, $order_id, $orde
 }
 
 /**
- * Wrapper for wc_stripe_add_number_precision if WC 3.2 or greater.If function doesn't exist, then
- * plugin does rounding.
+ * Converts the amount to cents.
+ * Stripe processes all requests in cents.
  *
  * @since 3.0.0
  * @package Stripe/Functions
@@ -673,13 +676,15 @@ function wc_stripe_payment_complete_order_status($order_status, $order_id, $orde
  * @return number
  */
 function wc_stripe_add_number_precision($value, $round = true) {
-	if (function_exists ( 'wc_add_number_precision' )) {
-		return wc_add_number_precision ( $value, $round );
-	} else {
-		$cent_precision = pow ( 10, wc_get_price_decimals () );
-		$value = $value * $cent_precision;
-		return $round ? round ( $value, wc_get_rounding_precision () - wc_get_price_decimals () ) : $value;
+	$cent_precision = pow ( 10, 2 );
+	$value = $value * $cent_precision;
+	$value = $round ? round ( $value, wc_get_rounding_precision () - wc_get_price_decimals () ) : $value;
+	
+	if (is_numeric ( $value ) && floor ( $value ) != $value) {
+		// there are some decimal points that need to be removed.
+		$value = round ( $value );
 	}
+	return $value;
 }
 
 /**
@@ -798,13 +803,13 @@ function wc_stripe_get_custom_forms() {
 					'cardBrand' => wc_stripe ()->assets_url ( 'img/card_brand.svg' ), 
 					'elementStyles' => [ 
 							'base' => [ 
-									'color' => '#fff', 
+									'color' => '#819efc', 
 									'fontWeight' => 600, 
 									'fontFamily' => 'Roboto, Open Sans, Segoe UI, sans-serif', 
 									'fontSize' => '16px', 
 									'fontSmoothing' => 'antialiased', 
 									':focus' => [ 
-											'color' => '#fff' 
+											'color' => '#819efc' 
 									], 
 									'::placeholder' => [ 
 											'color' => '#87BBFD' 
@@ -817,7 +822,7 @@ function wc_stripe_get_custom_forms() {
 									] 
 							], 
 							'invalid' => [ 
-									'color' => '#ffc7ee' 
+									'color' => '#f99393' 
 							] 
 					], 
 					'elementOptions' => [ 
@@ -942,7 +947,9 @@ function wc_stripe_get_order_from_transaction($transaction_id) {
  * to the cart.
  *
  * @since 3.0.6
- *       
+ * @todo Maybe empty cart silently so actions are not triggered that cause session data to be removed
+ *       from 3rd party plugins.
+ *      
  * @param WC_Cart $cart        	
  */
 function wc_stripe_stash_cart($cart, $product_cart = true) {
@@ -997,4 +1004,37 @@ function wc_stripe_restore_cart_after_product_checkout() {
 	}
 	WC ()->cart->cart_contents = $cart_contents;
 	WC ()->cart->calculate_totals ();
+}
+
+/**
+ *
+ * @since 3.1.0
+ * @param WC_Payment_Token[] $tokens        	
+ * @param int $user_id        	
+ * @param string $gateway_id        	
+ * @return WC_Payment_Token[]
+ */
+function wc_stripe_get_customer_payment_tokens($tokens, $user_id, $gateway_id) {
+	foreach ( $tokens as $idx => $token ) {
+		if ($token instanceof WC_Payment_Token_Stripe) {
+			$mode = wc_stripe_mode ();
+			if ($token->get_environment () != $mode) {
+				unset ( $tokens[ $idx ] );
+			}
+		}
+	}
+	return $tokens;
+}
+
+/**
+ *
+ * @since 3.1.0
+ * @param array $labels        	
+ * @return string
+ */
+function wc_stripe_credit_card_labels($labels) {
+	if (! isset ( $labels[ 'amex' ] )) {
+		$labels[ 'amex' ] = __ ( 'Amex', 'woocommerce' );
+	}
+	return $labels;
 }

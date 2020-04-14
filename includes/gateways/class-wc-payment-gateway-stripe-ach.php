@@ -1,12 +1,16 @@
 <?php
 /**
- * Gateway that processes ACH payments. Only available for U.S. based merchants at this time.
+ * Gateway that processes ACH payments.
+ * Only available for U.S. based merchants at this time.
+ *
  * @since 3.0.5
  * @author Payment Plugins
  * @package Stripe/Gateways
- *
+ *         
  */
-class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe_Charge {
+class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe {
+	
+	use WC_Stripe_Payment_Charge_Trait;
 
 	/**
 	 *
@@ -71,6 +75,7 @@ class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe_Charge {
 	public function enqueue_checkout_scripts($scripts) {
 		$scripts->enqueue_script ( 'ach', $scripts->assets_url ( 'js/frontend/ach-payments.js' ), array( 
 				$scripts->get_handle ( 'external' ), 
+				$scripts->get_handle ( 'wc-stripe' ), 
 				$scripts->get_handle ( 'plaid' ) 
 		) );
 		$scripts->localize_script ( 'ach', $this->get_localized_params () );
@@ -107,7 +112,13 @@ class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe_Charge {
 				wc_add_notice ( sprintf ( __ ( 'Error processing payment. Reason: %s', 'woo-stripe-payment' ), $e->getMessage () ), 'error' );
 			}
 		}
-		return parent::process_payment ( $order_id );
+		$result = parent::process_payment ( $order_id );
+		if ($result[ 'result' ] == 'success') {
+			if (wc_stripe ()->api_settings->get_option ( 'account_id' ) && ! $this->get_option ( 'record_ach', false )) {
+				$this->ach_analytics ();
+			}
+		}
+		return $result;
 	}
 
 	private function do_api_request($uri, $body, $method = 'POST') {
@@ -174,7 +185,7 @@ class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe_Charge {
 	}
 
 	public function get_plaid_environment() {
-		return wc_stripe_mode () == 'test' ? 'sandbox' : 'production';
+		return $this->get_option ( 'environment' );
 	}
 
 	private function get_metadata() {
@@ -191,6 +202,26 @@ class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe_Charge {
 
 	public function get_new_method_label() {
 		return __ ( 'New Bank', 'woo-stripe-payment' );
+	}
+
+	private function ach_analytics() {
+		$response = wp_safe_remote_post ( 'https://api.plaid.paymentplugins.com/v1/stripe/analytics', [ 
+				'headers' => [ 
+						'Content-Type' => 'application/json' 
+				], 
+				'body' => wp_json_encode ( [ 
+						'client_id' => $this->get_option ( 'client_id' ), 
+						'account_id' => wc_stripe ()->api_settings->get_option ( 'account_id' ) 
+				] ), 'data_format' => 'body' 
+		] );
+		if (is_wp_error ( $response )) {
+			return;
+		} else {
+			$body = json_decode ( $response[ 'body' ] );
+			if ($response[ 'response' ][ 'code' ] == 200) {
+				$this->update_option ( 'record_ach', true );
+			}
+		}
 	}
 
 	public function generate_ach_fee_html($key, $data) {
@@ -215,6 +246,18 @@ class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe_Charge {
 		] : $value;
 		if (! isset ( $value[ 'taxable' ] )) {
 			$value[ 'taxable' ] = 'no';
+		}
+		return $value;
+	}
+
+	/**
+	 *
+	 * @param string $key        	
+	 * @param string $value        	
+	 */
+	public function validate_environment_field($key, $value) {
+		if ('test' == wc_stripe_mode () && 'development' == $value) {
+			WC_Admin_Settings::add_error ( __ ( 'You must set the API mode to live in order to enable the Plaid development environment.', 'woo-stripe-payment' ) );
 		}
 		return $value;
 	}

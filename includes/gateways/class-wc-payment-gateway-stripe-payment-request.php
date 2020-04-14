@@ -9,7 +9,11 @@ if (! class_exists ( 'WC_Payment_Gateway_Stripe' )) {
  * @package Stripe/Gateways
  *         
  */
-class WC_Payment_Gateway_Stripe_Payment_Request extends WC_Payment_Gateway_Stripe_Payment_Intent {
+class WC_Payment_Gateway_Stripe_Payment_Request extends WC_Payment_Gateway_Stripe {
+	
+	use WC_Stripe_Payment_Intent_Trait;
+
+	protected $payment_method_type = 'card';
 
 	public function __construct() {
 		$this->id = 'stripe_payment_request';

@@ -21,6 +21,10 @@ jQuery(function($) {
 
         $('.wc-stripe-connection-test').on('click', this.do_connection_test.bind(this));
 
+        if (typeof(wc_stripe_admin_notices) != 'undefined') {
+            this.display_notices();
+        }
+
         this.display_children();
     }
 
@@ -131,9 +135,7 @@ jQuery(function($) {
             method: 'POST',
             data: {
                 _wpnonce: this.params.rest_nonce,
-                mode: mode,
-                secret_key: $('#woocommerce_stripe_api_secret_key_' + mode).val(),
-                publishable_key: $('#woocommerce_stripe_api_publishable_key_' + mode).val()
+                mode: mode
             }
         }).done(function(response) {
             this.unblock();
@@ -145,6 +147,12 @@ jQuery(function($) {
         }.bind(this)).fail(function(xhr, textStatus, errorThrown) {
             this.unblock();
             window.alert(errorThrown);
+        }.bind(this))
+    }
+
+    Settings.prototype.display_notices = function() {
+        $.each(wc_stripe_admin_notices, function(idx, notice) {
+            $('.woo-nav-tab-wrapper').after(notice);
         }.bind(this))
     }
 

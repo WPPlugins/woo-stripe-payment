@@ -106,28 +106,33 @@ li.payment_method_stripe_cc .payment_box{
     position: absolute;
     top: .65rem;
     left: 15px;
-    -webkit-transition: .2s ease-out;
-    -o-transition: .2s ease-out;
-    transition: .2s ease-out;
+    -webkit-transition: .3s ease-out;
+    -o-transition: .3s ease-out;
+    transition: .3s ease-out;
     cursor: text;
     color: #757575;
+    pointer-events: none;
+    overflow: hidden;
 }
-.wc-stripe-bootstrap-form .md-form.md-outline+label {
+.wc-stripe-bootstrap-form .md-form.md-outline+label,
+.wc-stripe-bootstrap-form .md-form.md-outline.StripeElement+label {
     font-size: 16px;
-    position: absolute;
+    position: absolute !important;
     top: 50%;
+    transition-property: color, transform;
     transform: translateY(-50%);
     -webkit-transform: translateY(-50%);
     -ms-transform: translateY(-50%);
     -moz-transform: translateY(-50%);
-    padding-left: 12px;
-    -webkit-transition: .2s ease-out;
-    -o-transition: .2s ease-out;
-    transition: .2s ease-out;
+    padding-left: 12px !important;
+    -webkit-transition: .3s ease-out;
+    -o-transition: .3s ease-out;
+    transition: .3s ease-out;
     cursor: text;
     color: #495057;
     font-weight: 300;
     margin: 0;
+    pointer-events: none;
 }
 .wc-stripe-bootstrap-form .md-form.md-outline.focused+label{
 	color: #4285f4
@@ -135,9 +140,9 @@ li.payment_method_stripe_cc .payment_box{
 .wc-stripe-bootstrap-form .md-form.md-outline.focused+label,
 .wc-stripe-bootstrap-form .md-form.md-outline.invalid+label,
 .wc-stripe-bootstrap-form .md-form.md-outline.StripeElement--complete+label {
-    -webkit-transform: translateY(-155%);
-    -ms-transform: translateY(-155%);
-    transform: translateY(-155%);
+    -webkit-transform: translateY(-35px);
+    -ms-transform: translateY(-35px);
+    transform: translateY(-35px);
     background: #fff !important;
     font-weight: 500;
     padding-right: 5px;
@@ -154,6 +159,7 @@ li.payment_method_stripe_cc .payment_box{
 }
 .wc-stripe-bootstrap-form .md-form.md-outline {
     position: relative;
+    width: 100%;
 }
 .wc-stripe-bootstrap-form .stripe-input{
 	-webkit-transition: all .3s;

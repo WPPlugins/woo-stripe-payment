@@ -1,11 +1,17 @@
 (function(window, $) {
     window.wc_stripe = {};
 
-    /**
-     * [Initiate Stripe]
-     * @type {[type]}
-     */
-    var stripe = Stripe(wc_stripe_params_v3.api_key);
+    try {
+        /**
+         * [Initiate Stripe]
+         * @type {[type]}
+         */
+        var stripe = Stripe(wc_stripe_params_v3.api_key);
+    } catch (error) {
+        window.alert(error);
+        console.log(error);
+        return;
+    }
 
     /**
      * @consructor

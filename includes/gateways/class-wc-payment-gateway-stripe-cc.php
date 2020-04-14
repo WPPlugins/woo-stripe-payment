@@ -5,8 +5,12 @@
  * @author User
  *
  */
-class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe_Payment_Intent {
+class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 
+	use WC_Stripe_Payment_Intent_Trait;
+	
+	protected $payment_method_type = 'card';
+	
 	public function __construct() {
 		$this->id = 'stripe_cc';
 		$this->tab_title = __ ( 'Credit Cards', 'woo-stripe-payment' );
@@ -15,10 +19,6 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe_Payment_Int
 		$this->method_title = __ ( 'Stripe Credit Cards', 'woo-stripe-payment' );
 		$this->method_description = __ ( 'Credit card gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
 		parent::__construct ();
-	}
-
-	public function hooks() {
-		parent::hooks ();
 	}
 
 	public function get_icon() {

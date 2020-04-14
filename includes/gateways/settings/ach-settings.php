@@ -9,6 +9,16 @@ return array(
 				'value' => 'yes', 'desc_tip' => true, 
 				'description' => __ ( 'If enabled, your site can accept ACH payments through Stripe.', 'woo-stripe-payment' ) 
 		), 
+		'environment' => array( 'type' => 'select', 
+				'title' => __ ( 'Plaid Environment', 'woo-stripe-payment' ), 
+				'default' => 'production', 
+				'options' => array( 
+						'sandbox' => __ ( 'Sandbox', 'woo-stripe-payment' ), 
+						'development' => __ ( 'Development', 'woo-stripe-payment' ), 
+						'production' => __ ( 'Production', 'woo-stripe-payment' ) 
+				), 'desc_tip' => true, 
+				'description' => __ ( 'The active Plaid environment. You must set API mode to live to use Plaid\'s development environment.', 'woo-stripe-payment' ) 
+		), 
 		'plaid_keys' => array( 'type' => 'title', 
 				'title' => __ ( 'Plaid Keys', 'wo-stripe-paymento' ) 
 		), 
@@ -32,13 +42,13 @@ return array(
 				'type' => 'password', 'default' => '', 
 				'description' => __ ( 'Key that acts as a password when connecting to Plaid\'s sandbox environment.', 'woo-stripe-payment' ), 
 				'desc_tip' => true 
-		),
-/* 		'development_secret' => array(
-				'title' => __ ( 'Development Secret', 'woo-stripe-payment' ),
-				'type' => 'password', 'default' => '',
-				'description' => __ ( '', 'woo-stripe-payment' ),
-				'desc_tip' => true
-		), */
+		), 
+		'development_secret' => array( 
+				'title' => __ ( 'Development Secret', 'woo-stripe-payment' ), 
+				'type' => 'password', 'default' => '', 
+				'description' => __ ( 'Development allows you to test real bank credentials with test transactions.', 'woo-stripe-payment' ), 
+				'desc_tip' => true 
+		), 
 		'production_secret' => array( 
 				'title' => __ ( 'Production Secret', 'woo-stripe-payment' ), 
 				'type' => 'password', 'default' => '', 

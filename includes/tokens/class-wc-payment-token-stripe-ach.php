@@ -9,6 +9,8 @@ class WC_Payment_Token_Stripe_ACH extends WC_Payment_Token_Stripe {
 
 	protected $type = 'Stripe_ACH';
 
+	protected $stripe_payment_type = 'source';
+
 	protected $stripe_data = array( 'bank_name' => '', 
 			'routing_number' => '', 'last4' => '' 
 	);

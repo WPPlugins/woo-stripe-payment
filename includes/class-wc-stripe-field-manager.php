@@ -28,9 +28,11 @@ class WC_Stripe_Field_Manager {
 		add_action ( 'before_woocommerce_pay', array( 
 				__CLASS__, 'change_payment_request' 
 		) );
-		add_action ( 'woocommerce_quantity_input_args', array( 
-				__CLASS__, 'quantity_input_value' 
-		) );
+		/*
+		 * add_action ( 'woocommerce_quantity_input_args', array(
+		 * __CLASS__, 'quantity_input_value'
+		 * ) );
+		 */
 		add_action ( 'woocommerce_pay_order_after_submit', array( 
 				__CLASS__, 'pay_order_fields' 
 		) );
@@ -40,7 +42,7 @@ class WC_Stripe_Field_Manager {
 		self::$_cart_priority = apply_filters ( 'wc_stripe_cart_buttons_order', 30 );
 		add_action ( 'woocommerce_proceed_to_checkout', [ 
 				__CLASS__, 'output_cart_fields' 
-		], apply_filters ( 'wc_stripe_cart_buttons_order', self::$_cart_priority ) );
+		], self::$_cart_priority );
 	}
 
 	public static function output_banner_checkout_fields() {
@@ -65,7 +67,7 @@ class WC_Stripe_Field_Manager {
 		
 		wp_localize_script ( 'wc-checkout', 'wc_stripe_checkout_fields', [ 
 				'billing' => WC ()->checkout ()->get_checkout_fields ( 'billing' ), 
-				'shipping' => WC ()->checkout ()->get_checkout_fields ( 'billing' ) 
+				'shipping' => WC ()->checkout ()->get_checkout_fields ( 'shipping' ) 
 		] );
 		
 		do_action ( 'wc_stripe_output_checkout_fields' );
@@ -83,31 +85,35 @@ class WC_Stripe_Field_Manager {
 				$gateways[ $gateway->id ] = $gateway;
 			}
 		}
-		self::output_required_fields ();
-		printf ( '<input type="hidden" id="product_id", value="%s"/>', $product->get_id () );
-		printf ( '<input type="hidden" id="wc_stripe_product_data" data-product="%s"/>', htmlspecialchars ( wp_json_encode ( [ 
-				'product_id' => $product->get_id (), 
-				'price' => $product->get_price (), 
-				'needs_shipping' => $product->needs_shipping () 
-		] ) ) );
-		printf ( '<input type="hidden" id="wc_stripe_display_items" data-items="%s"/>', htmlspecialchars ( wp_json_encode ( [ 
-				[ 
-						'amount' => wc_stripe_add_number_precision ( $product->get_price () ), 
-						'label' => esc_attr ( $product->get_name () ), 
-						'pending' => true 
-				] 
-		] ) ) );
-		printf ( '<input type="hidden" id="wc_stripe_shipping_options" data-items="%s"/>', htmlspecialchars ( wp_json_encode ( [] ) ) );
-		printf ( '<input type="hidden" id="wc_stripe_order_total_cents" data-amount="%s"/>', wc_stripe_add_number_precision ( $product->get_price () ) );
 		
-		self::output_fields ( 'billing' );
-		
-		// don't always need shipping fields but doesn't hurt to output them anyway.
-		self::output_fields ( 'shipping' );
-		
-		wc_stripe_get_template ( 'product/payment-methods.php', [ 
-				'gateways' => $gateways 
-		] );
+		if (count ( $gateways ) > 0) {
+			
+			self::output_required_fields ();
+			printf ( '<input type="hidden" id="product_id", value="%s"/>', $product->get_id () );
+			printf ( '<input type="hidden" id="wc_stripe_product_data" data-product="%s"/>', htmlspecialchars ( wp_json_encode ( [ 
+					'product_id' => $product->get_id (), 
+					'price' => $product->get_price (), 
+					'needs_shipping' => $product->needs_shipping () 
+			] ) ) );
+			printf ( '<input type="hidden" id="wc_stripe_display_items" data-items="%s"/>', htmlspecialchars ( wp_json_encode ( [ 
+					[ 
+							'amount' => wc_stripe_add_number_precision ( $product->get_price () ), 
+							'label' => esc_attr ( $product->get_name () ), 
+							'pending' => true 
+					] 
+			] ) ) );
+			printf ( '<input type="hidden" id="wc_stripe_shipping_options" data-items="%s"/>', htmlspecialchars ( wp_json_encode ( [] ) ) );
+			printf ( '<input type="hidden" id="wc_stripe_order_total_cents" data-amount="%s"/>', wc_stripe_add_number_precision ( $product->get_price () ) );
+			
+			self::output_fields ( 'billing' );
+			
+			// don't always need shipping fields but doesn't hurt to output them anyway.
+			self::output_fields ( 'shipping' );
+			
+			wc_stripe_get_template ( 'product/payment-methods.php', [ 
+					'gateways' => $gateways 
+			] );
+		}
 	}
 
 	public static function output_cart_fields() {
@@ -186,6 +192,12 @@ class WC_Stripe_Field_Manager {
 		printf ( '<input type="hidden" id="wc_stripe_needs_shipping" data-value="%s" />', $needs_shipping );
 	}
 
+	/**
+	 *
+	 * @deprecated
+	 *
+	 * @param array $args        	
+	 */
 	public static function quantity_input_value($args) {
 		if (is_product ()) {
 			foreach ( WC ()->payment_gateways ()->get_available_payment_gateways () as $id => $gateway ) {

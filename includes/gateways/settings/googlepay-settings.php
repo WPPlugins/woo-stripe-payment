@@ -91,10 +91,10 @@ return array(
 				'options' => array( 
 						'googlepay_outline' => __ ( 'With Outline', 'woo-stripe-payment' ), 
 						'googlepay_standard' => __ ( 'Standard', 'woo-stripe-payment' ) 
-				), 'default' => 'googlepay_standard', 
+				), 'default' => 'googlepay_outline', 
 				'desc_tip' => true, 
-				'description' => __ ( 'This is the icon style that appears next to the gateway on the checkout page.', 'woo-stripe-payment' ) 
-		),
+				'description' => __ ( 'This is the icon style that appears next to the gateway on the checkout page. Google\'s API team typically requires the With Outline option on the checkout page for branding purposes.', 'woo-stripe-payment' ) 
+		), 
 		'button_section' => array( 'type' => 'title', 
 				'title' => __ ( 'Button Options', 'woo-stripe-payment' ) 
 		), 

@@ -1,6 +1,12 @@
 (function($, wc_stripe) {
 
-    var stripe = Stripe(wc_stripe_local_payment_params.api_key);
+    var place_order_width = $('#place_order').css('width');
+
+    // this will ensure the place order's width does not change when the 
+    // text for the local payment method is added
+    $(document.body).on('updated_checkout', function() {
+        $('#place_order').css('min-width', place_order_width)
+    })
 
     /**
      * [LocalPayment description]
@@ -113,10 +119,49 @@
 
     }
 
+    LocalPayment.prototype.load_external_script = function(url) {
+        var script = document.createElement('script');
+        script.type = "text/javascript";
+        script.src = url;
+        script.onload = function() {
+            this.script_loaded = true;
+        }.bind(this);
+        document.body.appendChild(script);
+    }
+
+    LocalPayment.prototype.hashChange = function(e) {
+        if (this.is_gateway_selected()) {
+            var match = e.newURL.match(/response=(.*)/);
+            if (match) {
+                var obj = JSON.parse(window.atob(match[1]));
+                this.stripe[this.confirmation_method](obj.client_secret, this.get_confirmation_args(obj)).then(function(result) {
+                    if (result.error) {
+                        this.submit_error(result.error.message);
+                    }
+                }.bind(this))
+            }
+        }
+    }
+
+    LocalPayment.prototype.get_confirmation_args = function(obj) {
+        var args = {
+            payment_method: {
+                billing_details: {
+                    name: this.get_first_name('billing') + ' ' + this.get_last_name('billing')
+                }
+            },
+            return_url: obj.return_url
+        }
+        args['payment_method'][this.params.local_payment_type] = this.element;
+        return args;
+    }
+
     /*********** iDEAL ***********/
     function IDEAL(params) {
         this.elementType = 'idealBank';
+        this.confirmation_method = 'confirmIdealPayment';
         LocalPayment.call(this, params);
+        window.addEventListener('hashchange', this.hashChange.bind(this));
     }
 
     /******* Sepa *******/
@@ -130,6 +175,23 @@
         LocalPayment.call(this, params);
         $(document.body).on('change', '.wc-stripe-klarna-category', this.category_change.bind(this));
         window.addEventListener('hashchange', this.hashChange.bind(this));
+    }
+
+    function FPX(params) {
+        this.elementType = 'fpxBank';
+        this.confirmation_method = 'confirmFpxPayment';
+        LocalPayment.call(this, params);
+        window.addEventListener('hashchange', this.hashChange.bind(this));
+    }
+
+    function WeChat(params) {
+        LocalPayment.call(this, params);
+        window.addEventListener('hashchange', this.hashChange.bind(this));
+    }
+
+    IDEAL.prototype.createSource = function() {
+        this.payment_token_received = true;
+        this.get_form().submit();
     }
 
     Klarna.prototype.category_change = function(e) {
@@ -224,11 +286,56 @@
         }
     }
 
+    WeChat.prototype.updated_checkout = function() {
+        if (!this.script_loaded && $(this.container).length) {
+            this.load_external_script(this.params.qr_script);
+        }
+        LocalPayment.prototype.updated_checkout.apply(this, arguments);
+    }
+
+    WeChat.prototype.hashChange = function(e) {
+        if (this.is_gateway_selected()) {
+            var match = e.newURL.match(/qrcode=(.*)/);
+            if (match) {
+                this.qrcode = JSON.parse(window.atob(match[1]));
+                this.get_form().unblock().removeClass('processing').addClass('wechat');
+                const qrCode = new QRCode('wc_stripe_local_payment_stripe_wechat', {
+                    text: this.qrcode.code,
+                    width: 128,
+                    height: 128,
+                    colorDark: '#424770',
+                    colorLight: '#f8fbfd',
+                    correctLevel: QRCode.CorrectLevel.H,
+                });
+                $('#wc_stripe_local_payment_stripe_wechat').append('<p class="qrcode-message">' + this.params.qr_message + '</p>');
+                this.payment_token_received = true;
+                this.show_place_order();
+            }
+        }
+    }
+
+    WeChat.prototype.place_order = function() {
+        if (this.get_form().is('.wechat')) {
+            window.location = this.qrcode.redirect;
+        } else {
+            LocalPayment.prototype.place_order.apply(this, arguments);
+        }
+    }
+
+    FPX.prototype.createSource = function() {
+        this.payment_token_received = true;
+        this.get_form().submit();
+    }
+
     IDEAL.prototype = $.extend({}, LocalPayment.prototype, IDEAL.prototype);
 
     Sepa.prototype = $.extend({}, LocalPayment.prototype, Sepa.prototype);
 
     Klarna.prototype = $.extend({}, LocalPayment.prototype, Klarna.prototype);
+
+    FPX.prototype = $.extend({}, LocalPayment.prototype, FPX.prototype);
+
+    WeChat.prototype = $.extend({}, LocalPayment.prototype, WeChat.prototype);
 
     /**
      * Local payment types that require JS integration
@@ -237,7 +344,9 @@
     const types = {
         'ideal': IDEAL,
         'sepa_debit': Sepa,
-        'klarna': Klarna
+        'klarna': Klarna,
+        'fpx': FPX,
+        'wechat': WeChat
     }
 
     for (var i in wc_stripe_local_payment_params.gateways) {

@@ -20,6 +20,7 @@
         PaymentRequest.prototype.canMakePayment = function() {
             wc_stripe.PaymentRequest.prototype.canMakePayment.apply(this, arguments).then(function(result) {
                 $(document.body).on('change', '[name="quantity"]', this.add_to_cart.bind(this));
+                $(this.container).parent().parent().addClass('active');
                 if (!this.is_variable_product()) {
                     this.cart_calculation().then(function() {
                         this.paymentRequest.update(this.get_payment_request_update({

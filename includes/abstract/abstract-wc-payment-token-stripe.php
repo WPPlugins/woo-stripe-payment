@@ -15,9 +15,16 @@ abstract class WC_Payment_Token_Stripe extends WC_Payment_Token {
 
 	protected $object_type = 'payment_token';
 
+	/**
+	 *
+	 * @since 3.1.0
+	 * @var string
+	 */
+	protected $stripe_payment_type;
+
 	protected $extra_data = array( 'format' => '', 
-			'method_type' => '', 
-			'environment' => 'production', 'brand' => '' 
+			'environment' => 'production', 'brand' => '', 
+			'customer_id' => '' 
 	);
 
 	protected $stripe_data = array();
@@ -45,16 +52,12 @@ abstract class WC_Payment_Token_Stripe extends WC_Payment_Token {
 		$this->format = $value;
 	}
 
-	public function set_method_type($value) {
-		$this->set_prop ( 'method_type', $value );
-	}
-
 	public function set_environment($value) {
 		$this->set_prop ( 'environment', $value );
 	}
 
-	public function get_method_type() {
-		return $this->get_prop ( 'method_type' );
+	public function set_customer_id($value) {
+		$this->set_prop ( 'customer_id', $value );
 	}
 
 	public function get_format() {
@@ -63,6 +66,10 @@ abstract class WC_Payment_Token_Stripe extends WC_Payment_Token {
 
 	public function get_environment() {
 		return $this->get_prop ( 'environment' );
+	}
+
+	public function get_customer_id() {
+		return $this->get_prop ( 'customer_id' );
 	}
 
 	/**
@@ -78,7 +85,11 @@ abstract class WC_Payment_Token_Stripe extends WC_Payment_Token {
 	public function get_props_data() {
 		$data = array();
 		foreach ( $this->extra_data as $k => $v ) {
-			$data[ '{' . $k . '}' ] = $this->get_prop ( $k );
+			if (method_exists ( $this, "get_{$k}" )) {
+				$data[ '{' . $k . '}' ] = $this->{"get_$k"} ();
+			} else {
+				$data[ '{' . $k . '}' ] = $this->get_prop ( $k );
+			}
 		}
 		return $data;
 	}
@@ -114,7 +125,6 @@ abstract class WC_Payment_Token_Stripe extends WC_Payment_Token {
 		return apply_filters ( 'wc_stripe_get_' . $this->object_type . '_json', array( 
 				'id' => $this->get_id (), 
 				'type' => $this->get_type (), 
-				'method_type' => $this->get_method_type (), 
 				'token' => $this->get_token (), 
 				'title' => $this->get_payment_method_title (), 
 				'gateway' => $this->get_gateway_id () 
@@ -127,7 +137,7 @@ abstract class WC_Payment_Token_Stripe extends WC_Payment_Token {
 	public abstract function get_formats();
 
 	public function get_brand($context = 'view') {
-		return $this->get_prop ( 'brand', $context );
+		return wc_get_credit_card_type_label ( $this->get_prop ( 'brand', $context ) );
 	}
 
 	public function set_brand($value) {
@@ -140,5 +150,58 @@ abstract class WC_Payment_Token_Stripe extends WC_Payment_Token {
 
 	public function has_expiration() {
 		return $this->has_expiration;
+	}
+
+	/**
+	 *
+	 * @since 3.1.0
+	 */
+	public function delete_from_stripe() {
+		$customer_id = wc_stripe_get_customer_id ( $this->get_user_id (), $this->get_environment () );
+		$gateway = WC_Stripe_Gateway::load ();
+		
+		if ('payment_method' == $this->stripe_payment_type) {
+			try {
+				$payment_method = $gateway->fetch_payment_method ( $this->get_token () );
+				$gateway->delete_payment_method ( $payment_method );
+			} catch ( \Stripe\Error\Base $e ) {
+				wc_stripe_log_error ( sprintf ( __ ( 'Error deleting Stripe card. Token Id: %s', 'woo-stripe-payment' ), $this->get_token () ) );
+			}
+		} elseif ('source' == $this->stripe_payment_type) {
+			try {
+				$gateway->delete_card ( $this->get_token (), $customer_id, $this->get_environment () );
+			} catch ( \Stripe\Error\Base $e ) {
+				wc_stripe_log_error ( sprintf ( __ ( 'Error deleting Stripe card. Token Id: %s', 'woo-stripe-payment' ), $this->get_token () ) );
+			}
+		}
+	}
+
+	/**
+	 *
+	 * @since 3.1.0
+	 */
+	public function save_payment_method() {
+		$gateway = WC_Stripe_Gateway::load ();
+		
+		if ('payment_method' == $this->stripe_payment_type) {
+			
+			$payment_method = $gateway->fetch_payment_method ( $this->get_token () );
+			
+			if (is_wp_error ( $payment_method )) {
+				return $payment_method;
+			}
+			
+			return $gateway->attach_payment_method ( $payment_method, [ 
+					'customer' => $this->get_customer_id () 
+			] );
+		} elseif ('source' == $this->stripe_payment_type) {
+			return $gateway->create_customer_source ( $this->get_customer_id (), $this->get_token () );
+		}
+	}
+
+	public static function token_exists($token_id, $user_id) {
+		global $wpdb;
+		$count = $wpdb->get_var ( $wpdb->prepare ( "SELECT COUNT(*) FROM {$wpdb->prefix}woocommerce_payment_tokens WHERE token = %s AND gateway_id LIKE %s AND user_id = %d", $token_id, '%stripe_%', $user_id ) );
+		return $count > 0;
 	}
 }

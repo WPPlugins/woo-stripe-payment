@@ -5,7 +5,6 @@
  */
 ?>
 <div class="wc-stripe-inline-form">
-	<fieldset>
 		<div class="row">
 			<label for="stripe-card-number"><?php _e('Card Number', 'woo-stripe-payment')?></label> 
 			<div id="stripe-card-number" class="input"></div>
@@ -24,12 +23,14 @@
 				<input type="text" id="stripe-postal-code" class="input empty" placeholder="78703" value="<?php echo WC ()->checkout ()->get_value('billing_postcode')?>"/>
 			</div>
 		<?php endif;?>
-	</fieldset>
 </div>
 <style type="text/css">
 .wc-stripe-inline-form {
-  background-color: transparent;
-  padding: 20px 10px;
+  background-color: #fff;
+  padding: 0;
+}
+.wc-stripe-inline-form #wc-stripe-card{
+	top: 10px;
 }
 #stripe-card-number{
 	position: relative;
@@ -41,33 +42,34 @@
 }
 
 .payment_method_stripe_cc .wc-stripe-inline-form fieldset {
-  margin: 0 15px 20px !important;
+  margin: 0;;
   padding: 0;
-  border-style: none;
-  background-color: #7795f8;
-  box-shadow: 0 6px 9px rgba(50, 50, 93, 0.06), 0 2px 5px rgba(0, 0, 0, 0.08),
-    inset 0 1px 0 #829fff;
-  border-radius: 4px;
+  border-top: 1px solid #829fff;
+  border-bottom: 1px solid #829fff;
 }
-
+.wc-stripe_cc-container .wc-stripe-inline-form .StripeElement{
+	padding: 0;
+}
 .wc-stripe-inline-form .row {
   display: -ms-flexbox;
   display: flex;
   -ms-flex-align: center;
   align-items: center;
-  margin-left: 15px;
-  margin-right: 0px;
+  margin: 0 !important;
+  flex-flow: row wrap;
+  width: 100%;
 }
 
-.wc-stripe-inline-form .row + .row {
-  border-top: 1px solid #819efc;
+.wc-stripe-inline-form .row {
+  border-bottom: 1px solid #819efc;
 }
 
-.wc-stripe-inline-form label {
+.wc-stripe-inline-form label,
+.woocommerce-checkout .woocommerce-checkout #payment ul.payment_methods li .wc-stripe-inline-form label{
   width: 110px;
   min-width: 110px;
   padding: 11px 0;
-  color: #c4f0ff;
+  color: #91b5c1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -102,12 +104,14 @@
 .wc-stripe-inline-form .input {
   width: 100%;
   padding: 11px 15px 11px 0;
-  color: #fff;
   background-color: transparent;
   -webkit-animation: 1ms void-animation-out;
+  box-shadow: none;
+  border: none;
+  color: #819efc;
 }
-.wc-stripe-inline-form .input:focus{
-	 color: #fff;
+.wc-stripe-inline-form input:focus{
+	color: #819efc;
 }
 .wc-stripe-inline-form input::-webkit-input-placeholder {
   color: #87bbfd;
@@ -177,10 +181,6 @@
 }
 .stripe-small .wc-stripe-inline-form .row{
 	flex-wrap: wrap;
-}
-.stripe-small .wc-stripe-inline-form label{
-	width: 100%;
-	display: none;
 }
 @media screen and (max-width: 490px){
 	.wc-stripe-inline-form .row{

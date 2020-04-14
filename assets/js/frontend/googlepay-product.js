@@ -21,6 +21,7 @@
         this.createPaymentsClient();
         this.isReadyToPay().then(function() {
             $(this.container).show();
+            $(this.container).parent().parent().addClass('active');
         }.bind(this))
     }
 

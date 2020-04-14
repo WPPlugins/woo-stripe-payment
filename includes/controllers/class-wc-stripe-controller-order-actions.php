@@ -267,7 +267,10 @@ class WC_Stripe_Controller_Order_Actions extends WC_Stripe_Rest_Controller {
 			// fetch the charge so data is up to date.
 			$charge = $gateway->retrieve_charge ( $order->get_transaction_id (), wc_stripe_order_mode ( $order ) );
 			
-			$order->update_meta_data ( '_wc_stripe_charge_status', $charge->status );
+			if (is_wp_error ( $charge )) {
+				throw new Exception ( $charge->get_error_message () );
+			}
+			$order->update_meta_data ( WC_Stripe_Constants::CHARGE_STATUS, $charge->status );
 			$order->save ();
 			ob_start ();
 			include wc_stripe ()->plugin_path () . 'includes/admin/meta-boxes/views/html-charge-data-subview.php';
