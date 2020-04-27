@@ -1,10 +1,12 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
 /**
  * Class that manages frontend notices for customers.
+ * 
  * @author PaymentPlugins
  * @package Stripe/Classes
  * @since 3.0.0
- *
+ *       
  */
 class WC_Stripe_Frontend_Notices {
 

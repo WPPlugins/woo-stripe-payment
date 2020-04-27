@@ -1,9 +1,12 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 /**
  * Controller which handles Payment Intent related actions such as creation.
+ * 
  * @author PaymentPlugins
- * @package Stripe/Classes
- *
+ * @package Stripe/Controllers
+ *         
  */
 class WC_Stripe_Controller_Payment_Intent extends WC_Stripe_Rest_Controller {
 
@@ -66,12 +69,8 @@ class WC_Stripe_Controller_Payment_Intent extends WC_Stripe_Rest_Controller {
 			if (! $order) {
 				throw new Exception ( __ ( 'Invalid order id provided', 'woo-stripe-payment' ) );
 			}
-			/**
-			 *
-			 * @var WC_Payment_Gateway_Stripe $payment_method
-			 */
-			$payment_method = WC ()->payment_gateways ()->payment_gateways ()[ $order->get_payment_method () ];
-			$intent = $payment_method->payment_object->get_gateway ()->fetch_payment_intent ( $order->get_meta ( '_payment_intent_id' ) );
+			
+			$intent = WC_Stripe_Gateway::load ()->fetch_payment_intent ( $order->get_meta ( WC_Stripe_Constants::PAYMENT_INTENT_ID ) );
 			
 			if ($intent->client_secret != $request->get_param ( 'client_secret' )) {
 				throw new Exception ( __ ( 'You are not authorized to update this order.', 'woo-stripe-payment' ) );

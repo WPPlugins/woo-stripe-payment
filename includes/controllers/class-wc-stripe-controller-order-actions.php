@@ -1,4 +1,12 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
+/**
+ *
+ * @author PaymentPlugins
+ * @package Stripe/Controllers
+ *         
+ */
 class WC_Stripe_Controller_Order_Actions extends WC_Stripe_Rest_Controller {
 
 	protected $namespace = 'order~action/';

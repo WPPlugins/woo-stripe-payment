@@ -101,6 +101,7 @@ input.wc-stripe-klarna-category:checked+label.wc-stripe-label-klarna-category:be
 }
 label.wc-stripe-label-payment-type:after{
 	content: none !important;
+	display: none !important;
 }
 .select2-container .select2-selection--single .wc-stripe-select2-container, 
 .select2-results__options li.wc-stripe-select2-container{
@@ -163,6 +164,9 @@ label.wc-stripe-label-payment-type:after{
 .select2-results__options li.wc-stripe-select2-container.jcb:before,
 .select2-results__options li.wc-stripe-select2-container.jcb:before{
 	background-image: url(../img/cards/jcb.svg);
+} 
+.select2-results__options li.wc-stripe-select2-container.wc-stripe-ach:before{
+	display: none;
 }
 #wc-stripe-card-element{
 	margin-bottom: 1em;
@@ -531,7 +535,9 @@ ul.payment_methods li[class*=payment_method] input[name=payment_method]{
 	float: none;
 }
 ul.payment_methods li[class*=payment_method] > input[name=payment_method] + label{
-	padding: 0px;
+	padding-top: 0;
+	padding-right: 0;
+	padding-bottom: 0;
 }
 ul.payment_methods li[class*=payment_method] .payment_box{
 	margin-top: 10px;
@@ -560,4 +566,17 @@ div[id*=wc_stripe_local_payment_stripe_].StripeElement{
 }
 .qrcode-message{
 	margin: 10px 0 0 0;
+}
+
+#wc_stripe_local_payment_stripe_sepa{
+	padding: 10px 12px;
+	box-shadow: 0 1px 3px 0 #e6ebf1;
+}
+.wc-stripe-local-desc.stripe_sepa{
+	margin: 10px 0;
+}
+.wc-stripe-clear{
+	clear: both;
+	height: 0;
+	visibility: hidden;
 }

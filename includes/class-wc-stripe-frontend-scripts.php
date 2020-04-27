@@ -1,9 +1,12 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 /**
  * Handles scrip enqueuement and output of params needed by the plugin.
+ *
  * @package Stripe/Classes
  * @author PaymentPlugins
- *
+ *        
  */
 class WC_Stripe_Frontend_Scripts {
 
@@ -56,6 +59,8 @@ class WC_Stripe_Frontend_Scripts {
 		wp_localize_script ( $this->get_handle ( 'form-handler' ), 'wc_stripe_form_handler_params', [ 
 				'no_results' => __ ( 'No matches found', 'woo-stripe-payment' ) 
 		] );
+		
+		wp_localize_script ( $this->get_handle ( 'wc-stripe' ), 'wc_stripe_messages', wc_stripe_get_error_messages () );
 	}
 
 	public function enqueue_checkout_scripts() {

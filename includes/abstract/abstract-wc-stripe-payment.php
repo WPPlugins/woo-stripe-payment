@@ -1,9 +1,11 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 /**
- * 
+ *
  * @author PaymentPlugins
  * @since 3.1.0
- *
+ *       
  */
 abstract class WC_Stripe_Payment {
 
@@ -81,14 +83,20 @@ abstract class WC_Stripe_Payment {
 	public abstract function process_pre_order_payment($order);
 
 	/**
+	 * Return true if the charge can be voided.
+	 *
+	 * @param WC_Order $order        	
+	 */
+	public abstract function can_void_order($order);
+
+	/**
 	 *
 	 * @param WC_Order $order        	
 	 * @param float $amount        	
-	 * @param string $reason        	
 	 * @throws Exception
 	 */
-	public function process_refund($order, $amount = null, $reason = '') {
-		$amount_in_cents = wc_stripe_add_number_precision ( $amount );
+	public function process_refund($order, $amount = null) {
+		$amount_in_cents = wc_stripe_add_number_precision ( $amount, $order->get_currency () );
 		$charge = $order->get_transaction_id ();
 		try {
 			if (empty ( $charge )) {
@@ -145,7 +153,8 @@ abstract class WC_Stripe_Payment {
 				'customer_id' => wc_stripe_get_customer_id ( $order->get_user_id () ), 
 				'ip_address' => $order->get_customer_ip_address (), 
 				'user_agent' => isset ( $_SERVER[ 'HTTP_USER_AGENT' ] ) ? $_SERVER[ 'HTTP_USER_AGENT' ] : 'unavailable', 
-				'partner' => 'PaymentPlugins' 
+				'partner' => 'PaymentPlugins', 
+				'created' => time () 
 		];
 		foreach ( $order->get_items ( 'line_item' ) as $item ) {
 			/**
@@ -173,7 +182,7 @@ abstract class WC_Stripe_Payment {
 	 * @param float $amount        	
 	 */
 	public function add_order_amount(&$args, $order, $amount = null) {
-		$args[ 'amount' ] = wc_stripe_add_number_precision ( $amount ? $amount : $order->get_total () );
+		$args[ 'amount' ] = wc_stripe_add_number_precision ( $amount ? $amount : $order->get_total (), $order->get_currency () );
 	}
 
 	/**

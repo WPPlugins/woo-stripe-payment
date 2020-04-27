@@ -59,6 +59,18 @@ return array(
 				'desc_tip' => false, 
 				'description' => __ ( 'If enabled, a checkbox will be available on the checkout page allowing your customer\'s to save their credit card. The payment methods are stored securely in Stripe\'s vault and never touch your server. Note: if the cart contains a subscription, there will be no checkbox because the payment method will be saved automatically. There will also be no checkbox for guest checkout as a user must be logged in to save a payment method.', 'woo-stripe-payment' ) 
 		), 
+		'force_3d_secure' => array( 
+				'title' => __ ( 'Force 3D Secure', 'woo-stripe-payment' ), 
+				'type' => 'checkbox', 'value' => 'yes', 
+				'default' => 'no', 'desc_tip' => false, 
+				'description' => sprintf ( __ ( 'Stripe internally determines when 3D secure should be presented based on their SCA engine. If <strong>Force 3D Secure</strong> is enabled, 3D Secure will be forced for ALL credit card transactions. In test mode 3D secure only shows for %s3DS Test Cards%s regardless of this setting.', 'woo-stripe-payment' ), '<a target="_blank" href="https://stripe.com/docs/testing#regulatory-cards">', '</a>' ) 
+		), 
+		'generic_error' => array( 
+				'title' => __ ( 'Generic Errors', 'woo-stripe-payment' ), 
+				'type' => 'checkbox', 'default' => 'no', 
+				'value' => 'yes', 'desc_tip' => true, 
+				'description' => __ ( 'If enabled, credit card errors will be generic when presented to the customer. Merchants may prefer to not provide details on why a card was not accepted for security purposes.', 'woo-stripe-payment' ) 
+		), 
 		'cards' => array( 'type' => 'multiselect', 
 				'title' => __ ( 'Accepted Payment Methods', 'wwoo-stripe' ), 
 				'class' => 'wc-enhanced-select stripe-accepted-cards', 

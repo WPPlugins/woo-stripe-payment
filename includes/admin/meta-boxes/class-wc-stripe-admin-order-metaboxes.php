@@ -1,8 +1,11 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 /**
+ *
  * @package Stripe/Admin
  * @author PaymentPlugins
- *
+ *        
  */
 class WC_Stripe_Admin_Order_Metaboxes {
 
@@ -58,7 +61,9 @@ class WC_Stripe_Admin_Order_Metaboxes {
 	 * @param WC_Order $order        	
 	 */
 	public static function pay_order_section($order) {
-		if ($order->get_type () === 'shop_order' && $order->has_status ( ['pending', 'auto-draft'] )) {
+		if ($order->get_type () === 'shop_order' && $order->has_status ( [ 
+				'pending', 'auto-draft' 
+		] )) {
 			include 'views/html-order-pay.php';
 			$payment_methods = array();
 			foreach ( WC ()->payment_gateways ()->payment_gateways () as $gateway ) {

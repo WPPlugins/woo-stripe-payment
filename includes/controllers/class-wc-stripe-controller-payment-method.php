@@ -1,9 +1,12 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 /**
+ *
  * @package Stripe/Controllers
  * @author PaymentPlugins
  * @since 3.0.0
- *
+ *       
  */
 class WC_Stripe_Controller_Payment_Method extends WC_Stripe_Rest_Controller {
 

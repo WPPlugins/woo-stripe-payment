@@ -1,6 +1,9 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 /**
- * @package Stripe/Admin 
+ *
+ * @package Stripe/Admin
  */
 class WC_Stripe_Admin_Assets {
 
@@ -63,7 +66,7 @@ class WC_Stripe_Admin_Assets {
 	public static function localize_scripts() {
 		global $current_section, $wc_stripe_subsection;
 		if (! empty ( $current_section )) {
-			$wc_stripe_subsection = isset ( $_GET[ 'sub_section' ] ) ? sanitize_title ( $_GET[ 'sub_section' ] ) : 'braintree_merchant_account';
+			$wc_stripe_subsection = isset ( $_GET[ 'sub_section' ] ) ? sanitize_title ( $_GET[ 'sub_section' ] ) : '';
 			do_action ( 'wc_stripe_localize_' . $current_section . '_settings' );
 			// added for WC 3.0.0 compatability.
 			remove_action ( 'admin_footer', array( 

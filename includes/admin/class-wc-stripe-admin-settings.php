@@ -1,8 +1,11 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 /**
+ *
  * @package Stripe/Admin
  * @author User
- *
+ *        
  */
 class WC_Stripe_Admin_Settings {
 

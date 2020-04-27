@@ -1,4 +1,6 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 if (! class_exists ( 'WC_Payment_Gateway_Stripe_Local_Payment' )) {
 	return;
 }
@@ -9,9 +11,9 @@ if (! class_exists ( 'WC_Payment_Gateway_Stripe_Local_Payment' )) {
  *        
  */
 class WC_Payment_Gateway_Stripe_Sepa extends WC_Payment_Gateway_Stripe_Local_Payment {
-
-	use WC_Stripe_Local_Payment_Charge_Trait;
 	
+	use WC_Stripe_Local_Payment_Charge_Trait;
+
 	public function __construct() {
 		$this->synchronous = false;
 		$this->local_payment_type = 'sepa_debit';
@@ -26,6 +28,11 @@ class WC_Payment_Gateway_Stripe_Sepa extends WC_Payment_Gateway_Stripe_Local_Pay
 		$this->icon = wc_stripe ()->assets_url ( 'img/sepa.svg' );
 		$this->order_button_text = __ ( 'SEPA', 'woo-stripe-payment' );
 		parent::__construct ();
+		
+		$this->local_payment_description = sprintf ( __ ( 'By providing your IBAN and confirming this payment, you are
+			authorizing %s and Stripe, our payment service provider, to send instructions to your bank to debit your account
+			and your bank to debit your account in accordance with those instructions. You are entitled to a refund from your bank under the
+			terms and conditions of your agreement with your bank. A refund must be claimed within 8 weeks starting from the date on which your account was debited.', 'woo-stripe-payment' ), $this->get_option ( 'company_name' ) );
 	}
 
 	public function get_element_params() {
@@ -33,5 +40,21 @@ class WC_Payment_Gateway_Stripe_Sepa extends WC_Payment_Gateway_Stripe_Local_Pay
 				'supportedCountries' => [ 'SEPA' 
 				] 
 		] );
+	}
+
+	public function get_local_payment_settings() {
+		return parent::get_local_payment_settings () + [ 
+				'company_name' => array( 
+						'title' => __ ( 'Company Name', 'woo-stripe-payment' ), 
+						'type' => 'text', 
+						'default' => get_bloginfo ( 'name' ), 
+						'desc_tip' => true, 
+						'description' => __ ( 'The name of your company that will appear in the SEPA mandate.', 'woo-stripe-payment' ) 
+				) 
+		];
+	}
+
+	public function get_payment_description() {
+		return parent::get_payment_description () . sprintf ( '<p><a target="_blank" href="https://stripe.com/docs/sources/sepa-debit#testing">%s</a></p>', __ ( 'SEPA Test Accounts', 'woo-stripe-payment' ) );
 	}
 }

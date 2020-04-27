@@ -184,7 +184,7 @@
                 this.stripe.handleCardAction(obj.client_secret).then(function(result) {
                     if (result.error) {
                         this.payment_token_received = false;
-                        this.submit_error(result.error.message);
+                        this.submit_error(result.error);
                         this.sync_payment_intent(obj.order_id, obj.client_secret).catch(function(response) {
                             this.submit_error(response.message);
                         }.bind(this));
@@ -217,7 +217,7 @@
                     }
                 }).then(function(result) {
                     if (result.error) {
-                        this.submit_error(result.error.message);
+                        this.submit_error(result.error);
                         return;
                     }
                     this.on_setup_intent_received(result.setupIntent.payment_method);
@@ -231,7 +231,7 @@
                         billing_details: this.get_billing_details()
                     }).then(function(result) {
                         if (result.error) {
-                            this.submit_error(result.error.message);
+                            this.submit_error(result.error);
                             return;
                         }
                         this.on_token_received(result.paymentMethod);

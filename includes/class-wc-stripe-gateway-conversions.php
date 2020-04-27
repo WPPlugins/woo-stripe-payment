@@ -1,8 +1,11 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 /**
+ *
  * @since 3.1.0
  * @author Payment Plugins
- *
+ *        
  */
 class WC_Stripe_Gateway_Conversion {
 

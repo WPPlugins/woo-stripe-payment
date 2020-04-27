@@ -1,4 +1,6 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 if (! class_exists ( 'WC_Payment_Gateway_Stripe' )) {
 	return;
 }
@@ -23,6 +25,8 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 	protected $local_payment_type = '';
 
 	public $countries = [];
+
+	protected $local_payment_description = '';
 
 	public function __construct() {
 		$this->token_type = 'Stripe_Local';
@@ -60,7 +64,7 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 	 * @param \Stripe\Source $source        	
 	 * @param WC_Order $order        	
 	 */
-	protected function get_source_redirect_url($source, $order) {
+	public function get_source_redirect_url($source, $order) {
 		return $source->redirect->url;
 	}
 
@@ -152,7 +156,7 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 	 */
 	public function get_source_args($order) {
 		return [ 'type' => $this->local_payment_type, 
-				'amount' => wc_stripe_add_number_precision ( $order->get_total () ), 
+				'amount' => wc_stripe_add_number_precision ( $order->get_total (), $order->get_currency () ), 
 				'currency' => $order->get_currency (), 
 				'statement_descriptor' => sprintf ( __ ( 'Order %s', 'woo-stripe-payment' ), $order->get_order_number () ), 
 				'owner' => [ 
@@ -172,8 +176,7 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 	 */
 	protected function get_local_payment_return_url($order) {
 		return add_query_arg ( [ 
-				'_payment_nonce' => wp_create_nonce ( 'local-payment-' . $order->get_id () ), 
-				'order_id' => $order->get_id (), 
+				'_payment_nonce' => wp_create_nonce ( 'local-payment' ), 
 				'wc-stripe-local-gateway' => $this->id 
 		], wc_get_checkout_url () );
 	}
@@ -206,5 +209,9 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 			$desc .= sprintf ( __ ( ' & billing country is <strong>%s</strong>', 'woo-stripe-payment' ), implode ( ', ', $this->countries ) );
 		}
 		return $desc;
+	}
+
+	public function get_local_payment_description() {
+		return apply_filters ( 'wc_stripe_local_payment_description', $this->local_payment_description );
 	}
 }

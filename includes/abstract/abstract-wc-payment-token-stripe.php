@@ -1,7 +1,6 @@
 <?php
-if (! defined ( 'ABSPATH' )) {
-	exit (); // Exit if accessed directly.
-}
+defined ( 'ABSPATH' ) || exit ();
+
 /**
  *
  * @since 3.0.0

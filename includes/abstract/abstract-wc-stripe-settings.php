@@ -1,9 +1,11 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 /**
- * 
+ *
  * @author PaymentPlugins
  * @package Stripe/Abstract
- *
+ *         
  */
 abstract class WC_Stripe_Settings_API extends WC_Settings_API {
 	

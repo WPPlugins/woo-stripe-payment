@@ -1,4 +1,6 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 require_once ( WC_STRIPE_PLUGIN_FILE_PATH . 'includes/abstract/abstract-wc-stripe-payment.php' );
 
 /**
@@ -16,8 +18,8 @@ class WC_Stripe_Payment_Intent extends WC_Stripe_Payment {
 	 * @see WC_Stripe_Payment::process_payment()
 	 */
 	public function process_payment($order) {
-		// first check to see if a payment intent already exists
-		if (( $intent = $order->get_meta ( WC_Stripe_Constants::PAYMENT_INTENT ) ) && $intent[ 'confirmation_method' ] == $this->payment_method->get_confirmation_method ( $order )) {
+		// first check to see if a payment intent can be used
+		if (( $intent = $this->can_use_payment_intent ( $order ) )) {
 			$intent_id = $intent[ 'id' ];
 			if ($this->can_update_payment_intent ( $order )) {
 				$intent = $this->gateway->update_payment_intent ( $intent_id, $this->get_payment_intent_args ( $order, false ) );
@@ -35,6 +37,7 @@ class WC_Stripe_Payment_Intent extends WC_Stripe_Payment {
 		// always update the order with the payment intent.
 		$order->update_meta_data ( WC_Stripe_Constants::PAYMENT_INTENT_ID, $intent->id );
 		$order->update_meta_data ( WC_Stripe_Constants::PAYMENT_METHOD_TOKEN, $intent->payment_method );
+		$order->update_meta_data ( WC_Stripe_Constants::MODE, wc_stripe_mode () );
 		// serialize the the intent and save to the order. The intent will be used to analyze if anything
 		// has changed.
 		$order->update_meta_data ( WC_Stripe_Constants::PAYMENT_INTENT, $intent->jsonSerialize () );
@@ -131,7 +134,7 @@ class WC_Stripe_Payment_Intent extends WC_Stripe_Payment {
 		$args[ 'off_session' ] = true;
 		$args[ 'payment_method' ] = $this->payment_method->get_order_meta_data ( WC_Stripe_Constants::PAYMENT_METHOD_TOKEN, $order );
 		
-		if (( $customer = wc_stripe_get_customer_id ( $order->get_customer_id (), wc_stripe_order_mode ( $order ) ) )) {
+		if (( $customer = $this->payment_method->get_order_meta_data ( WC_Stripe_Constants::CUSTOMER_ID, $order ) )) {
 			$args[ 'customer' ] = $customer;
 		}
 		
@@ -168,7 +171,7 @@ class WC_Stripe_Payment_Intent extends WC_Stripe_Payment {
 		$intent = $order->get_meta ( WC_Stripe_Constants::PAYMENT_INTENT );
 		if ($intent) {
 			$order_hash = implode ( '_', [ 
-					wc_stripe_add_number_precision ( $order->get_total () ), 
+					wc_stripe_add_number_precision ( $order->get_total (), $order->get_currency () ), 
 					wc_stripe_get_customer_id ( $order->get_user_id () ), 
 					$this->payment_method->get_payment_method_from_request (), 
 					$this->payment_method->get_payment_method_type () 
@@ -196,14 +199,22 @@ class WC_Stripe_Payment_Intent extends WC_Stripe_Payment {
 			$args[ 'capture_method' ] = $this->payment_method->get_option ( 'charge_type' ) === 'capture' ? 'automatic' : 'manual';
 			$args[ 'confirm' ] = false;
 		}
+		
+		if (( $email = $order->get_billing_email () )) {
+			$args[ 'receipt_email' ] = $email;
+		}
+		
 		if (( $customer_id = wc_stripe_get_customer_id ( $order->get_customer_id () ) )) {
 			$args[ 'customer' ] = $customer_id;
 		}
+		
 		if ($this->payment_method->should_save_payment_method ( $order )) {
 			$args[ 'setup_future_usage' ] = 'off_session';
 		}
 		
 		$args[ 'payment_method_types' ][] = $this->payment_method->get_payment_method_type ();
+		
+		$this->payment_method->add_stripe_order_args ( $args, $order );
 		
 		return apply_filters ( 'wc_stripe_payment_intent_args', $args, $order, $this );
 	}
@@ -223,7 +234,7 @@ class WC_Stripe_Payment_Intent extends WC_Stripe_Payment {
 			$order->save ();
 		}
 		return $this->gateway->capture_payment_intent ( $payment_intent, array( 
-				'amount_to_capture' => wc_stripe_add_number_precision ( $amount ) 
+				'amount_to_capture' => wc_stripe_add_number_precision ( $amount, $order->get_currency () ) 
 		), wc_stripe_order_mode ( $order ) );
 	}
 
@@ -235,7 +246,7 @@ class WC_Stripe_Payment_Intent extends WC_Stripe_Payment {
 	 */
 	public function void_charge($order) {
 		// fetch the intent and check its status
-		$payment_intent = $this->gateway->fetch_payment_intent ( $order->get_meta ( '_payment_intent_id', true ), wc_stripe_order_mode ( $order ) );
+		$payment_intent = $this->gateway->fetch_payment_intent ( $order->get_meta ( WC_Stripe_Constants::PAYMENT_INTENT_ID ), wc_stripe_order_mode ( $order ) );
 		if (is_wp_error ( $payment_intent )) {
 			return $payment_intent;
 		}
@@ -269,11 +280,40 @@ class WC_Stripe_Payment_Intent extends WC_Stripe_Payment {
 	 * @see WC_Stripe_Payment::add_order_payment_method()
 	 */
 	public function add_order_payment_method(&$args, $order) {
-		// if ($order->get_meta ( WC_Stripe_Constants::PAYMENT_METHOD_TOKEN, true ) !== $this->payment_method->get_payment_method_from_request ()) {
 		$args[ 'payment_method' ] = $this->payment_method->get_payment_method_from_request ();
 		if (empty ( $args[ 'payment_method' ] )) {
 			unset ( $args[ 'payment_method' ] );
 		}
-		// }
+	}
+
+	/**
+	 *
+	 * @param WC_Order $order        	
+	 */
+	public function can_use_payment_intent($order) {
+		$intent = $order->get_meta ( WC_Stripe_Constants::PAYMENT_INTENT );
+		
+		if ($intent) {
+			if ($intent[ 'confirmation_method' ] != $this->payment_method->get_confirmation_method ( $order )) {
+				return false;
+			}
+			
+			// compare the active environment to the order's environment
+			if (wc_stripe_order_mode ( $order ) != wc_stripe_mode ()) {
+				return false;
+			}
+			return $intent;
+		}
+		return false;
+	}
+
+	/**
+	 *
+	 * {@inheritDoc}
+	 *
+	 * @see WC_Stripe_Payment::can_void_charge()
+	 */
+	public function can_void_order($order) {
+		return $order->get_meta ( WC_Stripe_Constants::PAYMENT_INTENT_ID );
 	}
 }

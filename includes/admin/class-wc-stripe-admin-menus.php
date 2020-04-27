@@ -1,9 +1,11 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 /**
  *
  * @since 3.0.0
  * @package Stripe/Admin
- *
+ *         
  */
 class WC_Stripe_Admin_Menus {
 

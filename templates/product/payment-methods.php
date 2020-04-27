@@ -3,6 +3,7 @@
  * @version 3.0.0
  */
 ?>
+<div class="wc-stripe-clear"></div>
 <div class="wc-stripe-product-checkout-container">
 	<ul class="wc_stripe_product_payment_methods">
 		<?php foreach($gateways as $gateway):?>

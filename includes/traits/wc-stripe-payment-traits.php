@@ -1,6 +1,8 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 /**
- * 
+ *
  * @author Payment Plugins
  * @since 3.1.0
  * @package Stripe/Trait
@@ -8,7 +10,7 @@
 trait WC_Stripe_Payment_Intent_Trait{
 
 	public function get_payment_object() {
-		return new WC_Stripe_Payment_Intent ( $this, WC_Stripe_Gateway::load () );
+		return WC_Stripe_Payment_Factory::load ( 'payment_intent', $this, WC_Stripe_Gateway::load () );
 	}
 
 	public function get_payment_method_type() {
@@ -46,7 +48,7 @@ trait WC_Stripe_Payment_Intent_Trait{
 trait WC_Stripe_Payment_Charge_Trait{
 
 	public function get_payment_object() {
-		return new WC_Stripe_Payment_Charge ( $this, WC_Stripe_Gateway::load () );
+		return WC_Stripe_Payment_Factory::load ( 'charge', $this, WC_Stripe_Gateway::load () );
 	}
 }
 
@@ -57,45 +59,9 @@ trait WC_Stripe_Payment_Charge_Trait{
  * @package Stripe/Trait
  */
 trait WC_Stripe_Local_Payment_Charge_Trait{
-	use WC_Stripe_Payment_Charge_Trait;
 
-	/**
-	 *
-	 * @param int $order_id        	
-	 */
-	public function process_payment($order_id) {
-		$order = wc_get_order ( $order_id );
-		if (! $this->processing_payment) {
-			$source_id = $this->get_new_source_token ();
-			if (! empty ( $source_id )) {
-				// source was created client side.
-				$source = $this->gateway->fetch_payment_source ( $source_id );
-				
-				// save the order ID to the session. Stripe doesn't allow the source object's
-				// redirect url to be updated so we can't pass order_id in url params.
-				WC ()->session->set ( 'wc_stripe_order_id', $order_id );
-			} else {
-				// create the source
-				$source = $this->gateway->create_source ( $this->get_source_args ( $order ) );
-			}
-			
-			if (is_wp_error ( $source )) {
-				wc_add_notice ( sprintf ( __ ( 'Error creating payment source. Reason: %s', 'woo-stripe-payment' ), $source->get_error_message () ), 'error' );
-				$order->update_status ( 'failed', sprintf ( __ ( 'Error creating payment source. Reason: %s', 'woo-stripe-payment' ), $source->get_error_message () ) );
-				return $this->get_order_error ();
-			}
-			
-			$order->update_meta_data ( '_stripe_source_id', $source->id );
-			$order->update_meta_data ( WC_Stripe_Constants::MODE, wc_stripe_mode () );
-			
-			$order->save ();
-			
-			return [ 'result' => 'success', 
-					'redirect' => $this->get_source_redirect_url ( $source, $order ) 
-			];
-		} else {
-			return parent::process_payment ( $order_id );
-		}
+	public function get_payment_object() {
+		return WC_Stripe_Payment_Factory::load ( 'local_charge', $this, WC_Stripe_Gateway::load () );
 	}
 }
 

@@ -1,4 +1,6 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 if (! class_exists ( 'WC_Payment_Gateway_Stripe_Local_Payment' )) {
 	return;
 }
@@ -9,9 +11,9 @@ if (! class_exists ( 'WC_Payment_Gateway_Stripe_Local_Payment' )) {
  *        
  */
 class WC_Payment_Gateway_Stripe_EPS extends WC_Payment_Gateway_Stripe_Local_Payment {
-
-	use WC_Stripe_Local_Payment_Charge_Trait;
 	
+	use WC_Stripe_Local_Payment_Charge_Trait;
+
 	public function __construct() {
 		$this->local_payment_type = 'eps';
 		$this->currencies = [ 'EUR' 

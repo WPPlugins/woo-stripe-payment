@@ -1,10 +1,13 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 /**
  * Singleton class that handles plugin functionality like class loading.
+ * 
  * @since 3.0.0
  * @author PaymentPlugins
  * @package Stripe/Classes
- *
+ *         
  */
 class WC_Stripe_Manager {
 
@@ -21,7 +24,7 @@ class WC_Stripe_Manager {
 	 *
 	 * @var string
 	 */
-	public $version = '3.1.0';
+	public $version = '3.1.1';
 
 	/**
 	 *
@@ -148,6 +151,9 @@ class WC_Stripe_Manager {
 		// traits
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/traits/wc-stripe-settings-trait.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/traits/wc-stripe-controller-cart-trait.php';
+		
+		// load factories
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-payment-factory.php';
 		
 		// load gateways
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/abstract/abstract-wc-payment-gateway-stripe.php';

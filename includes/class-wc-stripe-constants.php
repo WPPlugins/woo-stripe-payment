@@ -1,8 +1,11 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 /**
+ *
  * @since 3.1.0
  * @author Payment Plugins
- *
+ *        
  */
 class WC_Stripe_Constants {
 
@@ -17,4 +20,14 @@ class WC_Stripe_Constants {
 	const MODE = '_wc_stripe_mode';
 
 	const CHARGE_STATUS = '_wc_stripe_charge_status';
+
+	const SOURCE_ID = '_stripe_source_id';
+
+	const STRIPE_INTENT_ID = '_stripe_intent_id';
+
+	const STRIPE_CUSTOMER_ID = '_stripe_customer_id';
+
+	const SUCCESS = 'success';
+
+	const FAILURE = 'failure';
 }

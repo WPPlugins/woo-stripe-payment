@@ -1,8 +1,11 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 /**
+ *
  * @package Stripe/Controllers
  * @author PaymentPlugins
- *
+ *        
  */
 class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 

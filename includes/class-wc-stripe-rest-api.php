@@ -1,12 +1,14 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 /**
- * 
+ *
  * @author PaymentPlugins
  * @package Stripe/Classes
- * @propertyWC_Stripe_Rest_Controller $order_actions
+ * @property WC_Stripe_Rest_Controller $order_actions
  * @property WC_Stripe_Rest_Controller $cart
  * @property WC_Stripe_Rest_Controller $checkout
- * @propertyWC_Stripe_Rest_Controller $payment_intent
+ * @property WC_Stripe_Rest_Controller $payment_intent
  * @property WC_Stripe_Rest_Controller $googlepay
  * @property WC_Stripe_Rest_Controller $settings
  * @property WC_Stripe_Rest_Controller $webhook
@@ -34,7 +36,7 @@ class WC_Stripe_Rest_API {
 
 	/**
 	 *
-	 * @param WC_Braintree_Rest_Controller $key        	
+	 * @param WC_Stripe_Rest_Controller $key        	
 	 */
 	public function __get($key) {
 		$controller = isset ( $this->controllers[ $key ] ) ? $this->controllers[ $key ] : '';
@@ -105,7 +107,7 @@ class WC_Stripe_Rest_API {
 	 * @param bool $bool        	
 	 */
 	public static function is_rest_api_request($bool) {
-		if (! empty ( $_SERVER[ 'REQUEST_URI' ] ) && strpos ( $_SERVER[ 'REQUEST_URI' ], wc_stripe ()->rest_uri () ) !== - 1) {
+		if (! empty ( $_SERVER[ 'REQUEST_URI' ] ) && strpos ( $_SERVER[ 'REQUEST_URI' ], wc_stripe ()->rest_uri () ) !== false) {
 			$bool = false;
 		}
 		return $bool;

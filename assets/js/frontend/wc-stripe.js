@@ -80,6 +80,7 @@
      * @return {[type]}
      */
     wc_stripe.BaseGateway.prototype.submit_error = function(message) {
+        message = this.get_error_message(message);
         if (message.indexOf('</ul>') == -1) {
             message = '<div class="woocommerce-error">' + message + '</div>';
         }
@@ -88,6 +89,17 @@
 
     wc_stripe.BaseGateway.prototype.submit_error_code = function(code) {
 
+    }
+
+    wc_stripe.BaseGateway.prototype.get_error_message = function(message) {
+        if (typeof message == 'object' && message.code) {
+            if (wc_stripe_messages[message.code]) {
+                message = wc_stripe_messages[message.code];
+            } else {
+                message = message.message;
+            }
+        }
+        return message;
     }
 
     /**
@@ -1148,7 +1160,7 @@
      * @return {[type]}
      */
     wc_stripe.CartGateway.prototype.submit_error = function(message) {
-        this.submit_message(message);
+        this.submit_message(this.get_error_message(message));
     }
 
     /**

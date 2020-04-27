@@ -1,10 +1,13 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 /**
  * Class that manages customer creation and custom updates.
+ * 
  * @since 3.0.0
  * @package Stripe/Classes
  * @author PaymentPlugins
- *
+ *        
  */
 class WC_Stripe_Customer_Manager {
 

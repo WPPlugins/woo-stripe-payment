@@ -1,7 +1,10 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 /**
- *@package Stripe/Classes 
  *
+ * @package Stripe/Classes
+ *         
  */
 class WC_Stripe_Install {
 

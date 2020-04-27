@@ -1,4 +1,6 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 if (! class_exists ( 'WC_Stripe_Rest_Controller' )) {
 	return;
 }

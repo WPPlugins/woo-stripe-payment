@@ -1,9 +1,12 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 /**
+ *
  * @since 3.0.0
  * @package Stripe/Tokens
  * @author PaymentPlugins
- *
+ *        
  */
 class WC_Payment_Token_Stripe_Local extends WC_Payment_Token_Stripe {
 

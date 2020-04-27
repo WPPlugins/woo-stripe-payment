@@ -1,4 +1,6 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 use Stripe\ApiOperations\Create;
 use Stripe\ApiOperations\Retrieve;
 use Stripe\ApiOperations\Update;
@@ -20,6 +22,8 @@ class WC_Stripe_Gateway {
 	 */
 	private $mode = null;
 
+	private $messages = [];
+
 	/**
 	 *
 	 * @since 3.0.8
@@ -34,6 +38,8 @@ class WC_Stripe_Gateway {
 		if (null != $secret_key) {
 			$this->secret_key = $secret_key;
 		}
+		
+		$this->messages = wc_stripe_get_error_messages ();
 	}
 
 	public static function init() {
@@ -46,6 +52,7 @@ class WC_Stripe_Gateway {
 	 * @since 3.1.0
 	 * @param string $mode        	
 	 * @param string $secret_key        	
+	 * @return WC_Stripe_Gateway
 	 */
 	public static function load($mode = null, $secret_key = null) {
 		$class = apply_filters ( 'wc_stripe_gateway_class', 'WC_Stripe_Gateway' );
@@ -72,8 +79,7 @@ class WC_Stripe_Gateway {
 			$customer = \Stripe\Customer::create ( apply_filters ( 'wc_stripe_create_customer_args', $args ), $this->get_api_options () );
 			return $customer->id;
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'customer-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'customer-error' );
 		}
 	}
 
@@ -81,8 +87,7 @@ class WC_Stripe_Gateway {
 		try {
 			return \Stripe\Customer::update ( $id, $args, $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'customer-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'customer-error' );
 		}
 	}
 
@@ -90,8 +95,7 @@ class WC_Stripe_Gateway {
 		try {
 			return \Stripe\Charge::create ( $args, $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'charge-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'charge-error' );
 		}
 	}
 
@@ -105,8 +109,7 @@ class WC_Stripe_Gateway {
 		try {
 			return \Stripe\PaymentIntent::create ( $args, $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'payment-intent-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'payment-intent-error' );
 		}
 	}
 
@@ -114,8 +117,7 @@ class WC_Stripe_Gateway {
 		try {
 			return \Stripe\SetupIntent::create ( $args, $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'setup-intent-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'setup-intent-error' );
 		}
 	}
 
@@ -129,8 +131,7 @@ class WC_Stripe_Gateway {
 		try {
 			return \Stripe\PaymentIntent::update ( $id, $args, $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'payment-intent-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'payment-intent-error' );
 		}
 	}
 
@@ -142,16 +143,9 @@ class WC_Stripe_Gateway {
 	 */
 	public function confirm_payment_intent($intent, $args = [], $mode = '') {
 		try {
-			/*
-			 * $intent = $this->fetch_payment_intent ( $id, $mode );
-			 * if (is_wp_error ( $intent )) {
-			 * return $intent;
-			 * }
-			 */
 			return $intent->confirm ( $args, $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'payment-intent-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'payment-intent-error' );
 		}
 	}
 
@@ -165,8 +159,7 @@ class WC_Stripe_Gateway {
 		try {
 			return \Stripe\PaymentIntent::retrieve ( $id, $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'payment-intent-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'payment-intent-error' );
 		}
 	}
 
@@ -175,8 +168,7 @@ class WC_Stripe_Gateway {
 			$payment_intent = $this->fetch_payment_intent ( $id, $mode );
 			return $payment_intent->capture ( $args, $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'payment-intent-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'payment-intent-error' );
 		}
 	}
 
@@ -194,8 +186,7 @@ class WC_Stripe_Gateway {
 			}
 			return $payment_intent->cancel ( [], $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'payment-intent-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'payment-intent-error' );
 		}
 	}
 
@@ -209,8 +200,7 @@ class WC_Stripe_Gateway {
 		try {
 			return \Stripe\SetupIntent::retrieve ( $id, $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( $err[ 'code' ], $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'setup-intent-error' );
 		}
 	}
 
@@ -220,7 +210,7 @@ class WC_Stripe_Gateway {
 			try {
 				return $charge->capture ( $args, $this->get_api_options ( $mode ) );
 			} catch ( \Stripe\Error\Base $e ) {
-				return new WP_Error ( 'capture-error', sprintf ( __ ( 'Error capturing charge. Reason: %s', 'woo-stripe-payment' ), $e->getMessage () ) );
+				return $this->get_wp_error ( $e, 'catpure-error' );
 			}
 		} else {
 			return $charge;
@@ -237,8 +227,7 @@ class WC_Stripe_Gateway {
 		try {
 			return \Stripe\Charge::retrieve ( $charge_id, $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'payment-intent-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'charge-error' );
 		}
 	}
 
@@ -246,8 +235,7 @@ class WC_Stripe_Gateway {
 		try {
 			return \Stripe\Refund::create ( $args, $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'refund', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'refund-error' );
 		}
 	}
 
@@ -255,8 +243,7 @@ class WC_Stripe_Gateway {
 		try {
 			return \Stripe\PaymentMethod::retrieve ( $id, $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'payment-method', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'payment-method' );
 		}
 	}
 
@@ -270,8 +257,7 @@ class WC_Stripe_Gateway {
 		try {
 			return $payment_method->attach ( $args, $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'attach-payment-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'attach-payment-error' );
 		}
 	}
 
@@ -279,8 +265,7 @@ class WC_Stripe_Gateway {
 		try {
 			return \Stripe\PaymentMethod::retrieve ( $id, $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'fetch-payment-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'fetch-payment-error' );
 		}
 	}
 
@@ -293,8 +278,7 @@ class WC_Stripe_Gateway {
 		try {
 			return $payment_method->detach ( [], $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'delete-source-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'delete-source-error' );
 		}
 	}
 
@@ -308,8 +292,7 @@ class WC_Stripe_Gateway {
 		try {
 			\Stripe\Customer::deleteSource ( $customer, $id, null, $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'delete-source-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'delete-source-error' );
 		}
 	}
 
@@ -323,8 +306,7 @@ class WC_Stripe_Gateway {
 		try {
 			return \Stripe\PaymentMethod::create ( $args, $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'delete-source-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'payment-method-error' );
 		}
 	}
 
@@ -339,8 +321,7 @@ class WC_Stripe_Gateway {
 		try {
 			return \Stripe\Source::retrieve ( $id, $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'source-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'source-error' );
 		}
 	}
 
@@ -357,8 +338,7 @@ class WC_Stripe_Gateway {
 					'source' => $id 
 			], $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'source-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'source-error' );
 		}
 	}
 
@@ -372,8 +352,7 @@ class WC_Stripe_Gateway {
 		try {
 			return \Stripe\Source::create ( $args, $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'source-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'source-error' );
 		}
 	}
 
@@ -388,8 +367,7 @@ class WC_Stripe_Gateway {
 		try {
 			return \Stripe\Source::update ( $source_id, $args, $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'source-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'source-error' );
 		}
 	}
 
@@ -397,8 +375,7 @@ class WC_Stripe_Gateway {
 		try {
 			return \Stripe\Customer::retrieve ( $customer_id, $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'customer-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'customer-error' );
 		}
 	}
 
@@ -408,8 +385,7 @@ class WC_Stripe_Gateway {
 					'limit' => 1 
 			], $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'customer-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'customer-error' );
 		}
 	}
 
@@ -420,8 +396,7 @@ class WC_Stripe_Gateway {
 					'type' => $type 
 			], $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'source-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'source-error' );
 		}
 	}
 
@@ -431,8 +406,7 @@ class WC_Stripe_Gateway {
 					'domain_name' => $domain 
 			], $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'domain-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'domain-error' );
 		}
 	}
 
@@ -442,8 +416,7 @@ class WC_Stripe_Gateway {
 					'limit' => 100 
 			], $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'webhook-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'webhook-error' );
 		}
 	}
 
@@ -454,8 +427,7 @@ class WC_Stripe_Gateway {
 					'enabled_events' => $events 
 			], $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'webhook-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'webhook-error' );
 		}
 	}
 
@@ -463,8 +435,7 @@ class WC_Stripe_Gateway {
 		try {
 			return \Stripe\WebhookEndpoint::update ( $id, $params, $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'webhook-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'webhook-error' );
 		}
 	}
 
@@ -472,8 +443,7 @@ class WC_Stripe_Gateway {
 		try {
 			return \Stripe\WebhookEndpoint::retrieve ( $id, $this->get_api_options ( $mode ) );
 		} catch ( \Stripe\Error\Base $e ) {
-			$err = $e->getJsonBody ()[ 'error' ];
-			return new WP_Error ( 'webhook-error', $err[ 'message' ] );
+			return $this->get_wp_error ( $e, 'webhook-error' );
 		}
 	}
 
@@ -485,6 +455,41 @@ class WC_Stripe_Gateway {
 				'api_key' => $this->secret_key ? $this->secret_key : wc_stripe_get_secret_key ( $mode ) 
 		];
 		return apply_filters ( 'wc_stripe_api_options', $args );
+	}
+
+	/**
+	 *
+	 * @param mixed $err        	
+	 */
+	private function get_error_message($err) {
+		if (is_a ( $err, '\Stripe\Error\Base' )) {
+			$err = $err->getJsonBody ()[ 'error' ];
+		}
+		if (is_array ( $err )) {
+			if (isset ( $err[ 'decline_code' ] ) && isset ( $this->messages[ $err[ 'decline_code' ] ] )) {
+				return $this->messages[ $err[ 'decline_code' ] ];
+			}
+			if (isset ( $err[ 'code' ] ) && isset ( $this->messages[ $err[ 'code' ] ] )) {
+				return $this->messages[ $err[ 'code' ] ];
+			}
+			if (isset ( $err[ 'message' ] )) {
+				return $err[ 'message' ];
+			}
+		}
+		if (is_string ( $err )) {
+			return $err;
+		}
+	}
+
+	/**
+	 *
+	 * @todo use in future version to replace manual returns of WP_Error in each method
+	 * @since 3.1.1
+	 * @param \Stripe\Error\Base $e        	
+	 */
+	private function get_wp_error($e, $code = 'stripe-error') {
+		$err = $e->getJsonBody ()[ 'error' ];
+		return new WP_Error ( $code, $this->get_error_message ( $err ), $err );
 	}
 }
 WC_Stripe_Gateway::init ();

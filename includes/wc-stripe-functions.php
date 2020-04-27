@@ -1,11 +1,13 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
 
 /**
+ *
  * @since 3.0.0
  * @package Stripe/Functions
- * Wrapper for wc_get_template that returns Stripe specfic templates.
- * @param string $template_name
- * @param array $args
+ *          Wrapper for wc_get_template that returns Stripe specfic templates.
+ * @param string $template_name        	
+ * @param array $args        	
  */
 function wc_stripe_get_template($template_name, $args = array()) {
 	wc_get_template ( $template_name, $args, wc_stripe ()->template_path (), wc_stripe ()->default_template_path () );
@@ -382,6 +384,7 @@ function wc_stripe_get_display_items($encode = false, $order = null) {
 			];
 		}
 	} else {
+		$currency = $order->get_currency ();
 		// add all order items
 		foreach ( $order->get_items () as $item ) {
 			/**
@@ -393,7 +396,7 @@ function wc_stripe_get_display_items($encode = false, $order = null) {
 			$items[] = [ 
 					'label' => $qty > 1 ? sprintf ( '%s X %s', $item->get_name (), $qty ) : $item->get_name (), 
 					'pending' => false, 
-					'amount' => wc_stripe_add_number_precision ( $item->get_subtotal () ) 
+					'amount' => wc_stripe_add_number_precision ( $item->get_subtotal (), $currency ) 
 			];
 		}
 		// shipping total
@@ -401,7 +404,7 @@ function wc_stripe_get_display_items($encode = false, $order = null) {
 			$items[] = [ 
 					'label' => __ ( 'Shipping', 'woo-stripe-payment' ), 
 					'pending' => false, 
-					'amount' => wc_stripe_add_number_precision ( $order->get_shipping_total () ) 
+					'amount' => wc_stripe_add_number_precision ( $order->get_shipping_total (), $currency ) 
 			];
 		}
 		// discount total
@@ -409,7 +412,7 @@ function wc_stripe_get_display_items($encode = false, $order = null) {
 			$items[] = [ 
 					'label' => __ ( 'Discount', 'woo-stripe-payment' ), 
 					'pending' => false, 
-					'amount' => wc_stripe_add_number_precision ( $order->get_total_discount () ) 
+					'amount' => wc_stripe_add_number_precision ( $order->get_total_discount (), $currency ) 
 			];
 		}
 		if ($order->get_fees ()) {
@@ -420,7 +423,7 @@ function wc_stripe_get_display_items($encode = false, $order = null) {
 			$items[] = [ 
 					'label' => __ ( 'Fees', 'woo-stripe-payment' ), 
 					'pending' => false, 
-					'amount' => wc_stripe_add_number_precision ( $fee_total ) 
+					'amount' => wc_stripe_add_number_precision ( $fee_total, $currency ) 
 			];
 		}
 		// tax total
@@ -428,7 +431,7 @@ function wc_stripe_get_display_items($encode = false, $order = null) {
 			$items[] = [ 
 					'label' => __ ( 'Tax', 'woocommerce' ), 
 					'pending' => false, 
-					'amount' => wc_stripe_add_number_precision ( $order->get_total_tax () ) 
+					'amount' => wc_stripe_add_number_precision ( $order->get_total_tax (), $currency ) 
 			];
 		}
 	}
@@ -506,7 +509,7 @@ function wc_stripe_set_checkout_error() {
 function wc_stripe_output_checkout_error($template_name) {
 	if ($template_name === 'notices/error.php' && is_ajax ()) {
 		echo '<input type="hidden" id="wc_stripe_checkout_error" value="true"/>';
-		remove_action ( 'woocommerce_after_template_part', 'wc_braintree_output_checkout_error' );
+		remove_action ( 'woocommerce_after_template_part', 'wc_stripe_output_checkout_error' );
 		add_filter ( 'wp_kses_allowed_html', 'wc_stripe_add_allowed_html', 10, 2 );
 	}
 }
@@ -675,8 +678,11 @@ function wc_stripe_payment_complete_order_status($order_status, $order_id, $orde
  * @param string $round        	
  * @return number
  */
-function wc_stripe_add_number_precision($value, $round = true) {
-	$cent_precision = pow ( 10, 2 );
+function wc_stripe_add_number_precision($value, $currency = '', $round = true) {
+	$currency = empty ( $currency ) ? get_woocommerce_currency () : $currency;
+	$currencies = wc_stripe_get_currencies ();
+	$exp = isset ( $currencies[ $currency ] ) ? $currencies[ $currency ] : 2;
+	$cent_precision = pow ( 10, $exp );
 	$value = $value * $cent_precision;
 	$value = $round ? round ( $value, wc_get_rounding_precision () - wc_get_price_decimals () ) : $value;
 	
@@ -1037,4 +1043,78 @@ function wc_stripe_credit_card_labels($labels) {
 		$labels[ 'amex' ] = __ ( 'Amex', 'woocommerce' );
 	}
 	return $labels;
+}
+
+/**
+ * Return an array of Stripe error messages.
+ *
+ * @since 3.1.1
+ */
+function wc_stripe_get_error_messages() {
+	return apply_filters ( 'wc_stripe_get_error_messages', [ 
+			'stripe_cc_generic' => __ ( 'There was an error processing your credit card.', 'woo-stripe-payment' ), 
+			'incorrect_number' => __ ( 'The card number is incorrect. Check the card\'s number or use a different card.', 'woo-stripe-payment' ), 
+			'incorrect_cvc' => __ ( 'The card\'s security code is incorrect. Check the card\'s security code or use a different card.', 'woo-stripe-payment' ), 
+			'incorrect_zip' => __ ( 'The card\'s ZIP code is incorrect. Check the card\'s ZIP code or use a different card.', 'woo-stripe-payment' ), 
+			'invalid_number' => __ ( 'The card number is invalid. Check the card details or use a different card.', 'woo-stripe-payment' ), 
+			'invalid_characters' => __ ( 'This value provided to the field contains characters that are unsupported by the field.', 'woo-stripe-payment' ), 
+			'invalid_cvc' => __ ( 'The card\'s security code is invalid. Check the card\'s security code or use a different card.', 'woo-stripe-payment' ), 
+			'invalid_expiry_month' => __ ( 'The card\'s expiration month is incorrect. Check the expiration date or use a different card.', 'woo-stripe-payment' ), 
+			'invalid_expiry_year' => __ ( 'The card\'s expiration year is incorrect. Check the expiration date or use a different card.', 'woo-stripe-payment' ), 
+			'invalid_number' => __ ( 'The card number is invalid. Check the card details or use a different card.', 'woo-stripe-payment' ), 
+			'incorrect_address' => __ ( 'The card\'s address is incorrect. Check the card\'s address or use a different card.', 'woo-stripe-payment' ), 
+			'expired_card' => __ ( 'The card has expired. Check the expiration date or use a different card.', 'woo-stripe-payment' ), 
+			'card_declined' => __ ( 'The card has been declined.', 'woo-stripe-payment' ), 
+			'invalid_expiry_year_past' => __ ( 'Your card\'s expiration year is in the past.', 'woo-stripe-payment' ), 
+			'account_number_invalid' => __ ( 'The bank account number provided is invalid (e.g., missing digits). Bank account information varies from country to country. We recommend creating validations in your entry forms based on the bank account formats we provide.', 'woo-stripe-payment' ), 
+			'amount_too_large' => __ ( 'The specified amount is greater than the maximum amount allowed. Use a lower amount and try again.', 'woo-stripe-payment' ), 
+			'amount_too_small' => __ ( 'The specified amount is less than the minimum amount allowed. Use a higher amount and try again.', 'woo-stripe-payment' ), 
+			'authentication_required' => __ ( 'The payment requires authentication to proceed. If your customer is off session, notify your customer to return to your application and complete the payment. If you provided the error_on_requires_action parameter, then your customer should try another card that does not require authentication.', 'woo-stripe-payment' ), 
+			'balance_insufficient' => __ ( 'The transfer or payout could not be completed because the associated account does not have a sufficient balance available. Create a new transfer or payout using an amount less than or equal to the account\'s available balance.', 'woo-stripe-payment' ), 
+			'bank_account_declined' => __ ( 'The bank account provided can not be used to charge, either because it is not verified yet or it is not supported.', 'woo-stripe-payment' ), 
+			'bank_account_exists' => __ ( 'The bank account provided already exists on the specified Customer object. If the bank account should also be attached to a different customer, include the correct customer ID when making the request again.', 'woo-stripe-payment' ), 
+			'bank_account_unusable' => __ ( 'The bank account provided cannot be used for payouts. A different bank account must be used.', 'woo-stripe-payment' ), 
+			'bank_account_unverified' => __ ( 'Your Connect platform is attempting to share an unverified bank account with a connected account.', 'woo-stripe-payment' ), 
+			'bank_account_verification_failed' => __ ( 'The bank account cannot be verified, either because the microdeposit amounts provided do not match the actual amounts, or because verification has failed too many times.', 'woo-stripe-payment' ), 
+			'card_decline_rate_limit_exceeded' => __ ( 'This card has been declined too many times. You can try to charge this card again after 24 hours. We suggest reaching out to your customer to make sure they have entered all of their information correctly and that there are no issues with their card.', 'woo-stripe-payment' ), 
+			'charge_already_captured' => __ ( 'The charge you\'re attempting to capture has already been captured. Update the request with an uncaptured charge ID.', 'woo-stripe-payment' ), 
+			'charge_already_refunded' => __ ( 'The charge you\'re attempting to refund has already been refunded. Update the request to use the ID of a charge that has not been refunded.', 'woo-stripe-payment' ), 
+			'charge_disputed' => __ ( 'The charge you\'re attempting to refund has been charged back. Check the disputes documentation to learn how to respond to the dispute.', 'woo-stripe-payment' ), 
+			'charge_exceeds_source_limit' => __ ( 'This charge would cause you to exceed your rolling-window processing limit for this source type. Please retry the charge later, or contact us to request a higher processing limit.', 'woo-stripe-payment' ), 
+			'charge_expired_for_capture' => __ ( 'The charge cannot be captured as the authorization has expired. Auth and capture charges must be captured within seven days.', 'woo-stripe-payment' ), 
+			'charge_invalid_parameter' => __ ( 'One or more provided parameters was not allowed for the given operation on the Charge. Check our API reference or the returned error message to see which values were not correct for that Charge.', 'woo-stripe-payment' ), 
+			'email_invalid' => __ ( 'The email address is invalid (e.g., not properly formatted). Check that the email address is properly formatted and only includes allowed characters.', 'woo-stripe-payment' ), 
+			'idempotency_key_in_use' => __ ( 'The idempotency key provided is currently being used in another request. This occurs if your integration is making duplicate requests simultaneously.', 'woo-stripe-payment' ), 
+			'invalid_charge_amount' => __ ( 'The specified amount is invalid. The charge amount must be a positive integer in the smallest currency unit, and not exceed the minimum or maximum amount.', 'woo-stripe-payment' ), 
+			'invalid_source_usage' => __ ( 'The source cannot be used because it is not in the correct state (e.g., a charge request is trying to use a source with a pending, failed, or consumed source). Check the status of the source you are attempting to use.', 'woo-stripe-payment' ), 
+			'missing' => __ ( 'Both a customer and source ID have been provided, but the source has not been saved to the customer. To create a charge for a customer with a specified source, you must first save the card details.', 'woo-stripe-payment' ), 
+			'postal_code_invalid' => __ ( 'The ZIP code provided was incorrect.', 'woo-stripe-payment' ), 
+			'processing_error' => __ ( 'An error occurred while processing the card. Try again later or with a different payment method.', 'woo-stripe-payment' ), 
+			'card_not_supported' => __ ( 'The card does not support this type of purchase.', 'woo-stripe-payment' ), 
+			'call_issuer' => __ ( 'The card has been declined for an unknown reason.', 'woo-stripe-payment' ), 
+			'card_velocity_exceeded' => __ ( 'The customer has exceeded the balance or credit limit available on their card.', 'woo-stripe-payment' ), 
+			'currency_not_supported' => __ ( 'The card does not support the specified currency.', 'woo-stripe-payment' ), 
+			'do_not_honor' => __ ( 'The card has been declined for an unknown reason.', 'woo-stripe-payment' ), 
+			'fraudulent' => __ ( 'The payment has been declined as Stripe suspects it is fraudulent.', 'woo-stripe-payment' ), 
+			'generic_decline' => __ ( 'The card has been declined for an unknown reason.', 'woo-stripe-payment' ), 
+			'incorrect_pin' => __ ( 'The PIN entered is incorrect. ', 'woo-stripe-payment' ), 
+			'insufficient_funds' => __ ( 'The card has insufficient funds to complete the purchase.', 'woo-stripe-payment' ) 
+	] );
+}
+
+/**
+ * Return an array of Stripe currencies where the value of each
+ * currency is the curency multiplier.
+ *
+ * @since 3.1.2
+ * @package Stripe/Functions
+ * @return mixed
+ */
+function wc_stripe_get_currencies() {
+	return apply_filters ( 'wc_stripe_get_currencies', [ 
+			'BIF' => 0, 'CLP' => 0, 'DJF' => 0, 'GNF' => 0, 
+			'JPY' => 0, 'KMF' => 0, 'KRW' => 0, 'MGA' => 0, 
+			'PYG' => 0, 'RWF' => 0, 'UGX' => 0, 'VND' => 0, 
+			'VUV' => 0, 'XAF' => 0, 'XOF' => 0, 'XPF' => 0 
+	] );
 }

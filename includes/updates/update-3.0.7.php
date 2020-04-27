@@ -1,4 +1,6 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 use Stripe\Webhook;
 use Stripe\WebhookEndpoint;
 use Stripe\ApiOperations\Delete;

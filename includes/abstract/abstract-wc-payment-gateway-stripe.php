@@ -1,10 +1,13 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 if (! class_exists ( 'WC_Payment_Gateway' )) {
 	return;
 }
 
 require_once ( WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-payment-intent.php' );
 require_once ( WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-payment-charge.php' );
+require_once ( WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-payment-charge-local.php' );
 
 require_once ( WC_STRIPE_PLUGIN_FILE_PATH . 'includes/traits/wc-stripe-payment-traits.php' );
 
@@ -330,7 +333,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		$result = $this->payment_object->process_payment ( $order, $this );
 		
 		if (is_wp_error ( $result )) {
-			wc_add_notice ( $result->get_error_message (), 'error' );
+			wc_add_notice ( $this->is_active ( 'generic_error' ) ? $this->get_generic_error ( $result ) : $result->get_error_message (), 'error' );
 			$order->update_status ( 'failed', sprintf ( __ ( 'Error processing payment. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message () ) );
 			return $this->get_order_error ();
 		}
@@ -485,7 +488,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 */
 	public function process_refund($order_id, $amount = null, $reason = '') {
 		$order = wc_get_order ( $order_id );
-		$result = $this->payment_object->process_refund ( $order, $amount, $reason );
+		$result = $this->payment_object->process_refund ( $order, $amount );
 		
 		if (! is_wp_error ( $result )) {
 			$order->add_order_note ( sprintf ( __ ( 'Order refunded in Stripe. Amount: %s', 'woo-stripe-payment' ), wc_price ( $amount, array( 
@@ -534,6 +537,10 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 * @param WC_Order $order        	
 	 */
 	public function void_charge($order) {
+		// @3.1.1 - check added so errors aren't encountered if the order can't be voided
+		if (! $this->payment_object->can_void_order ( $order )) {
+			return;
+		}
 		$result = $this->payment_object->void_charge ( $order );
 		
 		if (is_wp_error ( $result )) {
@@ -585,7 +592,8 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 */
 	public function get_order_error() {
 		wc_stripe_set_checkout_error ();
-		return array( 'result' => 'failure' 
+		return array( 
+				'result' => WC_Stripe_Constants::FAILURE 
 		);
 	}
 
@@ -988,6 +996,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 					wc_add_notice ( sprintf ( __ ( 'Error saving payment method for subscription. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message () ), 'error' );
 					// redirect to change payment method page.
 					wp_safe_redirect ( $subscription->get_view_order_url () );
+					exit ();
 				}
 			} else {
 				// set the payment method token so it can be used downstream.
@@ -1143,7 +1152,8 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 * @param WC_Order|int $order        	
 	 */
 	public function set_order_lock($order) {
-		set_transient ( '_stripe_lock_order_' . ( is_object ( $order ) ? $order->get_id () : $order ), apply_filters ( 'wc_stripe_set_order_lock', time () + 2 * MINUTE_IN_SECONDS ) );
+		$order_id = ( is_object ( $order ) ? $order->get_id () : $order );
+		set_transient ( 'stripe_lock_order_' . $order_id, $order_id, apply_filters ( 'wc_stripe_set_order_lock', 2 * MINUTE_IN_SECONDS ) );
 	}
 
 	/**
@@ -1152,7 +1162,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 * @param WC_Order|int $order        	
 	 */
 	public function release_order_lock($order) {
-		delete_transient ( '_stripe_lock_order_' . ( is_object ( $order ) ? $order->get_id () : $order ) );
+		delete_transient ( 'stripe_lock_order_' . ( is_object ( $order ) ? $order->get_id () : $order ) );
 	}
 
 	/**
@@ -1163,8 +1173,8 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 * @param WC_Order|int $order        	
 	 */
 	public function has_order_lock($order) {
-		$lock = get_transient ( '_stripe_lock_order_' . ( is_object ( $order ) ? $order->get_id () : $order ) );
-		return $lock != false;
+		$lock = get_transient ( 'stripe_lock_order_' . ( is_object ( $order ) ? $order->get_id () : $order ) );
+		return $lock !== false;
 	}
 
 	public function set_post_payment_process($callback) {
@@ -1235,15 +1245,18 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 			$keys = [];
 			switch ($meta_key) {
 				case WC_Stripe_Constants::PAYMENT_METHOD_TOKEN :
-					$keys = [ '_stripe_source_id' 
+					$keys = [ 
+							WC_Stripe_Constants::SOURCE_ID 
 					];
 					break;
 				case WC_Stripe_Constants::CUSTOMER_ID :
-					$keys = [ '_stripe_customer_id' 
+					$keys = [ 
+							WC_Stripe_Constants::STRIPE_CUSTOMER_ID 
 					];
 					break;
 				case WC_Stripe_Constants::PAYMENT_INTENT_ID :
-					$keys = [ '_stripe_intent_id' 
+					$keys = [ 
+							WC_Stripe_Constants::STRIPE_INTENT_ID 
 					];
 			}
 			if ($keys) {
@@ -1260,5 +1273,27 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		}
 		
 		return $value;
+	}
+
+	/**
+	 * Gateways can override this method to add attributes to the Stripe object before it's
+	 * sent to Stripe.
+	 *
+	 * @param array $args        	
+	 * @param WC_Order $order        	
+	 */
+	public function add_stripe_order_args(&$args, $order) {}
+
+	/**
+	 *
+	 * @since 3.1.1
+	 * @param WP_Error $result        	
+	 */
+	public function get_generic_error($result = null) {
+		$messages = wc_stripe_get_error_messages ();
+		if (isset ( $messages[ "{$this->id}_generic" ] )) {
+			return $messages[ "{$this->id}_generic" ];
+		}
+		return null != $result ? $result->get_error_message () : __ ( 'Cannot process payment', 'woo-stripe-payment' );
 	}
 }

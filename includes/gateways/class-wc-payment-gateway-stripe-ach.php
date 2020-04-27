@@ -1,4 +1,6 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 /**
  * Gateway that processes ACH payments.
  * Only available for U.S. based merchants at this time.
@@ -317,6 +319,32 @@ class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe {
 				] );
 			}
 		}
+	}
+
+	/**
+	 * Override so Plaid token can be converted to a Stripe bank token.
+	 *
+	 * {@inheritDoc}
+	 *
+	 * @see WC_Payment_Gateway_Stripe::create_payment_method()
+	 */
+	public function create_payment_method($id, $customer_id) {
+		if ($this->is_change_payment_method_request ()) {
+			$result = $this->fetch_access_token ( $this->get_public_token () );
+			
+			if (is_wp_error ( $result )) {
+				return $result;
+			}
+			
+			$result = $this->fetch_bank_token ( $result->access_token );
+			
+			if (is_wp_error ( $result )) {
+				return $result;
+			}
+			
+			$id = $result->stripe_bank_account_token;
+		}
+		return parent::create_payment_method ( $id, $customer_id );
 	}
 }
 WC_Payment_Gateway_Stripe_ACH::init ();

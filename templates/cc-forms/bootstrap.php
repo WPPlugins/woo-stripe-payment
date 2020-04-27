@@ -124,7 +124,7 @@ li.payment_method_stripe_cc .payment_box{
     -webkit-transform: translateY(-50%);
     -ms-transform: translateY(-50%);
     -moz-transform: translateY(-50%);
-    padding-left: 12px !important;
+    padding-left: 12px;
     -webkit-transition: .3s ease-out;
     -o-transition: .3s ease-out;
     transition: .3s ease-out;

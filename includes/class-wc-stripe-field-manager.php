@@ -1,9 +1,12 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 /**
+ *
  * @since 3.0.0
  * @package Stripe/Classes
  * @author Payment Plugins
- *
+ *        
  */
 class WC_Stripe_Field_Manager {
 
@@ -172,12 +175,12 @@ class WC_Stripe_Field_Manager {
 	 * @param WC_Order $order        	
 	 */
 	public static function output_required_fields($order = null) {
-		printf ( '<input type="hidden" id="%1$s" value="%2$s"/>', 'wc_stripe_currency', get_woocommerce_currency () );
+		printf ( '<input type="hidden" id="%1$s" value="%2$s"/>', 'wc_stripe_currency', $order ? $order->get_currency () : get_woocommerce_currency () );
 		printf ( '<input type="hidden" id="%1$s" data-amount="%2$s"/>', 'wc_stripe_order_total', $order ? $order->get_total () : WC ()->cart->total );
 		if (is_cart () || is_checkout ()) {
 			printf ( '<input type="hidden" id="wc_stripe_display_items" data-items="%s"/>', wc_stripe_get_display_items ( true, $order ) );
 			printf ( '<input type="hidden" id="wc_stripe_shipping_options" data-items="%s"/>', wc_stripe_get_shipping_options ( true, $order ) );
-			printf ( '<input type="hidden" id="wc_stripe_order_total_cents" data-amount="%s"/>', wc_stripe_add_number_precision ( $order ? $order->get_total () : WC ()->cart->total ) );
+			printf ( '<input type="hidden" id="wc_stripe_order_total_cents" data-amount="%s"/>', wc_stripe_add_number_precision ( ( $order ? $order->get_total () : WC ()->cart->total ), ( $order ? $order->get_currency () : '' ) ) );
 		}
 	}
 

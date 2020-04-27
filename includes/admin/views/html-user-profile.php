@@ -12,13 +12,13 @@
 			<tr>
 				<th><?php _e('Live ID', 'woo-stripe-payment')?></th>
 				<td>
-					<input type="text" id="wc_stripe_live_id" name="wc_stripe_live_id" value="<?php echo wc_stripe_get_customer_id($user->ID, 'live')?>"
+					<input type="text" id="wc_stripe_live_id" name="wc_stripe_live_id" value="<?php echo wc_stripe_get_customer_id($user->ID, 'live')?>"/>
 				</td>
 			</tr>
 			<tr>
 				<th><?php _e('Test ID', 'woo-stripe-payment')?></th>
 				<td>
-					<input type="text" id="wc_stripe_test_id" name="wc_stripe_test_id" value="<?php echo wc_stripe_get_customer_id($user->ID, 'test')?>"
+					<input type="text" id="wc_stripe_test_id" name="wc_stripe_test_id" value="<?php echo wc_stripe_get_customer_id($user->ID, 'test')?>"/>
 				</td>
 			</tr>
 		</tbody>

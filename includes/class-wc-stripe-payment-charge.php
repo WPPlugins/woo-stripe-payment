@@ -1,4 +1,6 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 require_once ( WC_STRIPE_PLUGIN_FILE_PATH . 'includes/abstract/abstract-wc-stripe-payment.php' );
 
 /**
@@ -16,11 +18,6 @@ class WC_Stripe_Payment_Charge extends WC_Stripe_Payment {
 	 * @see WC_Stripe_Payment::process_payment()
 	 */
 	public function process_payment($order) {
-		/**
-		 * Set a lock on the order so webhooks don't cause issues with payment processing.
-		 */
-		$this->payment_method->set_order_lock ( $order );
-		
 		if ($this->payment_method->should_save_payment_method ( $order )) {
 			$result = $this->payment_method->save_payment_method ( $this->payment_method->get_new_source_token (), $order );
 			if (is_wp_error ( $result )) {
@@ -51,7 +48,7 @@ class WC_Stripe_Payment_Charge extends WC_Stripe_Payment {
 	 */
 	public function capture_charge($amount, $order) {
 		return $this->gateway->capture ( $order->get_transaction_id (), array( 
-				'amount' => wc_stripe_add_number_precision ( $amount ) 
+				'amount' => wc_stripe_add_number_precision ( $amount, $order->get_currency () ) 
 		), wc_stripe_order_mode ( $order ) );
 	}
 
@@ -73,6 +70,8 @@ class WC_Stripe_Payment_Charge extends WC_Stripe_Payment {
 		$args[ 'source' ] = $order->get_meta ( WC_Stripe_Constants::PAYMENT_METHOD_TOKEN );
 		
 		if (( $customer_id = $order->get_meta ( WC_Stripe_Constants::CUSTOMER_ID ) )) {
+			$args[ 'customer' ] = $customer_id;
+		} elseif (( $customer_id = wc_stripe_get_customer_id ( $order->get_customer_id (), wc_stripe_order_mode ( $order ) ) )) {
 			$args[ 'customer' ] = $customer_id;
 		}
 		
@@ -99,7 +98,9 @@ class WC_Stripe_Payment_Charge extends WC_Stripe_Payment {
 		
 		$args[ 'source' ] = $order->get_meta ( WC_Stripe_Constants::PAYMENT_METHOD_TOKEN );
 		
-		if (( $customer_id = wc_stripe_get_customer_id ( $order->get_customer_id (), wc_stripe_order_mode ( $order ) ) )) {
+		if (( $customer_id = $order->get_meta ( WC_Stripe_Constants::CUSTOMER_ID ) )) {
+			$args[ 'customer' ] = $customer_id;
+		} elseif (( $customer_id = wc_stripe_get_customer_id ( $order->get_customer_id (), wc_stripe_order_mode ( $order ) ) )) {
 			$args[ 'customer' ] = $customer_id;
 		}
 		
@@ -122,7 +123,6 @@ class WC_Stripe_Payment_Charge extends WC_Stripe_Payment {
 	 */
 	public function get_order_charge_args(&$args, $order) {
 		$this->add_general_order_args ( $args, $order );
-		$this->add_order_payment_method ( $args, $order );
 		
 		$args[ 'receipt_email' ] = $order->get_billing_email ();
 		$args[ 'capture' ] = $this->payment_method->get_option ( 'charge_type' ) === 'capture';
@@ -133,6 +133,8 @@ class WC_Stripe_Payment_Charge extends WC_Stripe_Payment {
 		if ($customer_id && $this->payment_method->use_saved_source ()) {
 			$args[ 'customer' ] = $customer_id;
 		}
+		
+		$this->payment_method->add_stripe_order_args ( $args, $order );
 		
 		return apply_filters ( 'wc_stripe_charge_order_args', $args, $order, $this->payment_method->id );
 	}
@@ -155,5 +157,15 @@ class WC_Stripe_Payment_Charge extends WC_Stripe_Payment {
 	 */
 	public function add_order_payment_method(&$args, $order) {
 		$args[ 'source' ] = $this->payment_method->get_payment_method_from_request ();
+	}
+
+	/**
+	 *
+	 * {@inheritDoc}
+	 *
+	 * @see WC_Stripe_Payment::can_void_charge()
+	 */
+	public function can_void_order($order) {
+		return $order->get_transaction_id ();
 	}
 }

@@ -1,4 +1,6 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 if (! class_exists ( 'WC_Payment_Gateway_Stripe_Local_Payment' )) {
 	return;
 }
@@ -36,7 +38,7 @@ class WC_Payment_Gateway_Stripe_WeChat extends WC_Payment_Gateway_Stripe_Local_P
 	 *
 	 * @see WC_Payment_Gateway_Stripe_Local_Payment::get_source_redirect_url()
 	 */
-	protected function get_source_redirect_url($source, $order) {
+	public function get_source_redirect_url($source, $order) {
 		if (wc_stripe_mode () == 'live') {
 			return sprintf ( '#qrcode=%s', base64_encode ( wp_json_encode ( [ 
 					'code' => $source->wechat->qr_code_url, 

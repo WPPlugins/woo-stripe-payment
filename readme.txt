@@ -4,7 +4,7 @@ Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofo
 Requires at least: 3.0.1
 Tested up to: 5.4
 Requires PHP: 5.4
-Stable tag: 3.1.0
+Stable tag: 3.1.1
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -56,6 +56,15 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 7. Payment options at top of checkout page for easy one click checkout
 
 == Changelog ==
+= 3.1.1 = 
+* Fixed - Error when changing WCS payment method to new ACH payment method
+* Fixed - Error when payment_intent status 'success' and order cancelled status applied
+* Added - Recipient email for payment_intent
+* Added - Translations for credit card decline errors
+* Added - Option to force 3D secure for all transactions
+* Added - Option to show generic credit card decline error
+* Added - SEPA mandate message on checkout page
+* Updated - Google Pay documentation
 = 3.1.0 = 
 * Added - FPX payment method
 * Added - Alipay payment method

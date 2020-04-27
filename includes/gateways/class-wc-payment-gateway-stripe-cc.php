@@ -1,16 +1,19 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 /**
+ *
  * @since 3.0.0
  * @package Stripe/Gateways
  * @author User
- *
+ *        
  */
 class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
-
+	
 	use WC_Stripe_Payment_Intent_Trait;
-	
+
 	protected $payment_method_type = 'card';
-	
+
 	public function __construct() {
 		$this->id = 'stripe_cc';
 		$this->tab_title = __ ( 'Credit Cards', 'woo-stripe-payment' );
@@ -144,5 +147,18 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 				'SK' => '^([0-9]{3})(\s?)([0-9]{2})$', 
 				'NL' => '^([1-9][0-9]{3})(\s?)(?!SA|SD|SS)[A-Z]{2}$' 
 		];
+	}
+
+	/**
+	 *
+	 * {@inheritDoc}
+	 *
+	 * @see WC_Payment_Gateway_Stripe::add_stripe_order_args()
+	 */
+	public function add_stripe_order_args(&$args, $order) {
+		// if the merchant is forcing 3D secure for all intents then add the required args.
+		if ($this->is_active ( 'force_3d_secure' ) && ! doing_action ( 'woocommerce_scheduled_subscription_payment_' . $this->id )) {
+			$args[ 'payment_method_options' ][ 'card' ][ 'request_three_d_secure' ] = 'any';
+		}
 	}
 }

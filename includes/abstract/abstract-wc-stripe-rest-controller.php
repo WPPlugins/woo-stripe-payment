@@ -1,9 +1,11 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 /**
- * 
+ *
  * @author PaymentPlugins
  * @package Stripe/Abstract
- *
+ *         
  */
 abstract class WC_Stripe_Rest_Controller {
 
@@ -83,7 +85,7 @@ abstract class WC_Stripe_Rest_Controller {
 
 	/**
 	 * Allows a status code of 200 to be returned even if there is a validation error.
-	 * 
+	 *
 	 * @param WP_Error $error        	
 	 */
 	protected function add_validation_error($error) {

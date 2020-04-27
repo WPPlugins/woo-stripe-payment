@@ -1,9 +1,11 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 /**
- * 
+ *
  * @author Payment Plugins
  * @since 3.1.0
- *
+ *       
  */
 trait WC_Stripe_Settings_Trait{
 

@@ -1,4 +1,6 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 if (! class_exists ( 'WC_Payment_Gateway_Stripe_Local_Payment' )) {
 	return;
 }
@@ -134,7 +136,7 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 			 */
 			$args[ 'source_order' ][ 'items' ][] = [ 
 					'type' => 'sku', 
-					'amount' => wc_stripe_add_number_precision ( $item->get_subtotal () ), 
+					'amount' => wc_stripe_add_number_precision ( $item->get_subtotal (), $order->get_currency () ), 
 					'currency' => $order->get_currency (), 
 					'quantity' => $item->get_quantity (), 
 					'description' => $item->get_name () 
@@ -144,7 +146,7 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 		if ($order->get_shipping_total ()) {
 			$args[ 'source_order' ][ 'items' ][] = [ 
 					'type' => 'shipping', 
-					'amount' => wc_stripe_add_number_precision ( $order->get_shipping_total () ), 
+					'amount' => wc_stripe_add_number_precision ( $order->get_shipping_total (), $order->get_currency () ), 
 					'currency' => $order->get_currency (), 
 					'quantity' => 1, 
 					'description' => __ ( 'Shipping', 'woo-stripe-payment' ) 
@@ -154,7 +156,7 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 		if ($order->get_discount_total ()) {
 			$args[ 'source_order' ][ 'items' ][] = [ 
 					'type' => 'discount', 
-					'amount' => - 1 * wc_stripe_add_number_precision ( $order->get_discount_total () ), 
+					'amount' => - 1 * wc_stripe_add_number_precision ( $order->get_discount_total (), $order->get_currency () ), 
 					'currency' => $order->get_currency (), 
 					'quantity' => 1, 
 					'description' => __ ( 'Discount', 'woo-stripe-payment' ) 
@@ -164,7 +166,7 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 		if ($order->get_fees ()) {
 			$fee_total = 0;
 			foreach ( $order->get_fees () as $fee ) {
-				$fee_total += wc_stripe_add_number_precision ( $fee->get_total () );
+				$fee_total += wc_stripe_add_number_precision ( $fee->get_total (), $order->get_currency () );
 			}
 			$args[ 'source_order' ][ 'items' ][] = [ 
 					'type' => 'sku', 'amount' => $fee_total, 
@@ -192,7 +194,7 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 	 *
 	 * @see WC_Payment_Gateway_Stripe_Local_Payment::get_source_redirect_url()
 	 */
-	protected function get_source_redirect_url($source, $order) {
+	public function get_source_redirect_url($source, $order) {
 		return '#local_payment=klarna&redirect=' . $this->get_local_payment_return_url ( $order ) . '&encoded_source=' . base64_encode ( wp_json_encode ( $source ) );
 	}
 

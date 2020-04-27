@@ -1,9 +1,12 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 /**
  * Controller class that perfors cart operations for client side requests.
+ * 
  * @author PaymentPlugins
  * @package Stripe/Controllers
- *
+ *         
  */
 class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 	

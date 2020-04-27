@@ -1,4 +1,6 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 /**
  * Gateway that processes ACH payments.
  * Only available for U.S. based merchants at this time.

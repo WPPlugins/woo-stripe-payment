@@ -1,4 +1,6 @@
 <?php
+defined ( 'ABSPATH' ) || exit ();
+
 // update webhooks to include payment_intent.succeeded
 $environments = [ 'live', 'test' 
 ];
