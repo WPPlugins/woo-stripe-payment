@@ -85,6 +85,7 @@ trait WC_Stripe_Local_Payment_Intent_Trait {
 		// rand is used to generate some random entropy so that window hash events are triggered.
 		return sprintf ( '#response=%s', base64_encode ( wp_json_encode ( [ 
 				'client_secret' => $intent->client_secret, 
+				'gateway_id' => $this->id, 
 				'return_url' => $this->get_local_payment_return_url ( $order ), 
 				'time' => rand ( 0, 999999 ) 
 		] ) ) );

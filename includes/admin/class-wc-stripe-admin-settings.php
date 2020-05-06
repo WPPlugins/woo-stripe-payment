@@ -34,6 +34,9 @@ class WC_Stripe_Admin_Settings {
 		add_action ( 'woocommerce_update_options_checkout', array( 
 				__CLASS__, 'deprecated_save' 
 		) );
+		add_filter ( 'woocommerce_get_settings_email', array( 
+				__CLASS__, 'get_email_settings' 
+		) );
 	}
 
 	public static function output() {
@@ -80,6 +83,22 @@ class WC_Stripe_Admin_Settings {
 	public static function before_options() {
 		global $current_section, $wc_stripe_subsection;
 		do_action ( 'wc_stripe_settings_before_options_' . $current_section . '_' . $wc_stripe_subsection );
+	}
+
+	public static function get_email_settings($settings) {
+		$settings[] = [ 'type' => 'title', 
+				'title' => __ ( 'Stripe Email Options', 'woo-stripe-payment' ) 
+		];
+		$settings[] = [ 'type' => 'checkbox', 
+				'title' => __ ( 'Email Receipt', 'woo-stripe-payment' ), 
+				'id' => 'woocommerce_stripe_email_receipt', 
+				'autoload' => false, 
+				'desc' => __ ( 'If enabled, an email receipt will be sent to the customer by Stripe when the order is processed.', 'woo-stripe-payment' ) 
+		];
+		$settings[] = [ 'type' => 'sectionend', 
+				'id' => 'stripe_email' 
+		];
+		return $settings;
 	}
 }
 WC_Stripe_Admin_Settings::init ();

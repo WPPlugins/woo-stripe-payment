@@ -124,7 +124,9 @@ class WC_Stripe_Payment_Charge extends WC_Stripe_Payment {
 	public function get_order_charge_args(&$args, $order) {
 		$this->add_general_order_args ( $args, $order );
 		
-		$args[ 'receipt_email' ] = $order->get_billing_email ();
+		if (get_option ( 'woocommerce_stripe_email_receipt', 'no' ) === 'yes' && ( $email = $order->get_billing_email () )) {
+			$args[ 'receipt_email' ] = $email;
+		}
 		$args[ 'capture' ] = $this->payment_method->get_option ( 'charge_type' ) === 'capture';
 		
 		$customer_id = wc_stripe_get_customer_id ( $order->get_user_id () );

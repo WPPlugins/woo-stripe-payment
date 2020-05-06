@@ -83,6 +83,18 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 		];
 	}
 
+	public function process_payment($order_id) {
+		$result = parent::process_payment ( $order_id );
+		
+		if (defined ( WC_Stripe_Constants::WOOCOMMERCE_STRIPE_ORDER_PAY ) && $result[ 'result' ] == 'success') {
+			wp_send_json ( [ 'success' => true, 
+					'redirect' => $result[ 'redirect' ] 
+			], 200 );
+			exit ();
+		}
+		return $result;
+	}
+
 	/**
 	 * Return an array of form fields for the gateway.
 	 *
@@ -126,7 +138,10 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 						'_payment_nonce' => wp_create_nonce ( 'local-payment' ), 
 						'wc-stripe-local-gateway' => $this->id 
 				], wc_get_checkout_url () ), 
-				'element_params' => $this->get_element_params () 
+				'element_params' => $this->get_element_params (), 
+				'routes' => [ 
+						'order_pay' => wc_stripe ()->rest_api->checkout->rest_url ( 'order-pay' ) 
+				] 
 		] );
 	}
 
@@ -175,18 +190,36 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 	 * @return string
 	 */
 	protected function get_local_payment_return_url($order) {
+		global $wp;
+		if (isset ( $wp->query_vars[ 'order-pay' ] )) {
+			$url = $order->get_checkout_payment_url ();
+		} else {
+			$url = wc_get_checkout_url ();
+		}
 		return add_query_arg ( [ 
 				'_payment_nonce' => wp_create_nonce ( 'local-payment' ), 
 				'wc-stripe-local-gateway' => $this->id 
-		], wc_get_checkout_url () );
+		], $url );
 	}
 
 	public function is_local_payment_available() {
-		if (empty ( $this->countries )) {
-			return in_array ( get_woocommerce_currency (), $this->currencies );
+		global $wp;
+		if (isset ( $wp->query_vars[ 'order-pay' ] )) {
+			$order = wc_get_order ( absint ( $wp->query_vars[ 'order-pay' ] ) );
+			$currency = $order->get_currency ();
+			$billing_country = $order->get_billing_country ();
 		} else {
+			$currency = get_woocommerce_currency ();
 			$customer = WC ()->customer;
-			return $customer && in_array ( get_woocommerce_currency (), $this->currencies ) && in_array ( $customer->get_billing_country (), $this->countries );
+			$billing_country = $customer ? $customer->get_billing_country () : null;
+			if (! $billing_country) {
+				$billing_country = WC ()->countries->get_base_country ();
+			}
+		}
+		if (empty ( $this->countries )) {
+			return in_array ( $currency, $this->currencies );
+		} else {
+			return $billing_country && in_array ( $currency, $this->currencies ) && in_array ( $billing_country, $this->countries );
 		}
 	}
 

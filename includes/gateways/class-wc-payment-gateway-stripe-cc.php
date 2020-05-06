@@ -157,7 +157,7 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 	 */
 	public function add_stripe_order_args(&$args, $order) {
 		// if the merchant is forcing 3D secure for all intents then add the required args.
-		if ($this->is_active ( 'force_3d_secure' ) && ! doing_action ( 'woocommerce_scheduled_subscription_payment_' . $this->id )) {
+		if ($this->is_active ( 'force_3d_secure' ) && is_checkout () && ! doing_action ( 'woocommerce_scheduled_subscription_payment_' . $this->id )) {
 			$args[ 'payment_method_options' ][ 'card' ][ 'request_three_d_secure' ] = 'any';
 		}
 	}

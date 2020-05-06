@@ -57,7 +57,7 @@ return array(
 				'value' => 'yes', 'default' => 'yes', 
 				'title' => __ ( 'Allow Credit Card Save', 'woo-stripe-payment' ), 
 				'desc_tip' => false, 
-				'description' => __ ( 'If enabled, a checkbox will be available on the checkout page allowing your customer\'s to save their credit card. The payment methods are stored securely in Stripe\'s vault and never touch your server. Note: if the cart contains a subscription, there will be no checkbox because the payment method will be saved automatically. There will also be no checkbox for guest checkout as a user must be logged in to save a payment method.', 'woo-stripe-payment' ) 
+				'description' => __ ( 'If enabled, a checkbox will be available on the checkout page allowing your customers to save their credit card. The payment methods are stored securely in Stripe\'s vault and never touch your server. Note: if the cart contains a subscription, there will be no checkbox because the payment method will be saved automatically. There will also be no checkbox for guest checkout as a user must be logged in to save a payment method.', 'woo-stripe-payment' ) 
 		), 
 		'force_3d_secure' => array( 
 				'title' => __ ( 'Force 3D Secure', 'woo-stripe-payment' ), 

@@ -152,6 +152,8 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 				];
 			}
 		} else {
+			$incl_tax = wc_stripe_display_prices_including_tax ();
+			$decimals = ( ( $decimals = wc_get_price_decimals () ) < 2 ? $decimals : 2 );
 			foreach ( WC ()->cart->get_cart () as $cart_item ) {
 				/**
 				 *
@@ -159,17 +161,19 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 				 */
 				$product = $cart_item[ 'data' ];
 				$qty = $cart_item[ 'quantity' ];
+				$args = [ 'qty' => $qty 
+				];
 				$items[] = [ 
 						'label' => $qty > 1 ? sprintf ( '%s X %s', $product->get_name (), $qty ) : $product->get_name (), 
 						'type' => 'LINE_ITEM', 
-						'price' => strval ( round ( $product->get_price () * $qty, 2, PHP_ROUND_HALF_UP ) ) 
+						'price' => strval ( round ( $incl_tax ? wc_get_price_including_tax ( $product, $args ) : wc_get_price_excluding_tax ( $product, $args ), $decimals ) ) 
 				];
 			}
 			if (WC ()->cart->needs_shipping ()) {
 				$items[] = [ 
 						'label' => __ ( 'Shipping', 'woo-stripe-payment' ), 
 						'type' => 'LINE_ITEM', 
-						'price' => strval ( round ( WC ()->cart->shipping_total, wc_get_price_decimals () ) ) 
+						'price' => strval ( round ( $incl_tax ? WC ()->cart->shipping_total + WC ()->cart->shipping_tax_total : WC ()->cart->shipping_total, wc_get_price_decimals () ) ) 
 				];
 			}
 			
@@ -181,7 +185,7 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 				 */
 				$items[] = [ 'label' => $fee_item->name, 
 						'type' => 'LINE_ITEM', 
-						'price' => strval ( $fee_item->total ) 
+						'price' => strval ( round ( $incl_tax ? $fee_item->total + $fee_item->tax : $fee_item->total ), $decimals ) 
 				];
 			}
 			
@@ -190,15 +194,15 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 				$items[] = [ 
 						'label' => __ ( 'Discount', 'woo-stripe-payment' ), 
 						'type' => 'LINE_ITEM', 
-						'price' => strval ( - 1 * abs ( WC ()->cart->discount_cart ) ) 
+						'price' => strval ( round ( - 1 * abs ( $incl_tax ? WC ()->cart->discount_cart + WC ()->cart->discount_cart_tax : WC ()->cart->discount_cart ), $decimals ) ) 
 				];
 			}
 			
-			if (wc_tax_enabled ()) {
+			if (! $incl_tax && wc_tax_enabled ()) {
 				$items[] = [ 
 						'label' => __ ( 'Tax', 'woo-stripe-payment' ), 
 						'type' => 'TAX', 
-						'price' => strval ( WC ()->cart->get_taxes_total () ) 
+						'price' => strval ( round ( WC ()->cart->get_taxes_total (), $decimals ) ) 
 				];
 			}
 		}
@@ -244,12 +248,27 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 	 *
 	 */
 	public function get_shipping_method_label($rate) {
-		if (wc_stripe_display_prices_including_tax ()) {
+		$incl_tax = wc_stripe_display_prices_including_tax ();
+		
+		if ($incl_tax) {
 			$total = $rate->cost + $rate->get_shipping_tax ();
 		} else {
 			$total = $rate->cost;
 		}
-		return sprintf ( '%s: %s %s', $rate->get_label (), $total, get_woocommerce_currency () );
+		$decimals = ( ( $decimals = wc_get_price_decimals () ) < 2 ? $decimals : 2 );
+		$total = number_format ( $total, $decimals );
+		$label = sprintf ( '%s: %s %s', $rate->get_label (), $total, get_woocommerce_currency () );
+		
+		if ($incl_tax) {
+			if ($rate->get_shipping_tax () > 0 && ! wc_prices_include_tax ()) {
+				$label .= ' ' . WC ()->countries->inc_tax_or_vat ();
+			}
+		} else {
+			if ($rate->get_shipping_tax () > 0 && wc_prices_include_tax ()) {
+				$label .= ' ' . WC ()->countries->ex_tax_or_vat ();
+			}
+		}
+		return $label;
 	}
 
 	public function add_to_cart_response($data) {

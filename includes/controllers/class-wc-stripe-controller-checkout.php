@@ -30,6 +30,12 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 						'process_checkout' 
 				] 
 		] );
+		register_rest_route ( $this->rest_uri (), 'order-pay', [ 
+				'methods' => WP_REST_Server::CREATABLE, 
+				'callback' => [ $this, 
+						'process_order_pay' 
+				] 
+		] );
 	}
 
 	/**
@@ -68,6 +74,10 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 				add_filter ( 'woocommerce_get_checkout_order_received_url', function ($url, $order) {
 					return add_query_arg ( 'wc_stripe_product_checkout', $order->get_payment_method (), $url );
 				}, 10, 2 );
+				
+				// $option = new WC_Stripe_Product_Gateway_Option ( wc_get_product ( $request->get_param ( 'product_id' ) ), $gateway );
+				$option = new WC_Stripe_Product_Gateway_Option ( current ( WC ()->cart->get_cart () )[ 'data' ], $gateway );
+				$gateway->update_option ( 'charge_type', $option->get_option ( 'charge_type' ) );
 			}
 			$checkout->process_checkout ();
 		} catch ( Exception $e ) {
@@ -77,6 +87,21 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 			return $this->send_response ( false );
 		}
 		return $this->send_response ( true );
+	}
+
+	/**
+	 *
+	 * @since 3.1.8
+	 * @param WP_REST_Request $request        	
+	 */
+	public function process_order_pay($request) {
+		global $wp;
+		
+		$wp->query_vars[ 'order-pay' ] = $request->get_param ( 'order_id' );
+		
+		wc_maybe_define_constant ( WC_Stripe_Constants::WOOCOMMERCE_STRIPE_ORDER_PAY, true );
+		
+		WC_Form_Handler::pay_action ();
 	}
 
 	/**

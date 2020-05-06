@@ -12,12 +12,14 @@ class WC_Stripe_Field_Manager {
 
 	private static $_cart_priority = 30;
 
+	private static $_product_button_position;
+
 	public static function init() {
 		add_action ( 'woocommerce_checkout_before_customer_details', array( 
 				__CLASS__, 'output_banner_checkout_fields' 
 		) );
-		add_action ( 'woocommerce_after_add_to_cart_button', array( 
-				__CLASS__, 'output_product_checkout_fields' 
+		add_action ( 'woocommerce_before_add_to_cart_form', array( 
+				__CLASS__, 'before_add_to_cart' 
 		) );
 		add_action ( 'init', [ __CLASS__, 
 				'init_action' 
@@ -63,9 +65,6 @@ class WC_Stripe_Field_Manager {
 	}
 
 	public static function output_checkout_fields() {
-		// now that sources have been printed, clear them.
-		WC ()->session->set ( 'wc_stripe_local_payment_sources', [] );
-		
 		self::output_required_fields ();
 		
 		wp_localize_script ( 'wc-checkout', 'wc_stripe_checkout_fields', [ 
@@ -76,23 +75,51 @@ class WC_Stripe_Field_Manager {
 		do_action ( 'wc_stripe_output_checkout_fields' );
 	}
 
+	public static function before_add_to_cart() {
+		global $product;
+		self::$_product_button_position = $product->get_meta ( WC_Stripe_Constants::BUTTON_POSITION );
+		if (empty ( self::$_product_button_position )) {
+			self::$_product_button_position = 'bottom';
+		}
+		
+		if ('bottom' == self::$_product_button_position) {
+			$action = 'woocommerce_after_add_to_cart_button';
+		} else {
+			$action = 'woocommerce_before_add_to_cart_button';
+		}
+		add_action ( $action, array( __CLASS__, 
+				'output_product_checkout_fields' 
+		) );
+	}
+
 	public static function output_product_checkout_fields() {
 		global $product;
 		$gateways = [];
+		$ordering = $product->get_meta ( WC_Stripe_Constants::PRODUCT_GATEWAY_ORDER );
+		$ordering = ! $ordering ? [] : $ordering;
+		
 		foreach ( WC ()->payment_gateways ()->get_available_payment_gateways () as $id => $gateway ) {
 			/**
 			 *
 			 * @var WC_Payment_Gateway_Stripe $gateway
 			 */
-			if ($gateway->supports ( 'wc_stripe_product_checkout' ) && $gateway->product_checkout_enabled ()) {
-				$gateways[ $gateway->id ] = $gateway;
+			if ($gateway->supports ( 'wc_stripe_product_checkout' )) {
+				$option = new WC_Stripe_Product_Gateway_Option ( $product, $gateway );
+				if ($option->enabled ()) {
+					if (isset ( $ordering[ $gateway->id ] )) {
+						$gateways[ $ordering[ $gateway->id ] ] = $gateway;
+					} else {
+						$gateways[] = $gateway;
+					}
+				}
 			}
 		}
+		ksort ( $gateways );
 		
 		if (count ( $gateways ) > 0) {
 			
 			self::output_required_fields ();
-			printf ( '<input type="hidden" id="product_id", value="%s"/>', $product->get_id () );
+			printf ( '<input type="hidden" id="product_id" name="product_id", value="%s"/>', $product->get_id () );
 			printf ( '<input type="hidden" id="wc_stripe_product_data" data-product="%s"/>', htmlspecialchars ( wp_json_encode ( [ 
 					'product_id' => $product->get_id (), 
 					'price' => $product->get_price (), 
@@ -114,6 +141,7 @@ class WC_Stripe_Field_Manager {
 			self::output_fields ( 'shipping' );
 			
 			wc_stripe_get_template ( 'product/payment-methods.php', [ 
+					'position' => self::$_product_button_position, 
 					'gateways' => $gateways 
 			] );
 		}

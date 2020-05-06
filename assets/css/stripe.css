@@ -225,7 +225,12 @@ li.payment_method_stripe_payment_request{
 .wc-stripe-product-checkout-container{
 	display: none;
 	width: 100%;
+}
+.wc-stripe-product-checkout-container.bottom{
 	margin-top: 1em;
+}
+.wc-stripe-product-checkout-container.top{
+	margin-bottom: 1em;
 }
 .wc-stripe-product-checkout-container.active{
 	display: block;

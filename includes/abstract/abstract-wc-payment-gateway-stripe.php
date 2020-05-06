@@ -354,9 +354,11 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 			
 			$this->trigger_post_payment_processes ( $order, $this );
 			
-			return array( 'result' => 'success', 
+			WC ()->cart->empty_cart ();
+			
+			return [ 'result' => 'success', 
 					'redirect' => $order->get_checkout_order_received_url () 
-			);
+			];
 		} else {
 			return [ 'result' => 'success', 
 					'redirect' => $result->redirect 
@@ -1295,5 +1297,13 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 			return $messages[ "{$this->id}_generic" ];
 		}
 		return null != $result ? $result->get_error_message () : __ ( 'Cannot process payment', 'woo-stripe-payment' );
+	}
+
+	/**
+	 *
+	 * @since 3.1.2
+	 */
+	private function get_payment_section_description() {
+		return sprintf ( __ ( 'Increase your conversion rate by offering %1$s on your Product and Cart pages, or at the top of the checkout page. <br/><strong>Note:</strong> you can control which products display %s by going to the product edit page.', 'woo-stripe-payment' ), $this->get_method_title () );
 	}
 }

@@ -67,7 +67,7 @@ return array(
 						'checkout_banner' => __ ( 'Top of Checkout', 'woo-stripe-payment' ) 
 				], 'default' => [ 'product', 'cart' 
 				], 
-				'description' => __ ( 'Increase your conversion rate by offering Google Pay on your Product and Cart pages, or at the top of the checkout page.', 'woo-stripe-payment' ) 
+				'description' => $this->get_payment_section_description () 
 		), 
 		'order_status' => array( 'type' => 'select', 
 				'title' => __ ( 'Order Status', 'woo-stripe-payment' ), 

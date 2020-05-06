@@ -3,7 +3,7 @@ defined ( 'ABSPATH' ) || exit ();
 
 /**
  * Singleton class that handles plugin functionality like class loading.
- * 
+ *
  * @since 3.0.0
  * @author PaymentPlugins
  * @package Stripe/Classes
@@ -24,7 +24,7 @@ class WC_Stripe_Manager {
 	 *
 	 * @var string
 	 */
-	public $version = '3.1.1';
+	public $version = '3.1.2';
 
 	/**
 	 *
@@ -76,7 +76,6 @@ class WC_Stripe_Manager {
 				'woocommerce_dependencies' 
 		) );
 		$this->includes ();
-		// $this->version = rand(0, 12000);
 	}
 
 	/**
@@ -129,8 +128,7 @@ class WC_Stripe_Manager {
 			include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/class-wc-stripe-admin-assets.php';
 			include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/class-wc-stripe-admin-settings.php';
 			include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/meta-boxes/class-wc-stripe-admin-order-metaboxes.php';
-			include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/class-wc-stripe-admin-user-edit.php';
-			include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/class-wc-stripe-admin-notices.php';
+			include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/meta-boxes/class-wc-stripe-admin-meta-box-product-data.php';
 		}
 	}
 
@@ -194,10 +192,16 @@ class WC_Stripe_Manager {
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-gateway-conversions.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-frontend-notices.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-redirect-handler.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-product-gateway-option.php';
 		
 		// settings
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/abstract/abstract-wc-stripe-settings.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/settings/class-wc-stripe-api-settings.php';
+		
+		if (is_admin ()) {
+			include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/class-wc-stripe-admin-notices.php';
+			include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/class-wc-stripe-admin-user-edit.php';
+		}
 		
 		$this->payment_gateways = apply_filters ( 'wc_stripe_payment_gateways', array( 
 				'WC_Payment_Gateway_Stripe_CC', 

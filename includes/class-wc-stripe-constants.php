@@ -30,4 +30,10 @@ class WC_Stripe_Constants {
 	const SUCCESS = 'success';
 
 	const FAILURE = 'failure';
+
+	const WOOCOMMERCE_STRIPE_ORDER_PAY = 'WOOCOMMERCE_STRIPE_ORDER_PAY';
+
+	const PRODUCT_GATEWAY_ORDER = '_stripe_gateway_order';
+
+	const BUTTON_POSITION = '_stripe_button_position';
 }

@@ -71,14 +71,12 @@ class WC_Stripe_Payment_Intent extends WC_Stripe_Payment {
 			}
 		}
 		if ($intent->status === 'requires_source_action' || $intent->status === 'requires_action') {
-			// 3DS actions are required. Need to have customer complete action.
 			return ( object ) [ 
 					'complete_payment' => false, 
 					'redirect' => $this->payment_method->get_payment_intent_checkout_url ( $intent, $order ) 
 			];
 		}
 		if ($intent->status === 'requires_source' || $intent->status === 'requires_payment_method') {
-			// return new WP_Error ( 'payment-intent-error', __ ( 'A new payment method is required.', 'woo-stripe-payment' ) );
 			return ( object ) [ 
 					'complete_payment' => false, 
 					'redirect' => $this->payment_method->get_payment_intent_checkout_url ( $intent, $order ) 
@@ -200,7 +198,7 @@ class WC_Stripe_Payment_Intent extends WC_Stripe_Payment {
 			$args[ 'confirm' ] = false;
 		}
 		
-		if (( $email = $order->get_billing_email () )) {
+		if (get_option ( 'woocommerce_stripe_email_receipt', 'no' ) === 'yes' && ( $email = $order->get_billing_email () )) {
 			$args[ 'receipt_email' ] = $email;
 		}
 		

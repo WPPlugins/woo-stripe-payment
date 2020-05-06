@@ -1,7 +1,7 @@
 <?php
 return array( 
 		'desc' => array( 'type' => 'description', 
-				'description' => sprintf ( '<div class="wc-stripe-register-domain"><button class="button button-secondary api-register-domain">%s</button></div><p>%s</p>', __ ( 'Register Domain', 'woo-stripe-payment' ), sprintf ( __ ( 'This plugin attemps to add the domain association file to your server automatically when you click the Register Domain button. If that fails due to file permssions, you must add the <strong>%s.well-known/apple-developer-merchantid-domain-association%s</strong> file to your domain  and register your domain within the Stripe Dashboard.', 'woo-stripe-payment' ), '<a href="https://stripe.com/files/apple-pay/apple-developer-merchantid-domain-association">', '</a>' ) ) 
+				'description' => sprintf ( '<div class="wc-stripe-register-domain"><button class="button button-secondary api-register-domain">%s</button></div><p>%s</p>', __ ( 'Register Domain', 'woo-stripe-payment' ), sprintf ( __ ( 'This plugin attemps to add the domain association file to your server automatically when you click the Register Domain button. If that fails due to file permssions, you must add the <strong>%s.well-known/apple-developer-merchantid-domain-association%s</strong> file to your domain  and register your domain within the Stripe Dashboard.', 'woo-stripe-payment' ), '<a href="https://stripe.com/files/apple-pay/apple-developer-merchantid-domain-association">', '</a>' ) ) . '<p>' . __ ( 'In order for Apple Pay to display, you must test with an iOS device and have a payment method saved in the Apple Wallet.', 'woo-stripe-payment' ) . '</p>' 
 		), 
 		'enabled' => array( 
 				'title' => __ ( 'Enabled', 'woo-stripe-payment' ), 
@@ -53,7 +53,7 @@ return array(
 						'checkout_banner' => __ ( 'Top of Checkout', 'woo-stripe-payment' ) 
 				], 'default' => [ 'product', 'cart' 
 				], 
-				'description' => __ ( 'Increase your conversion rate by offering Apple Pay on your Product and Cart pages, or at the top of the checkout page.', 'woo-stripe-payment' ) 
+				'description' => $this->get_payment_section_description () 
 		), 
 		'order_status' => array( 'type' => 'select', 
 				'title' => __ ( 'Order Status', 'woo-stripe-payment' ), 
@@ -64,7 +64,7 @@ return array(
 				), wc_get_order_statuses () ), 
 				'tool_tip' => true, 
 				'description' => __ ( 'This is the status of the order once payment is complete. If <b>Default</b> is selected, then WooCommerce will set the order status automatically based on internal logic which states if a product is virtual and downloadable then status is set to complete. Products that require shipping are set to Processing. Default is the recommended setting as it allows standard WooCommerce code to process the order status.', 'woo-stripe-payment' ) 
-		),
+		), 
 		'button_section' => [ 'type' => 'title', 
 				'title' => __ ( 'Button Settings', 'woo-stripe-payment' ) 
 		], 

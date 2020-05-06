@@ -339,6 +339,8 @@ function wc_stripe_get_display_items($encode = false, $order = null) {
 	$items = [];
 	if (! $order) {
 		$cart = WC ()->cart;
+		$incl_tax = wc_stripe_display_prices_including_tax ();
+		
 		foreach ( $cart->get_cart () as $cart_item ) {
 			/**
 			 *
@@ -349,14 +351,18 @@ function wc_stripe_get_display_items($encode = false, $order = null) {
 			$items[] = [ 
 					'label' => $qty > 1 ? sprintf ( '%s X %s', $product->get_name (), $qty ) : $product->get_name (), 
 					'pending' => false, 
-					'amount' => wc_stripe_add_number_precision ( $product->get_price () * $qty ) 
+					'amount' => wc_stripe_add_number_precision ( $incl_tax ? wc_get_price_including_tax ( $product, [ 
+							'qty' => $qty 
+					] ) : wc_get_price_excluding_tax ( $product, [ 
+							'qty' => $qty 
+					] ) ) 
 			];
 		}
 		if ($cart->needs_shipping ()) {
 			$items[] = [ 
 					'label' => __ ( 'Shipping', 'woo-stripe-payment' ), 
 					'pending' => false, 
-					'amount' => wc_stripe_add_number_precision ( $cart->shipping_total ) 
+					'amount' => wc_stripe_add_number_precision ( $incl_tax ? $cart->shipping_total + $cart->shipping_tax_total : $cart->shipping_total ) 
 			];
 		}
 		
@@ -364,7 +370,7 @@ function wc_stripe_get_display_items($encode = false, $order = null) {
 		foreach ( $cart->get_fees () as $fee ) {
 			$items[] = [ 'label' => $fee->name, 
 					'pending' => false, 
-					'amount' => wc_stripe_add_number_precision ( $fee->total ) 
+					'amount' => wc_stripe_add_number_precision ( $incl_tax ? $fee->total + $fee->tax : $fee->total ) 
 			];
 		}
 		// coupons
@@ -372,11 +378,11 @@ function wc_stripe_get_display_items($encode = false, $order = null) {
 			$items[] = [ 
 					'label' => __ ( 'Discount', 'woo-stripe-payment' ), 
 					'pending' => false, 
-					'amount' => wc_stripe_add_number_precision ( - 1 * abs ( $cart->discount_cart ) ) 
+					'amount' => wc_stripe_add_number_precision ( - 1 * abs ( $incl_tax ? $cart->discount_cart + $cart->discount_cart_tax : $cart->discount_cart ) ) 
 			];
 		}
 		
-		if (wc_tax_enabled ()) {
+		if (! $incl_tax && wc_tax_enabled ()) {
 			$items[] = [ 
 					'label' => __ ( 'Tax', 'woo-stripe-payment' ), 
 					'pending' => false, 
@@ -449,6 +455,7 @@ function wc_stripe_get_display_items($encode = false, $order = null) {
  */
 function wc_stripe_get_shipping_options($encode = false, $order = null) {
 	$methods = [];
+	$incl_tax = wc_stripe_display_prices_including_tax ();
 	if (! $order) {
 		$ids = [];
 		$chosen_shipping_methods = WC ()->session->get ( 'chosen_shipping_methods', [] );
@@ -459,12 +466,22 @@ function wc_stripe_get_shipping_options($encode = false, $order = null) {
 				 *
 				 * @var WC_Shipping_Rate $rate
 				 */
-				$methods[] = [ 
+				$method = [ 
 						'id' => sprintf ( '%s:%s', $i, $rate->id ), 
 						'label' => sprintf ( '%s', esc_attr ( $rate->get_label () ) ), 
 						'detail' => '', 
-						'amount' => wc_stripe_add_number_precision ( $rate->cost ) 
+						'amount' => wc_stripe_add_number_precision ( $incl_tax ? $rate->cost + $rate->get_shipping_tax () : $rate->cost ) 
 				];
+				if ($incl_tax) {
+					if ($rate->get_shipping_tax () > 0 && ! wc_prices_include_tax ()) {
+						$method[ 'detail' ] = WC ()->countries->inc_tax_or_vat ();
+					}
+				} else {
+					if ($rate->get_shipping_tax () > 0 && wc_prices_include_tax ()) {
+						$method[ 'detail' ] = WC ()->countries->ex_tax_or_vat ();
+					}
+				}
+				$methods[] = $method;
 				$ids[] = $rate->id;
 			}
 			// Stripe always shows the first shipping option as selected. Make sure the chosen method
@@ -487,6 +504,11 @@ function wc_stripe_get_shipping_options($encode = false, $order = null) {
 			];
 		}
 	}
+	/**
+	 *
+	 * @param array $methods        	
+	 * @param WC_Order $orer        	
+	 */
 	$methods = apply_filters ( 'wc_stripe_get_shipping_options', $methods, $order );
 	return $encode ? htmlspecialchars ( wp_json_encode ( $methods ) ) : $methods;
 }
@@ -584,11 +606,15 @@ function wc_stripe_available_payment_gateways($gateways) {
  * @return array
  */
 function wc_stripe_get_local_payment_params() {
+	global $wp;
 	$data = [];
 	$gateways = WC ()->payment_gateways ()->payment_gateways ();
 	foreach ( $gateways as $gateway ) {
 		if ($gateway instanceof WC_Payment_Gateway_Stripe_Local_Payment && $gateway->is_available ()) {
 			$data[ 'gateways' ][ $gateway->id ] = $gateway->get_localized_params ();
+			if (isset ( $wp->query_vars[ 'order-pay' ] )) {
+				$data[ 'gateways' ][ $gateway->id ][ 'order_id' ] = $wp->query_vars[ 'order-pay' ];
+			}
 		}
 	}
 	$data[ 'api_key' ] = wc_stripe_get_publishable_key ();
@@ -907,11 +933,8 @@ function wc_stripe_display_prices_including_tax() {
 	$cart = WC ()->cart;
 	if (method_exists ( $cart, 'display_prices_including_tax' )) {
 		return $cart->display_prices_including_tax ();
-	} else {
-		$customer = WC ()->customer;
-		$customer_exempt = $customer && $customer->get_is_vat_exempt ();
-		'incl' === $cart->tax_display_cart && ! $customer_exempt;
 	}
+	return 'incl' == $cart->tax_display_cart && ( WC ()->customer && ! WC ()->customer->is_vat_exempt () );
 }
 
 /**
@@ -1053,6 +1076,7 @@ function wc_stripe_credit_card_labels($labels) {
 function wc_stripe_get_error_messages() {
 	return apply_filters ( 'wc_stripe_get_error_messages', [ 
 			'stripe_cc_generic' => __ ( 'There was an error processing your credit card.', 'woo-stripe-payment' ), 
+			'incomplete_number' => __ ( 'Your card number is incomplete.', 'woo-stripe-payment' ), 
 			'incorrect_number' => __ ( 'The card number is incorrect. Check the card\'s number or use a different card.', 'woo-stripe-payment' ), 
 			'incorrect_cvc' => __ ( 'The card\'s security code is incorrect. Check the card\'s security code or use a different card.', 'woo-stripe-payment' ), 
 			'incorrect_zip' => __ ( 'The card\'s ZIP code is incorrect. Check the card\'s ZIP code or use a different card.', 'woo-stripe-payment' ), 

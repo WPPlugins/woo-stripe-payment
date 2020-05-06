@@ -44,7 +44,7 @@ class WC_Stripe_Gateway {
 
 	public static function init() {
 		\Stripe\Stripe::setAppInfo ( 'Wordpress woo-stripe-payment', wc_stripe ()->version (), 'https://wordpress.org/plugins/woo-stripe-payment/', 'pp_partner_FdPtriN2Q7JLOe' );
-		\Stripe\Stripe::setApiVersion ( '2019-12-03' );
+		\Stripe\Stripe::setApiVersion ( '2020-03-02' );
 	}
 
 	/**

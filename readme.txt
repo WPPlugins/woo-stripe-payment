@@ -4,7 +4,7 @@ Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofo
 Requires at least: 3.0.1
 Tested up to: 5.4
 Requires PHP: 5.4
-Stable tag: 3.1.1
+Stable tag: 3.1.2
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -54,8 +54,15 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 5. Local payment methods like iDEAL and P24
 6. Configuration pages
 7. Payment options at top of checkout page for easy one click checkout
+8. Edit payment gateways on the product page
 
 == Changelog ==
+= 3.1.2 = 
+* Added - Merchants can now control which payment buttons appear for each product and their positioning
+* Added - VAT tax display for Apple Pay, GPay, Payment Request
+* Added - Optional Stripe email receipt
+* Updated - Stripe API version to 2020-03-02
+* Fixed - iDEAL not redirecting on order pay page.
 = 3.1.1 = 
 * Fixed - Error when changing WCS payment method to new ACH payment method
 * Fixed - Error when payment_intent status 'success' and order cancelled status applied

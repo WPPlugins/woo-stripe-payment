@@ -36,6 +36,9 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 		add_action ( 'woocommerce_review_order_before_payment', array( 
 				$this, 'enqueue_klarna' 
 		) );
+		add_action ( 'woocommerce_pay_order_after_submit', array( 
+				$this, 'enqueue_klarna' 
+		) );
 	}
 
 	/**
@@ -59,8 +62,18 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 	}
 
 	public function is_local_payment_available() {
-		$currency = get_woocommerce_currency ();
-		$country = WC ()->customer ? WC ()->customer->get_billing_country () : null;
+		global $wp;
+		if (isset ( $wp->query_vars[ 'order-pay' ] )) {
+			$order = wc_get_order ( absint ( $wp->query_vars[ 'order-pay' ] ) );
+			$currency = $order->get_currency ();
+			$country = $order->get_billing_country ();
+		} else {
+			$currency = get_woocommerce_currency ();
+			$country = WC ()->customer ? WC ()->customer->get_billing_country () : null;
+			if (! $country) {
+				$country = WC ()->countries->get_base_country ();
+			}
+		}
 		if ($country) {
 			$params = $this->get_required_parameters ();
 			return isset ( $params[ $currency ] ) && array_search ( $country, $params[ $currency ] ) !== false;
@@ -78,7 +91,7 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 		// this might be an update checkout request. If so, update the source if it exists
 		if (is_ajax () && ( $order_id = absint ( WC ()->session->get ( 'order_awaiting_payment' ) ) )) {
 			$order = wc_get_order ( $order_id );
-			$source_id = $order->get_meta ( '_stripe_source_id', true );
+			$source_id = $order->get_meta ( WC_Stripe_Constants::SOURCE_ID, true );
 			$this->gateway->update_source ( $source_id, $this->get_update_source_args ( $order ) );
 		}
 		parent::payment_fields ();
@@ -86,7 +99,7 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 
 	private function get_update_source_args($order) {
 		$args = $this->get_source_args ( $order );
-		unset ( $args[ 'type' ], $args[ 'currency' ], $args[ 'statement_descriptor' ], $args[ 'redirect' ], $args[ 'klarna' ][ 'product' ] );
+		unset ( $args[ 'type' ], $args[ 'currency' ], $args[ 'statement_descriptor' ], $args[ 'redirect' ], $args[ 'klarna' ][ 'product' ], $args[ 'klarna' ][ 'locale' ] );
 		return $args;
 	}
 
@@ -115,6 +128,10 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 				] 
 		] );
 		$args[ 'source_order' ] = [];
+		
+		if (( $locale = get_locale () )) {
+			$args[ 'klarna' ][ 'locale' ] = str_replace ( '_', '-', $locale );
+		}
 		
 		if ($order->get_shipping_address_1 ()) {
 			$args[ 'klarna' ][ 'shipping_first_name' ] = $order->get_shipping_first_name ();

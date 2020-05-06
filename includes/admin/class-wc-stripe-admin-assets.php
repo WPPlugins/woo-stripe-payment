@@ -40,6 +40,11 @@ class WC_Stripe_Admin_Assets {
 		wp_register_script ( 'wc-stripe-meta-boxes-subscription', $js_path . 'admin/meta-boxes-subscription.js', array( 
 				'jquery', 'jquery-blockui' 
 		), wc_stripe ()->version, true );
+		wp_register_script ( 'wc-stripe-product-data', $js_path . 'admin/meta-boxes-product-data.js', array( 
+				'jquery', 'jquery-blockui', 
+				'jquery-ui-sortable', 'jquery-ui-widget', 
+				'jquery-ui-core', 'jquery-tiptip' 
+		), wc_stripe ()->version (), true );
 		wp_register_style ( 'wc-stripe-admin-style', $css_path . 'admin/admin.css', array(), wc_stripe ()->version );
 		
 		if (strpos ( $screen_id, 'wc-settings' ) !== false) {
@@ -60,6 +65,17 @@ class WC_Stripe_Admin_Assets {
 		}
 		if ($screen_id === 'shop_order') {
 			wp_enqueue_style ( 'wc-stripe-admin-style' );
+		}
+		if ($screen_id === 'product') {
+			wp_enqueue_script ( 'wc-stripe-product-data' );
+			wp_enqueue_style ( 'wc-stripe-admin-style' );
+			wp_localize_script ( 'wc-stripe-product-data', 'wc_stripe_product_params', [ 
+					'_wpnonce' => wp_create_nonce ( 'wp_rest' ), 
+					'routes' => [ 
+							'enable_gateway' => wc_stripe ()->rest_api->product_data->rest_url ( 'gateway' ), 
+							'save' => wc_stripe ()->rest_api->product_data->rest_url ( 'save' ) 
+					] 
+			] );
 		}
 	}
 

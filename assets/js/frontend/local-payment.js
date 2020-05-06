@@ -16,6 +16,10 @@
         wc_stripe.CheckoutGateway.call(this);
 
         $(document.body).on('click', '#place_order', this.place_order.bind(this));
+
+        if ($(document.body).is('.woocommerce-order-pay')) {
+            $('#order_review').on('submit', this.process_order_pay.bind(this));
+        }
     }
 
     LocalPayment.prototype = $.extend({}, wc_stripe.BaseGateway.prototype, wc_stripe.CheckoutGateway.prototype);
@@ -60,6 +64,29 @@
                 e.preventDefault();
                 this.createSource();
             }
+        }
+    }
+
+    LocalPayment.prototype.process_order_pay = function(e) {
+        if (this.is_gateway_selected()) {
+            e.preventDefault();
+            var data = this.get_form().serializeArray();
+            data.push({ name: '_wpnonce', value: this.params.rest_nonce });
+            data.push({ name: 'order_id', value: this.params.order_id });
+            $.ajax({
+                url: this.params.routes.order_pay + window.location.search,
+                method: 'POST',
+                dataType: 'json',
+                data: $.param(data)
+            }).done(function(response) {
+                if (response.success) {
+                    window.location.href = response.redirect;
+                } else {
+                    this.submit_error(response.message);
+                }
+            }.bind(this)).fail(function(jqXHR, textStatus, errorThrown) {
+                this.submit_error(errorThrown);
+            }.bind(this))
         }
     }
 
@@ -134,13 +161,17 @@
             var match = e.newURL.match(/response=(.*)/);
             if (match) {
                 var obj = JSON.parse(window.atob(match[1]));
-                this.stripe[this.confirmation_method](obj.client_secret, this.get_confirmation_args(obj)).then(function(result) {
-                    if (result.error) {
-                        this.submit_error(result.error.message);
-                    }
-                }.bind(this))
+                this.processConfirmation(obj);
             }
         }
+    }
+
+    LocalPayment.prototype.processConfirmation = function(obj) {
+        this.stripe[this.confirmation_method](obj.client_secret, this.get_confirmation_args(obj)).then(function(result) {
+            if (result.error) {
+                this.submit_error(result.error.message);
+            }
+        }.bind(this))
     }
 
     LocalPayment.prototype.get_confirmation_args = function(obj) {

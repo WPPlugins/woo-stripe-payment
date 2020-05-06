@@ -4,7 +4,7 @@
  */
 ?>
 <div class="wc-stripe-clear"></div>
-<div class="wc-stripe-product-checkout-container">
+<div class="wc-stripe-product-checkout-container <?php echo $position?>">
 	<ul class="wc_stripe_product_payment_methods">
 		<?php foreach($gateways as $gateway):?>
 			<li class="payment_method_<?php echo esc_attr($gateway->id)?>">

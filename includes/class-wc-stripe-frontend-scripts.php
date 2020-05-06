@@ -31,6 +31,9 @@ class WC_Stripe_Frontend_Scripts {
 		add_action ( 'woocommerce_review_order_before_payment', array( 
 				$this, 'enqueue_checkout_scripts' 
 		) );
+		add_action ( 'woocommerce_pay_order_after_submit', array( 
+				$this, 'enqueue_checkout_scripts' 
+		) );
 	}
 
 	/**
@@ -66,7 +69,7 @@ class WC_Stripe_Frontend_Scripts {
 	public function enqueue_checkout_scripts() {
 		$data = wc_stripe_get_local_payment_params ();
 		// only enqueue local payment script if there are local payment gateways that have been enabled.
-		if (! empty ( $data[ 'gateways' ] )) {
+		if (! empty ( $data[ 'gateways' ] ) && ! in_array ( $this->get_handle ( 'local-payment' ), $this->enqueued_scripts )) {
 			$this->enqueue_script ( 'local-payment', $this->assets_url ( 'js/frontend/local-payment.js' ), [ 
 					$this->get_handle ( 'external' ), 
 					$this->get_handle ( 'wc-stripe' ) 
