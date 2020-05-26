@@ -26,7 +26,7 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 		$this->method_title = __ ( 'Klarna', 'woo-stripe-payment' );
 		$this->method_description = __ ( 'Klarna gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
 		$this->icon = wc_stripe ()->assets_url ( 'img/klarna.svg' );
-		$this->order_button_text = __ ( 'Klarna', 'woo-stripe-payment' );
+		$this->order_button_text = $this->get_order_button_text ( __ ( 'Klarna', 'woo-stripe-payment' ) );
 		parent::__construct ();
 		$this->template_name = 'klarna.php';
 	}
@@ -91,14 +91,29 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 		// this might be an update checkout request. If so, update the source if it exists
 		if (is_ajax () && ( $order_id = absint ( WC ()->session->get ( 'order_awaiting_payment' ) ) )) {
 			$order = wc_get_order ( $order_id );
-			$source_id = $order->get_meta ( WC_Stripe_Constants::SOURCE_ID, true );
-			$this->gateway->update_source ( $source_id, $this->get_update_source_args ( $order ) );
+			if (( $source_id = $order->get_meta ( WC_Stripe_Constants::SOURCE_ID, true ) )) {
+				$this->payment_object->get_gateway ()->update_source ( $source_id, $this->get_update_source_args ( $order ) );
+			}
 		}
 		parent::payment_fields ();
 	}
 
+	public function get_local_payment_settings() {
+		return wp_parse_args ( [ 
+				'payment_categories' => [ 
+						'title' => __ ( 'Payment Categories', 'woo-stripe-payment' ), 
+						'type' => 'multiselect', 
+						'class' => 'wc-enhanced-select', 
+						'options' => $this->get_payment_categories (), 
+						'default' => array_keys ( $this->get_payment_categories () ), 
+						'desc_tip' => true, 
+						'description' => __ ( 'Thes are the payment categories that will be displayed on the checkout page if they are supported. Note, depending on the customer\'s billing country, not all enabled options may show.', 'woo-stripe-payment' ) 
+				] 
+		], parent::get_local_payment_settings () );
+	}
+
 	private function get_update_source_args($order) {
-		$args = $this->get_source_args ( $order );
+		$args = $this->get_source_args ( $order, true );
 		unset ( $args[ 'type' ], $args[ 'currency' ], $args[ 'statement_descriptor' ], $args[ 'redirect' ], $args[ 'klarna' ][ 'product' ], $args[ 'klarna' ][ 'locale' ] );
 		return $args;
 	}
@@ -109,21 +124,31 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 	 *
 	 * @see WC_Payment_Gateway_Stripe_Local_Payment::get_source_args()
 	 */
-	public function get_source_args($order) {
+	public function get_source_args($order, $update = false) {
+		if ($update) {
+			/*
+			 * Use customer if this is an update since customer object has been updated
+			 * with all checkout form data in the update_order_review process.
+			 */
+			$object = WC ()->customer;
+		} else {
+			$object = $order;
+		}
+		
 		$args = array_merge_recursive ( parent::get_source_args ( $order ), [ 
 				'klarna' => [ 'product' => 'payment', 
-						'purchase_country' => $order->get_billing_country (), 
-						'first_name' => $order->get_billing_first_name (), 
-						'last_name' => $order->get_billing_last_name () 
+						'purchase_country' => $object->get_billing_country (), 
+						'first_name' => $object->get_billing_first_name (), 
+						'last_name' => $object->get_billing_last_name () 
 				], 
 				'owner' => [ 
 						'address' => [ 
-								'city' => $order->get_billing_city (), 
-								'country' => $order->get_billing_country (), 
-								'line1' => $order->get_billing_address_1 (), 
-								'line2' => $order->get_billing_address_2 (), 
-								'postal_code' => $order->get_billing_postcode (), 
-								'state' => $order->get_billing_state () 
+								'city' => $object->get_billing_city (), 
+								'country' => $object->get_billing_country (), 
+								'line1' => $object->get_billing_address_1 (), 
+								'line2' => $object->get_billing_address_2 (), 
+								'postal_code' => $object->get_billing_postcode (), 
+								'state' => $object->get_billing_state () 
 						] 
 				] 
 		] );
@@ -134,15 +159,15 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 		}
 		
 		if ($order->get_shipping_address_1 ()) {
-			$args[ 'klarna' ][ 'shipping_first_name' ] = $order->get_shipping_first_name ();
-			$args[ 'klarna' ][ 'shipping_last_name' ] = $order->get_shipping_last_name ();
+			$args[ 'klarna' ][ 'shipping_first_name' ] = $object->get_shipping_first_name ();
+			$args[ 'klarna' ][ 'shipping_last_name' ] = $object->get_shipping_last_name ();
 			$args[ 'source_order' ][ 'shipping' ][ 'address' ] = [ 
-					'city' => $order->get_billing_city (), 
-					'country' => $order->get_shipping_country (), 
-					'line1' => $order->get_shipping_address_1 (), 
-					'line2' => $order->get_shipping_address_2 (), 
-					'postal_code' => $order->get_shipping_postcode (), 
-					'state' => $order->get_shipping_state () 
+					'city' => $object->get_billing_city (), 
+					'country' => $object->get_shipping_country (), 
+					'line1' => $object->get_shipping_address_1 (), 
+					'line2' => $object->get_shipping_address_2 (), 
+					'postal_code' => $object->get_shipping_postcode (), 
+					'state' => $object->get_shipping_state () 
 			];
 		}
 		
@@ -212,6 +237,9 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 	 * @see WC_Payment_Gateway_Stripe_Local_Payment::get_source_redirect_url()
 	 */
 	public function get_source_redirect_url($source, $order) {
+		$klarna_categories = explode ( ',', $source[ 'klarna' ][ 'payment_method_categories' ] );
+		$klarna_categories = array_intersect ( $klarna_categories, $this->get_option ( 'payment_categories' ) );
+		$source[ 'klarna' ][ 'payment_method_categories' ] = implode ( $klarna_categories, ',' );
 		return '#local_payment=klarna&redirect=' . $this->get_local_payment_return_url ( $order ) . '&encoded_source=' . base64_encode ( wp_json_encode ( $source ) );
 	}
 
@@ -229,5 +257,21 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 				'pay_later' => __ ( 'Pay Later', 'woo-stripe-payment' ), 
 				'pay_over_time' => __ ( 'Pay Over Time', 'woo-stripe-payment' ) 
 		] );
+	}
+
+	/**
+	 *
+	 * {@inheritDoc}
+	 *
+	 * @see WC_Payment_Gateway_Stripe_Local_Payment::get_payment_description()
+	 */
+	public function get_payment_description() {
+		return '<p>' . sprintf ( __ ( 'Click %shere%s for Klarna test payment methods.', 'woo-stripe-payment' ), '<a target="_blank" href="https://stripe.com/docs/sources/klarna#testing-klarna-payments">', '</a>' ) . '</p>' . parent::get_payment_description ();
+	}
+
+	public function get_localized_params() {
+		$params = parent::get_localized_params ();
+		$params[ 'messages' ][ 'klarna_error' ] = __ ( 'Your purchase is not approved.', 'woo-stripe-payment' );
+		return $params;
 	}
 }

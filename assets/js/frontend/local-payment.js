@@ -226,9 +226,9 @@
     }
 
     Klarna.prototype.category_change = function(e) {
-        $('[id^="klarna-instance-"]').hide();
+        $('[id^="klarna-instance-"]').slideUp();
         var category = $('[name="klarna_category"]:checked').val();
-        $('#klarna-instance-' + category).show();
+        $('#klarna-instance-' + category).slideDown();
     }
 
     Klarna.prototype.hashChange = function(e) {
@@ -272,7 +272,7 @@
                     }
                 }
             }
-            $('[name="klarna_category"]').first().prop('checked', true).trigger('change');
+            $('[id^="klarna-category-"]:visible [name="klarna_category"]').first().prop('checked', true).trigger('change');
         }
     }
 
@@ -292,7 +292,8 @@
                         if (res.error) {
                             this.submit_error(res.error);
                         } else {
-                            this.submit_error('Klarna error');
+                            this.payment_categories = null;
+                            this.submit_error(this.params.messages.klarna_error);
                         }
                     }
                 }.bind(this));

@@ -233,6 +233,11 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 		return $token;
 	}
 
+	/**
+	 * Return a description for (for admin sections) describing the required currency & or billing country(s).
+	 *
+	 * @return string
+	 */
 	protected function get_payment_description() {
 		$desc = '';
 		if ($this->currencies) {
@@ -244,7 +249,20 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 		return $desc;
 	}
 
+	/**
+	 * Return a description of the payment method.
+	 */
 	public function get_local_payment_description() {
 		return apply_filters ( 'wc_stripe_local_payment_description', $this->local_payment_description );
+	}
+
+	/**
+	 *
+	 * @since 3.1.3
+	 * @param string $text        	
+	 * @return string
+	 */
+	public function get_order_button_text($text) {
+		return apply_filters ( 'wc_stripe_order_button_text', $text, $this );
 	}
 }

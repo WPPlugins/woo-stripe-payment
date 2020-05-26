@@ -5,7 +5,6 @@
      */
     function ApplePay() {
         wc_stripe.BaseGateway.call(this, wc_stripe_applepay_checkout_params);
-        wc_stripe.CheckoutGateway.call(this);
     }
 
     /**
@@ -13,6 +12,11 @@
      * @type {[type]}
      */
     ApplePay.prototype = $.extend({}, wc_stripe.BaseGateway.prototype, wc_stripe.CheckoutGateway.prototype, wc_stripe.ApplePay.prototype);
+
+    ApplePay.prototype.initialize = function() {
+        wc_stripe.CheckoutGateway.call(this);
+        wc_stripe.ApplePay.prototype.initialize.call(this);
+    }
 
     ApplePay.prototype.canMakePayment = function() {
         wc_stripe.ApplePay.prototype.canMakePayment.apply(this, arguments).then(function() {

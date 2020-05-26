@@ -28,7 +28,7 @@ class WC_Payment_Gateway_Stripe_Bancontact extends WC_Payment_Gateway_Stripe_Loc
 		$this->method_title = __ ( 'Bancontact', 'woo-stripe-payment' );
 		$this->method_description = __ ( 'Bancontact gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
 		$this->icon = wc_stripe ()->assets_url ( 'img/bancontact.svg' );
-		$this->order_button_text = __ ( 'Bancontact', 'woo-stripe-payment' );
+		$this->order_button_text = $this->get_order_button_text ( __ ( 'Bancontact', 'woo-stripe-payment' ) );
 		parent::__construct ();
 	}
 }

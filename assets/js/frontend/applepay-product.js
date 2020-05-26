@@ -2,7 +2,6 @@
 
     function ApplePay() {
         wc_stripe.BaseGateway.call(this, wc_stripe_applepay_product_params);
-        wc_stripe.ProductGateway.call(this);
         this.old_qty = this.get_quantity();
     }
 
@@ -11,6 +10,11 @@
      * @type {[type]}
      */
     ApplePay.prototype = $.extend({}, wc_stripe.BaseGateway.prototype, wc_stripe.ProductGateway.prototype, wc_stripe.ApplePay.prototype);
+
+    ApplePay.prototype.initialize = function() {
+        wc_stripe.ProductGateway.call(this);
+        wc_stripe.ApplePay.prototype.initialize.call(this);
+    }
 
     /**
      * @return {[type]}

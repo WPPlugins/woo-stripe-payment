@@ -39,8 +39,9 @@ class WC_Stripe_Redirect_Handler {
 			wc_add_notice ( sprintf ( __ ( 'Error retrieving payment source. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message () ), 'error' );
 			return;
 		} else {
+			define ( WC_Stripe_Constants::REDIRECT_HANDLER, true );
 			$order_id = $result->metadata[ 'order_id' ];
-			$order = wc_get_order ( $order_id );
+			$order = wc_get_order ( wc_stripe_filter_order_id ( $order_id, $result ) );
 			
 			/**
 			 *
@@ -49,7 +50,7 @@ class WC_Stripe_Redirect_Handler {
 			$payment_method = WC ()->payment_gateways ()->payment_gateways ()[ $order->get_payment_method () ];
 			$redirect = $order->get_checkout_order_received_url ();
 			
-			if ('failed' === $result->status || 'requires_payment_method' == $result->status) {
+			if ('failed' === $result->status || 'requires_payment_method' === $result->status) {
 				wc_add_notice ( __ ( 'Payment authorization failed. Please select another payment method.', 'woo-stripe-payment' ), 'error' );
 				$order->update_status ( 'failed', __ ( 'Payment authorization failed.', 'woo-stripe-payment' ) );
 				if ($result instanceof \Stripe\PaymentIntent) {

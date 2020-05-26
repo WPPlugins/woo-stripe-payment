@@ -13,6 +13,11 @@
 
         PaymentRequest.prototype = $.extend({}, wc_stripe.BaseGateway.prototype, wc_stripe.ProductGateway.prototype, wc_stripe.PaymentRequest.prototype);
 
+        PaymentRequest.prototype.initialize = function() {
+            wc_stripe.ProductGateway.call(this);
+            wc_stripe.PaymentRequest.prototype.initialize.call(this);
+        }
+
         /**
          * [canMakePayment description]
          * @return {[type]} [description]
@@ -114,10 +119,14 @@
          */
         function PaymentRequest() {
             wc_stripe.BaseGateway.call(this, wc_stripe_payment_request_params);
-            wc_stripe.CartGateway.call(this);
         }
 
         PaymentRequest.prototype = $.extend({}, wc_stripe.BaseGateway.prototype, wc_stripe.CartGateway.prototype, wc_stripe.PaymentRequest.prototype);
+
+        PaymentRequest.prototype.initialize = function() {
+            wc_stripe.CartGateway.call(this);
+            wc_stripe.PaymentRequest.prototype.initialize.call(this);
+        }
 
         PaymentRequest.prototype.canMakePayment = function() {
             wc_stripe.PaymentRequest.prototype.canMakePayment.apply(this, arguments).then(function() {
@@ -160,11 +169,14 @@
          */
         function PaymentRequest() {
             wc_stripe.BaseGateway.call(this, wc_stripe_payment_request_params);
-            wc_stripe.CheckoutGateway.call(this);
         }
 
         PaymentRequest.prototype = $.extend({}, wc_stripe.BaseGateway.prototype, wc_stripe.CheckoutGateway.prototype, wc_stripe.PaymentRequest.prototype);
 
+        PaymentRequest.prototype.initialize = function() {
+            wc_stripe.CheckoutGateway.call(this);
+            wc_stripe.PaymentRequest.prototype.initialize.call(this);
+        }
         /**
          * [canMakePayment description]
          * @return {[type]} [description]

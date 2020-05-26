@@ -4,7 +4,7 @@ Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofo
 Requires at least: 3.0.1
 Tested up to: 5.4
 Requires PHP: 5.4
-Stable tag: 3.1.2
+Stable tag: 3.1.3
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -57,6 +57,12 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 8. Edit payment gateways on the product page
 
 == Changelog ==
+= 3.1.3 = 
+* Added - WC 4.1.1 support
+* Added - Klarna payment categories option
+* Added - Order ID filter added
+* Added - Local payment button filter so text on buttons can be changed
+* Update - Webhook controller returns 401 for failed signature
 = 3.1.2 = 
 * Added - Merchants can now control which payment buttons appear for each product and their positioning
 * Added - VAT tax display for Apple Pay, GPay, Payment Request

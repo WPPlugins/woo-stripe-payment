@@ -36,4 +36,11 @@ class WC_Stripe_Constants {
 	const PRODUCT_GATEWAY_ORDER = '_stripe_gateway_order';
 
 	const BUTTON_POSITION = '_stripe_button_position';
+
+	/**
+	 *
+	 * @since 3.1.3
+	 * @var unknown
+	 */
+	const REDIRECT_HANDLER = 'redirect_handler';
 }

@@ -11,7 +11,7 @@ defined ( 'ABSPATH' ) || exit ();
  * @param WP_REST_Request $request        	
  */
 function wc_stripe_process_source_chargeable($source, $request) {
-	$order = wc_get_order ( $source->metadata[ 'order_id' ] );
+	$order = wc_get_order ( wc_stripe_filter_order_id ( $source->metadata[ 'order_id' ], $source ) );
 	if (! $order) {
 		wc_stripe_log_error ( sprintf ( 'Could not create a charge for source %s. No order ID was found in your Wordpress database.', $source->id ) );
 		return;

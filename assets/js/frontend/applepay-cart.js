@@ -5,12 +5,6 @@
      */
     function ApplePay() {
         wc_stripe.BaseGateway.call(this, wc_stripe_applepay_cart_params);
-        wc_stripe.CartGateway.call(this);
-        this.canMakePayment().then(function() {
-            $(this.container).addClass('active').parent().addClass('active');
-            this.add_cart_totals_class();
-        }.bind(this));
-
     }
 
     /**
@@ -18,6 +12,15 @@
      * @type {[type]}
      */
     ApplePay.prototype = $.extend({}, wc_stripe.BaseGateway.prototype, wc_stripe.CartGateway.prototype, wc_stripe.ApplePay.prototype);
+
+    ApplePay.prototype.initialize = function() {
+        wc_stripe.CartGateway.call(this);
+        wc_stripe.ApplePay.prototype.initialize.call(this);
+        this.canMakePayment().then(function() {
+            $(this.container).addClass('active').parent().addClass('active');
+            this.add_cart_totals_class();
+        }.bind(this));
+    }
 
     /**
      * @return {[type]}

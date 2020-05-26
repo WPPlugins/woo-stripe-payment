@@ -27,7 +27,7 @@ class WC_Payment_Gateway_Stripe_FPX extends WC_Payment_Gateway_Stripe_Local_Paym
 		$this->method_title = __ ( 'FPX', 'woo-stripe-payment' );
 		$this->method_description = __ ( 'FPX gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
 		$this->icon = wc_stripe ()->assets_url ( 'img/fpx.svg' );
-		$this->order_button_text = __ ( 'FPX', 'woo-stripe-payment' );
+		$this->order_button_text = $this->get_order_button_text ( __ ( 'FPX', 'woo-stripe-payment' ) );
 		parent::__construct ();
 	}
 

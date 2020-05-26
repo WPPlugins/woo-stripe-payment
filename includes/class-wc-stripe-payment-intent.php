@@ -160,12 +160,16 @@ class WC_Stripe_Payment_Intent extends WC_Stripe_Payment {
 	}
 
 	/**
-	 * Compares the order's saved intent to the order's updates attributes.
-	 * If there is a delta, then the payment intent can be updated.
+	 * Compares the order's saved intent to the order's attributes.
+	 * If there is a delta, then the payment intent can be updated. The intent should
+	 * only be updated if this is the checkout page.
 	 *
 	 * @param WC_Order $order        	
 	 */
 	public function can_update_payment_intent($order) {
+		if (! is_checkout () || defined ( WC_Stripe_Constants::REDIRECT_HANDLER )) {
+			return false;
+		}
 		$intent = $order->get_meta ( WC_Stripe_Constants::PAYMENT_INTENT );
 		if ($intent) {
 			$order_hash = implode ( '_', [ 

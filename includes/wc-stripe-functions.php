@@ -1142,3 +1142,17 @@ function wc_stripe_get_currencies() {
 			'VUV' => 0, 'XAF' => 0, 'XOF' => 0, 'XPF' => 0 
 	] );
 }
+
+/**
+ * Function that triggers a filter on the order id.
+ * Allows 3rd parties to
+ * convert the order_id from the metadata of the Stripe object.
+ *
+ * @since 3.1.3
+ * @package Stripe/Functions
+ * @param int $order_id        	
+ * @param \Stripe\ApiResource $object        	
+ */
+function wc_stripe_filter_order_id($order_id, $object) {
+	return apply_filters ( 'wc_stripe_filter_order_id', $order_id, $object );
+}

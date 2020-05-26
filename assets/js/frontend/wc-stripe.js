@@ -260,7 +260,12 @@
     }
 
     wc_stripe.BaseGateway.prototype.createPaymentRequest = function() {
-        this.paymentRequest = stripe.paymentRequest(this.get_payment_request_options());
+        try {
+            this.paymentRequest = stripe.paymentRequest(this.get_payment_request_options());
+        } catch (err) {
+            this.submit_error(err.message);
+            return;
+        }
 
         // events
         if (this.needs_shipping()) {
