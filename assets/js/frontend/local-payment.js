@@ -47,13 +47,22 @@
                 }
                 resolve();
             }.bind(this);
-            if (this.elementType == null) {
-                this.payment_token_received = true;
-                $(this.container).closest('form').submit();
+            if (this.elementType != null) {
+                if (this.confirmation_method) {
+                    if (this.isValidElement()) {
+                        this.payment_token_received = true;
+                        this.get_form().submit();
+                    } else {
+                        return this.submit_error({ code: 'empty_element_' + this.params.local_payment_type, message: wc_stripe_messages.empty_element });
+                    }
+                } else {
+                    this.stripe.createSource(this.element, this.getSourceArgs()).then(handler).catch(function(e) {
+                        this.submit_error(e.message);
+                    }.bind(this))
+                }
             } else {
-                this.stripe.createSource(this.element, this.getSourceArgs()).then(handler).catch(function(e) {
-                    this.submit_error(e.message);
-                }.bind(this))
+                this.payment_token_received = true;
+                this.get_form().submit();
             }
         }.bind(this));
     }
@@ -87,12 +96,6 @@
             }.bind(this)).fail(function(jqXHR, textStatus, errorThrown) {
                 this.submit_error(errorThrown);
             }.bind(this))
-        }
-    }
-
-    LocalPayment.prototype.updated_checkout = function() {
-        if (this.payment_token_received) {
-            this.show_place_order();
         }
     }
 
@@ -140,10 +143,16 @@
             $(id).empty();
             if (!this.element) {
                 this.element = this.elements.create(this.elementType, this.params.element_params);
+                this.element.on('change', this.handleElementChange.bind(this));
             }
+            this.elementEmpty = true;
             this.element.mount(id);
         }
 
+    }
+
+    LocalPayment.prototype.handleElementChange = function(e) {
+        this.elementEmpty = e.empty;
     }
 
     LocalPayment.prototype.load_external_script = function(url) {
@@ -169,8 +178,9 @@
     LocalPayment.prototype.processConfirmation = function(obj) {
         this.stripe[this.confirmation_method](obj.client_secret, this.get_confirmation_args(obj)).then(function(result) {
             if (result.error) {
-                this.submit_error(result.error.message);
+                return this.submit_error(result.error.message);
             }
+            this.get_form().submit();
         }.bind(this))
     }
 
@@ -185,6 +195,13 @@
         }
         args['payment_method'][this.params.local_payment_type] = this.element;
         return args;
+    }
+
+    LocalPayment.prototype.isValidElement = function() {
+        if (this.element) {
+            return !this.elementEmpty;
+        }
+        return true;
     }
 
     /*********** iDEAL ***********/
@@ -220,11 +237,6 @@
         window.addEventListener('hashchange', this.hashChange.bind(this));
     }
 
-    IDEAL.prototype.createSource = function() {
-        this.payment_token_received = true;
-        this.get_form().submit();
-    }
-
     Klarna.prototype.category_change = function(e) {
         $('[id^="klarna-instance-"]').slideUp();
         var category = $('[name="klarna_category"]:checked').val();
@@ -248,6 +260,7 @@
                 }.bind(this));
                 this.payment_categories = source.klarna.payment_method_categories.split(",");
                 this.render_ui();
+                this.show_place_order();
             }
         }
     }
@@ -352,11 +365,6 @@
         } else {
             LocalPayment.prototype.place_order.apply(this, arguments);
         }
-    }
-
-    FPX.prototype.createSource = function() {
-        this.payment_token_received = true;
-        this.get_form().submit();
     }
 
     IDEAL.prototype = $.extend({}, LocalPayment.prototype, IDEAL.prototype);

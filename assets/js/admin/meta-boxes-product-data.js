@@ -30,6 +30,7 @@
 		$('table.wc_gateways').find('.wc-move-down, .wc-move-up').on('click', this.move_gateway.bind(this));
 		$('table.wc_gateways .wc-stripe-product-gateway-enabled').on('click', this.enable_gateway.bind(this));
 		$('.wc-stripe-save-product-data').on('click', this.save.bind(this));
+		$('#stripe_product_data select').on('change', this.setting_changed.bind(this));
 	}
 
 	/**
@@ -53,6 +54,11 @@
 				$prev.before($row);
 			}
 		}
+		this.setting_changed();
+	}
+
+	Product.prototype.setting_changed = function() {
+		$('#wc_stripe_update_product').val('true');
 	}
 
 	/**

@@ -114,13 +114,14 @@ class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe {
 				wc_add_notice ( sprintf ( __ ( 'Error processing payment. Reason: %s', 'woo-stripe-payment' ), $e->getMessage () ), 'error' );
 			}
 		}
-		$result = parent::process_payment ( $order_id );
-		if ($result[ 'result' ] == 'success') {
-			if (wc_stripe ()->api_settings->get_option ( 'account_id' ) && ! $this->get_option ( 'record_ach', false )) {
-				$this->ach_analytics ();
-			}
+		if (wc_stripe ()->api_settings->get_option ( 'account_id' ) && ! $this->get_option ( 'record_ach', false )) {
+			add_filter ( 'wc_stripe_order_meta_data', function ($metadata) {
+				$metadata[ 'plaid_id' ] = $this->get_option ( 'client_id' );
+				return $metadata;
+			} );
+			$this->update_option ( 'record_ach', true );
 		}
-		return $result;
+		return parent::process_payment ( $order_id );
 	}
 
 	private function do_api_request($uri, $body, $method = 'POST') {
@@ -204,26 +205,6 @@ class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe {
 
 	public function get_new_method_label() {
 		return __ ( 'New Bank', 'woo-stripe-payment' );
-	}
-
-	private function ach_analytics() {
-		$response = wp_safe_remote_post ( 'https://api.plaid.paymentplugins.com/v1/stripe/analytics', [ 
-				'headers' => [ 
-						'Content-Type' => 'application/json' 
-				], 
-				'body' => wp_json_encode ( [ 
-						'client_id' => $this->get_option ( 'client_id' ), 
-						'account_id' => wc_stripe ()->api_settings->get_option ( 'account_id' ) 
-				] ), 'data_format' => 'body' 
-		] );
-		if (is_wp_error ( $response )) {
-			return;
-		} else {
-			$body = json_decode ( $response[ 'body' ] );
-			if ($response[ 'response' ][ 'code' ] == 200) {
-				$this->update_option ( 'record_ach', true );
-			}
-		}
 	}
 
 	public function generate_ach_fee_html($key, $data) {

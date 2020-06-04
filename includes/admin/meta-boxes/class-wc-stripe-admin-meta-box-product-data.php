@@ -69,6 +69,10 @@ class WC_Stripe_Admin_Meta_Box_Product_Data {
 	 * @param \WC_Product $product        	
 	 */
 	public static function save($product) {
+		// only update the settings if something has been changed.
+		if (empty ( $_POST[ 'wc_stripe_update_product' ] )) {
+			return;
+		}
 		$loop = 0;
 		$order = [];
 		self::init_gateways ( $product );

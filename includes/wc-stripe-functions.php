@@ -104,6 +104,17 @@ function wc_stripe_get_publishable_key($mode = '') {
 }
 
 /**
+ * Return the merchant's Stripe account.
+ *
+ * @package Stripe/Functions
+ * @since 3.1.4
+ * @return string
+ */
+function wc_stripe_get_account_id() {
+	return wc_stripe ()->api_settings->get_option ( 'account_id' );
+}
+
+/**
  * Return the stripe customer ID
  *
  * @package Stripe/Functions
@@ -1122,7 +1133,10 @@ function wc_stripe_get_error_messages() {
 			'fraudulent' => __ ( 'The payment has been declined as Stripe suspects it is fraudulent.', 'woo-stripe-payment' ), 
 			'generic_decline' => __ ( 'The card has been declined for an unknown reason.', 'woo-stripe-payment' ), 
 			'incorrect_pin' => __ ( 'The PIN entered is incorrect. ', 'woo-stripe-payment' ), 
-			'insufficient_funds' => __ ( 'The card has insufficient funds to complete the purchase.', 'woo-stripe-payment' ) 
+			'insufficient_funds' => __ ( 'The card has insufficient funds to complete the purchase.', 'woo-stripe-payment' ), 
+			'empty_element' => __ ( 'Please select a payment method before proceeding.', 'woo-stripe-payment' ), 
+			'empty_element_sepa_debit' => __ ( 'Please enter your IBAN before proceeding.', 'woo-stripe-payment' ), 
+			'empty_element_ideal' => __ ( 'Please select a bank before proceeding', 'woo-stripe-payment' ) 
 	] );
 }
 

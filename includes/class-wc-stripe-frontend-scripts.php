@@ -56,6 +56,7 @@ class WC_Stripe_Frontend_Scripts {
 		
 		wp_localize_script ( $this->get_handle ( 'wc-stripe' ), 'wc_stripe_params_v3', [ 
 				'api_key' => wc_stripe_get_publishable_key (), 
+				'account' => wc_stripe_get_account_id (), 
 				'page' => $this->get_page_id () 
 		] );
 		

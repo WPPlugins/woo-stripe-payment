@@ -1676,7 +1676,7 @@
     }
 
     try {
-        stripe = Stripe(wc_stripe_params_v3.api_key);
+        stripe = Stripe(wc_stripe_params_v3.api_key, { stripeAccount: wc_stripe_params_v3.account });
     } catch (error) {
         window.alert(error);
         console.log(error);

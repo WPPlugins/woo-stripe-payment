@@ -102,6 +102,13 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 		wc_maybe_define_constant ( WC_Stripe_Constants::WOOCOMMERCE_STRIPE_ORDER_PAY, true );
 		
 		WC_Form_Handler::pay_action ();
+		
+		if (wc_notice_count ( 'error' ) > 0) {
+			return rest_ensure_response ( [ 
+					'success' => false, 
+					'message' => $this->get_messages ( 'error' ) 
+			] );
+		}
 	}
 
 	/**

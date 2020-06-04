@@ -53,7 +53,7 @@ class WC_Stripe_Payment_Intent extends WC_Stripe_Payment {
 		// the intent was processed.
 		if ($intent->status === 'succeeded' || $intent->status === 'requires_capture') {
 			
-			if ($this->payment_method->should_save_payment_method ( $order )) {
+			if (isset ( $intent[ 'setup_future_usage' ] ) && 'off_session' === $intent[ 'setup_future_usage' ]) {
 				$result = $this->payment_method->save_payment_method ( $this->payment_method->get_new_source_token (), $order );
 				if (is_wp_error ( $result )) {
 					$this->payment_method->set_payment_save_error ( $order, $result );

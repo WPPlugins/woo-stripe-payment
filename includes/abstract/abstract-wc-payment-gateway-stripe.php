@@ -772,7 +772,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	public function should_save_payment_method($order) {
 		if (! $this->use_saved_source ()) {
 			if (wcs_stripe_active ()) {
-				if (wcs_order_contains_subscription ( $order )) {
+				if (wcs_order_contains_subscription ( $order ) && $this->supports ( 'subscriptions' )) {
 					return true;
 				}
 				if (wcs_cart_contains_renewal ()) {
@@ -971,6 +971,9 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		
 		$this->save_order_meta ( $order, $result->charge );
 		
+		// set the payment method token that was used to process the renewal order.
+		$this->payment_method_token = $order->get_meta ( WC_Stripe_Constants::PAYMENT_METHOD_TOKEN );
+		
 		if ($result->complete_payment) {
 			if ($result->charge->captured) {
 				$order->payment_complete ( $result->charge->id );
@@ -1001,8 +1004,10 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 					exit ();
 				}
 			} else {
-				// set the payment method token so it can be used downstream.
-				$this->payment_method_token = $this->get_payment_source ();
+				if (! $this->payment_method_token) {
+					// set the payment method token so it can be used downstream.
+					$this->payment_method_token = $this->get_payment_source ();
+				}
 			}
 		}
 	}

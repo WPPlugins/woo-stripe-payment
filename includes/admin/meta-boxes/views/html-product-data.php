@@ -4,6 +4,7 @@
 		<?php _e('In this section you can control which gateways are displayed on the product page.', 'woo-stripe-payment')?>
 	</p>
 	<div class="options_group">
+		<input type="hidden" id="wc_stripe_update_product" name="wc_stripe_update_product"/>
 		<table class="wc-stripe-product-table wc_gateways">
 			<thead>
 				<tr>
