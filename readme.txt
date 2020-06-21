@@ -4,7 +4,7 @@ Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofo
 Requires at least: 3.0.1
 Tested up to: 5.4
 Requires PHP: 5.4
-Stable tag: 3.1.4
+Stable tag: 3.1.5
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -57,6 +57,14 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 8. Edit payment gateways on the product page
 
 == Changelog ==
+= 3.1.5 = 
+* Fixed - Capture type on product page checkout
+* Fixed - WP 5.4.2 deprecation message for namespaces
+* Fixed - PHP 7.4 warning message
+* Updated - Error message API uses $.scroll_to_notices when available
+* Updated - Apple Pay and Payment Request require phone and email based on required billing fields
+* Updated - Webkit autofill text color
+* Added - Non numerical check to wc_stripe_add_number_precision function
 = 3.1.4 = 
 * Updated - WC 4.2.0 support
 * Added - Validation for local payment methods to ensure payment option cannot be empty

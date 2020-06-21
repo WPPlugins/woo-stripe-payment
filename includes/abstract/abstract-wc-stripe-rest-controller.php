@@ -34,11 +34,11 @@ abstract class WC_Stripe_Rest_Controller {
 	abstract public function register_routes();
 
 	public function rest_uri($uri = '') {
-		$rest_uri = wc_stripe ()->rest_api->rest_uri () . ( ! empty ( $this->namespace ) ? trailingslashit ( $this->namespace ) : '' );
+		$rest_uri = wc_stripe ()->rest_api->rest_uri () . ( ! empty ( $this->namespace ) ? $this->namespace : '' );
 		if ($uri) {
 			$rest_uri = trailingslashit ( $rest_uri ) . $uri;
 		}
-		return $rest_uri;
+		return trim ( $rest_uri, '/' );
 	}
 
 	public function rest_url($uri = '') {

@@ -10,7 +10,7 @@ defined ( 'ABSPATH' ) || exit ();
  */
 class WC_Stripe_Controller_Product_Data extends WC_Stripe_Rest_Controller {
 
-	protected $namespace = 'product/';
+	protected $namespace = 'product';
 
 	public function register_routes() {
 		register_rest_route ( $this->rest_uri (), 'gateway', [ 

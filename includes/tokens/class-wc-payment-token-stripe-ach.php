@@ -9,6 +9,8 @@ defined ( 'ABSPATH' ) || exit ();
  *        
  */
 class WC_Payment_Token_Stripe_ACH extends WC_Payment_Token_Stripe {
+	
+	use WC_Payment_Token_Source_Trait;
 
 	protected $type = 'Stripe_ACH';
 

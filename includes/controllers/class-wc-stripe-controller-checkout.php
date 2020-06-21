@@ -75,9 +75,8 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 					return add_query_arg ( 'wc_stripe_product_checkout', $order->get_payment_method (), $url );
 				}, 10, 2 );
 				
-				// $option = new WC_Stripe_Product_Gateway_Option ( wc_get_product ( $request->get_param ( 'product_id' ) ), $gateway );
 				$option = new WC_Stripe_Product_Gateway_Option ( current ( WC ()->cart->get_cart () )[ 'data' ], $gateway );
-				$gateway->update_option ( 'charge_type', $option->get_option ( 'charge_type' ) );
+				$gateway->settings[ 'charge_type' ] = $option->get_option ( 'charge_type' );
 			}
 			$checkout->process_checkout ();
 		} catch ( Exception $e ) {

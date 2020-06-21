@@ -51,7 +51,7 @@
 						'top' => __ ( 'Above add to cart', 'woo-stripe-payment' )
 				],
 				'desc_tip' => true,
-				'description' => __('The location of the payment buttons in relation to the Add to Cart button.', 'wo-stripe-payment')
+				'description' => __('The location of the payment buttons in relation to the Add to Cart button.', 'woo-stripe-payment')
 		] );
 		?>
 	</div>

@@ -716,6 +716,9 @@ function wc_stripe_payment_complete_order_status($order_status, $order_id, $orde
  * @return number
  */
 function wc_stripe_add_number_precision($value, $currency = '', $round = true) {
+	if (! is_numeric ( $value )) {
+		$value = 0;
+	}
 	$currency = empty ( $currency ) ? get_woocommerce_currency () : $currency;
 	$currencies = wc_stripe_get_currencies ();
 	$exp = isset ( $currencies[ $currency ] ) ? $currencies[ $currency ] : 2;
@@ -755,7 +758,7 @@ function wc_stripe_get_custom_forms() {
 											'fontSize' => '0px' 
 									], 
 									':-webkit-autofill' => [ 
-											'color' => '#e39f48' 
+											'color' => '#495057' 
 									] 
 							], 
 							'invalid' => [ 
@@ -788,7 +791,7 @@ function wc_stripe_get_custom_forms() {
 											'color' => '#CFD7DF' 
 									], 
 									':-webkit-autofill' => [ 
-											'color' => '#e39f48' 
+											'color' => '#32325D' 
 									] 
 							], 
 							'invalid' => [ 
@@ -822,7 +825,7 @@ function wc_stripe_get_custom_forms() {
 											'fontSize' => '0px' 
 									], 
 									':-webkit-autofill' => [ 
-											'color' => '#e39f48' 
+											'color' => '#495057' 
 									] 
 							], 
 							'invalid' => [ 
@@ -861,7 +864,7 @@ function wc_stripe_get_custom_forms() {
 											'color' => '#CFD7DF' 
 									], 
 									':-webkit-autofill' => [ 
-											'color' => '#fce883' 
+											'color' => '#819efc' 
 									] 
 							], 
 							'invalid' => [ 
@@ -897,7 +900,7 @@ function wc_stripe_get_custom_forms() {
 											'color' => '#CFD7DF' 
 									], 
 									':-webkit-autofill' => [ 
-											'color' => '#e39f48' 
+											'color' => '#fff' 
 									] 
 							], 
 							'invalid' => [ 

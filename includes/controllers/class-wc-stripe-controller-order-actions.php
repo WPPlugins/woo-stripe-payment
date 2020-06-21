@@ -9,7 +9,7 @@ defined ( 'ABSPATH' ) || exit ();
  */
 class WC_Stripe_Controller_Order_Actions extends WC_Stripe_Rest_Controller {
 
-	protected $namespace = 'order~action/';
+	protected $namespace = 'order~action';
 
 	public function register_routes() {
 		register_rest_route ( $this->rest_uri (), 'capture', array( 

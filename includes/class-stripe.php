@@ -24,7 +24,7 @@ class WC_Stripe_Manager {
 	 *
 	 * @var string
 	 */
-	public $version = '3.1.4';
+	public $version = '3.1.5';
 
 	/**
 	 *

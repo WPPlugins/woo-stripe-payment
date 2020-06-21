@@ -76,9 +76,6 @@ label.wc-stripe-label-klarna-category{
 .theme-flatsome div.wc-stripe-saved-methods-container{
 	margin: 0 0 1em 0;
 }
-.wc-stripe-gateway-desc.has_tokens{
-	margin-bottom: 10px;
-}
 label.wc-stripe-label-payment-type:before,
 label.wc-stripe-label-klarna-category:before{
 	content: "";
@@ -544,13 +541,6 @@ ul.payment_methods li[class*=payment_method] > input[name=payment_method] + labe
 	padding-right: 0;
 	padding-bottom: 0;
 }
-ul.payment_methods li[class*=payment_method] .payment_box{
-	margin-top: 10px;
-}
-
-ul.payment_methods li[class*=payment_method_stripe_]:not([class*=stripe_cc]) .wc-stripe-gateway-desc:not(.has_tokens) p{
-	margin: 0;	
-}
 ul.payment_methods{
 	list-style: none;
 }
@@ -584,4 +574,23 @@ div[id*=wc_stripe_local_payment_stripe_].StripeElement{
 	clear: both;
 	height: 0;
 	visibility: hidden;
+}
+.wc-stripe-gateway-desc p{
+	margin: 0;
+}
+div.payment_method_stripe_cc,
+div.payment_method_stripe_sepa,
+div.payment_method_stripe_ideal,
+div.payment_method_stripe_fpx,
+#wc_stripe_local_payment_stripe_klarna,
+li[class*=payment_method_stripe_] div.wc-stripe_googlepay-container.has_tokens,
+li[class*=payment_method_stripe_] div.wc-stripe_applepay-container.has_tokens,
+li[class*=payment_method_stripe_] div.wc-stripe_payment_request-container.has_tokens{
+	margin-top: 10px;
+}
+.wc-stripe-gateway-desc{
+	margin-top: 10px;
+}
+#wc-stripe-card-element.StripeElement--webkit-autofill{
+	background-color: transparent !important;
 }

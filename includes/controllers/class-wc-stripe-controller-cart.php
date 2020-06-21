@@ -12,7 +12,7 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 	
 	use WC_Stripe_Controller_Cart_Trait;
 
-	protected $namespace = 'cart/';
+	protected $namespace = 'cart';
 
 	public function register_routes() {
 		register_rest_route ( $this->rest_uri (), 'shipping-method', [ 

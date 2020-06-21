@@ -1,6 +1,6 @@
 <?php
 /**
- * @version 3.0.0
+ * @version 3.1.5
  * 
  * @var WC_Payment_Gateway_Stripe $gateway
  */
@@ -10,14 +10,15 @@
 		<?php echo wpautop( wptexturize( $desc ) )?>
 	</div>
 <?php endif;?>
-<?php if($tokens):?>
-<input type="radio" class="wc-stripe-payment-type"
-	id="<?php echo $gateway->id?>_use_new"
-	name="<?php echo $gateway->payment_type_key?>" value="new" />
-<label for="<?php echo $gateway->id?>_use_new"
-	class="wc-stripe-label-payment-type"><?php echo $gateway->get_new_method_label()?></label>
+
+<div class="wc-<?php echo $gateway->id?>-container wc-stripe-gateway-container<?php if($tokens):?> has_tokens<?php endif;?>">
+	<?php if($tokens):?>
+	<input type="radio" class="wc-stripe-payment-type"
+		id="<?php echo $gateway->id?>_use_new"
+		name="<?php echo $gateway->payment_type_key?>" value="new" />
+	<label for="<?php echo $gateway->id?>_use_new"
+		class="wc-stripe-label-payment-type"><?php echo $gateway->get_new_method_label()?></label>
 <?php endif;?>
-<div class="wc-<?php echo $gateway->id?>-container">
 	<div class="wc-<?php echo $gateway->id?>-new-method-container"
 		<?php if($tokens):?> style="display: none" <?php endif;?>>
 		<?php wc_stripe_get_template('checkout/' . $gateway->template_name, array('gateway' => $gateway))?>

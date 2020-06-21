@@ -229,7 +229,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 */
 	public function product_fields() {
 		global $product;
-		$this->enqueue_frontend_scripts ();
+		$this->enqueue_frontend_scripts ( 'product' );
 		wc_stripe_token_field ( $this );
 		wc_stripe_get_template ( 'product/' . $this->template_name, array( 
 				'gateway' => $this, 'product' => $product 
@@ -237,7 +237,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	}
 
 	public function cart_fields() {
-		$this->enqueue_frontend_scripts ();
+		$this->enqueue_frontend_scripts ( 'cart' );
 		wc_stripe_token_field ( $this );
 		wc_stripe_get_template ( 'cart/' . $this->template_name, array( 
 				'gateway' => $this 
@@ -249,19 +249,31 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 *
 	 * @param WC_Stripe_Frontend_Scripts $scripts        	
 	 */
-	public function enqueue_frontend_scripts() {
+	public function enqueue_frontend_scripts($page = '') {
 		global $wp;
-		if (is_add_payment_method_page ()) {
-			$this->enqueue_add_payment_method_scripts ( wc_stripe ()->scripts () );
-		}
-		if (is_checkout ()) {
-			$this->enqueue_checkout_scripts ( wc_stripe ()->scripts () );
-		}
-		if (is_cart ()) {
-			$this->enqueue_cart_scripts ( wc_stripe ()->scripts () );
-		}
-		if (is_product ()) {
-			$this->enqueue_product_scripts ( wc_stripe ()->scripts () );
+		if ($page) {
+			if ('product' === $page) {
+				$this->enqueue_product_scripts ( wc_stripe ()->scripts () );
+			} elseif ('cart' === $page) {
+				$this->enqueue_cart_scripts ( wc_stripe ()->scripts () );
+			} elseif ('checkout' === $page) {
+				$this->enqueue_checkout_scripts ( wc_stripe ()->scripts () );
+			} else {
+				$this->enqueue_frontend_scripts ();
+			}
+		} else {
+			if (is_add_payment_method_page ()) {
+				$this->enqueue_add_payment_method_scripts ( wc_stripe ()->scripts () );
+			}
+			if (is_checkout ()) {
+				$this->enqueue_checkout_scripts ( wc_stripe ()->scripts () );
+			}
+			if (is_cart ()) {
+				$this->enqueue_cart_scripts ( wc_stripe ()->scripts () );
+			}
+			if (is_product ()) {
+				$this->enqueue_product_scripts ( wc_stripe ()->scripts () );
+			}
 		}
 		if (! empty ( wc_stripe ()->scripts ()->enqueued_scripts )) {
 			wc_stripe ()->scripts ()->enqueue_script ( 'form-handler' );
@@ -803,6 +815,10 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 			if (wcs_cart_contains_renewal ()) {
 				return false;
 			}
+		}
+		// @since 3.1.5
+		if (wc_stripe_pre_orders_active () && WC_Pre_Orders_Cart::cart_contains_pre_order ()) {
+			return ! WC_Pre_Orders_Product::product_is_charged_upon_release ( WC_Pre_Orders_Cart::get_pre_order_product () );
 		}
 		return is_user_logged_in () && is_checkout () && $this->is_active ( 'save_card_enabled' );
 	}

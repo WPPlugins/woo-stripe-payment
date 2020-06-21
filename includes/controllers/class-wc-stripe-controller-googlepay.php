@@ -13,7 +13,7 @@ class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
 	
 	use WC_Stripe_Controller_Cart_Trait;
 
-	protected $namespace = 'googlepay/';
+	protected $namespace = 'googlepay';
 
 	/**
 	 *

@@ -105,9 +105,13 @@
         $container.prepend(message);
         $container.removeClass('processing').unblock();
         $container.find('.input-text, select, input:checkbox').blur();
-        $('html, body').animate({
-            scrollTop: ($container.offset().top - 100)
-        }, 1000);
+        if ($.scroll_to_notices) {
+            $.scroll_to_notices($container);
+        } else {
+            $('html, body').animate({
+                scrollTop: ($container.offset().top - 100)
+            }, 1000);
+        }
     }
 
     wc_stripe.BaseGateway.prototype.get_first_name = function(prefix) {
@@ -288,8 +292,8 @@
                 pending: true
             },
             requestPayerName: true,
-            requestPayerEmail: true,
-            requestPayerPhone: true,
+            requestPayerEmail: $('#billing_email').length > 0,
+            requestPayerPhone: $('#billing_phone').length > 0,
             requestShipping: this.needs_shipping()
         }
         var displayItems = this.get_display_items(),

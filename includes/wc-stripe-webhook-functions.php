@@ -65,7 +65,7 @@ function wc_stripe_process_charge_succeeded($charge, $request) {
 		// @todo in future version, action scheduler will be used to trigger the event after it is received.
 		if ($payment_method->has_order_lock ( $order )) {
 			sleep ( 1 );
-			// for the roder to read it's metadata from the db as it may have changed
+			// for the order to read it's metadata from the db as it may have changed
 			// during the sleep operation.
 			$order->read_meta_data ( true );
 		}

@@ -9,7 +9,7 @@ defined ( 'ABSPATH' ) || exit ();
  */
 class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 
-	protected $namespace = 'gateway-settings/';
+	protected $namespace = 'gateway-settings';
 
 	public function register_routes() {
 		register_rest_route ( $this->rest_uri (), 'apple-domain', [ 

@@ -34,4 +34,8 @@ class WC_Payment_Token_Stripe_Local extends WC_Payment_Token_Stripe {
 				] 
 		];
 	}
+
+	public function save_payment_method() {}
+
+	public function delete_from_stripe() {}
 }
