@@ -1,7 +1,7 @@
 <div class="transaction-data">
-<h3><?php _e('Transaction Data / Actions', 'woo-stripe-payment')?></h3>
+	<h3><?php _e( 'Transaction Data / Actions', 'woo-stripe-payment' ); ?></h3>
 	<a href="#" class="do-transaction-view"
-		data-order="<?php echo $order->get_id()?>"></a>
+		data-order="<?php echo $order->get_id(); ?>"></a>
 </div>
 <script type="text/template" id="tmpl-wc-stripe-view-transaction">
 <div class="wc-backbone-modal">

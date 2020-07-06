@@ -147,6 +147,9 @@
          * @return {[type]} [description]
          */
         PaymentRequest.prototype.updated_html = function() {
+            if (!$(this.container).length) {
+                this.can_pay = false;
+            }
             if (this.can_pay) {
                 this.paymentRequestButton.destroy();
                 this.initialize();
@@ -159,6 +162,15 @@
                     pending: false
                 }
             }));
+        }
+
+        /**
+         * Called when the cart has been emptied
+         * @param  {[type]} e [description]
+         * @return {[type]}   [description]
+         */
+        PaymentRequest.prototype.cart_emptied = function(e) {
+            this.can_pay = false;
         }
     }
 

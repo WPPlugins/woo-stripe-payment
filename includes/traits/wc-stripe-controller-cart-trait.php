@@ -1,13 +1,12 @@
 <?php
-defined ( 'ABSPATH' ) || exit ();
+defined( 'ABSPATH' ) || exit();
 
 /**
  *
  * @since 3.1.0
  * @author Payment Plugins
- *        
  */
-trait WC_Stripe_Controller_Cart_Trait{
+trait WC_Stripe_Controller_Cart_Trait {
 
 	/**
 	 * Method that hooks in to the woocommerce_cart_ready_to_calc_shipping filter.
@@ -18,8 +17,12 @@ trait WC_Stripe_Controller_Cart_Trait{
 	 * @since 3.1.0
 	 */
 	public function add_ready_to_calc_shipping() {
-		add_filter ( 'woocommerce_cart_ready_to_calc_shipping', function ($show_shipping) {
-			return true;
-		}, 1000 );
+		add_filter(
+			'woocommerce_cart_ready_to_calc_shipping',
+			function ( $show_shipping ) {
+				return true;
+			},
+			1000
+		);
 	}
 }

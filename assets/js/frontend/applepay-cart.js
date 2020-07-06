@@ -33,11 +33,23 @@
      * @return {[type]}
      */
     ApplePay.prototype.updated_html = function() {
+        if (!$(this.container).length) {
+            this.can_pay = false;
+        }
         if (this.can_pay) {
             this.create_button();
             $(this.container).show().addClass('active').parent().addClass('active');
             this.add_cart_totals_class();
         }
+    }
+
+    /**
+     * Called when the cart has been emptied
+     * @param  {[type]} e [description]
+     * @return {[type]}   [description]
+     */
+    ApplePay.prototype.cart_emptied = function(e) {
+        this.can_pay = false;
     }
 
     new ApplePay();

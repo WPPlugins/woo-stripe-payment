@@ -1150,6 +1150,7 @@
         // cart events
         $(document.body).on('updated_wc_div', this.updated_html.bind(this));
         $(document.body).on('updated_cart_totals', this.updated_html.bind(this));
+        $(document.body).on('wc_cart_emptied', this.cart_emptied.bind(this));
     }
 
     wc_stripe.CartGateway.prototype.needs_shipping = function() {
@@ -1171,6 +1172,8 @@
     wc_stripe.CartGateway.prototype.updated_html = function(e) {
 
     }
+
+    wc_stripe.CartGateway.prototype.cart_emptied = function(e) {}
 
     wc_stripe.CartGateway.prototype.add_cart_totals_class = function() {
         $('.cart_totals').addClass('stripe_cart_gateway_active');

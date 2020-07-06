@@ -594,3 +594,6 @@ li[class*=payment_method_stripe_] div.wc-stripe_payment_request-container.has_to
 #wc-stripe-card-element.StripeElement--webkit-autofill{
 	background-color: transparent !important;
 }
+#wc_stripe_local_payment_stripe_klarna .stripe-klarna-categories{
+	list-style: none;
+}

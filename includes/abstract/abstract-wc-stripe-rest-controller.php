@@ -1,11 +1,11 @@
 <?php
-defined ( 'ABSPATH' ) || exit ();
+defined( 'ABSPATH' ) || exit();
 
 /**
  *
  * @author PaymentPlugins
  * @package Stripe/Abstract
- *         
+ *
  */
 abstract class WC_Stripe_Rest_Controller {
 
@@ -19,13 +19,13 @@ abstract class WC_Stripe_Rest_Controller {
 
 	/**
 	 *
-	 * @param string $route        	
+	 * @param string $route
 	 */
-	protected function register_authenticated_route($route) {
-		$routes = get_option ( 'wc_stripe_authenticated_routes', array() );
-		$route = '/' . trim ( $route, '/' );
-		$routes[ md5 ( $route ) ] = $route;
-		update_option ( 'wc_stripe_authenticated_routes', $routes );
+	protected function register_authenticated_route( $route ) {
+		$routes                  = get_option( 'wc_stripe_authenticated_routes', array() );
+		$route                   = '/' . trim( $route, '/' );
+		$routes[ md5( $route ) ] = $route;
+		update_option( 'wc_stripe_authenticated_routes', $routes );
 	}
 
 	/**
@@ -33,73 +33,72 @@ abstract class WC_Stripe_Rest_Controller {
 	 */
 	abstract public function register_routes();
 
-	public function rest_uri($uri = '') {
-		$rest_uri = wc_stripe ()->rest_api->rest_uri () . ( ! empty ( $this->namespace ) ? $this->namespace : '' );
-		if ($uri) {
-			$rest_uri = trailingslashit ( $rest_uri ) . $uri;
+	public function rest_uri( $uri = '' ) {
+		$rest_uri = wc_stripe()->rest_api->rest_uri() . ( ! empty( $this->namespace ) ? $this->namespace : '' );
+		if ( $uri ) {
+			$rest_uri = trailingslashit( $rest_uri ) . $uri;
 		}
-		return trim ( $rest_uri, '/' );
+		return trim( $rest_uri, '/' );
 	}
 
-	public function rest_url($uri = '') {
-		$rest_url = wc_stripe ()->rest_api->rest_url () . ( ! empty ( $this->namespace ) ? trailingslashit ( $this->namespace ) : '' );
-		if ($uri) {
-			$rest_url = trailingslashit ( $rest_url ) . $uri;
+	public function rest_url( $uri = '' ) {
+		$rest_url = wc_stripe()->rest_api->rest_url() . ( ! empty( $this->namespace ) ? trailingslashit( $this->namespace ) : '' );
+		if ( $uri ) {
+			$rest_url = trailingslashit( $rest_url ) . $uri;
 		}
 		return $rest_url;
 	}
 
 	/**
 	 *
-	 * @param WP_REST_Request $request        	
+	 * @param WP_REST_Request $request
 	 */
-	public function admin_permission_check($request) {
-		if (! current_user_can ( 'administrator' )) {
-			return new WP_Error ( 'permission-error', __ ( 'You do not have permissions to access this resource.', 'woo-stripe-payment' ), array( 
-					'status' => 403 
-			) );
+	public function admin_permission_check( $request ) {
+		if ( ! current_user_can( 'administrator' ) ) {
+			return new WP_Error( 'permission-error', __( 'You do not have permissions to access this resource.', 'woo-stripe-payment' ), array( 'status' => 403 ) );
 		}
-		
+
 		return true;
 	}
 
 	protected function get_error_messages() {
-		return $this->get_messages ( 'error' );
+		return $this->get_messages( 'error' );
 	}
 
-	protected function get_messages($types = 'all') {
-		$notices = wc_get_notices ();
-		if ($types !== 'all') {
-			$types = ( array ) $types;
+	protected function get_messages( $types = 'all' ) {
+		$notices = wc_get_notices();
+		if ( $types !== 'all' ) {
+			$types = (array) $types;
 			foreach ( $notices as $type => $notice ) {
-				if (! in_array ( $type, $types )) {
-					unset ( $notices[ $type ] );
+				if ( ! in_array( $type, $types ) ) {
+					unset( $notices[ $type ] );
 				}
 			}
 		}
-		wc_set_notices ( $notices );
-		ob_start ();
-		$messages = wc_print_notices ();
-		return ob_get_clean ();
+		wc_set_notices( $notices );
+		ob_start();
+		$messages = wc_print_notices();
+		return ob_get_clean();
 	}
 
 	/**
 	 * Allows a status code of 200 to be returned even if there is a validation error.
 	 *
-	 * @param WP_Error $error        	
+	 * @param WP_Error $error
 	 */
-	protected function add_validation_error($error) {
-		$data = $error->get_error_data ();
-		if (! is_array ( $data )) {
-			$data = [];
+	protected function add_validation_error( $error ) {
+		$data = $error->get_error_data();
+		if ( ! is_array( $data ) ) {
+			$data = array();
 		}
-		$error->add_data ( array_merge ( $data, [ 
-				'status' => 200 
-		] ) );
+		$error->add_data( array_merge( $data, array( 'status' => 200 ) ) );
 		$this->error = $error;
-		add_filter ( 'rest_request_before_callbacks', function ($response) {
-			return $this->error ? $this->error : response;
-		} );
+		add_filter(
+			'rest_request_before_callbacks',
+			function ( $response ) {
+				return $this->error ? $this->error : response;
+			}
+		);
 		return $error;
 	}
 }
