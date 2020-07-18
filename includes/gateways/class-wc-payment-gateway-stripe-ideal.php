@@ -15,8 +15,6 @@ class WC_Payment_Gateway_Stripe_Ideal extends WC_Payment_Gateway_Stripe_Local_Pa
 
 	protected $payment_method_type = 'ideal';
 
-	// use WC_Stripe_Local_Payment_Charge_Trait;
-
 	use WC_Stripe_Local_Payment_Intent_Trait;
 
 	public function __construct() {

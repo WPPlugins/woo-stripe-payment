@@ -49,10 +49,12 @@ class WC_Stripe_Redirect_Handler {
 
 			if ( 'failed' === $result->status || 'requires_payment_method' === $result->status ) {
 				wc_add_notice( __( 'Payment authorization failed. Please select another payment method.', 'woo-stripe-payment' ), 'error' );
-				$order->update_status( 'failed', __( 'Payment authorization failed.', 'woo-stripe-payment' ) );
 				if ( $result instanceof \Stripe\PaymentIntent ) {
 					$order->update_meta_data( WC_Stripe_Constants::PAYMENT_INTENT, $result->jsonSerialize() );
+				} else {
+					$order->delete_meta_data( WC_Stripe_Constants::SOURCE_ID );
 				}
+				$order->update_status( 'failed', __( 'Payment authorization failed.', 'woo-stripe-payment' ) );
 
 				return;
 			} elseif ( 'chargeable' === $result->status ) {

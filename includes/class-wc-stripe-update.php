@@ -13,7 +13,8 @@ class WC_Stripe_Update {
 		'3.0.7' => 'update-3.0.7.php',
 		'3.1.0' => 'update-3.1.0.php',
 		'3.1.1' => 'update-3.1.1.php',
-		'3.1.6' => 'update-3.1.6.php'
+		'3.1.6' => 'update-3.1.6.php',
+		'3.1.7' => 'update-3.1.7.php'
 	);
 
 	public static function init() {

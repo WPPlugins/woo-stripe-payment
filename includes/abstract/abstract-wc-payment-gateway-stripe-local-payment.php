@@ -49,6 +49,13 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 	}
 
 	/**
+	 * @param WC_Stripe_Frontend_Scripts $scripts
+	 */
+	public function enqueue_checkout_scripts( $scripts ) {
+		$scripts->enqueue_local_payment_scripts();
+	}
+
+	/**
 	 *
 	 * @param \Stripe\Source $source
 	 * @param WC_Order $order
@@ -83,6 +90,7 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 			);
 			exit();
 		}
+
 		return $result;
 	}
 
@@ -139,7 +147,10 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 					wc_get_checkout_url()
 				),
 				'element_params'     => $this->get_element_params(),
-				'routes'             => array( 'order_pay' => wc_stripe()->rest_api->checkout->rest_url( 'order-pay' ) ),
+				'routes'             => array(
+					'order_pay'     => wc_stripe()->rest_api->checkout->rest_url( 'order-pay' ),
+					'delete_source' => wc_stripe()->rest_api->checkout->rest_url( 'source' )
+				)
 			)
 		);
 	}
@@ -181,6 +192,7 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 	/**
 	 *
 	 * @param WC_Order $order
+	 *
 	 * @return string
 	 */
 	protected function get_local_payment_return_url( $order ) {
@@ -190,6 +202,7 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 		} else {
 			$url = wc_get_checkout_url();
 		}
+
 		return add_query_arg(
 			array(
 				'_payment_nonce'          => wp_create_nonce( 'local-payment' ),
@@ -213,10 +226,14 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 				$billing_country = WC()->countries->get_base_country();
 			}
 		}
-		if ( empty( $this->countries ) ) {
-			return in_array( $currency, $this->currencies );
+		if ( method_exists( $this, 'validate_local_payment_available' ) ) {
+			return $this->validate_local_payment_available( $currency, $billing_country );
 		} else {
-			return $billing_country && in_array( $currency, $this->currencies ) && in_array( $billing_country, $this->countries );
+			if ( empty( $this->countries ) ) {
+				return in_array( $currency, $this->currencies );
+			} else {
+				return $billing_country && in_array( $currency, $this->currencies ) && in_array( $billing_country, $this->countries );
+			}
 		}
 	}
 
@@ -227,6 +244,7 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 		 */
 		$token = parent::get_payment_token( $method_id, $method_details );
 		$token->set_gateway_title( $this->title );
+
 		return $token;
 	}
 
@@ -243,6 +261,7 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 		if ( $this->countries ) {
 			$desc .= sprintf( __( ' & billing country is <strong>%s</strong>', 'woo-stripe-payment' ), implode( ', ', $this->countries ) );
 		}
+
 		return $desc;
 	}
 
@@ -250,14 +269,15 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 	 * Return a description of the payment method.
 	 */
 	public function get_local_payment_description() {
-		return apply_filters( 'wc_stripe_local_payment_description', $this->local_payment_description );
+		return apply_filters( 'wc_stripe_local_payment_description', $this->local_payment_description, $this );
 	}
 
 	/**
 	 *
-	 * @since 3.1.3
 	 * @param string $text
+	 *
 	 * @return string
+	 * @since 3.1.3
 	 */
 	public function get_order_button_text( $text ) {
 		return apply_filters( 'wc_stripe_order_button_text', $text, $this );

@@ -40,6 +40,7 @@ class WC_Stripe_Rest_API {
 		if ( empty( $controller ) ) {
 			wc_doing_it_wrong( __FUNCTION__, sprintf( __( '%1$s is an invalid controller name.', 'woo-stripe-payment' ), $key ), wc_stripe()->version );
 		}
+
 		return $controller;
 	}
 
@@ -70,7 +71,7 @@ class WC_Stripe_Rest_API {
 		WC()->payment_gateways();
 		foreach ( $this->controllers as $key => $controller ) {
 			if ( is_callable( array( $controller, 'register_routes' ) ) ) {
-				$controller->{ 'register_routes' }();
+				$controller->{'register_routes'}();
 			}
 		}
 	}
@@ -87,6 +88,7 @@ class WC_Stripe_Rest_API {
 			'webhook'        => 'WC_Stripe_Controller_Webhook',
 			'product_data'   => 'WC_Stripe_Controller_Product_Data',
 		);
+
 		return apply_filters( 'wc_stripe_api_controllers', $controllers );
 	}
 
@@ -107,7 +109,9 @@ class WC_Stripe_Rest_API {
 		if ( ! empty( $_SERVER['REQUEST_URI'] ) && strpos( $_SERVER['REQUEST_URI'], wc_stripe()->rest_uri() ) !== false ) {
 			$bool = false;
 		}
+
 		return $bool;
 	}
 }
+
 WC_Stripe_Rest_API::init();

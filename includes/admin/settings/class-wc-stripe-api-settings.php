@@ -173,16 +173,19 @@ class WC_Stripe_API_Settings extends WC_Stripe_Settings_API {
 	}
 
 	public function get_connect_url() {
-		return sprintf(
-			'https://connect.stripe.com/oauth/authorize?response_type=code&client_id=%s&stripe_landing=login&scope=read_write&state=%s',
-			wc_stripe()->client_id,
-			base64_encode(
+		return \Stripe\OAuth::authorizeUrl( array(
+			'response_type'  => 'code',
+			'client_id'      => wc_stripe()->client_id,
+			'stripe_landing' => 'login',
+			'always_prompt'  => 'true',
+			'scope'          => 'read_write',
+			'state'          => base64_encode(
 				wp_json_encode(
 					array(
 						'redirect' => add_query_arg( '_stripe_connect_nonce', wp_create_nonce( 'stripe-connect' ), admin_url( 'admin.php?page=wc-settings&tab=checkout&section=stripe_api' ) )
 					)
 				)
 			)
-		);
+		) );
 	}
 }

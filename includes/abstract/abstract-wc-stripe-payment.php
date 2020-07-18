@@ -91,6 +91,29 @@ abstract class WC_Stripe_Payment {
 	public abstract function can_void_order( $order );
 
 	/**
+	 * Perform post payment processes
+	 *
+	 * @param WC_Order $order
+	 * @param \Stripe\Charge $charge
+	 *
+	 * @since 3.1.7
+	 */
+	public function payment_complete( $order, $charge ) {
+		$this->payment_method->save_order_meta( $order, $charge );
+		if ( 'pending' === $charge->status ) {
+			$order->update_status( apply_filters( 'wc_stripe_pending_charge_status', 'on-hold', $order, $this->payment_method ), sprintf( __( 'Charge %1$s is pending. Payment Method: %2$s. Payment will be completed once charge.succeeded webhook received from Stripe.', 'woo-stripe-payment' ), $order->get_transaction_id(), $order->get_payment_method_title() ) );
+		} else {
+			if ( $charge->captured ) {
+				$order->payment_complete( $charge->id );
+			} else {
+				$order_status = $this->payment_method->get_option( 'order_status' );
+				$order->update_status( apply_filters( 'wc_stripe_authorized_order_status', 'default' === $order_status ? 'on-hold' : $order_status, $order, $this->payment_method ) );
+			}
+			$order->add_order_note( sprintf( __( 'Order %1$s successful in Stripe. Charge: %2$s. Payment Method: %3$s', 'woo-stripe-payment' ), $charge->captured ? __( 'charge', 'woo-stripe-payment' ) : __( 'authorization', 'woo-stripe-payment' ), $order->get_transaction_id(), $order->get_payment_method_title() ) );
+		}
+	}
+
+	/**
 	 *
 	 * @param WC_Order $order
 	 * @param float $amount
@@ -155,20 +178,34 @@ abstract class WC_Stripe_Payment {
 	public function add_order_metadata( &$args, $order ) {
 		$meta_data = array(
 			'gateway_id'  => $this->payment_method->id,
-			'order_id'    => $order->get_order_number(),
+			'order_id'    => $order->get_id(),
 			'user_id'     => $order->get_user_id(),
 			'customer_id' => wc_stripe_get_customer_id( $order->get_user_id() ),
 			'ip_address'  => $order->get_customer_ip_address(),
 			'user_agent'  => isset( $_SERVER['HTTP_USER_AGENT'] ) ? $_SERVER['HTTP_USER_AGENT'] : 'unavailable',
 			'partner'     => 'PaymentPlugins',
-			'created'     => time(),
+			'created'     => time()
 		);
+		if ( has_action( 'woocommerce_order_number' ) ) {
+			$meta_data['order_number'] = $order->get_order_number();
+		}
+		$length = count( $meta_data );
+
 		foreach ( $order->get_items( 'line_item' ) as $item ) {
-			/**
-			 *
-			 * @var WC_Order_Item_Product $item
-			 */
-			$meta_data[ 'product_' . $item->get_product_id() ] = sprintf( '%s x %s', $item->get_name(), $item->get_quantity() );
+			// Stripe limits metadata keys to 50 entries.
+			if ( $length < 50 ) {
+				/**
+				 *
+				 * @var WC_Order_Item_Product $item
+				 */
+				$key   = 'product_' . $item->get_product_id();
+				$value = sprintf( '%s x %s', $item->get_name(), $item->get_quantity() );
+				// Stripe limits key names to 40 chars and values to 500 chars
+				if ( strlen( $key ) <= 40 && strlen( $value ) <= 500 ) {
+					$meta_data[ $key ] = $value;
+					$length ++;
+				}
+			}
 		}
 		$args['metadata'] = apply_filters( 'wc_stripe_order_meta_data', $meta_data, $order );
 	}
@@ -234,5 +271,23 @@ abstract class WC_Stripe_Payment {
 		} else {
 			return sprintf( '%s %s', $order->get_shipping_first_name(), $order->get_shipping_last_name() );
 		}
+	}
+
+	/**
+	 * @param WC_Order $order
+	 * @param WP_Error $error
+	 *
+	 * @since 3.1.7
+	 */
+	public function add_payment_failed_note( $order, $error ) {
+		$note = sprintf( __( 'Error processing payment. Reason: %s', 'woo-stripe-payment' ), $error->get_error_message() );
+
+		/**
+		 * @param string $note
+		 * @param WP_Error $error
+		 *
+		 */
+		$note = apply_filters( 'wc_stripe_order_failed_note', $note, $error, $this->payment_method );
+		$order->update_status( 'failed', $note );
 	}
 }

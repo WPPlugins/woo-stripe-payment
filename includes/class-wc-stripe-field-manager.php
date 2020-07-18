@@ -14,6 +14,8 @@ class WC_Stripe_Field_Manager {
 
 	private static $_product_button_position;
 
+	public static $_mini_cart_count = 0;
+
 	public static function init() {
 		add_action( 'woocommerce_checkout_before_customer_details', array( __CLASS__, 'output_banner_checkout_fields' ) );
 		add_action( 'woocommerce_before_add_to_cart_form', array( __CLASS__, 'before_add_to_cart' ) );

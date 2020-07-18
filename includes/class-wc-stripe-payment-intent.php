@@ -32,6 +32,8 @@ class WC_Stripe_Payment_Intent extends WC_Stripe_Payment {
 		}
 
 		if ( is_wp_error( $intent ) ) {
+			$this->add_payment_failed_note( $order, $intent );
+
 			return $intent;
 		}
 
@@ -47,6 +49,8 @@ class WC_Stripe_Payment_Intent extends WC_Stripe_Payment {
 		if ( $intent->status === 'requires_confirmation' ) {
 			$intent = $this->gateway->paymentIntents->confirm( $intent->id );
 			if ( is_wp_error( $intent ) ) {
+				$this->add_payment_failed_note( $order, $intent );
+
 				return $intent;
 			}
 		}

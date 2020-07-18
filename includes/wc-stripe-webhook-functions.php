@@ -11,6 +11,14 @@ defined( 'ABSPATH' ) || exit();
  * @package Stripe/Functions
  */
 function wc_stripe_process_source_chargeable( $source, $request ) {
+	/*
+	 *  There is no order ID in the metadata which means this source was created
+	 *  client side using stripe.createsource()
+	 *  It will be processed via the checkout page.
+	 */
+	if ( $source->flow === 'none' && ! $source->metadata['order_id'] ) {
+		return;
+	}
 	$order = wc_get_order( wc_stripe_filter_order_id( $source->metadata['order_id'], $source ) );
 	if ( ! $order ) {
 		wc_stripe_log_error( sprintf( 'Could not create a charge for source %s. No order ID was found in your WordPress database.', $source->id ) );
@@ -32,7 +40,11 @@ function wc_stripe_process_source_chargeable( $source, $request ) {
 	}
 	$payment_method->set_order_lock( $order );
 	$payment_method->set_new_source_token( $source->id );
-	$payment_method->process_payment( $order->get_id() );
+	$result = $payment_method->payment_object->process_payment( $order );
+
+	if ( ! is_wp_error( $result ) && $result->complete_payment ) {
+		$payment_method->payment_object->payment_complete( $order, $result->charge );
+	}
 }
 
 /**
@@ -76,10 +88,8 @@ function wc_stripe_process_charge_succeeded( $charge, $request ) {
 			remove_action( 'woocommerce_order_status_completed', 'wc_stripe_order_status_completed' );
 
 			// call payment complete so shipping, emails, etc are triggered.
-			$payment_method->save_order_meta( $order, $charge );
-			$order->payment_complete();
+			$payment_method->payment_object->payment_complete( $order, $charge );
 			$order->add_order_note( __( 'Charge.succeeded webhook received. Payment has been completed.', 'woo-stripe-payment' ) );
-			$payment_method->release_order_lock( $order );
 		}
 	}
 }
@@ -115,8 +125,12 @@ function wc_stripe_process_payment_intent_succeeded( $intent, $request ) {
 		}
 
 		$payment_method->set_order_lock( $order );
-		$payment_method->process_payment( $order->get_id() );
-		$order->add_order_note( __( 'payment_intent.succeeded webhook received. Payment has been completed.', 'woo-stripe-payment' ) );
+		$result = $payment_method->payment_object->process_payment( $order );
+
+		if ( ! is_wp_error( $result ) && $result->complete_payment ) {
+			$payment_method->payment_object->payment_complete( $order, $result->charge );
+			$order->add_order_note( __( 'payment_intent.succeeded webhook received. Payment has been completed.', 'woo-stripe-payment' ) );
+		}
 	}
 }
 

@@ -177,75 +177,84 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 				);
 			}
 		} else {
-			$incl_tax = wc_stripe_display_prices_including_tax();
-			$decimals = ( ( $decimals = wc_get_price_decimals() ) < 2 ? $decimals : 2 );
-			foreach ( WC()->cart->get_cart() as $cart_item ) {
-				/**
-				 *
-				 * @var WC_Product $product
-				 */
-				$product = $cart_item['data'];
-				$qty     = $cart_item['quantity'];
-				$args    = array( 'qty' => $qty );
-				$items[] = array(
-					'label' => $qty > 1 ? sprintf( '%s X %s', $product->get_name(), $qty ) : $product->get_name(),
-					'type'  => 'LINE_ITEM',
-					'price' => strval( round( $incl_tax ? wc_get_price_including_tax( $product, $args ) : wc_get_price_excluding_tax( $product, $args ), $decimals ) ),
-				);
-			}
-			if ( WC()->cart->needs_shipping() ) {
-				$items[] = array(
-					'label' => __( 'Shipping', 'woo-stripe-payment' ),
-					'type'  => 'LINE_ITEM',
-					'price' => strval( round( $incl_tax ? WC()->cart->shipping_total + WC()->cart->shipping_tax_total : WC()->cart->shipping_total, $decimals ) ),
-				);
-			}
-
-			// fees
-			foreach ( WC()->cart->get_fees() as $fee_item ) {
-				/**
-				 *
-				 * @var WC_Order_I
-				 */
-				$items[] = array(
-					'label' => $fee_item->name,
-					'type'  => 'LINE_ITEM',
-					'price' => strval( round( $incl_tax ? $fee_item->total + $fee_item->tax : $fee_item->total, $decimals ) ),
-				);
-			}
-
-			// coupons
-			if ( WC()->cart->discount_cart != 0 ) {
-				$items[] = array(
-					'label' => __( 'Discount', 'woo-stripe-payment' ),
-					'type'  => 'LINE_ITEM',
-					'price' => strval(
-						round(
-							- 1 *
-							abs( $incl_tax ? WC()->cart->discount_cart + WC()->cart->discount_cart_tax : WC()->cart->discount_cart ),
-							$decimals
-						)
-					),
-				);
-			}
-
-			if ( ! $incl_tax && wc_tax_enabled() ) {
-				$item = array(
-					'label' => __( 'Tax', 'woo-stripe-payment' ),
-					'type'  => 'TAX',
-					'price' => strval( round( WC()->cart->get_taxes_total(), $decimals ) ),
-				);
-				if ( 'itemized' === get_option( 'woocommerce_tax_total_display' ) ) {
-					if ( 0 < WC()->cart->get_taxes_total() ) {
-						$items[] = $item;
-					}
-				} else {
-					$items[] = $item;
-				}
-			}
+			$this->get_cart_display_items( $items );
 		}
 
 		return $encode ? htmlspecialchars( json_encode( $items ) ) : $items;
+	}
+
+	/**
+	 * @param array $items
+	 *
+	 * @since 3.1.7
+	 */
+	private function get_cart_display_items( &$items = array() ) {
+		$incl_tax = wc_stripe_display_prices_including_tax();
+		$decimals = ( ( $decimals = wc_get_price_decimals() ) < 2 ? $decimals : 2 );
+		foreach ( WC()->cart->get_cart() as $cart_item ) {
+			/**
+			 *
+			 * @var WC_Product $product
+			 */
+			$product = $cart_item['data'];
+			$qty     = $cart_item['quantity'];
+			$args    = array( 'qty' => $qty );
+			$items[] = array(
+				'label' => $qty > 1 ? sprintf( '%s X %s', $product->get_name(), $qty ) : $product->get_name(),
+				'type'  => 'LINE_ITEM',
+				'price' => strval( round( $incl_tax ? wc_get_price_including_tax( $product, $args ) : wc_get_price_excluding_tax( $product, $args ), $decimals ) ),
+			);
+		}
+		if ( WC()->cart->needs_shipping() ) {
+			$items[] = array(
+				'label' => __( 'Shipping', 'woo-stripe-payment' ),
+				'type'  => 'LINE_ITEM',
+				'price' => strval( round( $incl_tax ? WC()->cart->shipping_total + WC()->cart->shipping_tax_total : WC()->cart->shipping_total, $decimals ) ),
+			);
+		}
+
+		// fees
+		foreach ( WC()->cart->get_fees() as $fee_item ) {
+			/**
+			 *
+			 * @var WC_Order_I
+			 */
+			$items[] = array(
+				'label' => $fee_item->name,
+				'type'  => 'LINE_ITEM',
+				'price' => strval( round( $incl_tax ? $fee_item->total + $fee_item->tax : $fee_item->total, $decimals ) ),
+			);
+		}
+
+		// coupons
+		if ( WC()->cart->discount_cart != 0 ) {
+			$items[] = array(
+				'label' => __( 'Discount', 'woo-stripe-payment' ),
+				'type'  => 'LINE_ITEM',
+				'price' => strval(
+					round(
+						- 1 *
+						abs( $incl_tax ? WC()->cart->discount_cart + WC()->cart->discount_cart_tax : WC()->cart->discount_cart ),
+						$decimals
+					)
+				),
+			);
+		}
+
+		if ( ! $incl_tax && wc_tax_enabled() ) {
+			$item = array(
+				'label' => __( 'Tax', 'woo-stripe-payment' ),
+				'type'  => 'TAX',
+				'price' => strval( round( WC()->cart->get_taxes_total(), $decimals ) ),
+			);
+			if ( 'itemized' === get_option( 'woocommerce_tax_total_display' ) ) {
+				if ( 0 < WC()->cart->get_taxes_total() ) {
+					$items[] = $item;
+				}
+			} else {
+				$items[] = $item;
+			}
+		}
 	}
 
 	public function get_shipping_methods( $encode = false ) {

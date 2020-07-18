@@ -25,13 +25,19 @@ class WC_Stripe_Manager {
 	 *
 	 * @var string
 	 */
-	public $version = '3.1.6';
+	public $version = '3.1.7';
 
 	/**
 	 *
 	 * @var WC_Stripe_Settings_API
 	 */
 	public $api_settings;
+
+	/**
+	 * @var WC_Stripe_Settings_API
+	 * @since 3.1.7
+	 */
+	public $account_settings;
 
 	/**
 	 *
@@ -170,6 +176,7 @@ class WC_Stripe_Manager {
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-bancontact.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-fpx.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-alipay.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-becs.php';
 
 		// tokens
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/abstract/abstract-wc-payment-token-stripe.php';
@@ -193,6 +200,7 @@ class WC_Stripe_Manager {
 		// settings
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/abstract/abstract-wc-stripe-settings.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/settings/class-wc-stripe-api-settings.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/settings/class-wc-stripe-account-settings.php';
 
 		if ( is_admin() ) {
 			include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/class-wc-stripe-admin-notices.php';
@@ -218,6 +226,7 @@ class WC_Stripe_Manager {
 				'WC_Payment_Gateway_Stripe_Sofort',
 				'WC_Payment_Gateway_Stripe_WeChat',
 				'WC_Payment_Gateway_Stripe_FPX',
+				'WC_Payment_Gateway_Stripe_BECS',
 				'WC_Payment_Gateway_Stripe_Alipay',
 			)
 		);
@@ -227,7 +236,10 @@ class WC_Stripe_Manager {
 		$this->scripts  = new WC_Stripe_Frontend_Scripts();
 
 		// allow other plugins to provide their own settings classes.
-		$setting_classes = apply_filters( 'wc_stripe_setting_classes', array( 'api_settings' => 'WC_Stripe_API_Settings' ) );
+		$setting_classes = apply_filters( 'wc_stripe_setting_classes', array(
+			'api_settings'     => 'WC_Stripe_API_Settings',
+			'account_settings' => 'WC_Stripe_Account_Settings'
+		) );
 		foreach ( $setting_classes as $id => $class_name ) {
 			if ( class_exists( $class_name ) ) {
 				$this->{$id} = new $class_name();

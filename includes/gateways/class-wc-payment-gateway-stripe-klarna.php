@@ -30,21 +30,6 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 		$this->template_name = 'klarna.php';
 	}
 
-	public function hooks() {
-		parent::hooks();
-		add_action( 'woocommerce_review_order_before_payment', array( $this, 'enqueue_klarna' ) );
-		add_action( 'woocommerce_pay_order_after_submit', array( $this, 'enqueue_klarna' ) );
-	}
-
-	/**
-	 * Enqueue Klarna based on whether it's available or not.
-	 */
-	public function enqueue_klarna() {
-		if ( $this->is_available() ) {
-			wc_stripe()->scripts()->enqueue_script( 'klarna', 'https://x.klarnacdn.net/kp/lib/v1/api.js', array(), wc_stripe()->version(), true );
-		}
-	}
-
 	public function get_required_parameters() {
 		return array(
 			'USD' => array( 'US' ),
@@ -56,23 +41,17 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 		);
 	}
 
-	public function is_local_payment_available() {
-		global $wp;
-		if ( isset( $wp->query_vars['order-pay'] ) ) {
-			$order    = wc_get_order( absint( $wp->query_vars['order-pay'] ) );
-			$currency = $order->get_currency();
-			$country  = $order->get_billing_country();
-		} else {
-			$currency = get_woocommerce_currency();
-			$country  = WC()->customer ? WC()->customer->get_billing_country() : null;
-			if ( ! $country ) {
-				$country = WC()->countries->get_base_country();
-			}
-		}
-		if ( $country ) {
+	/**
+	 * @param string $currency
+	 * @param string $billing_country
+	 *
+	 * @return bool
+	 */
+	public function validate_local_payment_available( $currency, $billing_country ) {
+		if ( $billing_country ) {
 			$params = $this->get_required_parameters();
 
-			return isset( $params[ $currency ] ) && array_search( $country, $params[ $currency ] ) !== false;
+			return isset( $params[ $currency ] ) && array_search( $billing_country, $params[ $currency ] ) !== false;
 		}
 
 		return false;
@@ -93,6 +72,11 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 			}
 		}
 		parent::payment_fields();
+	}
+
+	public function enqueue_checkout_scripts( $scripts ) {
+		wc_stripe()->scripts()->enqueue_script( 'klarna', 'https://x.klarnacdn.net/kp/lib/v1/api.js', array(), wc_stripe()->version(), true );
+		parent::enqueue_checkout_scripts( $scripts );
 	}
 
 	public function get_local_payment_settings() {
@@ -117,7 +101,7 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 
 	private function get_update_source_args( $order ) {
 		$args = $this->get_source_args( $order, true );
-		unset( $args['type'], $args['currency'], $args['statement_descriptor'], $args['redirect'], $args['klarna']['product'], $args['klarna']['locale'] );
+		unset( $args['type'], $args['currency'], $args['statement_descriptor'], $args['redirect'], $args['klarna']['product'], $args['klarna']['locale'], $args['klarna']['custom_payment_methods'] );
 
 		return $args;
 	}
@@ -139,7 +123,7 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 			$object = $order;
 		}
 
-		$args                 = array_merge_recursive(
+		$args = array_merge_recursive(
 			parent::get_source_args( $order ),
 			array(
 				'klarna' => array(
@@ -160,6 +144,9 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 				),
 			)
 		);
+		if ( 'US' === $object->get_billing_country() ) {
+			$args['klarna']['custom_payment_methods'] = 'payin4,installments';
+		}
 		$args['source_order'] = array();
 
 		if ( ( $locale = get_locale() ) ) {
@@ -250,13 +237,9 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 		$klarna_categories                             = explode( ',', $source['klarna']['payment_method_categories'] );
 		$klarna_categories                             = array_intersect( $klarna_categories, $this->get_option( 'payment_categories' ) );
 		$source['klarna']['payment_method_categories'] = implode( $klarna_categories, ',' );
+		$source['redirect']                            = add_query_arg( 'source', $order->get_meta( WC_Stripe_Constants::SOURCE_ID ), $this->get_local_payment_return_url( $order ) );
 
-		return '#local_payment=klarna&redirect=' . $this->get_local_payment_return_url( $order ) . '&encoded_source=' .
-		       base64_encode( wp_json_encode( $source ) );
-	}
-
-	protected function get_local_payment_return_url( $order ) {
-		return add_query_arg( 'source', $order->get_meta( '_stripe_source_id', true ), parent::get_local_payment_return_url( $order ) );
+		return '#response=' . base64_encode( wp_json_encode( $source ) );
 	}
 
 	/**

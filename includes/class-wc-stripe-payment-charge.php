@@ -22,6 +22,8 @@ class WC_Stripe_Payment_Charge extends WC_Stripe_Payment {
 		if ( $this->payment_method->should_save_payment_method( $order ) ) {
 			$result = $this->payment_method->save_payment_method( $this->payment_method->get_new_source_token(), $order );
 			if ( is_wp_error( $result ) ) {
+				$this->add_payment_failed_note( $order, $result );
+
 				return $result;
 			}
 		}
@@ -33,6 +35,8 @@ class WC_Stripe_Payment_Charge extends WC_Stripe_Payment {
 		wc_stripe_log_info( 'Stripe charge: ' . print_r( $charge, true ) );
 
 		if ( is_wp_error( $charge ) ) {
+			$this->add_payment_failed_note( $order, $charge );
+
 			return $charge;
 		}
 

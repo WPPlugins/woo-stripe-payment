@@ -749,9 +749,11 @@ function wc_stripe_api_options( $options ) {
  *
  * @package Stripe/Functions
  * @since 3.0.0
+ * <br/><strong>3.1.7</strong> - default $order argument of null added to prevent errors when 3rd party plugins trigger
+ * action woocommerce_payment_complete_order_status and don't pass three arguments.
  */
-function wc_stripe_payment_complete_order_status( $order_status, $order_id, $order ) {
-	if ( is_checkout() && $order->get_payment_method() ) {
+function wc_stripe_payment_complete_order_status( $order_status, $order_id, $order = null ) {
+	if ( is_checkout() && $order && $order->get_payment_method() ) {
 		$gateway = WC()->payment_gateways()->payment_gateways()[ $order->get_payment_method() ];
 		if ( $gateway instanceof WC_Payment_Gateway_Stripe && 'default' !== $gateway->get_option( 'order_status' ) ) {
 			$order_status = $gateway->get_option( 'order_status' );

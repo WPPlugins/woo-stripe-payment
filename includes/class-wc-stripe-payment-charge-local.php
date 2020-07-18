@@ -21,8 +21,7 @@ class WC_Stripe_Payment_Charge_Local extends WC_Stripe_Payment_Charge {
 		 */
 		if ( ! $this->payment_method->has_order_lock( $order ) ) {
 			try {
-				$source_id = $this->payment_method->get_new_source_token();
-				if ( ! empty( $source_id ) ) {
+				if ( ( $source_id = $this->payment_method->get_new_source_token() ) ) {
 					// source was created client side.
 					$source = $this->gateway->sources->mode( wc_stripe_order_mode( $order ) )->retrieve( $source_id );
 
@@ -56,6 +55,16 @@ class WC_Stripe_Payment_Charge_Local extends WC_Stripe_Payment_Charge {
 				$order->update_meta_data( WC_Stripe_Constants::MODE, wc_stripe_mode() );
 
 				$order->save();
+
+				/**
+				 * If source is chargeable, then proceed with processing it.
+				 */
+				if ( $source->status === 'chargeable' ) {
+					$this->payment_method->set_order_lock( $order );
+					$this->payment_method->set_new_source_token( $source->id );
+
+					return $this->process_payment( $order );
+				}
 
 				return (object) array(
 					'complete_payment' => false,

@@ -25,8 +25,6 @@ class WC_Stripe_Frontend_Scripts {
 
 	public function __construct() {
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_scripts' ) );
-		add_action( 'woocommerce_review_order_before_payment', array( $this, 'enqueue_checkout_scripts' ) );
-		add_action( 'woocommerce_pay_order_after_submit', array( $this, 'enqueue_checkout_scripts' ) );
 	}
 
 	/**
@@ -75,18 +73,24 @@ class WC_Stripe_Frontend_Scripts {
 	}
 
 	public function enqueue_checkout_scripts() {
-		$data = wc_stripe_get_local_payment_params();
-		// only enqueue local payment script if there are local payment gateways that have been enabled.
-		if ( ! empty( $data['gateways'] ) && ! in_array( $this->get_handle( 'local-payment' ), $this->enqueued_scripts ) ) {
-			$this->enqueue_script(
-				'local-payment',
-				$this->assets_url( 'js/frontend/local-payment.js' ),
-				array(
-					$this->get_handle( 'external' ),
-					$this->get_handle( 'wc-stripe' ),
-				)
-			);
-			$this->localize_script( 'local-payment', $data );
+		$this->enqueue_local_payment_scripts();
+	}
+
+	public function enqueue_local_payment_scripts() {
+		if ( ! in_array( $this->get_handle( 'local-payment' ), $this->enqueued_scripts ) ) {
+			$data = wc_stripe_get_local_payment_params();
+			// only enqueue local payment script if there are local payment gateways that have been enabled.
+			if ( ! empty( $data['gateways'] ) ) {
+				$this->enqueue_script(
+					'local-payment',
+					$this->assets_url( 'js/frontend/local-payment.js' ),
+					array(
+						$this->get_handle( 'external' ),
+						$this->get_handle( 'wc-stripe' ),
+					)
+				);
+				$this->localize_script( 'local-payment', $data );
+			}
 		}
 	}
 

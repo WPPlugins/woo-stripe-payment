@@ -4,7 +4,7 @@ Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofo
 Requires at least: 3.0.1
 Tested up to: 5.4
 Requires PHP: 5.6
-Stable tag: 3.1.6
+Stable tag: 3.1.7
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -32,6 +32,7 @@ To see Apple Pay, visit the site using an iOS device. Google Pay will display fo
 - 3DS 2.0
 - Local Payment Methods
 - WooCommerce Subscriptions
+- WooCommerce Pre-Orders
 
 == Frequently Asked Questions ==
 = How do I test this plugin? = 
@@ -57,6 +58,11 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 8. Edit payment gateways on the product page
 
 == Changelog ==
+= 3.1.7 =
+* Fixed - SEPA payment flow
+* Added - BECS payment method
+* Updated - Stripe php lib version 7.40.0
+* Updated - AliPay display logic
 = 3.1.6 = 
 * Updated - WC tested to 4.3.0
 * Updated - Bumped PHP min version to 5.6
