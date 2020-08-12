@@ -4,6 +4,4 @@
  * @var WC_Payment_Gateway_Stripe_GooglePay $gateway
  */
 ?>
-<div id="wc-stripe-googlepay-container">
-    <?php $gateway->output_display_items()?>
-</div>
+<div id="wc-stripe-googlepay-container"></div>

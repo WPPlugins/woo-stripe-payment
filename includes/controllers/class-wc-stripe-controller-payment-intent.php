@@ -46,7 +46,7 @@ class WC_Stripe_Controller_Payment_Intent extends WC_Stripe_Rest_Controller {
 		$intent = WC_Stripe_Gateway::load()->setupIntents->create( array( 'usage' => 'off_session' ) );
 		try {
 			if ( is_wp_error( $intent ) ) {
-				throw new Exception( $result->get_error_message() );
+				throw new Exception( $intent->get_error_message() );
 			}
 
 			return rest_ensure_response( array( 'intent' => array( 'client_secret' => $intent->client_secret ) ) );

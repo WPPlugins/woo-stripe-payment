@@ -63,6 +63,7 @@ return array(
 		'options'     => array(
 			'product'         => __( 'Product Page', 'woo-stripe-payment' ),
 			'cart'            => __( 'Cart Page', 'woo-stripe-payment' ),
+			'mini_cart'       => __( 'Mini Cart', 'woo-stripe-payment' ),
 			'checkout_banner' => __( 'Top of Checkout', 'woo-stripe-payment' ),
 		),
 		'default'     => array( 'product', 'cart' ),

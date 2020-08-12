@@ -364,15 +364,17 @@ function wc_stripe_shipping_address_serviceable() {
 
 /**
  *
- * @param bool $encode
+ * @param string $page
  * @param WC_Order $order
  *
  * @package Stripe/Functions
  * @since 3.0.0
  */
-function wc_stripe_get_display_items( $encode = false, $order = null ) {
+function wc_stripe_get_display_items( $page = 'cart', $order = null ) {
+	// first argument used to be $encode param so make sure it's a string now
+	$page  = false === $page ? 'cart' : $page;
 	$items = array();
-	if ( ! $order ) {
+	if ( in_array( $page, array( 'cart', 'checkout' ) ) ) {
 		$cart     = WC()->cart;
 		$incl_tax = wc_stripe_display_prices_including_tax();
 
@@ -413,7 +415,7 @@ function wc_stripe_get_display_items( $encode = false, $order = null ) {
 			);
 		}
 		// coupons
-		if ( $cart->discount_cart != 0 ) {
+		if ( 0 < $cart->discount_cart ) {
 			$items[] = array(
 				'label'   => __( 'Discount', 'woo-stripe-payment' ),
 				'pending' => false,
@@ -435,7 +437,16 @@ function wc_stripe_get_display_items( $encode = false, $order = null ) {
 				$items[] = $item;
 			}
 		}
-	} else {
+	} elseif ( 'product' === $page ) {
+		global $product;
+		$items[] = array(
+			'amount'  => wc_stripe_add_number_precision( $product->get_price() ),
+			'label'   => esc_attr( $product->get_name() ),
+			'pending' => true,
+		);
+	} elseif ( 'order_pay' === $page ) {
+		global $wp;
+		$order    = ! $order ? wc_get_order( absint( $wp->query_vars['order-pay'] ) ) : $order;
 		$currency = $order->get_currency();
 		// add all order items
 		foreach ( $order->get_items() as $item ) {
@@ -452,7 +463,7 @@ function wc_stripe_get_display_items( $encode = false, $order = null ) {
 			);
 		}
 		// shipping total
-		if ( $order->get_shipping_total() ) {
+		if ( 0 < $order->get_shipping_total() ) {
 			$items[] = array(
 				'label'   => __( 'Shipping', 'woo-stripe-payment' ),
 				'pending' => false,
@@ -460,14 +471,14 @@ function wc_stripe_get_display_items( $encode = false, $order = null ) {
 			);
 		}
 		// discount total
-		if ( $order->get_total_discount() ) {
+		if ( 0 < $order->get_total_discount() ) {
 			$items[] = array(
 				'label'   => __( 'Discount', 'woo-stripe-payment' ),
 				'pending' => false,
-				'amount'  => wc_stripe_add_number_precision( $order->get_total_discount(), $currency ),
+				'amount'  => wc_stripe_add_number_precision( - 1 * $order->get_total_discount(), $currency ),
 			);
 		}
-		if ( $order->get_fees() ) {
+		if ( 0 < $order->get_fees() ) {
 			$fee_total = 0;
 			foreach ( $order->get_fees() as $fee ) {
 				$fee_total += $fee->get_total();
@@ -479,7 +490,7 @@ function wc_stripe_get_display_items( $encode = false, $order = null ) {
 			);
 		}
 		// tax total
-		if ( $order->get_total_tax() ) {
+		if ( 0 < $order->get_total_tax() ) {
 			$items[] = array(
 				'label'   => __( 'Tax', 'woocommerce' ),
 				'pending' => false,
@@ -487,9 +498,12 @@ function wc_stripe_get_display_items( $encode = false, $order = null ) {
 			);
 		}
 	}
-	$items = apply_filters( 'wc_stripe_get_display_items', $items, $order );
 
-	return $encode ? htmlspecialchars( wp_json_encode( $items ) ) : $items;
+	/**
+	 * @param array $items
+	 * @param WC_Order $order
+	 */
+	return apply_filters( 'wc_stripe_get_display_items', $items, $order );
 }
 
 /**
@@ -501,67 +515,53 @@ function wc_stripe_get_display_items( $encode = false, $order = null ) {
  * @package Stripe/Functions
  * @since 3.0.0
  */
-function wc_stripe_get_shipping_options( $encode = false, $order = null ) {
-	$methods  = array();
-	$incl_tax = wc_stripe_display_prices_including_tax();
-	if ( ! $order ) {
-		$ids                     = array();
-		$chosen_shipping_methods = WC()->session->get( 'chosen_shipping_methods', array() );
-		$packages                = WC()->shipping()->get_packages();
-		foreach ( $packages as $i => $package ) {
-			foreach ( $package['rates'] as $rate ) {
-				/**
-				 *
-				 * @var WC_Shipping_Rate $rate
-				 */
-				$method = array(
-					'id'     => sprintf( '%s:%s', $i, $rate->id ),
-					'label'  => sprintf( '%s', esc_attr( $rate->get_label() ) ),
-					'detail' => '',
-					'amount' => wc_stripe_add_number_precision( $incl_tax ? $rate->cost + $rate->get_shipping_tax() : $rate->cost ),
-				);
-				if ( $incl_tax ) {
-					if ( $rate->get_shipping_tax() > 0 && ! wc_prices_include_tax() ) {
-						$method['detail'] = WC()->countries->inc_tax_or_vat();
-					}
-				} else {
-					if ( $rate->get_shipping_tax() > 0 && wc_prices_include_tax() ) {
-						$method['detail'] = WC()->countries->ex_tax_or_vat();
-					}
+function wc_stripe_get_shipping_options( $order = null ) {
+	$methods                 = array();
+	$incl_tax                = wc_stripe_display_prices_including_tax();
+	$ids                     = array();
+	$chosen_shipping_methods = WC()->session->get( 'chosen_shipping_methods', array() );
+	$packages                = WC()->shipping()->get_packages();
+	foreach ( $packages as $i => $package ) {
+		foreach ( $package['rates'] as $rate ) {
+			/**
+			 *
+			 * @var WC_Shipping_Rate $rate
+			 */
+			$method = array(
+				'id'     => sprintf( '%s:%s', $i, $rate->id ),
+				'label'  => sprintf( '%s', esc_attr( $rate->get_label() ) ),
+				'detail' => '',
+				'amount' => wc_stripe_add_number_precision( $incl_tax ? $rate->cost + $rate->get_shipping_tax() : $rate->cost ),
+			);
+			if ( $incl_tax ) {
+				if ( $rate->get_shipping_tax() > 0 && ! wc_prices_include_tax() ) {
+					$method['detail'] = WC()->countries->inc_tax_or_vat();
 				}
-				$methods[] = $method;
-				$ids[]     = $rate->id;
+			} else {
+				if ( $rate->get_shipping_tax() > 0 && wc_prices_include_tax() ) {
+					$method['detail'] = WC()->countries->ex_tax_or_vat();
+				}
 			}
-			// Stripe always shows the first shipping option as selected. Make sure the chosen method
-			// is first in the array.
-			if ( isset( $chosen_shipping_methods[ $i ] ) ) {
-				$index = array_search( $chosen_shipping_methods[ $i ], $ids );
-				if ( $index != 0 ) {
-					$temp              = $methods[0];
-					$methods[0]        = $methods[ $index ];
-					$methods[ $index ] = $temp;
-				}
+			$methods[] = $method;
+			if ( isset( $chosen_shipping_methods[ $i ] ) && $chosen_shipping_methods[ $i ] === $rate->id ) {
+				$ids[] = $method['id'];
 			}
 		}
-		/*
-		 * if (empty ( $methods )) {
-		 * // GPay does not like empty shipping methods. Make a temporary one;
-		 * $methods[] = [ 'id' => 'default',
-		 * 'label' => __ ( 'Waiting...', 'woo-stripe-payment' ),
-		 * 'detail' => __ ( 'loading shipping methods...', 'woo-stripe-payment' ),
-		 * 'amount' => 0
-		 * ];
-		 * }
+		/**
+		 * Sort the shipping methods so that the selected method is always first
+		 * in the array.
 		 */
+		usort( $methods, function ( $a, $b ) use ( $ids ) {
+			return in_array( $a['id'], $ids ) ? - 1 : 1;
+		} );
 	}
+
 	/**
 	 *
 	 * @param array $methods
 	 * @param WC_Order $orer
 	 */
-	$methods = apply_filters( 'wc_stripe_get_shipping_options', $methods, $order );
-
-	return $encode ? htmlspecialchars( wp_json_encode( $methods ) ) : $methods;
+	return apply_filters( 'wc_stripe_get_shipping_options', $methods, $order );
 }
 
 /**
@@ -1242,4 +1242,24 @@ function wc_stripe_remove_order_locks() {
 			delete_transient( substr( $result->option_name, strlen( '_transient_timeout_' ) ) );
 		}
 	}
+}
+
+/**
+ * Returns an array of checkout fields needed to complete an order.
+ * @return array
+ * @since 3.1.8
+ */
+function wc_stripe_get_checkout_fields() {
+	$fields = array();
+	foreach ( array( 'billing', 'shipping' ) as $key ) {
+		if ( ( $field_set = WC()->checkout()->get_checkout_fields( $key ) ) ) {
+			$fields = array_merge( $fields, $field_set );
+		}
+	}
+	// loop through fields and assign their value to the field.
+	array_walk( $fields, function ( &$field, $key ) {
+		$field['value'] = WC()->checkout()->get_value( $key );
+	} );
+
+	return $fields;
 }

@@ -27,10 +27,6 @@ class WC_Stripe_Rest_API {
 		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
 	}
 
-	public static function init() {
-		add_filter( 'woocommerce_is_rest_api_request', array( __CLASS__, 'is_rest_api_request' ) );
-	}
-
 	/**
 	 *
 	 * @param WC_Stripe_Rest_Controller $key
@@ -68,10 +64,11 @@ class WC_Stripe_Rest_API {
 	}
 
 	public function register_routes() {
-		WC()->payment_gateways();
-		foreach ( $this->controllers as $key => $controller ) {
-			if ( is_callable( array( $controller, 'register_routes' ) ) ) {
-				$controller->{'register_routes'}();
+		if ( self::is_rest_api_request() ) {
+			foreach ( $this->controllers as $key => $controller ) {
+				if ( is_callable( array( $controller, 'register_routes' ) ) ) {
+					$controller->register_routes();
+				}
 			}
 		}
 	}
@@ -89,29 +86,38 @@ class WC_Stripe_Rest_API {
 			'product_data'   => 'WC_Stripe_Controller_Product_Data',
 		);
 
+		/**
+		 * @param string[] $controllers
+		 */
 		return apply_filters( 'wc_stripe_api_controllers', $controllers );
 	}
 
+	/**
+	 * @return string
+	 */
 	public function rest_url() {
 		return wc_stripe()->rest_url();
 	}
 
+	/**
+	 * @return string
+	 */
 	public function rest_uri() {
 		return wc_stripe()->rest_uri();
 	}
 
 	/**
-	 * Added after WC 3.6 so WC_STRIPE_PLUGIN_FILE_PATH, and Session are loaded for Stripe rest requests.
-	 *
-	 * @param bool $bool
+	 * @return bool
 	 */
-	public static function is_rest_api_request( $bool ) {
+	public static function is_rest_api_request() {
+		global $wp;
+		if ( ! empty( $wp->query_vars['rest_route'] ) && strpos( $wp->query_vars['rest_route'], wc_stripe()->rest_uri() ) !== false ) {
+			return true;
+		}
 		if ( ! empty( $_SERVER['REQUEST_URI'] ) && strpos( $_SERVER['REQUEST_URI'], wc_stripe()->rest_uri() ) !== false ) {
-			$bool = false;
+			return true;
 		}
 
-		return $bool;
+		return false;
 	}
 }
-
-WC_Stripe_Rest_API::init();

@@ -3,8 +3,8 @@ return array(
 	'desc1'            => array(
 		'type'        => 'description',
 		'description' => '<p><a target="_blank" href="https://pay.google.com/business/console">' . __( 'GPay Business Console', 'woo-stripe-payment' ) .
-			 '</a></p>' .
-			 __( 'When test mode is enabled, Google Pay will work without a merchant ID, allowing you to capture the necessary screenshots the Google API team needs to approve your integration request.', 'woo-stripe-payment' ),
+		                 '</a></p>' .
+		                 __( 'When test mode is enabled, Google Pay will work without a merchant ID, allowing you to capture the necessary screenshots the Google API team needs to approve your integration request.', 'woo-stripe-payment' ),
 	),
 	'desc2'            => array(
 		'type'        => 'description',
@@ -29,13 +29,6 @@ return array(
 	'general_settings' => array(
 		'type'  => 'title',
 		'title' => __( 'General Settings', 'woo-stripe-payment' ),
-	),
-	'dynamic_price'    => array(
-		'title'       => __( 'Dynamic Price', 'woo-stripe-payment' ),
-		'type'        => 'checkbox',
-		'default'     => 'yes',
-		'desc_tip'    => true,
-		'description' => __( 'If enabled, the Google Payment sheet will show the order line items. You must have Google whitelist you for callback intents.', 'woo-stripe-payment' ),
 	),
 	'merchant_id'      => array(
 		'type'        => 'text',
@@ -86,6 +79,7 @@ return array(
 		'options'     => array(
 			'product'         => __( 'Product Page', 'woo-stripe-payment' ),
 			'cart'            => __( 'Cart Page', 'woo-stripe-payment' ),
+			'mini_cart'       => __( 'Mini Cart', 'woo-stripe-payment' ),
 			'checkout_banner' => __( 'Top of Checkout', 'woo-stripe-payment' ),
 		),
 		'default'     => array( 'product', 'cart' ),

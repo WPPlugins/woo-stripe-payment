@@ -22,6 +22,7 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 		$this->token_type         = 'Stripe_GooglePay';
 		$this->method_title       = __( 'Stripe Google Pay', 'woo-stripe-payment' );
 		$this->method_description = __( 'Google Pay gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
+		$this->has_digital_wallet = true;
 		parent::__construct();
 		$this->icon = wc_stripe()->assets_url( 'img/' . $this->get_option( 'icon' ) . '.svg' );
 	}
@@ -31,6 +32,7 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 		$this->supports[] = 'wc_stripe_cart_checkout';
 		$this->supports[] = 'wc_stripe_product_checkout';
 		$this->supports[] = 'wc_stripe_banner_checkout';
+		$this->supports[] = 'wc_stripe_mini_cart_checkout';
 	}
 
 	public function enqueue_checkout_scripts( $scripts ) {
@@ -100,17 +102,23 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 				'button_style'      => $this->get_option( 'button_style' ),
 				'total_price_label' => __( 'Total', 'woo-stripe-payment' ),
 				'routes'            => array( 'payment_data' => wc_stripe()->rest_api->googlepay->rest_url( 'shipping-data' ) ),
-				'messages'          => array( 'invalid_amount' => __( 'Please update you product quantity before using Google Pay.', 'woo-stripe-payment' ) ),
-				'dynamic_price'     => $this->is_active( 'dynamic_price' ),
+				'messages'          => array( 'invalid_amount' => __( 'Please update you product quantity before using Google Pay.', 'woo-stripe-payment' ) )
 			)
 		);
 
 		return $data;
 	}
 
-	public function get_display_items( $encode = false ) {
+	/**
+	 * @param string $page
+	 * @param null $order
+	 *
+	 * @return array|mixed|void
+	 */
+	public function get_display_items( $page = 'checkout', $order = null ) {
 		$items = array();
 		global $wp;
+		$decimals = ( ( $decimals = wc_get_price_decimals() ) < 2 ? $decimals : 2 );
 		if ( wcs_stripe_active() && WC_Subscriptions_Change_Payment_Gateway::$is_request_to_change_payment ) {
 			$subscription = wcs_get_subscription( absint( $_GET['change_payment_method'] ) );
 			$items[]      = array(
@@ -118,15 +126,14 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 				'type'  => 'SUBTOTAL',
 				'price' => strval( $subscription->get_total() ),
 			);
-		} elseif ( is_product() ) {
+		} elseif ( 'product' === $page ) {
 			global $product;
 			$items[] = array(
 				'label' => esc_attr( $product->get_name() ),
 				'type'  => 'LINE_ITEM',
 				'price' => strval( $product->get_price() ),
 			);
-		} elseif ( is_checkout() && isset( $wp->query_vars['order-pay'] ) ) {
-			$order = wc_get_order( absint( $wp->query_vars['order-pay'] ) );
+		} elseif ( 'order_pay' === $page ) {
 			// add all order items
 			foreach ( $order->get_items() as $item ) {
 				/**
@@ -138,7 +145,7 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 				$items[] = array(
 					'label' => $qty > 1 ? sprintf( '%s X %s', $item->get_name(), $qty ) : $item->get_name(),
 					'type'  => 'LINE_ITEM',
-					'price' => strval( $item->get_subtotal() ),
+					'price' => strval( round( $item->get_subtotal(), $decimals ) ),
 				);
 			}
 			// shipping total
@@ -146,7 +153,7 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 				$items[] = array(
 					'label' => __( 'Shipping', 'woo-stripe-payment' ),
 					'type'  => 'LINE_ITEM',
-					'price' => strval( $order->get_shipping_total() ),
+					'price' => strval( round( $order->get_shipping_total(), $decimals ) ),
 				);
 			}
 			// discount total
@@ -154,7 +161,7 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 				$items[] = array(
 					'label' => __( 'Discount', 'woo-stripe-payment' ),
 					'type'  => 'LINE_ITEM',
-					'price' => strval( $order->get_total_discount() ),
+					'price' => strval( - 1 * $order->get_total_discount() ),
 				);
 			}
 			if ( $order->get_fees() ) {
@@ -165,7 +172,7 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 				$items[] = array(
 					'label' => __( 'Fees', 'woo-stripe-payment' ),
 					'type'  => 'LINE_ITEM',
-					'price' => strval( $fee_total ),
+					'price' => strval( round( $fee_total, $decimals ) ),
 				);
 			}
 			// tax total
@@ -173,14 +180,14 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 				$items[] = array(
 					'label' => __( 'Tax', 'woocommerce' ),
 					'type'  => 'TAX',
-					'price' => strval( $order->get_total_tax() ),
+					'price' => strval( round( $order->get_total_tax(), $decimals ) ),
 				);
 			}
-		} else {
+		} elseif ( in_array( $page, array( 'cart', 'checkout' ) ) ) {
 			$this->get_cart_display_items( $items );
 		}
 
-		return $encode ? htmlspecialchars( json_encode( $items ) ) : $items;
+		return $items;
 	}
 
 	/**
@@ -227,7 +234,7 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 		}
 
 		// coupons
-		if ( WC()->cart->discount_cart != 0 ) {
+		if ( 0 < WC()->cart->discount_cart ) {
 			$items[] = array(
 				'label' => __( 'Discount', 'woo-stripe-payment' ),
 				'type'  => 'LINE_ITEM',
@@ -257,7 +264,7 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 		}
 	}
 
-	public function get_shipping_methods( $encode = false ) {
+	public function get_shipping_methods() {
 		if ( wcs_stripe_active() && WC_Subscriptions_Change_Payment_Gateway::$is_request_to_change_payment ) {
 			$methods = array();
 		} else {
@@ -286,7 +293,7 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 			}
 		}
 
-		return $encode ? htmlspecialchars( json_encode( $methods ) ) : $methods;
+		return $methods;
 	}
 
 	/**
@@ -329,10 +336,16 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 	}
 
 	/**
-	 * Outputs fields required by Google Pay to render the payment wallet.
+	 * @param array $deps
+	 * @param $scripts
+	 *
+	 * @return array
 	 */
-	public function output_display_items() {
-		printf( '<input type="hidden" id="%1$s" data-items="%2$s"/>', 'googlepay_display_items', $this->get_display_items( true ) );
-		printf( '<input type="hidden" id="%1$s" data-items="%2$s"/>', 'googlepay_shipping_options', $this->get_shipping_methods( true ) );
+	public function get_mini_cart_dependencies( $deps, $scripts ) {
+		if ( $this->mini_cart_enabled() ) {
+			$deps[] = $scripts->get_handle( 'gpay' );
+		}
+
+		return $deps;
 	}
 }

@@ -6,7 +6,7 @@
  */
 ?>
 <div class="wc-stripe-cart-checkout-container" <?php if($cart_total == 0){?>style="display: none"<?php }?>>
-	<ul class="wc_stripe_cart_payment_methods">
+	<ul class="wc_stripe_cart_payment_methods" style="list-style: none">
 		<?php if($after):?>
 				<li class="wc-stripe-payment-method or">
 					<p class="wc-stripe-cart-or">
@@ -19,7 +19,7 @@
 			class="wc-stripe-payment-method payment_method_<?php echo esc_attr($gateway->id)?>">
 			<div class="payment-box">
 					<?php $gateway->cart_fields()?>
-				</div>
+            </div>
 		</li>
 		<?php endforeach;?>
 		<?php if(!$after):?>

@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the Stripe For WooCommerce plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Stripe For WooCommerce 3.1.7\n"
+"Project-Id-Version: Stripe For WooCommerce 3.1.8\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-stripe-payment\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2020-07-17T22:57:40+00:00\n"
+"POT-Creation-Date: 2020-08-12T01:31:30+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.4.0\n"
 "X-Domain: woo-stripe-payment\n"
@@ -30,7 +30,7 @@ msgstr ""
 msgid "Payment Plugins, support@paymentplugins.com"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:109
+#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:105
 #: includes/admin/meta-boxes/views/html-product-data.php:14
 #: includes/gateways/settings/ach-settings-v2.php:9
 #: includes/gateways/settings/ach-settings.php:9
@@ -41,11 +41,11 @@ msgstr ""
 msgid "Enabled"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:114
+#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:110
 msgid "If enabled, your site can accept %s payments through Stripe."
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:118
+#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:114
 #: includes/gateways/settings/ach-settings-v2.php:64
 #: includes/gateways/settings/ach-settings.php:73
 #: includes/gateways/settings/applepay-settings.php:20
@@ -55,162 +55,162 @@ msgstr ""
 msgid "General Settings"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:122
+#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:118
 #: includes/admin/meta-boxes/views/html-charge-data-subview.php:47
 #: includes/gateways/settings/ach-settings-v2.php:68
 #: includes/gateways/settings/ach-settings.php:77
 #: includes/gateways/settings/applepay-settings.php:24
 #: includes/gateways/settings/cc-settings.php:21
-#: includes/gateways/settings/googlepay-settings.php:48
+#: includes/gateways/settings/googlepay-settings.php:41
 #: includes/gateways/settings/payment-request-settings.php:25
 msgid "Title"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:128
+#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:124
 #: includes/gateways/settings/ach-settings-v2.php:74
 #: includes/gateways/settings/ach-settings.php:83
 #: includes/gateways/settings/applepay-settings.php:30
 #: includes/gateways/settings/cc-settings.php:27
-#: includes/gateways/settings/googlepay-settings.php:54
+#: includes/gateways/settings/googlepay-settings.php:47
 #: includes/gateways/settings/payment-request-settings.php:31
 msgid "Description"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:131
+#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:127
 #: includes/gateways/settings/ach-settings-v2.php:77
 #: includes/gateways/settings/ach-settings.php:86
 #: includes/gateways/settings/applepay-settings.php:33
 #: includes/gateways/settings/cc-settings.php:30
-#: includes/gateways/settings/googlepay-settings.php:57
+#: includes/gateways/settings/googlepay-settings.php:50
 #: includes/gateways/settings/payment-request-settings.php:34
 msgid "Leave blank if you don't want a description to show for the gateway."
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:183
+#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:179
 msgid "Order %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:259
+#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:264
 msgid "Gateway will appear when store currency is <strong>%s</strong>"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:262
+#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:267
 msgid " & billing country is <strong>%s</strong>"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:390
-#: includes/controllers/class-wc-stripe-controller-cart.php:128
-#: includes/controllers/class-wc-stripe-controller-cart.php:187
-#: includes/controllers/class-wc-stripe-controller-googlepay.php:135
-#: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:101
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:423
+#: includes/controllers/class-wc-stripe-controller-cart.php:132
+#: includes/controllers/class-wc-stripe-controller-cart.php:195
+#: includes/controllers/class-wc-stripe-controller-googlepay.php:133
+#: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:103
 msgid "Total"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:449
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:483
 msgid "User must be logged in."
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:461
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:495
 msgid "Error saving your payment method. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:476
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:510
 msgid "Error saving payment method. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:495
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:529
 msgid "Order refunded in Stripe. Amount: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:533
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:567
 msgid "Order amount captured in Stripe. Amount: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:543
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:577
 msgid "Error capturing charge in Stripe. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:564
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:598
 msgid "Error voiding charge. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:566
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:600
 msgid "Charge voided in Stripe."
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:736
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:770
 msgid "n/a"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:764
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:798
 #: includes/admin/meta-boxes/views/html-order-pay.php:42
 msgid "New Card"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:768
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:802
 #: includes/admin/meta-boxes/views/html-order-pay.php:30
 msgid "Saved Cards"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:941
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:987
 msgid "Attemp to save payment method failed. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:963
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1009
 msgid "We were not able to save your payment method. To prevent billing issues with your subscription, please add a payment method to the subscription."
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:965
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1011
 msgid "We were not able to save your payment method. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:999
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1045
 msgid "Payment Method Token"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1019
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1065
 msgid "Recurring payment for order failed. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1032
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1078
 msgid "Recurring payment captured in Stripe. Payment method: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1034
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1080
 msgid "Recurring payment authorized in Stripe. Payment method: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1037
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1294
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1083
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1342
 msgid "Customer must manually complete payment for payment method %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1053
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1099
 msgid "Error saving payment method for subscription. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1112
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1160
 #: includes/abstract/abstract-wc-stripe-payment.php:219
 msgid "Order %1$s from %2$s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1281
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1329
 msgid "Pre-order payment for order failed. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1289
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1337
 msgid "Pre-order payment captured in Stripe. Payment method: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1291
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1339
 msgid "Pre-order payment authorized in Stripe. Payment method: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1363
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1411
 msgid "Cannot process payment"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1371
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1419
 msgid "Increase your conversion rate by offering %1$s on your Product and Cart pages, or at the top of the checkout page. <br/><strong>Note:</strong> you can control which products display %s by going to the product edit page."
 msgstr ""
 
@@ -305,7 +305,7 @@ msgstr ""
 #: includes/admin/meta-boxes/views/html-product-data.php:51
 #: includes/gateways/settings/applepay-settings.php:52
 #: includes/gateways/settings/cc-settings.php:49
-#: includes/gateways/settings/googlepay-settings.php:76
+#: includes/gateways/settings/googlepay-settings.php:69
 #: includes/gateways/settings/payment-request-settings.php:53
 msgid "Capture"
 msgstr ""
@@ -349,7 +349,7 @@ msgstr ""
 
 #: includes/admin/meta-boxes/views/html-charge-data-subview.php:51
 #: includes/admin/views/html-ach-fee.php:12
-#: includes/gateways/settings/payment-request-settings.php:86
+#: includes/gateways/settings/payment-request-settings.php:87
 msgid "Type"
 msgstr ""
 
@@ -431,7 +431,7 @@ msgstr ""
 #: includes/admin/meta-boxes/views/html-product-data.php:15
 #: includes/gateways/settings/applepay-settings.php:48
 #: includes/gateways/settings/cc-settings.php:45
-#: includes/gateways/settings/googlepay-settings.php:72
+#: includes/gateways/settings/googlepay-settings.php:65
 #: includes/gateways/settings/payment-request-settings.php:49
 msgid "Charge Type"
 msgstr ""
@@ -440,7 +440,7 @@ msgstr ""
 #: includes/admin/meta-boxes/views/html-product-data.php:53
 #: includes/gateways/settings/applepay-settings.php:53
 #: includes/gateways/settings/cc-settings.php:50
-#: includes/gateways/settings/googlepay-settings.php:77
+#: includes/gateways/settings/googlepay-settings.php:70
 #: includes/gateways/settings/payment-request-settings.php:54
 msgid "Authorize"
 msgstr ""
@@ -647,14 +647,18 @@ msgid "Error retrieving payment source. Reason: %s"
 msgstr ""
 
 #: includes/class-wc-stripe-redirect-handler.php:51
+msgid "Payment for order was not completed."
+msgstr ""
+
+#: includes/class-wc-stripe-redirect-handler.php:55
 msgid "Payment authorization failed. Please select another payment method."
 msgstr ""
 
-#: includes/class-wc-stripe-redirect-handler.php:57
+#: includes/class-wc-stripe-redirect-handler.php:61
 msgid "Payment authorization failed."
 msgstr ""
 
-#: includes/class-wc-stripe-rest-api.php:41
+#: includes/class-wc-stripe-rest-api.php:37
 msgid "%1$s is an invalid controller name."
 msgstr ""
 
@@ -662,15 +666,15 @@ msgstr ""
 msgid "Thank you for updating Stripe for WooCommerce to version %1$s."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-cart.php:87
+#: includes/controllers/class-wc-stripe-controller-cart.php:88
 msgid "Quantity must be greater than zero."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-checkout.php:233
+#: includes/controllers/class-wc-stripe-controller-checkout.php:231
 msgid "Some required fields were missing. Please click %1$shere%2$s to complete your payment."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-checkout.php:282
+#: includes/controllers/class-wc-stripe-controller-checkout.php:280
 msgid "Please review your order details then click Place Order."
 msgstr ""
 
@@ -707,24 +711,24 @@ msgstr ""
 msgid "Connection test to Stripe was successful. Mode: %s."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-googlepay.php:89
+#: includes/controllers/class-wc-stripe-controller-googlepay.php:86
 msgid "Your shipping address is not serviceable."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-order-actions.php:125
+#: includes/controllers/class-wc-stripe-controller-order-actions.php:127
 msgid "Invalid amount entered."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-order-actions.php:179
 #: includes/controllers/class-wc-stripe-controller-order-actions.php:182
+#: includes/controllers/class-wc-stripe-controller-order-actions.php:185
 msgid "Order total must be greater than zero."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-order-actions.php:192
+#: includes/controllers/class-wc-stripe-controller-order-actions.php:195
 msgid "This order has already been processed. Transaction ID: %1$s. Payment method: %2$s"
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-order-actions.php:201
+#: includes/controllers/class-wc-stripe-controller-order-actions.php:204
 msgid "Order customer Id and payment method customer Id do not match."
 msgstr ""
 
@@ -802,12 +806,12 @@ msgstr ""
 msgid "Apple Pay gateway that integrates with your Stripe account."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-applepay.php:85
+#: includes/gateways/class-wc-payment-gateway-stripe-applepay.php:84
 msgid "Please update you product quantity before using Apple Pay."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-applepay.php:86
-#: includes/gateways/class-wc-payment-gateway-stripe-payment-request.php:78
+#: includes/gateways/class-wc-payment-gateway-stripe-applepay.php:85
+#: includes/gateways/class-wc-payment-gateway-stripe-payment-request.php:80
 msgid "Please select a product option before updating quantity."
 msgstr ""
 
@@ -884,7 +888,7 @@ msgid "Giropay gateway that integrates with your Stripe account."
 msgstr ""
 
 #: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:20
-#: includes/gateways/settings/googlepay-settings.php:49
+#: includes/gateways/settings/googlepay-settings.php:42
 msgid "Google Pay"
 msgstr ""
 
@@ -896,47 +900,57 @@ msgstr ""
 msgid "Google Pay gateway that integrates with your Stripe account."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:103
+#: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:105
 msgid "Please update you product quantity before using Google Pay."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:117
+#: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:125
 msgid "Subscription"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:147
-#: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:210
+#: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:154
+#: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:217
 #: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:189
-#: includes/wc-stripe-functions.php:401
-#: includes/wc-stripe-functions.php:457
+#: includes/wc-stripe-functions.php:403
+#: includes/wc-stripe-functions.php:468
 msgid "Shipping"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:155
-#: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:232
+#: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:162
+#: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:239
 #: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:199
-#: includes/wc-stripe-functions.php:418
-#: includes/wc-stripe-functions.php:465
+#: includes/wc-stripe-functions.php:420
+#: includes/wc-stripe-functions.php:476
 msgid "Discount"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:166
-#: includes/wc-stripe-functions.php:476
+#: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:173
+#: includes/wc-stripe-functions.php:487
 msgid "Fees"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:246
+#: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:253
 #: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:221
-#: includes/wc-stripe-functions.php:426
+#: includes/wc-stripe-functions.php:428
 msgid "Tax"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:283
+#: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:290
 msgid "Waiting..."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:284
+#: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:291
 msgid "loading shipping methods..."
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-grabpay.php:25
+#: includes/gateways/class-wc-payment-gateway-stripe-grabpay.php:26
+#: includes/gateways/class-wc-payment-gateway-stripe-grabpay.php:29
+msgid "GrabPay"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-grabpay.php:27
+msgid "GrabPay gateway that integrates with your Stripe account."
 msgstr ""
 
 #: includes/gateways/class-wc-payment-gateway-stripe-ideal.php:25
@@ -1026,11 +1040,11 @@ msgstr ""
 msgid "Gateway that renders based on the user's browser. Chrome payment methods, Microsoft pay, etc."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-payment-request.php:76
+#: includes/gateways/class-wc-payment-gateway-stripe-payment-request.php:78
 msgid "Please update you product quantity before paying."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-payment-request.php:77
+#: includes/gateways/class-wc-payment-gateway-stripe-payment-request.php:79
 msgid "Adding to cart..."
 msgstr ""
 
@@ -1233,7 +1247,7 @@ msgstr ""
 
 #: includes/gateways/settings/applepay-settings.php:37
 #: includes/gateways/settings/cc-settings.php:34
-#: includes/gateways/settings/googlepay-settings.php:61
+#: includes/gateways/settings/googlepay-settings.php:54
 #: includes/gateways/settings/payment-request-settings.php:38
 msgid "Credit Card Display"
 msgstr ""
@@ -1245,97 +1259,103 @@ msgid "This option determines whether the customer's funds are captured immediat
 msgstr ""
 
 #: includes/gateways/settings/applepay-settings.php:60
-#: includes/gateways/settings/googlepay-settings.php:84
+#: includes/gateways/settings/googlepay-settings.php:77
 #: includes/gateways/settings/payment-request-settings.php:61
 msgid "Payment Sections"
 msgstr ""
 
 #: includes/gateways/settings/applepay-settings.php:63
-#: includes/gateways/settings/googlepay-settings.php:87
+#: includes/gateways/settings/googlepay-settings.php:80
 #: includes/gateways/settings/payment-request-settings.php:64
 msgid "Product Page"
 msgstr ""
 
 #: includes/gateways/settings/applepay-settings.php:64
-#: includes/gateways/settings/googlepay-settings.php:88
+#: includes/gateways/settings/googlepay-settings.php:81
 #: includes/gateways/settings/payment-request-settings.php:65
 msgid "Cart Page"
 msgstr ""
 
 #: includes/gateways/settings/applepay-settings.php:65
-#: includes/gateways/settings/googlepay-settings.php:89
+#: includes/gateways/settings/googlepay-settings.php:82
 #: includes/gateways/settings/payment-request-settings.php:66
+msgid "Mini Cart"
+msgstr ""
+
+#: includes/gateways/settings/applepay-settings.php:66
+#: includes/gateways/settings/googlepay-settings.php:83
+#: includes/gateways/settings/payment-request-settings.php:67
 msgid "Top of Checkout"
 msgstr ""
 
-#: includes/gateways/settings/applepay-settings.php:72
+#: includes/gateways/settings/applepay-settings.php:73
 #: includes/gateways/settings/cc-settings.php:57
-#: includes/gateways/settings/googlepay-settings.php:96
-#: includes/gateways/settings/payment-request-settings.php:73
+#: includes/gateways/settings/googlepay-settings.php:90
+#: includes/gateways/settings/payment-request-settings.php:74
 msgid "Order Status"
 msgstr ""
 
-#: includes/gateways/settings/applepay-settings.php:75
+#: includes/gateways/settings/applepay-settings.php:76
 #: includes/gateways/settings/cc-settings.php:60
-#: includes/gateways/settings/googlepay-settings.php:99
-#: includes/gateways/settings/payment-request-settings.php:76
+#: includes/gateways/settings/googlepay-settings.php:93
+#: includes/gateways/settings/payment-request-settings.php:77
 msgid "Default"
 msgstr ""
 
-#: includes/gateways/settings/applepay-settings.php:77
+#: includes/gateways/settings/applepay-settings.php:78
 #: includes/gateways/settings/cc-settings.php:62
-#: includes/gateways/settings/googlepay-settings.php:101
-#: includes/gateways/settings/payment-request-settings.php:78
+#: includes/gateways/settings/googlepay-settings.php:95
+#: includes/gateways/settings/payment-request-settings.php:79
 msgid "This is the status of the order once payment is complete. If <b>Default</b> is selected, then WooCommerce will set the order status automatically based on internal logic which states if a product is virtual and downloadable then status is set to complete. Products that require shipping are set to Processing. Default is the recommended setting as it allows standard WooCommerce code to process the order status."
 msgstr ""
 
-#: includes/gateways/settings/applepay-settings.php:81
-#: includes/gateways/settings/payment-request-settings.php:82
+#: includes/gateways/settings/applepay-settings.php:82
+#: includes/gateways/settings/payment-request-settings.php:83
 msgid "Button Settings"
 msgstr ""
 
-#: includes/gateways/settings/applepay-settings.php:85
-#: includes/gateways/settings/googlepay-settings.php:149
+#: includes/gateways/settings/applepay-settings.php:86
+#: includes/gateways/settings/googlepay-settings.php:143
 msgid "Button Design"
 msgstr ""
 
-#: includes/gateways/settings/applepay-settings.php:89
+#: includes/gateways/settings/applepay-settings.php:90
 msgid "Black Button"
 msgstr ""
 
-#: includes/gateways/settings/applepay-settings.php:90
+#: includes/gateways/settings/applepay-settings.php:91
 msgid "White With Black Line"
 msgstr ""
 
-#: includes/gateways/settings/applepay-settings.php:91
+#: includes/gateways/settings/applepay-settings.php:92
 msgid "White Button"
 msgstr ""
 
-#: includes/gateways/settings/applepay-settings.php:93
+#: includes/gateways/settings/applepay-settings.php:94
 msgid "This is the style for all Apple Pay buttons presented on your store."
 msgstr ""
 
-#: includes/gateways/settings/applepay-settings.php:96
+#: includes/gateways/settings/applepay-settings.php:97
 msgid "Checkout button type"
-msgstr ""
-
-#: includes/gateways/settings/applepay-settings.php:99
-#: includes/gateways/settings/applepay-settings.php:109
-#: includes/gateways/settings/applepay-settings.php:119
-msgid "Standard Button"
 msgstr ""
 
 #: includes/gateways/settings/applepay-settings.php:100
 #: includes/gateways/settings/applepay-settings.php:110
 #: includes/gateways/settings/applepay-settings.php:120
+msgid "Standard Button"
+msgstr ""
+
+#: includes/gateways/settings/applepay-settings.php:101
+#: includes/gateways/settings/applepay-settings.php:111
+#: includes/gateways/settings/applepay-settings.php:121
 msgid "Buy with Apple Pay"
 msgstr ""
 
-#: includes/gateways/settings/applepay-settings.php:106
+#: includes/gateways/settings/applepay-settings.php:107
 msgid "Cart button type"
 msgstr ""
 
-#: includes/gateways/settings/applepay-settings.php:116
+#: includes/gateways/settings/applepay-settings.php:117
 msgid "Product button type"
 msgstr ""
 
@@ -1423,87 +1443,79 @@ msgstr ""
 msgid "If enabled, your site can accept Google Pay payments through Stripe."
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:34
-msgid "Dynamic Price"
-msgstr ""
-
-#: includes/gateways/settings/googlepay-settings.php:38
-msgid "If enabled, the Google Payment sheet will show the order line items. You must have Google whitelist you for callback intents."
-msgstr ""
-
-#: includes/gateways/settings/googlepay-settings.php:42
+#: includes/gateways/settings/googlepay-settings.php:35
 msgid "Merchant ID"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:44
+#: includes/gateways/settings/googlepay-settings.php:37
 msgid "Your Google Merchant ID is given to you by the Google API team once you register for Google Pay. While testing in TEST mode you can leave this value blank and Google Pay will work."
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:80
+#: includes/gateways/settings/googlepay-settings.php:73
 msgid "This option determines whether the customer's funds are capture immediately or authorized and can be captured at a later date."
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:105
+#: includes/gateways/settings/googlepay-settings.php:99
 msgid "Merchant Name"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:107
+#: includes/gateways/settings/googlepay-settings.php:101
 msgid "The name of your business as it appears on the Google Pay payment sheet."
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:111
+#: includes/gateways/settings/googlepay-settings.php:105
 msgid "Icon"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:114
+#: includes/gateways/settings/googlepay-settings.php:108
 msgid "With Outline"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:115
+#: includes/gateways/settings/googlepay-settings.php:109
 msgid "Standard"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:119
+#: includes/gateways/settings/googlepay-settings.php:113
 msgid "This is the icon style that appears next to the gateway on the checkout page. Google's API team typically requires the With Outline option on the checkout page for branding purposes."
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:123
+#: includes/gateways/settings/googlepay-settings.php:117
 msgid "Button Options"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:126
+#: includes/gateways/settings/googlepay-settings.php:120
 msgid "Button Color"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:130
+#: includes/gateways/settings/googlepay-settings.php:124
 msgid "Black"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:131
+#: includes/gateways/settings/googlepay-settings.php:125
 msgid "White"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:134
+#: includes/gateways/settings/googlepay-settings.php:128
 msgid "The button color of the GPay button."
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:137
+#: includes/gateways/settings/googlepay-settings.php:131
 msgid "Button Style"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:141
+#: includes/gateways/settings/googlepay-settings.php:135
 msgid "Long"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:142
+#: includes/gateways/settings/googlepay-settings.php:136
 msgid "Short"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:145
+#: includes/gateways/settings/googlepay-settings.php:139
 msgid "The button style of the GPay button."
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:151
+#: includes/gateways/settings/googlepay-settings.php:145
 msgid "If you can't see the Google Pay button, try switching to a Chrome browser."
 msgstr ""
 
@@ -1517,43 +1529,43 @@ msgstr ""
 msgid "Browser Payments"
 msgstr ""
 
-#: includes/gateways/settings/payment-request-settings.php:88
+#: includes/gateways/settings/payment-request-settings.php:89
 msgid "default"
 msgstr ""
 
-#: includes/gateways/settings/payment-request-settings.php:90
+#: includes/gateways/settings/payment-request-settings.php:91
 msgid "buy"
 msgstr ""
 
-#: includes/gateways/settings/payment-request-settings.php:94
+#: includes/gateways/settings/payment-request-settings.php:95
 msgid "This defines the type of button that will display."
 msgstr ""
 
-#: includes/gateways/settings/payment-request-settings.php:98
+#: includes/gateways/settings/payment-request-settings.php:99
 msgid "Theme"
 msgstr ""
 
-#: includes/gateways/settings/payment-request-settings.php:100
+#: includes/gateways/settings/payment-request-settings.php:101
 msgid "dark"
 msgstr ""
 
-#: includes/gateways/settings/payment-request-settings.php:101
+#: includes/gateways/settings/payment-request-settings.php:102
 msgid "light"
 msgstr ""
 
-#: includes/gateways/settings/payment-request-settings.php:102
+#: includes/gateways/settings/payment-request-settings.php:103
 msgid "light-outline"
 msgstr ""
 
-#: includes/gateways/settings/payment-request-settings.php:106
+#: includes/gateways/settings/payment-request-settings.php:107
 msgid "This defines the color scheme for the button."
 msgstr ""
 
-#: includes/gateways/settings/payment-request-settings.php:110
+#: includes/gateways/settings/payment-request-settings.php:111
 msgid "Height"
 msgstr ""
 
-#: includes/gateways/settings/payment-request-settings.php:113
+#: includes/gateways/settings/payment-request-settings.php:114
 msgid "The height of the button. Max height is 64"
 msgstr ""
 
@@ -1601,6 +1613,10 @@ msgstr ""
 
 #: includes/tokens/class-wc-payment-token-stripe-local-payment.php:30
 msgid "Gateway Title"
+msgstr ""
+
+#: includes/traits/wc-stripe-controller-traits.php:39
+msgid "Invalid shipping method format. Expected: index:id"
 msgstr ""
 
 #: includes/updates/update-3.1.0.php:28

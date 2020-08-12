@@ -22,8 +22,7 @@ class WC_Stripe_Field_Manager {
 		add_action( 'init', array( __CLASS__, 'init_action' ) );
 		add_action( 'woocommerce_review_order_after_order_total', array( __CLASS__, 'output_checkout_fields' ) );
 		add_action( 'before_woocommerce_add_payment_method', array( __CLASS__, 'add_payment_method_fields' ) );
-		add_action( 'before_woocommerce_pay', array( __CLASS__, 'change_payment_request' ) );
-		add_action( 'woocommerce_pay_order_after_submit', array( __CLASS__, 'pay_order_fields' ) );
+		add_action( 'woocommerce_widget_shopping_cart_buttons', array( __CLASS__, 'mini_cart_buttons' ), 5 );
 	}
 
 	public static function init_action() {
@@ -44,17 +43,6 @@ class WC_Stripe_Field_Manager {
 	}
 
 	public static function output_checkout_fields() {
-		self::output_required_fields( 'checkout' );
-
-		wp_localize_script(
-			'wc-checkout',
-			'wc_stripe_checkout_fields',
-			array(
-				'billing'  => WC()->checkout()->get_checkout_fields( 'billing' ),
-				'shipping' => WC()->checkout()->get_checkout_fields( 'shipping' ),
-			)
-		);
-
 		do_action( 'wc_stripe_output_checkout_fields' );
 	}
 
@@ -98,9 +86,6 @@ class WC_Stripe_Field_Manager {
 		ksort( $gateways );
 
 		if ( count( $gateways ) > 0 ) {
-
-			self::output_required_fields( 'product' );
-
 			wc_stripe_get_template(
 				'product/payment-methods.php',
 				array(
@@ -125,8 +110,6 @@ class WC_Stripe_Field_Manager {
 		if ( ! empty( $gateways ) ) {
 			echo '<form id="wc-stripe-cart-form">';
 
-			self::output_required_fields( 'cart' );
-
 			wc_stripe_get_template(
 				'cart/payment-methods.php',
 				array(
@@ -139,11 +122,33 @@ class WC_Stripe_Field_Manager {
 		}
 	}
 
-	public static function change_payment_request() {
-		if ( wcs_stripe_active() && WC_Subscriptions_Change_Payment_Gateway::$is_request_to_change_payment ) {
-			$subscription = wcs_get_subscription( absint( $_GET['change_payment_method'] ) );
-			self::output_required_fields( 'checkout', $subscription );
+	public static function mini_cart_buttons() {
+		$gateways = array();
+		foreach ( WC()->payment_gateways()->get_available_payment_gateways() as $id => $gateway ) {
+			/**
+			 *
+			 * @var WC_Payment_Gateway_Stripe $gateway
+			 */
+			if ( $gateway->supports( 'wc_stripe_mini_cart_checkout' ) && $gateway->mini_cart_enabled() ) {
+				$gateways[ $gateway->id ] = $gateway;
+			}
 		}
+		if ( ! empty( $gateways ) ) {
+
+			wc_stripe_get_template(
+				'mini-cart/payment-methods.php',
+				array(
+					'gateways' => $gateways
+				)
+			);
+		}
+	}
+
+	/**
+	 * @deprecated 3.1.8
+	 */
+	public static function change_payment_request() {
+
 	}
 
 	public static function add_payment_method_fields() {
@@ -151,6 +156,9 @@ class WC_Stripe_Field_Manager {
 		wc_stripe_hidden_field( 'billing_last_name', '', WC()->customer->get_last_name() );
 	}
 
+	/**
+	 * @deprecated 3.1.8
+	 */
 	public static function pay_order_fields() {
 		global $wp;
 		$order = wc_get_order( absint( $wp->query_vars['order-pay'] ) );
@@ -162,21 +170,13 @@ class WC_Stripe_Field_Manager {
 	 * @param WC_Order $order
 	 */
 	public static function output_required_fields( $page, $order = null ) {
-		printf( '<input type="hidden" id="%1$s" value="%2$s"/>', 'wc_stripe_currency', $order ? $order->get_currency() : get_woocommerce_currency() );
-		printf( '<input type="hidden" id="%1$s" data-amount="%2$s"/>', 'wc_stripe_order_total', $order ? $order->get_total() : WC()->cart->total );
 		if ( in_array( $page, array( 'cart', 'checkout' ) ) ) {
-			printf( '<input type="hidden" id="wc_stripe_display_items" data-items="%s"/>', wc_stripe_get_display_items( true, $order ) );
-			printf( '<input type="hidden" id="wc_stripe_shipping_options" data-items="%s"/>', wc_stripe_get_shipping_options( true, $order ) );
-			printf( '<input type="hidden" id="wc_stripe_order_total_cents" data-amount="%s"/>', wc_stripe_add_number_precision( ( $order ? $order->get_total() : WC()->cart->total ), ( $order ? $order->get_currency() : '' ) ) );
 
 			if ( 'cart' === $page ) {
 				self::output_fields( 'billing' );
 
 				if ( WC()->cart->needs_shipping() ) {
-					self::output_needs_shipping( true );
 					self::output_fields( 'shipping' );
-				} else {
-					self::output_needs_shipping( false );
 				}
 			}
 
@@ -188,36 +188,6 @@ class WC_Stripe_Field_Manager {
 			if ( $product->needs_shipping() ) {
 				self::output_fields( 'shipping' );
 			}
-			printf( '<input type="hidden" id="product_id" name="product_id", value="%s"/>', $product->get_id() );
-			printf(
-				'<input type="hidden" id="wc_stripe_product_data" data-product="%s"/>',
-				htmlspecialchars(
-					wp_json_encode(
-						array(
-							'product_id'     => $product->get_id(),
-							'price'          => $product->get_price(),
-							'needs_shipping' => $product->needs_shipping(),
-						)
-					)
-				)
-			);
-			printf(
-				'<input type="hidden" id="wc_stripe_display_items" data-items="%s"/>',
-				htmlspecialchars(
-					wp_json_encode(
-						array(
-							array(
-								'amount'  => wc_stripe_add_number_precision( $product->get_price() ),
-								'label'   => esc_attr( $product->get_name() ),
-								'pending' => true,
-							),
-						)
-					)
-				)
-			);
-			printf( '<input type="hidden" id="wc_stripe_shipping_options" data-items="%s"/>', htmlspecialchars( wp_json_encode( array() ) ) );
-			printf( '<input type="hidden" id="wc_stripe_order_total_cents" data-amount="%s"/>', wc_stripe_add_number_precision( $product->get_price() ) );
-
 		}
 	}
 
@@ -228,28 +198,13 @@ class WC_Stripe_Field_Manager {
 		}
 	}
 
-	public static function output_needs_shipping( $needs_shipping ) {
-		printf( '<input type="hidden" id="wc_stripe_needs_shipping" data-value="%s" />', $needs_shipping );
-	}
-
 	/**
-	 *
-	 * @param array $args
+	 * @param bool $needs_shipping
 	 *
 	 * @deprecated
-	 *
 	 */
-	public static function quantity_input_value( $args ) {
-		if ( is_product() ) {
-			foreach ( WC()->payment_gateways()->get_available_payment_gateways() as $id => $gateway ) {
-				if ( $gateway->supports( 'wc_stripe_product_checkout' ) ) {
-					$args['min_value'] = 0;
-					break;
-				}
-			}
-		}
+	public static function output_needs_shipping( $needs_shipping ) {
 
-		return $args;
 	}
 }
 

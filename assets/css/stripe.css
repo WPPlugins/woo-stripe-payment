@@ -120,10 +120,11 @@ label.wc-stripe-label-payment-type:after {
     display: none !important;
 }
 
-.select2-container .select2-selection--single .wc-stripe-select2-container,
+.wc-stripe-saved-methods-container .select2-container .select2-selection--single .wc-stripe-select2-container,
 .select2-results__options li.wc-stripe-select2-container {
     display: flex;
     align-items: center;
+    height: 42px;
     line-height: 42px !important;
 }
 
@@ -562,6 +563,12 @@ ul.payment_methods li.payment_method_stripe_alipay img {
     max-height: 36px;
 }
 
+ul.payment_methods li.payment_method_stripe_grabpay img {
+    max-width: 95px;
+    width: 95px;
+    max-height: 28px;
+}
+
 #wc-stripe-card-element {
     width: 100%;
 }
@@ -738,4 +745,27 @@ li.payment_method_stripe_sepa,
 li.payment_method_stripe_sofort,
 li.payment_method_stripe_wechat {
     display: none;
+}
+
+.widget_shopping_cart_content .wc-stripe-mini-cart-payment-methods{
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.widget_shopping_cart_content .wc-stripe-mini-cart-payment-methods li{
+    margin: 0;
+}
+.widget_shopping_cart_content .payment_method_stripe_googlepay.active,
+.widget_shopping_cart_content .payment_method_stripe_applepay.active,
+.widget_shopping_cart_content .payment_method_stripe_payment_request.active{
+    display: block;
+}
+.wc-stripe-gpay-mini-cart .gpay-button-container .gpay-button{
+    width: 100%;
+}
+.wc-stripe-payment-request-mini-cart.StripeElement{
+    padding: 0;
+    background: transparent;
+    border: none;
+    width: 100%;
 }

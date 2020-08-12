@@ -13,6 +13,7 @@ if ( ! class_exists( 'WC_Stripe_Rest_Controller' ) ) {
 class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
 
 	use WC_Stripe_Controller_Cart_Trait;
+	use WC_Stripe_Controller_Frontend_Trait;
 
 	protected $namespace = 'googlepay';
 
@@ -30,12 +31,6 @@ class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
 
 	/**
 	 *
-	 * @var array
-	 */
-	private $shipping_methods = array();
-
-	/**
-	 *
 	 * @var string
 	 */
 	private $reason_code;
@@ -48,9 +43,8 @@ class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
 				'methods'  => WP_REST_Server::CREATABLE,
 				'callback' => array( $this, 'update_shipping_data' ),
 				'args'     => array(
-					'shipping_address'   => array( 'required' => true ),
-					'shipping_methods'   => array( 'required' => false ),
-					'shipping_method_id' => array( 'required' => true ),
+					'shipping_address' => array( 'required' => true ),
+					'shipping_method'  => array( 'required' => false )
 				),
 			)
 		);
@@ -62,23 +56,26 @@ class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
 	 * @param WP_REST_Request $request
 	 */
 	public function update_shipping_data( $request ) {
+		$this->cart_includes();
 		wc_maybe_define_constant( 'WOOCOMMERCE_CART', true );
+		wc_maybe_define_constant( 'DOING_AJAX', true );
+
 		$address                  = $request->get_param( 'shipping_address' );
-		$this->shipping_methods   = $request->get_param( 'shipping_methods' );
-		$this->shipping_methods   = null == $this->shipping_methods ? array() : $this->shipping_methods;
-		$this->shipping_method_id = $request->get_param( 'shipping_method_id' );
+		$this->shipping_method_id = ( ( $method_id = $request->get_param( 'shipping_method' ) ) ? $method_id : 'default' );
 
 		$this->gateway = WC()->payment_gateways()->payment_gateways()['stripe_googlepay'];
 
 		$this->add_ready_to_calc_shipping();
 
 		try {
+
+			wc_stripe_update_customer_location( $address );
+
+			wc_stripe_update_shipping_methods( $this->get_shipping_method_from_request( $request ) );
+
 			if ( 'product' == $request->get_param( 'page_id' ) ) {
 				wc_stripe_stash_cart( WC()->cart );
 			}
-			wc_stripe_update_customer_location( $address );
-
-			wc_stripe_update_shipping_methods( $this->shipping_methods );
 
 			// update the WC cart with the new shipping options
 			WC()->cart->calculate_totals();
@@ -103,6 +100,7 @@ class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
 			if ( 'product' == $request->get_param( 'page_id' ) ) {
 				wc_stripe_restore_cart( WC()->cart );
 			}
+
 			return $response;
 		} catch ( Exception $e ) {
 			return new WP_Error(
@@ -130,7 +128,7 @@ class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
 			'newTransactionInfo'          => array(
 				'currencyCode'     => get_woocommerce_currency(),
 				'totalPriceStatus' => 'FINAL',
-				'totalPrice'       => strval( WC()->cart->total ),
+				'totalPrice'       => strval( round( WC()->cart->total, 2 ) ),
 				'displayItems'     => $this->gateway->get_display_items(),
 				'totalPriceLabel'  => __( 'Total', 'woo-stripe-payment' ),
 			),
@@ -153,8 +151,12 @@ class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
 	private function get_default_shipping_method() {
 		$chosen_shipping_methods = WC()->session->get( 'chosen_shipping_methods', array() );
 		if ( ! empty( $chosen_shipping_methods ) ) {
-			return sprintf( '%s:%s', 0, current( $chosen_shipping_methods ) );
+			reset( $chosen_shipping_methods );
+			$key = key( $chosen_shipping_methods );
+
+			return sprintf( '%s:%s', $key, $chosen_shipping_methods[ $key ] );
 		}
+
 		return $this->shipping_method_id;
 	}
 }

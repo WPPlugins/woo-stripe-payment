@@ -25,6 +25,7 @@ class WC_Payment_Gateway_Stripe_Payment_Request extends WC_Payment_Gateway_Strip
 		$this->token_type         = 'Stripe_CC';
 		$this->method_title       = __( 'Stripe Payment Request', 'woo-stripe-payment' );
 		$this->method_description = __( 'Gateway that renders based on the user\'s browser. Chrome payment methods, Microsoft pay, etc.', 'woo-stripe-payment' );
+		$this->has_digital_wallet = true;
 		parent::__construct();
 	}
 
@@ -33,6 +34,7 @@ class WC_Payment_Gateway_Stripe_Payment_Request extends WC_Payment_Gateway_Strip
 		$this->supports[] = 'wc_stripe_cart_checkout';
 		$this->supports[] = 'wc_stripe_product_checkout';
 		$this->supports[] = 'wc_stripe_banner_checkout';
+		$this->supports[] = 'wc_stripe_mini_cart_checkout';
 	}
 
 	public function get_icon() {
@@ -75,18 +77,16 @@ class WC_Payment_Gateway_Stripe_Payment_Request extends WC_Payment_Gateway_Strip
 				'messages' => array(
 					'invalid_amount' => __( 'Please update you product quantity before paying.', 'woo-stripe-payment' ),
 					'add_to_cart'    => __( 'Adding to cart...', 'woo-stripe-payment' ),
-					'choose_product' => __(
-						'Please select a product option before updating quantity.',
-						'woo-stripe-payment'
-					),
+					'choose_product' => __( 'Please select a product option before updating quantity.', 'woo-stripe-payment' ),
 				),
 			)
 		);
 	}
 
 	private function get_button_height() {
-		$value  = $this->get_option( 'button_height' );
+		$value = $this->get_option( 'button_height' );
 		$value .= strpos( $value, 'px' ) === false ? 'px' : '';
+
 		return $value;
 	}
 

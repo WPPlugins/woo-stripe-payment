@@ -7,7 +7,7 @@
 ?>
 <div class="wc-stripe-banner-checkout">
 	<span class="banner-title"><?php _e('Express Checkout', 'woo-stripe-payment')?></span>
-	<ul class="wc_stripe_checkout_banner_gateways">
+	<ul class="wc_stripe_checkout_banner_gateways" style="list-style: none">
 		<?php foreach($gateways as $gateway):?>
 			<li class="wc-stripe-checkout-banner-gateway banner_payment_method_<?php echo $gateway->id?>">
 				

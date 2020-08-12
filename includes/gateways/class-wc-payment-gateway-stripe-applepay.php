@@ -24,6 +24,7 @@ class WC_Payment_Gateway_Stripe_ApplePay extends WC_Payment_Gateway_Stripe {
 		$this->token_type         = 'Stripe_ApplePay';
 		$this->method_title       = __( 'Stripe Apple Pay', 'woo-stripe-payment' );
 		$this->method_description = __( 'Apple Pay gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
+		$this->has_digital_wallet = true;
 		parent::__construct();
 		$this->icon = wc_stripe()->assets_url( 'img/applepay.svg' );
 	}
@@ -33,6 +34,7 @@ class WC_Payment_Gateway_Stripe_ApplePay extends WC_Payment_Gateway_Stripe {
 		$this->supports[] = 'wc_stripe_cart_checkout';
 		$this->supports[] = 'wc_stripe_product_checkout';
 		$this->supports[] = 'wc_stripe_banner_checkout';
+		$this->supports[] = 'wc_stripe_mini_cart_checkout';
 	}
 
 	public function enqueue_product_scripts( $scripts ) {
@@ -40,8 +42,7 @@ class WC_Payment_Gateway_Stripe_ApplePay extends WC_Payment_Gateway_Stripe {
 			'applepay-product',
 			$scripts->assets_url( 'js/frontend/applepay-product.js' ),
 			array(
-				$scripts->get_handle( 'wc-stripe' ),
-				$scripts->get_handle( 'external' ),
+				$scripts->get_handle( 'wc-stripe' )
 			),
 			wc_stripe()->version(),
 			true
@@ -54,8 +55,7 @@ class WC_Payment_Gateway_Stripe_ApplePay extends WC_Payment_Gateway_Stripe {
 			'applepay-cart',
 			$scripts->assets_url( 'js/frontend/applepay-cart.js' ),
 			array(
-				$scripts->get_handle( 'wc-stripe' ),
-				$scripts->get_handle( 'external' ),
+				$scripts->get_handle( 'wc-stripe' )
 			),
 			wc_stripe()->version(),
 			true
@@ -68,8 +68,7 @@ class WC_Payment_Gateway_Stripe_ApplePay extends WC_Payment_Gateway_Stripe {
 			'applepay-checkout',
 			$scripts->assets_url( 'js/frontend/applepay-checkout.js' ),
 			array(
-				$scripts->get_handle( 'wc-stripe' ),
-				$scripts->get_handle( 'external' ),
+				$scripts->get_handle( 'wc-stripe' )
 			),
 			wc_stripe()->version(),
 			true

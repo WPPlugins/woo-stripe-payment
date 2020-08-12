@@ -70,6 +70,17 @@ class WC_Stripe_Frontend_Scripts {
 		);
 
 		$this->localize_script( 'wc-stripe', wc_stripe_get_error_messages(), 'wc_stripe_messages' );
+
+		$this->localize_script( 'wc-stripe', wc_stripe_get_checkout_fields(), 'wc_stripe_checkout_fields' );
+
+		// mini cart is not relevant on cart and checkout page.
+		if ( ! is_checkout() && ! is_cart() ) {
+			foreach ( WC()->payment_gateways()->payment_gateways() as $gateway ) {
+				if ( $gateway instanceof WC_Payment_Gateway_Stripe && $gateway->is_available() && $gateway->mini_cart_enabled() ) {
+					$gateway->enqueue_frontend_scripts( 'mini_cart' );
+				}
+			}
+		}
 	}
 
 	public function enqueue_checkout_scripts() {
@@ -148,6 +159,7 @@ class WC_Stripe_Frontend_Scripts {
 	}
 
 	private function get_page_id() {
+		global $wp;
 		if ( is_product() ) {
 			return 'product';
 		}
@@ -155,6 +167,10 @@ class WC_Stripe_Frontend_Scripts {
 			return 'cart';
 		}
 		if ( is_checkout() ) {
+			if ( ! empty( $wp->query_vars['order-pay'] ) ) {
+				return 'order_pay';
+			}
+
 			return 'checkout';
 		}
 		if ( is_add_payment_method_page() ) {

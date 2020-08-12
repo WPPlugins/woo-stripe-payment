@@ -232,6 +232,11 @@ class WC_Stripe_Payment_Intent extends WC_Stripe_Payment {
 
 		$this->payment_method->add_stripe_order_args( $args, $order );
 
+		/**
+		 * @param array $args
+		 * @param WC_Order $order
+		 * @param WC_Stripe_Payment_Intent $this
+		 */
 		return apply_filters( 'wc_stripe_payment_intent_args', $args, $order, $this );
 	}
 

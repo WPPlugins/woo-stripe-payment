@@ -1,8 +1,8 @@
-(function($, wc_stripe) {
+(function ($, wc_stripe) {
 
     /**
      * Credit card class.
-     * 
+     *
      * @constructor
      */
     function CC() {
@@ -21,15 +21,15 @@
     CC.prototype = $.extend({}, wc_stripe.BaseGateway.prototype, wc_stripe.CheckoutGateway.prototype);
 
     /**
-     * 
+     *
      */
-    CC.prototype.initialize = function() {
+    CC.prototype.initialize = function () {
         $(document.body).on('click', '#place_order', this.place_order.bind(this));
         this.setup_card();
         this.create_card_element();
 
-        if (this.is_add_payment_method_page() || this.get_total_price_cents() == 0) {
-            this.create_setup_intent().then(function(response) {
+        if (this.can_create_setup_intent()) {
+            this.create_setup_intent().then(function (response) {
                 if (response.code) {
                     this.submit_error(response.message);
                 } else {
@@ -40,9 +40,9 @@
     }
 
     /**
-     * 
+     *
      */
-    CC.prototype.setup_card = function() {
+    CC.prototype.setup_card = function () {
         if (this.is_custom_form()) {
             // create individual card sections
             this.cardNumber = this.elements.create('cardNumber', {
@@ -64,7 +64,7 @@
                     this.validate_postal_field();
                 }
             }
-            $(document.body).on('change', '#billing_postcode', function(e) {
+            $(document.body).on('change', '#billing_postcode', function (e) {
                 var val = $('#billing_postcode').val();
                 $('#stripe-postal-code').val(val).trigger('keyup');
             }.bind(this));
@@ -77,12 +77,12 @@
                 style: this.params.style,
                 iconStyle: 'default'
             });
-            $(document.body).on('change', '#billing_postcode', function(e) {
+            $(document.body).on('change', '#billing_postcode', function (e) {
                 if (this.card) {
-                    this.card.update({ value: $('#billing_postcode').val() });
+                    this.card.update({value: $('#billing_postcode').val()});
                 }
             }.bind(this));
-            this.card.addEventListener('change', function(event) {
+            this.card.addEventListener('change', function (event) {
 
             }.bind(this))
         }
@@ -90,7 +90,7 @@
         setInterval(this.create_card_element.bind(this), 2000);
     }
 
-    CC.prototype.validate_postal_field = function() {
+    CC.prototype.validate_postal_field = function () {
         if ($('#billing_postcode').length && $('#stripe-postal-code').length) {
             // validate postal code
             if (this.params.postal_regex[$('#billing_country').val()]) {
@@ -121,9 +121,9 @@
     }
 
     /**
-     * 
+     *
      */
-    CC.prototype.create_card_element = function() {
+    CC.prototype.create_card_element = function () {
         if (this.is_custom_form()) {
             if ($('#wc-stripe-cc-custom-form').length && $('#wc-stripe-cc-custom-form').find('iframe').length == 0) {
                 if ($('#stripe-card-number').length) {
@@ -137,13 +137,13 @@
                     this.cardCvc.mount('#stripe-cvv');
                 }
                 if ($('#stripe-postal-code').length) {
-                    $('#stripe-postal-code, .postalCode').on('focus', function(e) {
+                    $('#stripe-postal-code, .postalCode').on('focus', function (e) {
                         $('#stripe-postal-code').addClass('focused');
                     }.bind(this));
-                    $('#stripe-postal-code, .postalCode').on('blur', function(e) {
+                    $('#stripe-postal-code, .postalCode').on('blur', function (e) {
                         $('#stripe-postal-code').removeClass('focused').trigger('keyup');
                     }.bind(this));
-                    $('#stripe-postal-code').on('keyup', function(e) {
+                    $('#stripe-postal-code').on('keyup', function (e) {
                         if ($('#stripe-postal-code').val() == 0) {
                             $('#stripe-postal-code').addClass('empty');
                         } else {
@@ -174,18 +174,18 @@
     }
 
     /**
-     * 
+     *
      */
-    CC.prototype.hashChange = function(e) {
+    CC.prototype.hashChange = function (e) {
         if (this.is_gateway_selected()) {
             var match = e.newURL.match(/response=(.*)/);
             if (match) {
                 var obj = JSON.parse(window.atob(match[1]));
-                this.stripe.handleCardAction(obj.client_secret).then(function(result) {
+                this.stripe.handleCardAction(obj.client_secret).then(function (result) {
                     if (result.error) {
                         this.payment_token_received = false;
                         this.submit_error(result.error);
-                        this.sync_payment_intent(obj.order_id, obj.client_secret).catch(function(response) {
+                        this.sync_payment_intent(obj.order_id, obj.client_secret).catch(function (response) {
                             this.submit_error(response.message);
                         }.bind(this));
                         return;
@@ -193,7 +193,7 @@
                     var $form = $(this.token_selector).closest('form');
                     $form.unblock().removeClass('processing');
                     $form.submit();
-                }.bind(this)).catch(function(error) {
+                }.bind(this)).catch(function (error) {
                     this.submit_error(error.message);
                 }.bind(this))
                 return false;
@@ -204,18 +204,18 @@
     }
 
     /**
-     * 
+     *
      */
-    CC.prototype.place_order = function(e) {
+    CC.prototype.place_order = function (e) {
         if (this.is_gateway_selected()) {
-            if (this.is_add_payment_method_page() || (this.get_total_price_cents() == 0 && !this.is_saved_method_selected())) {
+            if (this.can_create_setup_intent() && !this.is_saved_method_selected()) {
                 e.preventDefault();
                 this.stripe.confirmCardSetup(this.client_secret, {
                     payment_method: {
                         card: this.is_custom_form() ? this.cardNumber : this.card,
-                        billing_details: $.extend({}, this.is_custom_form() ? { address: { postal_code: $('#stripe-postal-code').val() } } : {})
+                        billing_details: $.extend({}, this.is_custom_form() ? {address: {postal_code: $('#stripe-postal-code').val()}} : {})
                     }
-                }).then(function(result) {
+                }).then(function (result) {
                     if (result.error) {
                         this.submit_error(result.error);
                         return;
@@ -229,7 +229,7 @@
                         type: 'card',
                         card: this.is_custom_form() ? this.cardNumber : this.card,
                         billing_details: this.get_billing_details()
-                    }).then(function(result) {
+                    }).then(function (result) {
                         if (result.error) {
                             this.submit_error(result.error);
                             return;
@@ -242,92 +242,101 @@
     }
 
     /**
+     * @since 3.1.8 - added to ensure 3rd party plugin's can't stop the tokenization process
+     *                if e.preventDefault is called on place_order
+     * @returns {boolean}
+     */
+    CC.prototype.checkout_place_order = function () {
+        if (!this.is_saved_method_selected() && !this.payment_token_received) {
+            this.place_order.apply(this, arguments);
+            return false;
+        }
+        return wc_stripe.CheckoutGateway.prototype.checkout_place_order.apply(this, arguments);
+    }
+
+    /**
      * [sync_payment_intent description]
      * @param  {[type]} order_id      [description]
      * @param  {[type]} client_secret [description]
      * @return {[type]}               [description]
      */
-    CC.prototype.sync_payment_intent = function(order_id, client_secret) {
-        return new Promise(function(resolve, reject) {
+    CC.prototype.sync_payment_intent = function (order_id, client_secret) {
+        return new Promise(function (resolve, reject) {
             // call intent api
             $.when($.ajax({
                 method: 'POST',
                 dataType: 'json',
                 url: this.params.routes.sync_intent,
-                data: { order_id: order_id, client_secret: client_secret },
-                beforeSend: function(xhr) {
-                    xhr.setRequestHeader('X-WP-Nonce', this.params.rest_nonce);
-                }.bind(this)
-            })).done(function(response) {
+                data: {order_id: order_id, client_secret: client_secret},
+                beforeSend: this.ajax_before_send.bind(this)
+            })).done(function (response) {
                 if (response.code) {
                     reject(response);
                 } else {
                     resolve(response);
                 }
-            }).fail(function(xhr, textStatus, errorThrown) {
+            }).fail(function (xhr, textStatus, errorThrown) {
                 this.submit_error(errorThrown);
             }.bind(this));
         }.bind(this))
     }
 
     /**
-     * 
+     *
      */
-    CC.prototype.create_setup_intent = function() {
-        return new Promise(function(resolve, reject) {
+    CC.prototype.create_setup_intent = function () {
+        return new Promise(function (resolve, reject) {
             // call intent api
             $.when($.ajax({
                 method: 'GET',
                 dataType: 'json',
                 url: this.params.routes.setup_intent,
-                beforeSend: function(xhr) {
-                    xhr.setRequestHeader('X-WP-Nonce', this.params.rest_nonce);
-                }.bind(this)
-            })).done(function(response) {
+                beforeSend: this.ajax_before_send.bind(this)
+            })).done(function (response) {
                 if (response.code) {
                     reject(response);
                 } else {
                     resolve(response);
                 }
-            }).fail(function(xhr, textStatus, errorThrown) {
+            }).fail(function (xhr, textStatus, errorThrown) {
                 this.submit_error(errorThrown);
             }.bind(this));
         }.bind(this))
     }
 
     /**
-     * 
+     *
      */
-    CC.prototype.on_token_received = function(paymentMethod) {
+    CC.prototype.on_token_received = function (paymentMethod) {
         this.payment_token_received = true;
-        $(this.token_selector).val(paymentMethod.id);
-        $(this.token_selector).closest('form').submit();
+        this.set_nonce(paymentMethod.id);
+        this.get_form().submit();
     }
 
     /**
-     * 
+     *
      */
-    CC.prototype.on_setup_intent_received = function(payment_method) {
+    CC.prototype.on_setup_intent_received = function (payment_method) {
         this.payment_token_received = true;
-        $(this.token_selector).val(payment_method);
-        $(this.token_selector).closest('form').submit();
+        this.set_nonce(payment_method);
+        this.get_form().submit();
     }
 
     /**
-     * 
+     *
      */
-    CC.prototype.updated_checkout = function() {
+    CC.prototype.updated_checkout = function () {
         this.create_card_element();
     }
 
     /**
-     * 
+     *
      */
-    CC.prototype.update_checkout = function() {
+    CC.prototype.update_checkout = function () {
         this.clear_card_elements();
     }
 
-    CC.prototype.show_payment_button = function() {
+    CC.prototype.show_payment_button = function () {
         wc_stripe.CheckoutGateway.prototype.show_place_order.apply(this, arguments);
     }
 
@@ -335,7 +344,7 @@
      * [Leave empty so that the place order button is not hidden]
      * @return {[type]} [description]
      */
-    CC.prototype.hide_place_order = function() {
+    CC.prototype.hide_place_order = function () {
 
     }
 
@@ -343,11 +352,11 @@
      * Returns true if a custom form is being used.
      * @return {Boolean} [description]
      */
-    CC.prototype.is_custom_form = function() {
+    CC.prototype.is_custom_form = function () {
         return this.params.custom_form === "1";
     }
 
-    CC.prototype.get_element_options = function() {
+    CC.prototype.get_element_options = function () {
         return this.params.elementOptions;
     }
 
@@ -355,7 +364,7 @@
      * [get_postal_code description]
      * @return {[type]} [description]
      */
-    CC.prototype.get_postal_code = function() {
+    CC.prototype.get_postal_code = function () {
         if (this.is_custom_form()) {
             if ($('#stripe-postal-code').length > 0) {
                 return $('#stripe-postal-code').val();
@@ -365,7 +374,7 @@
         return $('#billing_postcode').val();
     }
 
-    CC.prototype.card_number_change = function(data) {
+    CC.prototype.card_number_change = function (data) {
         if (data.brand === "unkown") {
             $('#wc-stripe-card').removeClass('active');
         } else {
@@ -374,7 +383,7 @@
         $('#wc-stripe-card').attr('src', this.params.cards[data.brand]);
     }
 
-    CC.prototype.clear_card_elements = function() {
+    CC.prototype.clear_card_elements = function () {
         var elements = ['cardNumber', 'cardExpiry', 'cardCvc'];
         for (var i = 0; i < elements.length; i++) {
             if (this[elements[i]]) {
@@ -383,16 +392,16 @@
         }
     }
 
-    CC.prototype.checkout_error = function() {
+    CC.prototype.checkout_error = function () {
         if (this.is_gateway_selected()) {
             this.payment_token_received = false;
         }
         wc_stripe.CheckoutGateway.prototype.checkout_error.call(this);
     }
 
-    CC.prototype.get_billing_details = function() {
+    CC.prototype.get_billing_details = function () {
         var details = {
-            name: $('#billing_first_name').val() + ' ' + $('#billing_last_name').val(),
+            name: this.get_customer_name('#billing'),
             address: {
                 city: $('#billing_city').val(),
                 country: $('#billing_country').val(),
@@ -409,6 +418,10 @@
             details.phone = $('#billing_phone').val();
         }
         return details;
+    }
+
+    CC.prototype.can_create_setup_intent = function () {
+        return this.is_add_payment_method_page() || this.is_change_payment_method();
     }
 
     new CC();

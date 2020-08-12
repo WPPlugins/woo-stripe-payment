@@ -47,7 +47,11 @@ class WC_Stripe_Redirect_Handler {
 			$payment_method = WC()->payment_gateways()->payment_gateways()[ $order->get_payment_method() ];
 			$redirect       = $order->get_checkout_order_received_url();
 
-			if ( 'failed' === $result->status || 'requires_payment_method' === $result->status ) {
+			if ( in_array( $result->status, array( 'requires_action', 'pending' ) ) ) {
+				wc_add_notice( __( 'Payment for order was not completed.', 'woo-stripe-payment' ), 'error' );
+
+				return;
+			} elseif ( in_array( $result->status, array( 'requires_payment_method', 'failed' ) ) ) {
 				wc_add_notice( __( 'Payment authorization failed. Please select another payment method.', 'woo-stripe-payment' ), 'error' );
 				if ( $result instanceof \Stripe\PaymentIntent ) {
 					$order->update_meta_data( WC_Stripe_Constants::PAYMENT_INTENT, $result->jsonSerialize() );
@@ -61,7 +65,6 @@ class WC_Stripe_Redirect_Handler {
 				if ( ! $payment_method->has_order_lock( $order ) && ! $order->get_transaction_id() ) {
 					$payment_method->set_order_lock( $order );
 					$payment_method->set_new_source_token( $result->id );
-					wc_stripe_log_info( 'processing from redirect handler.' );
 					$result = $payment_method->process_payment( $order_id );
 					// we don't release the order lock so there aren't conflicts with the source.chargeable webhook
 					if ( $result['result'] === 'success' ) {

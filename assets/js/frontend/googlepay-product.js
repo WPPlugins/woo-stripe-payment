@@ -51,8 +51,6 @@
     GPay.prototype.start = function() {
         if (this.get_quantity() > 0) {
             this.add_to_cart().then(function(data) {
-                // update the line items
-                this.set_googlepay_display_items(data.googlepay.displayItems);
                 wc_stripe.GooglePay.prototype.start.apply(this, arguments);
             }.bind(this))
         } else {

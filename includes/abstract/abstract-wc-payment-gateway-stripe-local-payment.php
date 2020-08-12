@@ -18,7 +18,6 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 
 	/**
 	 * Currencies this gateway accepts
-	 *get_source_args
 	 * @var array
 	 */
 	protected $currencies = array();
@@ -81,13 +80,10 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 		$result = parent::process_payment( $order_id );
 
 		if ( defined( WC_Stripe_Constants::WOOCOMMERCE_STRIPE_ORDER_PAY ) && $result['result'] == 'success' ) {
-			wp_send_json(
-				array(
-					'success'  => true,
-					'redirect' => $result['redirect'],
-				),
-				200
-			);
+			wp_send_json( array(
+				'success'  => true,
+				'redirect' => $result['redirect']
+			), 200 );
 			exit();
 		}
 
@@ -176,17 +172,26 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 	 * @param WC_Order $order
 	 */
 	public function get_source_args( $order ) {
-		return array(
+		$args = array(
 			'type'                 => $this->local_payment_type,
 			'amount'               => wc_stripe_add_number_precision( $order->get_total(), $order->get_currency() ),
 			'currency'             => $order->get_currency(),
 			'statement_descriptor' => sprintf( __( 'Order %s', 'woo-stripe-payment' ), $order->get_order_number() ),
 			'owner'                => array(
-				'name'  => $this->payment_object->get_name_from_order( $order, 'billing' ),
-				'email' => $order->get_billing_email(),
+				'name' => $this->payment_object->get_name_from_order( $order, 'billing' )
 			),
 			'redirect'             => array( 'return_url' => $this->get_local_payment_return_url( $order ) ),
 		);
+		if ( ( $email = $order->get_billing_email() ) ) {
+			$args['owner']['email'] = $email;
+		}
+
+		/**
+		 * @param $args
+		 *
+		 * @since 3.1.8
+		 */
+		return apply_filters( 'wc_stripe_get_source_args', $args );
 	}
 
 	/**

@@ -9,6 +9,8 @@ defined( 'ABSPATH' ) || exit();
  */
 class WC_Stripe_Controller_Order_Actions extends WC_Stripe_Rest_Controller {
 
+	use WC_Stripe_Controller_Frontend_Trait;
+
 	protected $namespace = 'order~action';
 
 	public function register_routes() {
@@ -168,6 +170,7 @@ class WC_Stripe_Controller_Order_Actions extends WC_Stripe_Rest_Controller {
 	 * @param WP_REST_Request $request
 	 */
 	public function process_payment( $request ) {
+		$this->frontend_includes();
 		$order_id     = $request->get_param( 'order_id' );
 		$payment_type = $request->get_param( 'payment_type' );
 		$order        = wc_get_order( $order_id );
@@ -219,15 +222,12 @@ class WC_Stripe_Controller_Order_Actions extends WC_Stripe_Rest_Controller {
 			}
 
 			// set intent attribute off_session. Stripe requires confirm to be true to use off session.
-			add_filter(
-				'wc_stripe_payment_intent_args',
-				function ( $args ) {
-					$args['confirm']     = true;
-					$args['off_session'] = true;
+			add_filter( 'wc_stripe_payment_intent_args', function ( $args ) {
+				$args['confirm']     = true;
+				$args['off_session'] = true;
 
-					return $args;
-				}
-			);
+				return $args;
+			} );
 
 			$result = $gateway->process_payment( $order_id );
 

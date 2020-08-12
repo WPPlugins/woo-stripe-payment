@@ -119,7 +119,7 @@ function wc_stripe_process_payment_intent_succeeded( $intent, $request ) {
 		sleep( 1 );
 
 		if ( $payment_method->has_order_lock( $order ) || ( $transaction_id = $order->get_transaction_id() ) ) {
-			wc_stripe_log_info( sprintf( 'payment_intent.succeeded event received. Intent has been completed and been created for order %s. Event exited.', $order->get_id() ) );
+			wc_stripe_log_info( sprintf( 'payment_intent.succeeded event received. Intent has been completed for order %s. Event exited.', $order->get_id() ) );
 
 			return;
 		}

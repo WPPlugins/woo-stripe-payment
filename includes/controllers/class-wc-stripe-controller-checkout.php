@@ -13,6 +13,8 @@ if ( ! class_exists( 'WC_Stripe_Rest_Controller' ) ) {
  */
 class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 
+	use WC_Stripe_Controller_Frontend_Trait;
+
 	protected $namespace = '';
 
 	private $order_review = false;
@@ -64,6 +66,7 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 	 * @return WP_REST_Response
 	 */
 	public function process_checkout( $request ) {
+		$this->frontend_includes();
 		wc_maybe_define_constant( 'DOING_AJAX', true );
 		$this->actions();
 		$checkout       = WC()->checkout();
@@ -73,10 +76,6 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 		 * @var WC_Payment_Gateway_Stripe $gateway
 		 */
 		$this->gateway = $gateway = WC()->payment_gateways()->payment_gateways()[ $payment_method ];
-
-		$this->required_post_data();
-
-		$this->order_review = ! is_null( $request->get_param( 'order_review' ) ) && 'true' === $request->get_param( 'order_review' );
 
 		try {
 			do_action( 'wc_stripe_rest_process_checkout', $request, $gateway );
@@ -89,18 +88,14 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 			if ( 'product' == $request->get_param( 'page_id' ) ) {
 				wc_stripe_stash_cart( WC()->cart );
 				$gateway->set_post_payment_process( array( $this, 'post_payment_processes' ) );
-				add_filter(
-					'woocommerce_get_checkout_order_received_url',
-					function ( $url, $order ) {
-						return add_query_arg( 'wc_stripe_product_checkout', $order->get_payment_method(), $url );
-					},
-					10,
-					2
-				);
+				add_filter( 'woocommerce_get_checkout_order_received_url', function ( $url, $order ) {
+					return add_query_arg( 'wc_stripe_product_checkout', $order->get_payment_method(), $url );
+				}, 10, 2 );
 
 				$option                           = new WC_Stripe_Product_Gateway_Option( current( WC()->cart->get_cart() )['data'], $gateway );
 				$gateway->settings['charge_type'] = $option->get_option( 'charge_type' );
 			}
+			$this->required_post_data();
 			$checkout->process_checkout();
 		} catch ( Exception $e ) {
 			wc_add_notice( $e->getMessage(), 'error' );
@@ -120,6 +115,8 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 	 * @since 3.1.8
 	 */
 	public function process_order_pay( $request ) {
+		$this->frontend_includes();
+
 		global $wp;
 
 		$wp->query_vars['order-pay'] = $request->get_param( 'order_id' );
@@ -147,6 +144,7 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 	 * @since 3.1.7
 	 */
 	public function delete_source( $request ) {
+		$this->frontend_includes();
 		$order_id = WC()->session->get( 'order_awaiting_payment', null );
 		if ( $order_id ) {
 			$order = wc_get_order( $order_id );

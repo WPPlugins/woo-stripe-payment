@@ -11,6 +11,7 @@ defined( 'ABSPATH' ) || exit();
 class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 
 	use WC_Stripe_Controller_Cart_Trait;
+	use WC_Stripe_Controller_Frontend_Trait;
 
 	protected $namespace = 'cart';
 
@@ -22,8 +23,8 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 				'methods'  => WP_REST_Server::CREATABLE,
 				'callback' => array( $this, 'update_shipping_method' ),
 				'args'     => array(
-					'shipping_methods' => array( 'required' => true ),
-					'payment_method'   => array( 'required' => true ),
+					'shipping_method' => array( 'required' => true ),
+					'payment_method'  => array( 'required' => true ),
 				),
 			)
 		);
@@ -86,6 +87,7 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 		if ( $qty == 0 ) {
 			return $this->add_validation_error( new WP_Error( 'cart-error', __( 'Quantity must be greater than zero.', 'woo-stripe-payment' ) ) );
 		}
+
 		return true;
 	}
 
@@ -95,16 +97,18 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 	 * @param WP_REST_Request $request
 	 */
 	public function update_shipping_method( $request ) {
+		$this->cart_includes();
 		wc_maybe_define_constant( 'WOOCOMMERCE_CART', true );
-		$shipping_methods = $request->get_param( 'shipping_methods' );
-		$payment_method   = $request->get_param( 'payment_method' );
+		wc_maybe_define_constant( 'DOING_AJAX', true );
+
+		$payment_method = $request->get_param( 'payment_method' );
 		/**
 		 *
 		 * @var WC_Payment_Gateway_Stripe $gateway
 		 */
 		$gateway = WC()->payment_gateways()->payment_gateways()[ $payment_method ];
 
-		wc_stripe_update_shipping_methods( $shipping_methods );
+		wc_stripe_update_shipping_methods( $this->get_shipping_method_from_request( $request ) );
 
 		$this->add_ready_to_calc_shipping();
 
@@ -143,6 +147,7 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 		if ( 'product' == $request->get_param( 'page_id' ) ) {
 			wc_stripe_restore_cart( WC()->cart );
 		}
+
 		return $response;
 	}
 
@@ -151,7 +156,10 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 	 * @param WP_REST_Request $request
 	 */
 	public function update_shipping_address( $request ) {
+		$this->cart_includes();
 		wc_maybe_define_constant( 'WOOCOMMERCE_CART', true );
+		wc_maybe_define_constant( 'DOING_AJAX', true );
+
 		$address        = $request->get_param( 'address' );
 		$payment_method = $request->get_param( 'payment_method' );
 		/**
@@ -208,16 +216,22 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 		if ( 'product' == $request->get_param( 'page_id' ) ) {
 			wc_stripe_restore_cart( WC()->cart );
 		}
+
 		return $response;
 	}
 
 	/**
 	 *
 	 * @param WP_REST_Request $request
+	 *
+	 * @return WP_REST_Response
 	 */
 	public function add_to_cart( $request ) {
+		$this->cart_includes();
 		// WC 3.0.0 requires WOOCOMMERCE_CART to be defined.
 		wc_maybe_define_constant( 'WOOCOMMERCE_CART', true );
+		wc_maybe_define_constant( 'DOING_AJAX', true );
+
 		$payment_method = $request->get_param( 'payment_method' );
 		/**
 		 *
@@ -235,20 +249,17 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 		if ( WC()->cart->add_to_cart( $product_id, $qty, $variation_id ) == false ) {
 			return new WP_Error( 'cart-error', $this->get_error_messages(), array( 'status' => 200 ) );
 		} else {
-			// add to cart was successful. Send a new X-WP-Nonce since it will be different now that a WC session
-			// exists.
-			rest_get_server()->send_header( 'X-WP-Nonce', wp_create_nonce( 'wp_rest' ) );
 			$response = rest_ensure_response(
 				apply_filters(
 					'wc_stripe_add_to_cart_response',
 					array(
 						'data' => $gateway->add_to_cart_response(
 							array(
-								'total'           => WC()->cart->total,
-								'subtotal'        => WC()->cart->subtotal,
+								'total'           => round( WC()->cart->total, 2 ),
+								'subtotal'        => round( WC()->cart->subtotal, 2 ),
 								'totalCents'      => wc_stripe_add_number_precision( WC()->cart->total ),
-								'displayItems'    => wc_stripe_get_display_items(),
-								'shippingOptions' => wc_stripe_get_shipping_options(),
+								'displayItems'    => $gateway->get_display_items( 'cart' ),
+								'shippingOptions' => $gateway->get_shipping_methods(),
 							)
 						),
 					),
@@ -260,6 +271,7 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 			wc_stripe_stash_product_cart( WC()->cart );
 			// put cart contents back to how they were before.
 			wc_stripe_restore_cart( WC()->cart );
+
 			return $response;
 		}
 	}
@@ -270,8 +282,11 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 	 * @param WP_REST_Request $request
 	 */
 	public function cart_calculation( $request ) {
+		$this->cart_includes();
 		// WC 3.0.0 requires WOOCOMMERCE_CART to be defined.
 		wc_maybe_define_constant( 'WOOCOMMERCE_CART', true );
+		wc_maybe_define_constant( 'DOING_AJAX', true );
+
 		$product_id   = $request->get_param( 'product_id' );
 		$qty          = $request->get_param( 'qty' );
 		$variation_id = $request->get_param( 'variation_id' ) == null ? 0 : $request->get_param( 'variation_id' );
@@ -291,11 +306,11 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 					array(
 						'data' => $gateway->add_to_cart_response(
 							array(
-								'total'           => WC()->cart->total,
-								'subtotal'        => WC()->cart->subtotal,
+								'total'           => round( WC()->cart->total, 2 ),
+								'subtotal'        => round( WC()->cart->subtotal, 2 ),
 								'totalCents'      => wc_stripe_add_number_precision( WC()->cart->total ),
-								'displayItems'    => wc_stripe_get_display_items(),
-								'shippingOptions' => wc_stripe_get_shipping_options(),
+								'displayItems'    => $gateway->get_display_items( 'cart' ),
+								'shippingOptions' => $gateway->get_shipping_methods(),
 							)
 						),
 					),
@@ -309,8 +324,7 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 		wc_stripe_stash_product_cart( WC()->cart );
 		wc_stripe_restore_cart( WC()->cart );
 		wc_clear_notices();
-		// add to cart was successful. Send a new X-WP-Nonce since it will be different now that a WC session exists.
-		rest_get_server()->send_header( 'X-WP-Nonce', wp_create_nonce( 'wp_rest' ) );
+
 		return $response;
 	}
 
@@ -353,6 +367,7 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 				return true;
 			}
 		}
+
 		return false;
 	}
 }

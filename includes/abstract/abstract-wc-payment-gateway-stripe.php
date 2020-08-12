@@ -29,6 +29,12 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	public $payment_object;
 
 	/**
+	 * @var bool
+	 * @since 3.1.8
+	 */
+	protected $has_digital_wallet = false;
+
+	/**
 	 *
 	 * @var string
 	 */
@@ -151,6 +157,11 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 			add_action( 'woocommerce_subscription_payment_method_updated_to_' . $this->id, array( $this, 'subscription_payment_method_updated' ) );
 		}
 		add_action( 'wc_pre_orders_process_pre_order_completion_payment_' . $this->id, array( $this, 'process_pre_order_payment' ) );
+
+		/**
+		 * @since 3.1.8
+		 */
+		add_filter( 'wc_stripe_mini_cart_dependencies', array( $this, 'get_mini_cart_dependencies' ), 10, 2 );
 	}
 
 	public function init_supports() {
@@ -177,8 +188,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		$this->form_fields = include wc_stripe()->plugin_path() . 'includes/gateways/settings/' . str_replace( array( 'stripe_', '_' ), array(
 				'',
 				'-'
-			), $this->id ) .
-		                             '-settings.php';
+			), $this->id ) . '-settings.php';
 		$this->form_fields = apply_filters( 'wc_stripe_form_fields_' . $this->id, $this->form_fields );
 	}
 
@@ -204,6 +214,9 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		$this->enqueue_frontend_scripts();
 		wc_stripe_token_field( $this );
 		wc_stripe_payment_intent_field( $this );
+		if ( $this->has_digital_wallet ) {
+			$this->output_display_items( 'checkout' );
+		}
 		wc_stripe_get_template(
 			'checkout/stripe-payment-method.php',
 			array(
@@ -219,6 +232,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	public function product_fields() {
 		global $product;
 		$this->enqueue_frontend_scripts( 'product' );
+		$this->output_display_items( 'product' );
 		wc_stripe_token_field( $this );
 		wc_stripe_get_template(
 			'product/' . $this->template_name,
@@ -232,7 +246,14 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	public function cart_fields() {
 		$this->enqueue_frontend_scripts( 'cart' );
 		wc_stripe_token_field( $this );
+		$this->output_display_items( 'cart' );
 		wc_stripe_get_template( 'cart/' . $this->template_name, array( 'gateway' => $this ) );
+	}
+
+	public function mini_cart_fields() {
+		wc_stripe_token_field( $this );
+		$this->output_display_items( 'cart' );
+		wc_stripe_get_template( 'mini-cart/' . $this->template_name, array( 'gateway' => $this ) );
 	}
 
 	/**
@@ -249,6 +270,8 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 				$this->enqueue_cart_scripts( wc_stripe()->scripts() );
 			} elseif ( 'checkout' === $page ) {
 				$this->enqueue_checkout_scripts( wc_stripe()->scripts() );
+			} elseif ( 'mini_cart' === $page ) {
+				$this->enqueue_mini_cart_scripts( wc_stripe()->scripts() );
 			} else {
 				$this->enqueue_frontend_scripts();
 			}
@@ -303,6 +326,18 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 * @param WC_Stripe_Frontend_Scripts $scripts
 	 */
 	public function enqueue_product_scripts( $scripts ) {
+	}
+
+	/**
+	 * @param WC_Stripe_Frontend_Scripts $scripts
+	 *
+	 * @since 3.1.8
+	 */
+	public function enqueue_mini_cart_scripts( $scripts ) {
+		if ( ! wp_script_is( $scripts->get_handle( 'mini-cart' ) ) ) {
+			$scripts->enqueue_script( 'mini-cart', $scripts->assets_url( 'js/frontend/mini-cart.js' ), apply_filters( 'wc_stripe_mini_cart_dependencies', array( $scripts->get_handle( 'wc-stripe' ) ), $scripts ) );
+		}
+		$scripts->localize_script( 'mini-cart', $this->get_localized_params(), 'wc_' . $this->id . '_mini_cart_params' );
 	}
 
 	/**
@@ -368,13 +403,12 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 */
 	public function get_localized_params() {
 		return array(
-			'gateway_id'              => $this->id,
-			'api_key'                 => wc_stripe_get_publishable_key(),
-			'saved_method_selector'   => '[name="' . $this->saved_method_key . '"]',
-			'token_selector'          => '[name="' . $this->token_key . '"]',
-			'payment_intent_selector' => '[name="' . $this->payment_intent_key . '"]',
-			'messages'                => array( 'terms' => __( 'Please read and accept the terms and conditions to proceed with your order.', 'woocommerce' ) ),
-			'routes'                  => array(
+			'gateway_id'            => $this->id,
+			'api_key'               => wc_stripe_get_publishable_key(),
+			'saved_method_selector' => '[name="' . $this->saved_method_key . '"]',
+			'token_selector'        => '[name="' . $this->token_key . '"]',
+			'messages'              => array( 'terms' => __( 'Please read and accept the terms and conditions to proceed with your order.', 'woocommerce' ) ),
+			'routes'                => array(
 				'setup_intent'     => wc_stripe()->rest_api->payment_intent->rest_url( 'setup-intent' ),
 				'sync_intent'      => wc_stripe()->rest_api->payment_intent->rest_url( 'sync-payment-intent' ),
 				'add_to_cart'      => wc_stripe()->rest_api->cart->rest_url( 'add-to-cart' ),
@@ -383,12 +417,12 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 				'shipping_address' => wc_stripe()->rest_api->cart->rest_url( 'shipping-address' ),
 				'checkout'         => wc_stripe()->rest_api->checkout->rest_url( 'checkout' ),
 			),
-			'rest_nonce'              => wp_create_nonce( 'wp_rest' ),
-			'needs_shipping'          => $this->get_needs_shipping(),
-			'banner_enabled'          => $this->banner_checkout_enabled(),
-			'currency'                => get_woocommerce_currency(),
-			'total_label'             => __( 'Total', 'woo-stripe-payment' ),
-			'country_code'            => wc_get_base_location()['country'],
+			'rest_nonce'            => wp_create_nonce( 'wp_rest' ),
+			'banner_enabled'        => $this->banner_checkout_enabled(),
+			'currency'              => get_woocommerce_currency(),
+			'total_label'           => __( 'Total', 'woo-stripe-payment' ),
+			'country_code'          => wc_get_base_location()['country'],
+			'user_id'               => get_current_user_id()
 		);
 	}
 
@@ -849,11 +883,12 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	/**
 	 * Returns a formatted array of items for display in the payment gateway's payment sheet.
 	 *
-	 * @param bool $encode
+	 * @param stirng $page
 	 *
 	 * @return []
 	 */
-	public function get_display_items( $encode = false ) {
+	public function get_display_items( $page = 'checkout', $order = null ) {
+		return wc_stripe_get_display_items( $page, $order );
 	}
 
 	/**
@@ -864,7 +899,8 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 *
 	 * @return []
 	 */
-	public function get_shipping_methods( $encode = false ) {
+	public function get_shipping_methods() {
+		return wc_stripe_get_shipping_options();
 	}
 
 	/**
@@ -883,6 +919,16 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 */
 	public function cart_checkout_enabled() {
 		return in_array( 'cart', $this->get_option( 'payment_sections', array() ) );
+	}
+
+	/**
+	 * Return true if mini-cart checkout is enabled for this gateway
+	 *
+	 * @return bool
+	 * @since 3.1.8
+	 */
+	public function mini_cart_enabled() {
+		return in_array( 'mini_cart', $this->get_option( 'payment_sections', array() ) );
 	}
 
 	/**
@@ -976,7 +1022,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 * @return null|WC_Payment_Token_Stripe_CC
 	 */
 	public function get_token( $token_id, $user_id ) {
-		$tokens = WC_Payment_Tokens::get_customer_tokens( $user_id, $this->id );
+		$tokens = WC_Payment_Tokens::get_tokens( array( 'user_id' => $user_id, 'gateway_id' => $this->id, 'limit' => 20 ) );
 		foreach ( $tokens as $token ) {
 			if ( $token_id === $token->get_token() ) {
 				return $token;
@@ -1075,7 +1121,9 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 
 		// update the meta data needed by the gateway to process a subscription payment.
 		$subscription->update_meta_data( WC_Stripe_Constants::PAYMENT_METHOD_TOKEN, $this->payment_method_token );
-		$subscription->set_payment_method_title( $token->get_payment_method_title() );
+		if ( $token ) {
+			$subscription->set_payment_method_title( $token->get_payment_method_title() );
+		}
 		$subscription->save();
 	}
 
@@ -1369,5 +1417,58 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 */
 	private function get_payment_section_description() {
 		return sprintf( __( 'Increase your conversion rate by offering %1$s on your Product and Cart pages, or at the top of the checkout page. <br/><strong>Note:</strong> you can control which products display %s by going to the product edit page.', 'woo-stripe-payment' ), $this->get_method_title() );
+	}
+
+	/**
+	 * Outputs fields required by Google Pay to render the payment wallet.
+	 */
+	public function output_display_items( $page = 'checkout' ) {
+		global $wp;
+		$order = null;
+		$data  = array(
+			'items'            => $this->get_display_items( $page ),
+			'shipping_options' => $this->get_shipping_methods(),
+			'total'            => WC()->cart->total,
+			'total_cents'      => wc_stripe_add_number_precision( WC()->cart->total, get_woocommerce_currency() ),
+			'currency'         => get_woocommerce_currency()
+		);
+		if ( ! empty( $wp->query_vars['order-pay'] ) ) {
+			$order                  = wc_get_order( absint( $wp->query_vars['order-pay'] ) );
+			$page                   = 'order_pay';
+			$data['needs_shipping'] = false;
+			$data['items']          = $this->get_display_items( $page, $order );
+			$data['total']          = $order->get_total();
+			$data['total_cents']    = wc_stripe_add_number_precision( $order->get_total(), $order->get_currency() );
+			$data['currency']       = $order->get_currency();
+		} elseif ( 'product' === $page ) {
+			global $product;
+			$data['needs_shipping'] = $product->needs_shipping();
+			$data['product']        = array(
+				'id'        => $product->get_id(),
+				'price'     => $product->get_price(),
+				'variation' => false
+			);
+		} elseif ( in_array( $page, array( 'checkout', 'cart' ) ) ) {
+			$data['needs_shipping'] = WC()->cart->needs_shipping();
+		}
+		/**
+		 * @param array $data
+		 * @param string $page
+		 * @param WC_Payment_Gateway_Stripe $this
+		 *
+		 * @since 3.1.8
+		 */
+		$data = apply_filters( 'wc_stripe_output_display_items', $data, $page, $this );
+		printf( '<input type="hidden" id="%1$s" data-gateway="%2$s"/>', "{$this->id}_{$page}_data", htmlspecialchars( wp_json_encode( $data ) ) );
+	}
+
+	/**
+	 * @param array $deps
+	 * @param $scripts
+	 *
+	 * @since 3.1.8
+	 */
+	public function get_mini_cart_dependencies( $deps, $scripts ) {
+		return $deps;
 	}
 }
