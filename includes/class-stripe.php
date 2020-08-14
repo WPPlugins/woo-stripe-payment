@@ -25,7 +25,7 @@ class WC_Stripe_Manager {
 	 *
 	 * @var string
 	 */
-	public $version = '3.1.8';
+	public $version = '3.1.9';
 
 	/**
 	 *
@@ -235,7 +235,10 @@ class WC_Stripe_Manager {
 
 		$api_class      = apply_filters( 'wc_stripe_rest_api_class', 'WC_Stripe_Rest_API' );
 		$this->rest_api = new $api_class();
-		$this->scripts  = new WC_Stripe_Frontend_Scripts();
+
+		if ( $this->is_request( 'frontend' ) ) {
+			$this->scripts = new WC_Stripe_Frontend_Scripts();
+		}
 
 		// allow other plugins to provide their own settings classes.
 		$setting_classes = apply_filters( 'wc_stripe_setting_classes', array(
@@ -284,6 +287,10 @@ class WC_Stripe_Manager {
 	 * @return WC_Stripe_Frontend_Scripts
 	 */
 	public function scripts() {
+		if ( is_null( $this->scripts ) ) {
+			$this->scripts = new WC_Stripe_Frontend_Scripts();
+		}
+
 		return $this->scripts;
 	}
 
@@ -300,6 +307,24 @@ class WC_Stripe_Manager {
 			if ( ! WC()->queue()->get_next( 'wc_stripe_remove_order_locks' ) ) {
 				WC()->queue()->schedule_recurring( strtotime( 'today midnight' ), DAY_IN_SECONDS, 'wc_stripe_remove_order_locks' );
 			}
+		}
+	}
+
+	/**
+	 * @param string $type
+	 *
+	 * @return bool
+	 * @since 3.1.9
+	 */
+	public function is_request( $type ) {
+		if ( ! did_action( 'before_woocommerce_init' ) ) {
+			return false;
+		}
+		switch ( $type ) {
+			case 'frontend':
+				return ( ! is_admin() || defined( 'DOING_AJAX' ) ) && ! defined( 'DOING_CRON' ) && ! WC()->is_rest_api_request();
+			default:
+				return true;
 		}
 	}
 }

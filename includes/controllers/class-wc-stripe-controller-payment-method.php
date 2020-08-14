@@ -17,11 +17,9 @@ class WC_Stripe_Controller_Payment_Method extends WC_Stripe_Rest_Controller {
 			$this->rest_uri(),
 			'token',
 			array(
-				'methods'  => WP_REST_Server::CREATABLE,
-				'callback' => array(
-					$this,
-					'payment_method_from_token',
-				),
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'payment_method_from_token' ),
+				'permission_callback' => '__return_true'
 			)
 		);
 	}

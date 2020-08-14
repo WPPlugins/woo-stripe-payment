@@ -40,9 +40,10 @@ class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
 			$this->rest_uri(),
 			'shipping-data',
 			array(
-				'methods'  => WP_REST_Server::CREATABLE,
-				'callback' => array( $this, 'update_shipping_data' ),
-				'args'     => array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'update_shipping_data' ),
+				'permission_callback' => '__return_true',
+				'args'                => array(
 					'shipping_address' => array( 'required' => true ),
 					'shipping_method'  => array( 'required' => false )
 				),

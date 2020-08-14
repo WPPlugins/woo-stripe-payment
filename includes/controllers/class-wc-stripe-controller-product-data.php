@@ -19,10 +19,7 @@ class WC_Stripe_Controller_Product_Data extends WC_Stripe_Rest_Controller {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'toggle_gateway' ),
-				'permission_callback' => array(
-					$this,
-					'admin_permission_check',
-				),
+				'permission_callback' => array( $this, 'admin_permission_check' )
 			)
 		);
 		register_rest_route(
@@ -31,10 +28,7 @@ class WC_Stripe_Controller_Product_Data extends WC_Stripe_Rest_Controller {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'save' ),
-				'permission_callback' => array(
-					$this,
-					'admin_permission_check',
-				),
+				'permission_callback' => array( $this, 'admin_permission_check' ),
 			)
 		);
 	}
@@ -50,6 +44,7 @@ class WC_Stripe_Controller_Product_Data extends WC_Stripe_Rest_Controller {
 		$option = new WC_Stripe_Product_Gateway_Option( $product, $payment_method );
 		$option->set_option( 'enabled', ! $option->enabled() );
 		$option->save();
+
 		return rest_ensure_response( array( 'enabled' => $option->enabled() ) );
 	}
 
@@ -66,7 +61,7 @@ class WC_Stripe_Controller_Product_Data extends WC_Stripe_Rest_Controller {
 		$loop             = 0;
 		foreach ( $gateways as $gateway ) {
 			$order[ $gateway ] = $loop;
-			$loop++;
+			$loop ++;
 		}
 		$product->update_meta_data( WC_Stripe_Constants::PRODUCT_GATEWAY_ORDER, $order );
 
@@ -78,6 +73,7 @@ class WC_Stripe_Controller_Product_Data extends WC_Stripe_Rest_Controller {
 		$product->update_meta_data( '_stripe_button_position', $request->get_param( 'position' ) );
 
 		$product->save();
+
 		return rest_ensure_response( array( 'order' => $order ) );
 	}
 }

@@ -20,21 +20,23 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 			$this->rest_uri(),
 			'shipping-method',
 			array(
-				'methods'  => WP_REST_Server::CREATABLE,
-				'callback' => array( $this, 'update_shipping_method' ),
-				'args'     => array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'update_shipping_method' ),
+				'permission_callback' => '__return_true',
+				'args'                => array(
 					'shipping_method' => array( 'required' => true ),
 					'payment_method'  => array( 'required' => true ),
-				),
+				)
 			)
 		);
 		register_rest_route(
 			$this->rest_uri(),
 			'shipping-address',
 			array(
-				'methods'  => WP_REST_Server::CREATABLE,
-				'callback' => array( $this, 'update_shipping_address' ),
-				'args'     => array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'update_shipping_address' ),
+				'permission_callback' => '__return_true',
+				'args'                => array(
 					'address'        => array( 'required' => true ),
 					'payment_method' => array( 'required' => true ),
 				),
@@ -44,9 +46,10 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 			$this->rest_uri(),
 			'add-to-cart',
 			array(
-				'methods'  => WP_REST_Server::CREATABLE,
-				'callback' => array( $this, 'add_to_cart' ),
-				'args'     => array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'add_to_cart' ),
+				'permission_callback' => '__return_true',
+				'args'                => array(
 					'product_id'     => array( 'required' => true ),
 					'qty'            => array(
 						'required'          => true,
@@ -64,9 +67,10 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 			$this->rest_uri(),
 			'cart-calculation',
 			array(
-				'methods'  => WP_REST_Server::CREATABLE,
-				'callback' => array( $this, 'cart_calculation' ),
-				'args'     => array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'cart_calculation' ),
+				'permission_callback' => '__return_true',
+				'args'                => array(
 					'product_id'     => array( 'required' => true ),
 					'qty'            => array(
 						'required'          => true,

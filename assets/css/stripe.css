@@ -256,8 +256,14 @@ li.payment_method_stripe_payment_request {
     display: none;
 }
 
-#place_order.wc-stripe-hide {
-    display: none !important;
+#place_order.wc-stripe-hide,
+#payment #place_order.wc-stripe-hide,
+.woocommerce-checkout-review-order #payment #place_order.wc-stripe-hide{
+    position: absolute !important;
+    z-index: -1000 !important;
+    height: 0 !important;
+    padding: 0 !important;
+    opacity: 0 !important;
 }
 
 .wc-stripe-product-checkout-container {
@@ -617,6 +623,8 @@ li[class*="payment_method_stripe"] .select2-container .select2-selection--single
 
 li[class*="payment_method_stripe"] .select2-container--default .select2-selection--single .select2-selection__arrow {
     height: 42px;
+    top: 1px;
+    right: 1px;
 }
 
 .blockUI.blockMsg {

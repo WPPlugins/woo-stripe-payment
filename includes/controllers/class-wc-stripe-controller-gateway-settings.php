@@ -18,10 +18,7 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'register_apple_domain' ),
-				'permission_callback' => array(
-					$this,
-					'admin_permission_check',
-				),
+				'permission_callback' => array( $this, 'admin_permission_check' )
 			)
 		);
 		register_rest_route(
@@ -30,10 +27,7 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'create_webhook' ),
-				'permission_callback' => array(
-					$this,
-					'admin_permission_check',
-				),
+				'permission_callback' => array( $this, 'admin_permission_check' )
 			)
 		);
 		register_rest_route(
@@ -42,10 +36,7 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'connection_test' ),
-				'permission_callback' => array(
-					$this,
-					'admin_permission_check',
-				),
+				'permission_callback' => array( $this, 'admin_permission_check' )
 			)
 		);
 	}

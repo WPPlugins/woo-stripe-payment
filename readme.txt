@@ -4,7 +4,7 @@ Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofo
 Requires at least: 3.0.1
 Tested up to: 5.5
 Requires PHP: 5.6
-Stable tag: 3.1.8
+Stable tag: 3.1.9
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -58,6 +58,10 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 8. Edit payment gateways on the product page
 
 == Changelog ==
+= 3.1.9 =
+* Fixed - WP 5.5 rest permission_callback notice
+* Fixed - Conflict with SG Optimizer plugin
+* Fixed - Conflict with https://wordpress.org/plugins/woocommerce-gateway-paypal-express-checkout/ button on checkout page
 = 3.1.8 =
 * Fixed - Do not redirect to order received page if customer has not completed local payment process
 * Fixed - Disable Apple Pay button on variation product when no default product is selected

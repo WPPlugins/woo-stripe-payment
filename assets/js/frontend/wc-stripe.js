@@ -1488,7 +1488,7 @@
 
     wc_stripe.CheckoutFields.prototype.get = function (k, prefix) {
         if (this[k] && typeof this[k] === 'function') {
-            return this[k]().get.call(this, v, prefix);
+            return this[k]().get.call(this, prefix);
         } else {
             return this.fields.get(k);
         }

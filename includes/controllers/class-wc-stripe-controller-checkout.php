@@ -30,30 +30,27 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 			$this->rest_uri(),
 			'checkout',
 			array(
-				'methods'  => WP_REST_Server::CREATABLE,
-				'callback' => array(
-					$this,
-					'process_checkout',
-				),
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'process_checkout' ),
+				'permission_callback' => '__return_true',
 			)
 		);
 		register_rest_route(
 			$this->rest_uri(),
 			'order-pay',
 			array(
-				'methods'  => WP_REST_Server::CREATABLE,
-				'callback' => array(
-					$this,
-					'process_order_pay',
-				),
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'process_order_pay' ),
+				'permission_callback' => '__return_true',
 			)
 		);
 		register_rest_route(
 			$this->rest_uri(),
 			'source',
 			array(
-				'methods'  => WP_REST_Server::DELETABLE,
-				'callback' => array( $this, 'delete_source' ),
+				'methods'             => WP_REST_Server::DELETABLE,
+				'callback'            => array( $this, 'delete_source' ),
+				'permission_callback' => '__return_true',
 			)
 		);
 	}

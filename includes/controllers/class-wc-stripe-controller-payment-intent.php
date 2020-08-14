@@ -17,8 +17,9 @@ class WC_Stripe_Controller_Payment_Intent extends WC_Stripe_Rest_Controller {
 			$this->rest_uri(),
 			'setup-intent',
 			array(
-				'methods'  => WP_REST_Server::READABLE,
-				'callback' => array(
+				'methods'             => WP_REST_Server::READABLE,
+				'permission_callback' => '__return_true',
+				'callback'            => array(
 					$this,
 					'create_setup_intent',
 				),
@@ -28,9 +29,10 @@ class WC_Stripe_Controller_Payment_Intent extends WC_Stripe_Rest_Controller {
 			$this->rest_uri(),
 			'sync-payment-intent',
 			array(
-				'methods'  => WP_REST_Server::CREATABLE,
-				'callback' => array( $this, 'sync_payment_intent' ),
-				'args'     => array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'sync_payment_intent' ),
+				'permission_callback' => '__return_true',
+				'args'                => array(
 					'order_id'      => array( 'required' => true ),
 					'client_secret' => array( 'required' => true ),
 				),
