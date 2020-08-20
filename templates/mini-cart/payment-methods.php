@@ -1,15 +1,13 @@
 <?php
 /**
- * @version 3.1.8
+ * @version 3.2.0
  * @var WC_Payment_Gateway_Stripe[] $gateways
  */
 ?>
-<ul class="wc-stripe-mini-cart-payment-methods">
-	<?php foreach ( $gateways as $gateway ) : ?>
-        <li class="payment_method_<?php echo $gateway->id ?>">
-		<?php $gateway->mini_cart_fields() ?>
-        </li>
-	<?php endforeach; ?>
-</ul>
+<input type="hidden" class="wc_stripe_mini_cart_payment_methods"/>
+<?php foreach ( $gateways as $gateway ) : ?>
+	<?php $gateway->mini_cart_fields() ?>
+<?php endforeach; ?>
+
 
 

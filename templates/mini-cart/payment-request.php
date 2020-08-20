@@ -1,6 +1,6 @@
 <?php
 /**
- * @version 3.1.8
+ * @version 3.2.0
  */
 ?>
-<div class="wc-stripe-payment-request-mini-cart"></div>
+<a class="wc-stripe-payment-request-mini-cart button" style="display: none"></a>

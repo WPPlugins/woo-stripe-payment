@@ -345,12 +345,13 @@ function wc_stripe_update_shipping_methods( $methods ) {
 /**
  * Return true if there are shipping packages that contain rates.
  *
+ * @param array $packages
+ *
  * @return boolean
  * @package Stripe/Functions
  * @since 3.0.0
  */
-function wc_stripe_shipping_address_serviceable() {
-	$packages = WC()->shipping()->get_packages();
+function wc_stripe_shipping_address_serviceable( $packages = array() ) {
 	if ( $packages ) {
 		foreach ( $packages as $package ) {
 			if ( count( $package['rates'] ) > 0 ) {
@@ -508,19 +509,19 @@ function wc_stripe_get_display_items( $page = 'cart', $order = null ) {
 
 /**
  *
- * @param bool $encode
  * @param WC_Order $order
+ * @param array $packages
  *
  * @return mixed
  * @package Stripe/Functions
  * @since 3.0.0
  */
-function wc_stripe_get_shipping_options( $order = null ) {
+function wc_stripe_get_shipping_options( $order = null, $packages = array() ) {
 	$methods                 = array();
 	$incl_tax                = wc_stripe_display_prices_including_tax();
 	$ids                     = array();
 	$chosen_shipping_methods = WC()->session->get( 'chosen_shipping_methods', array() );
-	$packages                = WC()->shipping()->get_packages();
+	$packages                = empty( $packages ) ? WC()->shipping()->get_packages() : $packages;
 	foreach ( $packages as $i => $package ) {
 		foreach ( $package['rates'] as $rate ) {
 			/**
@@ -957,6 +958,9 @@ function wc_stripe_display_prices_including_tax() {
 	if ( method_exists( $cart, 'display_prices_including_tax' ) ) {
 		return $cart->display_prices_including_tax();
 	}
+	if ( is_callable( array( $cart, 'get_tax_price_display_mode' ) ) ) {
+		return 'incl' == $cart->get_tax_price_display_mode() && ( WC()->customer && ! WC()->customer->is_vat_exempt() );
+	}
 
 	return 'incl' == $cart->tax_display_cart && ( WC()->customer && ! WC()->customer->is_vat_exempt() );
 }
@@ -1250,15 +1254,35 @@ function wc_stripe_remove_order_locks() {
  * @since 3.1.8
  */
 function wc_stripe_get_checkout_fields() {
+	global $wp;
 	$fields = array();
+	$order  = false;
+	if ( ! empty( $wp->query_vars['order-pay'] ) ) {
+		$order = wc_get_order( absint( ( $wp->query_vars['order-pay'] ) ) );
+	}
 	foreach ( array( 'billing', 'shipping' ) as $key ) {
 		if ( ( $field_set = WC()->checkout()->get_checkout_fields( $key ) ) ) {
 			$fields = array_merge( $fields, $field_set );
 		}
 	}
 	// loop through fields and assign their value to the field.
-	array_walk( $fields, function ( &$field, $key ) {
-		$field['value'] = WC()->checkout()->get_value( $key );
+	array_walk( $fields, function ( &$field, $key ) use ( $order ) {
+		if ( $order ) {
+			if ( is_callable( array( $order, "get_{$key}" ) ) ) {
+				$field['value'] = $order->{"get_{$key}"}();
+			} else {
+				$field['value'] = WC()->checkout()->get_value( $key );
+			}
+		} else {
+			$field['value'] = WC()->checkout()->get_value( $key );
+		}
+		/**
+		 * Some 3rd party plugins hook in to WC filters and alter the expected
+		 * type for required. This ensures it's converted back to a boolean.
+		 */
+		if ( isset( $field['required'] ) && ! is_bool( $field['required'] ) ) {
+			$field['required'] = (bool) $field['required'];
+		}
 	} );
 
 	return $fields;

@@ -58,9 +58,9 @@
                 style: this.params.style,
                 classes: elementClasses
             });
-            if ($('#billing_postcode').length && '' !== $('#billing_postcode').val()) {
+            if (this.fields.required('billing_postcode') && '' !== this.fields.get('billing_postcode')) {
                 if ($('#stripe-postal-code').length > 0) {
-                    $('#stripe-postal-code').val($('#billing_postcode').val());
+                    $('#stripe-postal-code').val(this.fields.get('billing_postcode'));
                     this.validate_postal_field();
                 }
             }
@@ -71,9 +71,9 @@
         } else {
             this.card = this.elements.create('card', {
                 value: {
-                    postalCode: $('#billing_postcode').val()
+                    postalCode: this.fields.get('billing_postcode', '')
                 },
-                hidePostalCode: $('#billing_postcode').length > 0,
+                hidePostalCode: this.fields.required('billing_postcode'),
                 style: this.params.style,
                 iconStyle: 'default'
             });
@@ -82,9 +82,6 @@
                     this.card.update({value: $('#billing_postcode').val()});
                 }
             }.bind(this));
-            this.card.addEventListener('change', function (event) {
-
-            }.bind(this))
         }
         // setup a timeout so CC element is always rendered.
         setInterval(this.create_card_element.bind(this), 2000);
@@ -93,11 +90,11 @@
     CC.prototype.validate_postal_field = function () {
         if ($('#billing_postcode').length && $('#stripe-postal-code').length) {
             // validate postal code
-            if (this.params.postal_regex[$('#billing_country').val()]) {
-                var regex = this.params.postal_regex[$('#billing_country').val()],
+            if (this.params.postal_regex[this.fields.get('billing_country')]) {
+                var regex = this.params.postal_regex[this.fields.get('billing_country')],
                     postal = $('#stripe-postal-code').val(),
                     regExp = new RegExp(regex, "i");
-                if (postal !== "") {
+                if (postal !== '') {
                     if (regExp.exec(postal) !== null) {
                         $('#stripe-postal-code').addClass('StripeElement--complete').removeClass('invalid');
                     } else {
@@ -160,8 +157,9 @@
                     this.card.mount('#wc-stripe-card-element');
                     this.card.update({
                         value: {
-                            postalCode: $('#billing_postcode').val()
-                        }
+                            postalCode: this.fields.get('billing_postcode', '')
+                        },
+                        hidePostalCode: this.fields.required('billing_postcode')
                     });
                 }
             }
@@ -369,9 +367,9 @@
             if ($('#stripe-postal-code').length > 0) {
                 return $('#stripe-postal-code').val();
             }
-            return $('#billing_postcode').val();
+            return this.fields.get('billing_postcode', null);
         }
-        return $('#billing_postcode').val();
+        return this.fields.get('billing_postcode', null);
     }
 
     CC.prototype.card_number_change = function (data) {
@@ -401,21 +399,24 @@
 
     CC.prototype.get_billing_details = function () {
         var details = {
-            name: this.get_customer_name('#billing'),
+            name: this.get_customer_name('billing'),
             address: {
-                city: $('#billing_city').val(),
-                country: $('#billing_country').val(),
-                line1: $('#billing_address_1').val(),
-                line2: $('#billing_address_2').val(),
+                city: this.fields.get('billing_city', null),
+                country: this.fields.get('billing_country', null),
+                line1: this.fields.get('billing_address_1', null),
+                line2: this.fields.get('billing_address_2', null),
                 postal_code: this.get_postal_code(),
-                state: $('#billing_state').val()
+                state: this.fields.get('billing_state', null)
             }
         }
-        if ($('#billing_email').length && $('#billing_email').val() != '') {
-            details.email = $('#billing_email').val();
+        if (!details.name || details.name === ' ') {
+            delete details.name;
         }
-        if ($('#billing_phone').length && $('#billing_phone').val() != '') {
-            details.phone = $('#billing_phone').val();
+        if (this.fields.get('billing_email') != '') {
+            details.email = this.fields.get('billing_email');
+        }
+        if (this.fields.get('billing_phone') != '') {
+            details.phone = this.fields.get('billing_phone');
         }
         return details;
     }

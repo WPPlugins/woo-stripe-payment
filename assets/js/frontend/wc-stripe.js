@@ -18,7 +18,7 @@
         this.payment_token_received = false;
         this.stripe = stripe;
         this.elements = stripe.elements($.extend({}, {locale: 'auto'}, this.get_element_options()));
-        this.mappings = new wc_stripe.CheckoutFields(wc_stripe_checkout_fields);
+        this.fields = checkoutFields;
         this.initialize();
     }
 
@@ -27,7 +27,7 @@
     }
 
     wc_stripe.BaseGateway.prototype.set_nonce = function (value) {
-        this.mappings.set(this.gateway_id + '_token_key', value);
+        this.fields.set(this.gateway_id + '_token_key', value);
         $(this.token_selector).val(value);
     }
 
@@ -166,18 +166,18 @@
 
     /**
      * [get_customer_name description]
-     * @return {[type]} [description]
+     * @return String
      */
     wc_stripe.BaseGateway.prototype.get_customer_name = function (prefix) {
-        return $(prefix + '_first_name').val() + ' ' + $(prefix + '_last_name').val();
+        return this.fields.get(prefix + '_first_name') + ' ' + this.fields.get(prefix + '_last_name');
     }
 
     /**
      * [get_customer_email description]
-     * @return {[type]} [description]
+     * @return {String} [description]
      */
     wc_stripe.BaseGateway.prototype.get_customer_email = function () {
-        return $('#billing_email').val();
+        return this.fields.get('billing_email');
     }
 
     /**
@@ -189,7 +189,7 @@
         var params = ['_first_name', '_last_name', '_address_1', '_address_2', '_postcode', '_city', '_state', '_country',];
         var hash = "";
         for (var i = 0; i < params.length; i++) {
-            hash += this.mappings.get(prefix + params[i]) + '_';
+            hash += this.fields.get(prefix + params[i]) + '_';
         }
         return hash;
     }
@@ -309,8 +309,8 @@
                 pending: true
             },
             requestPayerName: true,
-            requestPayerEmail: this.mappings.required('billing_email'),
-            requestPayerPhone: this.mappings.required('billing_phone'),
+            requestPayerEmail: this.fields.required('billing_email'),
+            requestPayerPhone: this.fields.required('billing_phone'),
             requestShipping: this.needs_shipping()
         }
         var displayItems = this.get_display_items(),
@@ -427,29 +427,29 @@
      */
     wc_stripe.BaseGateway.prototype.populate_address_fields = function (data) {
         if (data.payerName) {
-            this.mappings.set('name', data.payerName, 'billing');
+            this.fields.set('name', data.payerName, 'billing');
         }
         if (data.payerEmail) {
-            this.mappings.set('email', data.payerEmail, 'billing');
+            this.fields.set('email', data.payerEmail, 'billing');
         }
         if (data.payerPhone) {
-            this.mappings.set('phone', data.payerPhone, 'billing');
+            this.fields.set('phone', data.payerPhone, 'billing');
         }
         if (data.shippingAddress) {
             var address = data.shippingAddress;
             for (var k in address) {
-                this.mappings.set(k, address[k], 'shipping');
+                this.fields.set(k, address[k], 'shipping');
             }
         }
         if (data.paymentMethod.billing_details.address) {
             var address = data.paymentMethod.billing_details.address;
             for (var k in address) {
-                this.mappings.set(k, address[k], 'billing');
+                this.fields.set(k, address[k], 'billing');
             }
         }
         if ('checkout' === this.get_page()) {
             this.maybe_set_ship_to_different();
-            this.mappings.toFormFields();
+            this.fields.toFormFields();
             $('[name="billing_country"]').trigger('change');
         }
     }
@@ -523,7 +523,7 @@
     }
 
     wc_stripe.BaseGateway.prototype.serialize_fields = function () {
-        return this.mappings.toJson();
+        return this.fields.toJson();
     }
 
     /**
@@ -623,6 +623,7 @@
         this.banner_container = 'li.banner_payment_method_' + this.gateway_id;
         $(document.body).on('update_checkout', this.update_checkout.bind(this));
         $(document.body).on('updated_checkout', this.updated_checkout.bind(this));
+        $(document.body).on('cfw_updated_checkout', this.updated_checkout.bind(this));
         $(document.body).on('checkout_error', this.checkout_error.bind(this));
         $(this.token_selector).closest('form').on('checkout_place_order_' + this.gateway_id, this.checkout_place_order.bind(this));
 
@@ -1114,19 +1115,19 @@
     wc_stripe.GooglePay.prototype.populate_address_fields = function (paymentData) {
         var billingAddress = paymentData.paymentMethodData.info.billingAddress;
         for (var k in billingAddress) {
-            this.mappings.set(k, billingAddress[k], 'billing');
+            this.fields.set(k, billingAddress[k], 'billing');
         }
         if (paymentData.shippingAddress) {
             for (var k in paymentData.shippingAddress) {
-                this.mappings.set(k, paymentData.shippingAddress[k], "shipping");
+                this.fields.set(k, paymentData.shippingAddress[k], "shipping");
             }
         }
         if (paymentData.email) {
-            this.mappings.set('email', paymentData.email, 'billing');
+            this.fields.set('email', paymentData.email, 'billing');
         }
         if ('checkout' === this.get_page()) {
             this.maybe_set_ship_to_different();
-            this.mappings.toFormFields();
+            this.fields.toFormFields();
             $('[name="billing_country"]').trigger('change');
         }
     }
@@ -1221,7 +1222,7 @@
             environment: this.params.environment,
             merchantInfo: this.get_merchant_info()
         }
-        if (this.needs_shipping() && (this.get_total_price_cents() > 0)) {
+        if (this.needs_shipping()) {
             options.paymentDataCallbacks = {
                 onPaymentDataChanged: this.on_payment_data_changed.bind(this),
                 onPaymentAuthorized: function (data) {
@@ -1247,7 +1248,7 @@
      */
     wc_stripe.GooglePay.prototype.build_payment_request = function () {
         var request = $.extend({}, googlePayBaseRequest, {
-            emailRequired: this.mappings.required('billing_email'),
+            emailRequired: this.fields.required('billing_email'),
             merchantInfo: this.get_merchant_info(),
             allowedPaymentMethods: [$.extend({
                 type: "CARD",
@@ -1260,7 +1261,7 @@
                     }
                 }
             }, baseCardPaymentMethod)],
-            shippingAddressRequired: this.needs_shipping() && this.get_total_price_cents() > 0,
+            shippingAddressRequired: this.needs_shipping(),
             transactionInfo: {
                 currencyCode: this.get_currency(),
                 totalPriceStatus: "ESTIMATED",
@@ -1272,9 +1273,9 @@
         request.allowedPaymentMethods[0].parameters['billingAddressRequired'] = true;
         request.allowedPaymentMethods[0].parameters['billingAddressParameters'] = {
             format: "FULL",
-            phoneNumberRequired: this.mappings.required('billing_phone')
+            phoneNumberRequired: this.fields.required('billing_phone')
         }
-        if (this.needs_shipping() && (this.get_total_price_cents() > 0)) {
+        if (this.needs_shipping()) {
             request['shippingAddressParameters'] = {};
             request['shippingOptionRequired'] = true;
             request['shippingOptionParameters'] = {
@@ -1471,11 +1472,57 @@
         this.paymentRequestButton.mount('#wc-stripe-payment-request-container');
     }
 
-    wc_stripe.CheckoutFields = function (params) {
+    wc_stripe.CheckoutFields = function (params, page) {
         this.params = params;
         this.fields = new Map(Object.keys(this.params).map(function (k) {
             return [k, this.params[k].value];
         }.bind(this)));
+        if ('checkout' === page) {
+            $('form.checkout').on('change', '.input-text, select', this.onChange.bind(this));
+            $('form.checkout').on('change', '[name="ship_to_different_address"]', this.on_ship_to_address_change.bind(this));
+            this.init_i18n();
+        }
+    }
+
+    wc_stripe.CheckoutFields.prototype.init_i18n = function () {
+        if (typeof wc_address_i18n_params !== 'undefined') {
+            this.locales = $.parseJSON(wc_address_i18n_params.locale.replace(/&quot;/g, '"'));
+        } else {
+            this.locales = null;
+        }
+    }
+
+    wc_stripe.CheckoutFields.prototype.onChange = function (e) {
+        try {
+            var name = e.currentTarget.name, value = e.currentTarget.value;
+            this.fields.set(name, value);
+
+            if (name === 'billing_country' || name === 'shipping_country') {
+                this.update_required_fields(value, name);
+            }
+        } catch (err) {
+            console.log(err);
+        }
+    }
+
+    wc_stripe.CheckoutFields.prototype.update_required_fields = function (country, name) {
+        if (this.locales) {
+            var prefix = name.indexOf('billing_') > -1 ? 'billing_' : 'shipping_';
+            var locale = typeof this.locales[country] !== 'undefined' ? this.locales[country] : this.locales['default'];
+            var fields = $.extend(true, {}, this.locales['default'], locale);
+            for (var k in fields) {
+                var k2 = prefix + k;
+                if (this.params[k2]) {
+                    this.params[k2] = $.extend(true, {}, this.params[k2], fields[k]);
+                }
+            }
+        }
+    }
+
+    wc_stripe.CheckoutFields.prototype.on_ship_to_address_change = function (e) {
+        if ($(e.currentTarget).is(':checked')) {
+            this.update_required_fields($('shipping_country'), 'shipping_country');
+        }
     }
 
     wc_stripe.CheckoutFields.prototype.set = function (k, v, prefix) {
@@ -1488,19 +1535,30 @@
 
     wc_stripe.CheckoutFields.prototype.get = function (k, prefix) {
         if (this[k] && typeof this[k] === 'function') {
-            return this[k]().get.call(this, prefix);
+            var value = this[k]().get.call(this, prefix);
         } else {
-            return this.fields.get(k);
+            var value = this.fields.get(k);
+            if (typeof value === 'undefined' || value === null || value === '') {
+                if (typeof prefix !== 'undefined') {
+                    value = prefix;
+                }
+            }
         }
+        return typeof value === 'undefined' ? '' : value;
     }
 
     /**
      * Return true if the field is required
      * @param k
-     * @returns bool
+     * @returns boolean
      */
     wc_stripe.CheckoutFields.prototype.required = function (k) {
-        return this.params[k] && this.params[k].required;
+        if (this.params[k]) {
+            if (typeof this.params[k].required !== 'undefined') {
+                return this.params[k].required;
+            }
+        }
+        return false;
     }
 
     wc_stripe.CheckoutFields.prototype.name = function () {
@@ -1714,5 +1772,7 @@
         console.log(error);
         return;
     }
+
+    var checkoutFields = new wc_stripe.CheckoutFields(wc_stripe_checkout_fields, wc_stripe_params_v3.page);
 
 }(window, jQuery))

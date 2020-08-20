@@ -214,9 +214,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		$this->enqueue_frontend_scripts();
 		wc_stripe_token_field( $this );
 		wc_stripe_payment_intent_field( $this );
-		if ( $this->has_digital_wallet ) {
-			$this->output_display_items( 'checkout' );
-		}
+		$this->output_display_items( 'checkout' );
 		wc_stripe_get_template(
 			'checkout/stripe-payment-method.php',
 			array(
@@ -233,7 +231,6 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		global $product;
 		$this->enqueue_frontend_scripts( 'product' );
 		$this->output_display_items( 'product' );
-		wc_stripe_token_field( $this );
 		wc_stripe_get_template(
 			'product/' . $this->template_name,
 			array(
@@ -245,13 +242,11 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 
 	public function cart_fields() {
 		$this->enqueue_frontend_scripts( 'cart' );
-		wc_stripe_token_field( $this );
 		$this->output_display_items( 'cart' );
 		wc_stripe_get_template( 'cart/' . $this->template_name, array( 'gateway' => $this ) );
 	}
 
 	public function mini_cart_fields() {
-		wc_stripe_token_field( $this );
 		$this->output_display_items( 'cart' );
 		wc_stripe_get_template( 'mini-cart/' . $this->template_name, array( 'gateway' => $this ) );
 	}
@@ -290,7 +285,6 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 			}
 		}
 		if ( ! empty( wc_stripe()->scripts()->enqueued_scripts ) ) {
-			wc_stripe()->scripts()->enqueue_script( 'form-handler' );
 			wp_enqueue_style( wc_stripe()->scripts()->prefix . 'styles', wc_stripe()->assets_url( 'css/stripe.css' ), array(), wc_stripe()->version() );
 		}
 	}
@@ -1421,13 +1415,15 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 
 	/**
 	 * Outputs fields required by Google Pay to render the payment wallet.
+	 *
+	 * @param string $page
 	 */
 	public function output_display_items( $page = 'checkout' ) {
 		global $wp;
 		$order = null;
 		$data  = array(
-			'items'            => $this->get_display_items( $page ),
-			'shipping_options' => $this->get_shipping_methods(),
+			'items'            => $this->has_digital_wallet ? $this->get_display_items( $page ) : array(),
+			'shipping_options' => $this->has_digital_wallet ? $this->get_shipping_methods() : array(),
 			'total'            => WC()->cart->total,
 			'total_cents'      => wc_stripe_add_number_precision( WC()->cart->total, get_woocommerce_currency() ),
 			'currency'         => get_woocommerce_currency()
@@ -1436,7 +1432,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 			$order                  = wc_get_order( absint( $wp->query_vars['order-pay'] ) );
 			$page                   = 'order_pay';
 			$data['needs_shipping'] = false;
-			$data['items']          = $this->get_display_items( $page, $order );
+			$data['items']          = $this->has_digital_wallet ? $this->get_display_items( $page, $order ) : array();
 			$data['total']          = $order->get_total();
 			$data['total_cents']    = wc_stripe_add_number_precision( $order->get_total(), $order->get_currency() );
 			$data['currency']       = $order->get_currency();
@@ -1450,6 +1446,9 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 			);
 		} elseif ( in_array( $page, array( 'checkout', 'cart' ) ) ) {
 			$data['needs_shipping'] = WC()->cart->needs_shipping();
+			if ( is_add_payment_method_page() ) {
+				$page = 'add_payment_method';
+			}
 		}
 		/**
 		 * @param array $data
@@ -1470,5 +1469,29 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 */
 	public function get_mini_cart_dependencies( $deps, $scripts ) {
 		return $deps;
+	}
+
+	/**
+	 * @return array
+	 * @since 3.2.0
+	 */
+	public function get_shipping_packages() {
+		$packages = WC()->shipping()->get_packages();
+		if ( empty( $packages ) && wcs_stripe_active() && WC_Subscriptions_Cart::cart_contains_free_trial() ) {
+			// there is a subscription with a free trial in the cart. Shipping packages will be in the recurring cart.
+			WC_Subscriptions_Cart::set_calculation_type( 'recurring_total' );
+			$count = 0;
+			if ( isset( WC()->cart->recurring_carts ) ) {
+				foreach ( WC()->cart->recurring_carts as $recurring_cart_key => $recurring_cart ) {
+					foreach ( $recurring_cart->get_shipping_packages() as $i => $base_package ) {
+						$packages[ $recurring_cart_key . '_' . $count ] = WC_Subscriptions_Cart::get_calculated_shipping_for_package( $base_package );
+					}
+					$count ++;
+				}
+			}
+			WC_Subscriptions_Cart::set_calculation_type( 'none' );
+		}
+
+		return $packages;
 	}
 }

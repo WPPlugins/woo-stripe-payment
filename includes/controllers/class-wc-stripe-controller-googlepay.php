@@ -19,7 +19,7 @@ class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
 
 	/**
 	 *
-	 * @var WC_Payment_Gateway_Stripe
+	 * @var WC_Payment_Gateway_Stripe_GooglePay
 	 */
 	private $gateway;
 
@@ -82,7 +82,7 @@ class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
 			WC()->cart->calculate_totals();
 
 			// if shipping address is not serviceable, throw an error.
-			if ( ! wc_stripe_shipping_address_serviceable() ) {
+			if ( ! wc_stripe_shipping_address_serviceable( $this->gateway->get_shipping_packages() ) ) {
 				$this->reason_code = 'SHIPPING_ADDRESS_UNSERVICEABLE';
 				throw new Exception( __( 'Your shipping address is not serviceable.', 'woo-stripe-payment' ) );
 			}
@@ -125,6 +125,8 @@ class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
 	 * Return a formatted array of response data required by the Google payment sheet.
 	 */
 	public function get_payment_response_data() {
+		$shipping_options = $this->gateway->get_shipping_methods();
+
 		return array(
 			'newTransactionInfo'          => array(
 				'currencyCode'     => get_woocommerce_currency(),
@@ -134,8 +136,8 @@ class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
 				'totalPriceLabel'  => __( 'Total', 'woo-stripe-payment' ),
 			),
 			'newShippingOptionParameters' => array(
-				'shippingOptions'         => $this->gateway->get_shipping_methods(),
-				'defaultSelectedOptionId' => $this->get_default_shipping_method(),
+				'shippingOptions'         => $shipping_options,
+				'defaultSelectedOptionId' => $this->get_default_shipping_method( $shipping_options ),
 			),
 		);
 	}
@@ -149,13 +151,17 @@ class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
 	 *
 	 * @return string
 	 */
-	private function get_default_shipping_method() {
+	private function get_default_shipping_method( $methods ) {
 		$chosen_shipping_methods = WC()->session->get( 'chosen_shipping_methods', array() );
-		if ( ! empty( $chosen_shipping_methods ) ) {
-			reset( $chosen_shipping_methods );
-			$key = key( $chosen_shipping_methods );
-
-			return sprintf( '%s:%s', $key, $chosen_shipping_methods[ $key ] );
+		$method_ids              = wp_list_pluck( $methods, 'id' );
+		foreach ( $chosen_shipping_methods as $idx => $method ) {
+			$method_id = sprintf( '%s:%s', $idx, $method );
+			if ( in_array( $method_id, $method_ids ) ) {
+				$this->shipping_method_id = $method_id;
+			}
+		}
+		if ( ! $this->shipping_method_id ) {
+			$this->shipping_method_id = current( $method_ids );
 		}
 
 		return $this->shipping_method_id;

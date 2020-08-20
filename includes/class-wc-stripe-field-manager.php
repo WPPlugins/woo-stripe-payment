@@ -108,8 +108,6 @@ class WC_Stripe_Field_Manager {
 			}
 		}
 		if ( ! empty( $gateways ) ) {
-			echo '<form id="wc-stripe-cart-form">';
-
 			wc_stripe_get_template(
 				'cart/payment-methods.php',
 				array(
@@ -118,7 +116,6 @@ class WC_Stripe_Field_Manager {
 					'cart_total' => WC()->cart->total,
 				)
 			);
-			echo '</form>';
 		}
 	}
 

@@ -18,10 +18,6 @@
         return 'cart';
     }
 
-    MiniCart.prototype.add_gateway_active_class = function () {
-        $(this.container).addClass('active');
-    }
-
     MiniCart.prototype.init_events = function () {
 
     }
@@ -34,6 +30,19 @@
         $(this.container).find('#' + this.gateway_id + '_' + this.get_page() + '_data').data('gateway', data);
     }
 
+    MiniCart.prototype.on_token_received = function () {
+        this.block();
+        wc_stripe.BaseGateway.prototype.on_token_received.apply(this, arguments);
+    }
+
+    MiniCart.prototype.block = function () {
+        $(this.container).closest('.widget_shopping_cart_content').find('.wc-stripe-overlay').addClass('active');
+    }
+
+    MiniCart.prototype.unblock = function () {
+        $(this.container).closest('.widget_shopping_cart_content').find('.wc-stripe-overlay').addClass('active');
+    }
+
     /*------------------------- GPay -------------------------*/
     function GPay(params) {
         MiniCart.apply(this, arguments);
@@ -42,7 +51,7 @@
     GPay.prototype = Object.assign({}, wc_stripe.BaseGateway.prototype, MiniCart.prototype, wc_stripe.GooglePay.prototype);
 
     GPay.prototype.initialize = function () {
-        this.container = container + ' ' + this.container;
+        this.container = container;
         this.createPaymentsClient();
         this.isReadyToPay().then(function () {
             this.$button.find('.gpay-button').addClass('button');
@@ -55,13 +64,13 @@
      */
     GPay.prototype.create_button = function () {
         wc_stripe.GooglePay.prototype.create_button.apply(this, arguments);
+        this.$button = this.$button.find('.gpay-button');
+        this.append_button();
     }
 
     GPay.prototype.append_button = function () {
-        if (this.$button && $(this.container).find('.wc-stripe-gpay-mini-cart').is(':empty')) {
-            $(this.container).find('.wc-stripe-gpay-mini-cart').append(this.$button);
-            this.add_gateway_active_class();
-        }
+        $(this.container).find('.wc-stripe-gpay-mini-cart').empty();
+        $(this.container).find('.wc-stripe-gpay-mini-cart').append(this.$button).show();
     }
 
     /*------------------------- ApplePay -------------------------*/
@@ -73,16 +82,13 @@
 
 
     ApplePay.prototype.initialize = function () {
-        this.container = container + ' ' + this.container;
+        this.container = container;
         wc_stripe.ApplePay.prototype.initialize.apply(this, arguments);
     }
 
     ApplePay.prototype.append_button = function () {
-        if (this.$button && $(this.container).find('.wc-stripe-applepay-mini-cart').is(':empty')) {
-            $(this.container).find('.wc-stripe-applepay-mini-cart').append(this.$button);
-            this.$button.addClass('button');
-            this.add_gateway_active_class();
-        }
+        $(this.container).find('.wc-stripe-applepay-mini-cart').empty();
+        $(this.container).find('.wc-stripe-applepay-mini-cart').append(this.$button).show();
     }
 
     /*------------------------- PaymentRequest -------------------------*/
@@ -93,7 +99,7 @@
     PaymentRequest.prototype = Object.assign({}, wc_stripe.BaseGateway.prototype, MiniCart.prototype, wc_stripe.PaymentRequest.prototype);
 
     PaymentRequest.prototype.initialize = function () {
-        this.container = container + ' ' + this.container;
+        this.container = container;
         wc_stripe.PaymentRequest.prototype.initialize.apply(this, arguments);
     }
 
@@ -102,11 +108,8 @@
     }
 
     PaymentRequest.prototype.append_button = function () {
-        if ($(this.container).find('.wc-stripe-payment-request-mini-cart').is(':empty')) {
-            this.paymentRequestButton.mount($(this.container).find('.wc-stripe-payment-request-mini-cart').first()[0]);
-            $(this.container).find('.wc-stripe-payment-request-mini-cart').addClass('button');
-            this.add_gateway_active_class();
-        }
+        $(this.container).find('.wc-stripe-payment-request-mini-cart').empty().show();
+        this.paymentRequestButton.mount($(this.container).find('.wc-stripe-payment-request-mini-cart').first()[0]);
     }
 
     /*-------------------------------------------------------------------------*/
@@ -125,12 +128,13 @@
 
     function load_mini_cart() {
         $('.widget_shopping_cart_content').not(':empty').each(function (idx, el) {
-            if ($(el).find('.wc-stripe-mini-cart-payment-methods').length) {
+            if ($(el).find('.wc_stripe_mini_cart_payment_methods').length) {
                 var $parent = $(el).parent();
                 if ($parent.length) {
                     var class_name = 'wc-stripe-mini-cart-idx-' + idx;
                     $parent.addClass(class_name);
-                    container = '.' + class_name + ' .widget_shopping_cart_content';
+                    $parent.find('.widget_shopping_cart_content').prepend('<div class="wc-stripe-overlay"></div>');
+                    container = '.' + class_name + ' .widget_shopping_cart_content p.buttons';
                     gateways.forEach(function (gateway) {
                         new gateway[0](gateway[1]);
                     })

@@ -137,7 +137,7 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 									'pending' => false,
 								),
 								'displayItems'    => wc_stripe_get_display_items(),
-								'shippingOptions' => wc_stripe_get_shipping_options(),
+								'shippingOptions' => wc_stripe_get_shipping_options( null, $gateway->get_shipping_packages() ),
 							),
 							'shipping_methods' => WC()->session->get(
 								'chosen_shipping_methods',
@@ -182,7 +182,7 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 				WC()->cart->calculate_totals();
 			}
 
-			if ( ! $this->has_shipping_methods( WC()->shipping()->get_packages() ) ) {
+			if ( ! $this->has_shipping_methods( $gateway->get_shipping_packages() ) ) {
 				throw new Exception( 'No valid shipping methods.' );
 			}
 
@@ -200,7 +200,7 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 										'pending' => false,
 									),
 									'displayItems'    => wc_stripe_get_display_items(),
-									'shippingOptions' => wc_stripe_get_shipping_options(),
+									'shippingOptions' => wc_stripe_get_shipping_options( null, $gateway->get_shipping_packages() ),
 								),
 							)
 						),

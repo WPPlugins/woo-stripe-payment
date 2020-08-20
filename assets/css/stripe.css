@@ -290,7 +290,7 @@ li.payment_method_stripe_payment_request {
     padding: 0px;
 }
 
-#wc-stripe-cart-form {
+.wc-stripe-cart-checkout-container {
     margin: 0;
     padding: 0;
     clear: both;
@@ -388,9 +388,10 @@ li.payment_method_stripe_ach label:first-of-type img {
 
 @supports (-webkit-appearance: -apple-pay-button) {
     .apple-pay-button {
-        display: inline-block;
+        display: block;
         -webkit-appearance: -apple-pay-button;
         width: 100%;
+        max-width: 100%;
         min-width: 200px;
         height: 40px;
         max-height: 40px;
@@ -414,6 +415,10 @@ li.payment_method_stripe_ach label:first-of-type img {
 
     .woocommerce-checkout-payment .apple-pay-button {
         max-width: 240px;
+    }
+
+    body.single-product div.product form.cart .wc_stripe_product_payment_methods .apple-pay-button{
+        max-width: 100%;
     }
 }
 
@@ -549,7 +554,7 @@ ul.payment_methods li.payment_method_stripe_sofort img {
 }
 
 ul.payment_methods li.payment_method_stripe_bancontact img,
-label[for=payment_method_braintree_bancontact] img {
+label[for=payment_method_stripe_bancontact] img {
     width: 60px;
     height: 42px;
     max-width: 60px;
@@ -763,17 +768,38 @@ li.payment_method_stripe_wechat {
 .widget_shopping_cart_content .wc-stripe-mini-cart-payment-methods li{
     margin: 0;
 }
-.widget_shopping_cart_content .payment_method_stripe_googlepay.active,
-.widget_shopping_cart_content .payment_method_stripe_applepay.active,
-.widget_shopping_cart_content .payment_method_stripe_payment_request.active{
-    display: block;
+
+.widget_shopping_cart_content a.wc-stripe-gpay-mini-cart,
+.widget_shopping_cart_content a.wc-stripe-applepay-mini-cart,
+.widget_shopping_cart_content a.wc-stripe-payment-request-mini-cart{
+    background: transparent;
+    padding: 0;
+    border: none;
 }
-.wc-stripe-gpay-mini-cart .gpay-button-container .gpay-button{
+a.wc-stripe-gpay-mini-cart .gpay-button,
+a.wc-stripe-applepay-mini-cart .apple-pay-button{
     width: 100%;
+    margin: 0;
 }
 .wc-stripe-payment-request-mini-cart.StripeElement{
     padding: 0;
     background: transparent;
     border: none;
     width: 100%;
+}
+.wc-stripe-payment-request-mini-cart.StripeElement .__PrivateStripeElement{
+    width: 100%;
+}
+
+.widget_shopping_cart_content .wc-stripe-overlay{
+    display: none !important;
+    position: absolute;
+    background: rgba(255, 255, 255, 0.75);
+    height: 100%;
+    width: 100%;
+    z-index: -1;
+}
+.widget_shopping_cart_content .wc-stripe-overlay.active{
+    display: block !important;
+    z-index: 9999;
 }

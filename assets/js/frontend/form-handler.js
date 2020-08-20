@@ -1,4 +1,4 @@
-(function($) {
+jQuery(function($) {
 
     /**
      * @constructor
@@ -133,4 +133,4 @@
 
     new Handler();
 
-}(jQuery))
+})

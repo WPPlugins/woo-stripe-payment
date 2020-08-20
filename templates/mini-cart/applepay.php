@@ -5,4 +5,4 @@
  * @var WC_Payment_Gateway_Stripe $gateway
  */
 ?>
-<div class="wc-stripe-applepay-mini-cart"></div>
+<a class="wc-stripe-applepay-mini-cart button" style="display: none"></a>

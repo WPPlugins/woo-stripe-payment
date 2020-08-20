@@ -137,8 +137,8 @@
             amount: this.get_total_price_cents(),
             currency: this.get_currency(),
             owner: {
-                name: this.get_customer_name('#billing'),
-                email: $('#billing_email').val()
+                name: this.get_customer_name('billing'),
+                email: this.fields.get('billing_email', null)
             },
             redirect: {
                 return_url: this.params.return_url
@@ -419,7 +419,7 @@
 
     BECS.prototype.get_confirmation_args = function (obj) {
         var args = LocalPayment.prototype.get_confirmation_args.apply(this, arguments);
-        args.payment_method.billing_details.email = $('#billing_email').val();
+        args.payment_method.billing_details.email = this.fields.get('billing_email');
         return args;
     }
 

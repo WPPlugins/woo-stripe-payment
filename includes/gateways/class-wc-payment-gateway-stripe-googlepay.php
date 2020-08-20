@@ -269,7 +269,7 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 			$methods = array();
 		} else {
 			$methods  = array();
-			$packages = WC()->shipping()->get_packages();
+			$packages = $this->get_shipping_packages();
 			foreach ( $packages as $i => $package ) {
 				foreach ( $package['rates'] as $rate ) {
 					/**

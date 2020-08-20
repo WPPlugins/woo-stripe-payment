@@ -40,15 +40,16 @@ class WC_Stripe_Frontend_Scripts {
 			$this->register_script( $handle, $src );
 		}
 
+		$this->register_script( 'form-handler', $this->assets_url( 'js/frontend/form-handler.js' ), array( 'jquery' ) );
+
 		// register scripts that aren't part of gateways
 		$this->register_script( 'wc-stripe', $this->assets_url( 'js/frontend/wc-stripe' . $this->get_min() . '.js' ),
 			array(
 				'jquery',
 				$this->get_handle( 'external' ),
-				'woocommerce'
+				'woocommerce',
+				$this->get_handle( 'form-handler' )
 			) );
-
-		$this->register_script( 'form-handler', $this->assets_url( 'js/frontend/form-handler.js' ), array( 'selectWoo' ) );
 
 		// mini cart is not relevant on cart and checkout page.
 		if ( ! is_checkout() && ! is_cart() ) {
