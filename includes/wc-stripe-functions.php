@@ -370,6 +370,7 @@ function wc_stripe_shipping_address_serviceable( $packages = array() ) {
  *
  * @package Stripe/Functions
  * @since 3.0.0
+ * @deprecated
  */
 function wc_stripe_get_display_items( $page = 'cart', $order = null ) {
 	// first argument used to be $encode param so make sure it's a string now
@@ -515,6 +516,7 @@ function wc_stripe_get_display_items( $page = 'cart', $order = null ) {
  * @return mixed
  * @package Stripe/Functions
  * @since 3.0.0
+ * @deprecated
  */
 function wc_stripe_get_shipping_options( $order = null, $packages = array() ) {
 	$methods                 = array();
@@ -1286,4 +1288,27 @@ function wc_stripe_get_checkout_fields() {
 	} );
 
 	return $fields;
+}
+
+/**
+ * Filters a state value, making sure the abbreviated state value recognized by WC is returned.
+ * Example: Texas = TX
+ *
+ * @param string $state
+ * @param string $country
+ *
+ * @return string
+ *
+ * @since 3.2.1
+ */
+function wc_stripe_filter_address_state( $state, $country ) {
+	$states = WC()->countries ? WC()->countries->get_states( $country ) : array();
+	if ( ! empty( $states ) && is_array( $states ) && ! isset( $states[ $state ] ) ) {
+		$state_keys = array_flip( array_map( 'strtoupper', $states ) );
+		if ( isset( $state_keys[ strtoupper( $state ) ] ) ) {
+			$state = $state_keys[ strtoupper( $state ) ];
+		}
+	}
+
+	return $state;
 }

@@ -44,7 +44,7 @@ class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
 				'callback'            => array( $this, 'update_shipping_data' ),
 				'permission_callback' => '__return_true',
 				'args'                => array(
-					'shipping_address' => array( 'required' => true ),
+					'shipping_address' => array( 'required' => true, 'validate_callback' => array( $this, 'validate_shipping_address' ) ),
 					'shipping_method'  => array( 'required' => false )
 				),
 			)
@@ -94,6 +94,7 @@ class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
 						'data' => array(
 							'shipping_methods'     => $this->get_shipping_methods(),
 							'paymentRequestUpdate' => $this->get_payment_response_data(),
+							'address'              => $address
 						),
 					)
 				)
@@ -125,7 +126,7 @@ class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
 	 * Return a formatted array of response data required by the Google payment sheet.
 	 */
 	public function get_payment_response_data() {
-		$shipping_options = $this->gateway->get_shipping_methods();
+		$shipping_options = $this->gateway->get_formatted_shipping_methods();
 
 		return array(
 			'newTransactionInfo'          => array(
@@ -148,6 +149,8 @@ class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
 
 	/**
 	 * Returns a default shipping method based on the chosen shipping methods.
+	 *
+	 * @param array $methods
 	 *
 	 * @return string
 	 */

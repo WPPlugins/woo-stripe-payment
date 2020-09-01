@@ -882,7 +882,24 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 * @return []
 	 */
 	public function get_display_items( $page = 'checkout', $order = null ) {
-		return wc_stripe_get_display_items( $page, $order );
+		global $wp;
+		$items = array();
+		if ( in_array( $page, array( 'cart', 'checkout' ) ) ) {
+			$items = $this->get_display_items_for_cart( WC()->cart );
+		} elseif ( 'order_pay' === $page ) {
+			$order = ! is_null( $order ) ? $order : wc_get_order( absint( $wp->query_vars['order-pay'] ) );
+			$items = $this->get_display_items_for_order( $order );
+		} elseif ( 'product' === $page ) {
+			global $product;
+			$items = array( $this->get_display_item_for_product( $product ) );
+		}
+
+		/**
+		 * @param array $items
+		 * @param WC_Order|null $order
+		 * @param string $page
+		 */
+		return apply_filters( 'wc_stripe_get_display_items', $items, $order, $page );
 	}
 
 	/**
@@ -891,10 +908,11 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 *
 	 * @param bool $encode
 	 *
-	 * @return []
+	 * @return array
+	 * @deprecated
 	 */
 	public function get_shipping_methods() {
-		return wc_stripe_get_shipping_options();
+		return $this->get_formatted_shipping_methods();
 	}
 
 	/**
@@ -1423,19 +1441,28 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		$order = null;
 		$data  = array(
 			'items'            => $this->has_digital_wallet ? $this->get_display_items( $page ) : array(),
-			'shipping_options' => $this->has_digital_wallet ? $this->get_shipping_methods() : array(),
+			'shipping_options' => $this->has_digital_wallet ? $this->get_formatted_shipping_methods() : array(),
 			'total'            => WC()->cart->total,
 			'total_cents'      => wc_stripe_add_number_precision( WC()->cart->total, get_woocommerce_currency() ),
 			'currency'         => get_woocommerce_currency()
 		);
-		if ( ! empty( $wp->query_vars['order-pay'] ) ) {
-			$order                  = wc_get_order( absint( $wp->query_vars['order-pay'] ) );
-			$page                   = 'order_pay';
-			$data['needs_shipping'] = false;
-			$data['items']          = $this->has_digital_wallet ? $this->get_display_items( $page, $order ) : array();
-			$data['total']          = $order->get_total();
-			$data['total_cents']    = wc_stripe_add_number_precision( $order->get_total(), $order->get_currency() );
-			$data['currency']       = $order->get_currency();
+		if ( in_array( $page, array( 'checkout', 'cart' ) ) ) {
+			if ( ! empty( $wp->query_vars['order-pay'] ) ) {
+				$order                  = wc_get_order( absint( $wp->query_vars['order-pay'] ) );
+				$page                   = 'order_pay';
+				$data['needs_shipping'] = false;
+				$data['items']          = $this->has_digital_wallet ? $this->get_display_items( $page, $order ) : array();
+				$data['total']          = $order->get_total();
+				$data['total_cents']    = wc_stripe_add_number_precision( $order->get_total(), $order->get_currency() );
+				$data['currency']       = $order->get_currency();
+			} else {
+				$data['needs_shipping'] = WC()->cart->needs_shipping();
+				if ( 'checkout' === $page && is_cart() ) {
+					$page = 'cart';
+				} elseif ( is_add_payment_method_page() ) {
+					$page = 'add_payment_method';
+				}
+			}
 		} elseif ( 'product' === $page ) {
 			global $product;
 			$data['needs_shipping'] = $product->needs_shipping();
@@ -1444,11 +1471,6 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 				'price'     => $product->get_price(),
 				'variation' => false
 			);
-		} elseif ( in_array( $page, array( 'checkout', 'cart' ) ) ) {
-			$data['needs_shipping'] = WC()->cart->needs_shipping();
-			if ( is_add_payment_method_page() ) {
-				$page = 'add_payment_method';
-			}
 		}
 		/**
 		 * @param array $data
@@ -1458,7 +1480,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		 * @since 3.1.8
 		 */
 		$data = apply_filters( 'wc_stripe_output_display_items', $data, $page, $this );
-		printf( '<input type="hidden" id="%1$s" data-gateway="%2$s"/>', "{$this->id}_{$page}_data", htmlspecialchars( wp_json_encode( $data ) ) );
+		printf( '<input type="hidden" class="%1$s" data-gateway="%2$s"/>', "woocommerce_{$this->id}_gateway_data {$page}-page", htmlspecialchars( wp_json_encode( $data ) ) );
 	}
 
 	/**
@@ -1493,5 +1515,199 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		}
 
 		return $packages;
+	}
+
+	/**
+	 * @param WC_Cart $cart
+	 * @param array $items
+	 *
+	 * @return array
+	 * @since 3.2.1
+	 */
+	protected function get_display_items_for_cart( $cart, $items = array() ) {
+		$incl_tax = wc_stripe_display_prices_including_tax();
+		foreach ( $cart->get_cart() as $cart_item ) {
+			/**
+			 *
+			 * @var WC_Product $product
+			 */
+			$product = $cart_item['data'];
+			$qty     = $cart_item['quantity'];
+			$label   = $qty > 1 ? sprintf( '%s X %s', $product->get_name(), $qty ) : $product->get_name();
+			$price   = $incl_tax ? wc_get_price_including_tax( $product, array( 'qty' => $qty ) ) : wc_get_price_excluding_tax( $product, array( 'qty' => $qty ) );
+			$items[] = $this->get_display_item_for_cart( $price, $label, 'product', $cart_item, $cart );
+		}
+		if ( $cart->needs_shipping() ) {
+			$price   = $incl_tax ? $cart->shipping_total + $cart->shipping_tax_total : $cart->shipping_total;
+			$items[] = $this->get_display_item_for_cart( $price, __( 'Shipping', 'woo-stripe-payment' ), 'shipping' );
+		}
+		foreach ( $cart->get_fees() as $fee ) {
+			$price   = $incl_tax ? $fee->total + $fee->tax : $fee->total;
+			$items[] = $this->get_display_item_for_cart( $price, $fee->name, 'fee', $fee, $cart );
+		}
+		if ( 0 < $cart->discount_cart ) {
+			$price   = - 1 * abs( $incl_tax ? $cart->discount_cart + $cart->discount_cart_tax : $cart->discount_cart );
+			$items[] = $this->get_display_item_for_cart( $price, __( 'Discount', 'woo-stripe-payment' ), 'discount', $cart );
+		}
+		if ( ! $incl_tax && wc_tax_enabled() ) {
+			$items[] = $this->get_display_item_for_cart( $cart->get_taxes_total(), __( 'Tax', 'woo-stripe-payment' ), 'tax', $cart );
+		}
+
+		return $items;
+	}
+
+	/**
+	 * @param WC_Order $order
+	 * @param array $items
+	 *
+	 * @return array
+	 * @since 3.2.1
+	 */
+	protected function get_display_items_for_order( $order, $items = array() ) {
+		foreach ( $order->get_items() as $item ) {
+			$qty     = $item->get_quantity();
+			$label   = $qty > 1 ? sprintf( '%s X %s', $item->get_name(), $qty ) : $item->get_name();
+			$items[] = $this->get_display_item_for_order( $item->get_subtotal(), $label, $order, 'item', $item );
+		}
+		if ( 0 < $order->get_shipping_total() ) {
+			$items[] = $this->get_display_item_for_order( $order->get_shipping_total(), __( 'Shipping', 'woo-stripe-payment' ), $order, 'shipping' );
+		}
+		if ( 0 < $order->get_total_discount() ) {
+			$items[] = $this->get_display_item_for_order( - 1 * $order->get_total_discount(), __( 'Discount', 'woo-stripe-payment' ), $order, 'discount' );
+		}
+		if ( 0 < $order->get_fees() ) {
+			$fee_total = 0;
+			foreach ( $order->get_fees() as $fee ) {
+				$fee_total += $fee->get_total();
+			}
+			$items[] = $this->get_display_item_for_order( $fee_total, __( 'Fees', 'woo-stripe-payment' ), $order, 'fee' );
+		}
+		if ( 0 < $order->get_total_tax() ) {
+			$items[] = $this->get_display_item_for_order( $order->get_total_tax(), __( 'Tax', 'woocommerce' ), $order, 'tax' );
+		}
+
+		return $items;
+	}
+
+	/**
+	 * @param float $price
+	 * @param string $label
+	 * @param string $type
+	 * @param mixed ...$args
+	 *
+	 * @return array
+	 * @since 3.2.1
+	 */
+	protected function get_display_item_for_cart( $price, $label, $type, ...$args ) {
+		return array(
+			'label'   => $label,
+			'pending' => false,
+			'amount'  => wc_stripe_add_number_precision( $price )
+		);
+	}
+
+	/**
+	 * @param float $price
+	 * @param string $label
+	 * @param WC_Order $order
+	 * @param string $type
+	 * @param mixed ...$args
+	 */
+	protected function get_display_item_for_order( $price, $label, $order, $type, ...$args ) {
+		return array(
+			'label'   => $label,
+			'pending' => false,
+			'amount'  => wc_stripe_add_number_precision( $price, $order->get_currency() )
+		);
+	}
+
+	/**
+	 * @param WC_Product $product
+	 *
+	 * @return array
+	 * @since 3.2.1
+	 *
+	 */
+	protected function get_display_item_for_product( $product ) {
+		return array(
+			'label'   => esc_attr( $product->get_name() ),
+			'pending' => true,
+			'amount'  => wc_stripe_add_number_precision( $product->get_price() )
+		);
+	}
+
+	/**
+	 * @param array $methods
+	 *
+	 * @return array
+	 * @since 3.2.1
+	 */
+	public function get_formatted_shipping_methods( $methods = array() ) {
+		if ( wcs_stripe_active() && WC_Subscriptions_Change_Payment_Gateway::$is_request_to_change_payment ) {
+			return $methods;
+		} else {
+			$methods  = array();
+			$packages = $this->get_shipping_packages();
+			$incl_tax = wc_stripe_display_prices_including_tax();
+			foreach ( $packages as $i => $package ) {
+				foreach ( $package['rates'] as $rate ) {
+					$price     = $incl_tax ? $rate->cost + $rate->get_shipping_tax() : $rate->cost;
+					$methods[] = $this->get_formatted_shipping_method( $price, $rate, $i, $package, $incl_tax );
+				}
+			}
+		}
+
+		return $methods;
+	}
+
+	/**
+	 * @param float $price
+	 * @param WC_Shipping_Rate $rate
+	 * @param string $i
+	 * @param array $package
+	 * @param bool $incl_tax
+	 *
+	 * @return array
+	 * @since 3.2.1
+	 */
+	public function get_formatted_shipping_method( $price, $rate, $i, $package, $incl_tax ) {
+		$method = array(
+			'id'     => $this->get_shipping_method_id( $rate->id, $i ),
+			'label'  => $this->get_formatted_shipping_label( $price, $rate, $incl_tax ),
+			'detail' => '',
+			'amount' => wc_stripe_add_number_precision( $price )
+		);
+		if ( $incl_tax ) {
+			if ( $rate->get_shipping_tax() > 0 && ! wc_prices_include_tax() ) {
+				$method['detail'] = WC()->countries->inc_tax_or_vat();
+			}
+		} else {
+			if ( $rate->get_shipping_tax() > 0 && wc_prices_include_tax() ) {
+				$method['detail'] = WC()->countries->ex_tax_or_vat();
+			}
+		}
+
+		return $method;
+	}
+
+	/**
+	 * @param string $id
+	 * @param string $index
+	 *
+	 * @return mixed
+	 */
+	protected function get_shipping_method_id( $id, $index ) {
+		return sprintf( '%s:%s', $index, $id );
+	}
+
+	/**
+	 * @param float $price
+	 * @param WC_Shipping_Rate $rate
+	 * @param bool $incl_tax
+	 *
+	 * @since 3.2.1
+	 */
+	protected function get_formatted_shipping_label( $price, $rate, $incl_tax ) {
+		return sprintf( '%s', esc_attr( $rate->get_label() ) );
 	}
 }

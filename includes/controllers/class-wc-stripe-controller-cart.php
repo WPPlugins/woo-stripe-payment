@@ -37,8 +37,8 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 				'callback'            => array( $this, 'update_shipping_address' ),
 				'permission_callback' => '__return_true',
 				'args'                => array(
-					'address'        => array( 'required' => true ),
 					'payment_method' => array( 'required' => true ),
+					'address'        => array( 'required' => true, 'validate_callback' => array( $this, 'validate_shipping_address' ) )
 				),
 			)
 		);
@@ -136,13 +136,10 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 									'label'   => __( 'Total', 'woo-stripe-payment' ),
 									'pending' => false,
 								),
-								'displayItems'    => wc_stripe_get_display_items(),
-								'shippingOptions' => wc_stripe_get_shipping_options( null, $gateway->get_shipping_packages() ),
+								'displayItems'    => $gateway->get_display_items(),
+								'shippingOptions' => $gateway->get_formatted_shipping_methods(),
 							),
-							'shipping_methods' => WC()->session->get(
-								'chosen_shipping_methods',
-								array()
-							),
+							'shipping_methods' => WC()->session->get( 'chosen_shipping_methods', array() ),
 						)
 					),
 				)
@@ -192,16 +189,18 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 					array(
 						'data' => $gateway->get_update_shipping_address_response(
 							array(
-								'newData' => array(
+								'newData'         => array(
 									'status'          => 'success',
 									'total'           => array(
 										'amount'  => wc_stripe_add_number_precision( WC()->cart->total ),
 										'label'   => __( 'Total', 'woo-stripe-payment' ),
 										'pending' => false,
 									),
-									'displayItems'    => wc_stripe_get_display_items(),
-									'shippingOptions' => wc_stripe_get_shipping_options( null, $gateway->get_shipping_packages() ),
+									'displayItems'    => $gateway->get_display_items(),
+									'shippingOptions' => $gateway->get_formatted_shipping_methods(),
 								),
+								'address'         => $address,
+								'shipping_method' => WC()->session->get( 'chosen_shipping_methods', array() )
 							)
 						),
 					)
@@ -263,7 +262,7 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 								'subtotal'        => round( WC()->cart->subtotal, 2 ),
 								'totalCents'      => wc_stripe_add_number_precision( WC()->cart->total ),
 								'displayItems'    => $gateway->get_display_items( 'cart' ),
-								'shippingOptions' => $gateway->get_shipping_methods(),
+								'shippingOptions' => $gateway->get_formatted_shipping_methods(),
 							)
 						),
 					),

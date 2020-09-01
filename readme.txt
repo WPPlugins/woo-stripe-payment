@@ -4,7 +4,7 @@ Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofo
 Requires at least: 3.0.1
 Tested up to: 5.5
 Requires PHP: 5.6
-Stable tag: 3.2.0
+Stable tag: 3.2.1
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -58,6 +58,12 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 8. Edit payment gateways on the product page
 
 == Changelog ==
+= 3.2.1 =
+* Updated - Plaid Link integration to use new Link Token
+* Updated - Convert state long name i.e. Texas = TX in case address is not abbreviated in wallet
+* Updated - On checkout page, only request phone and email in Apple Pay and GPay if fields are empty
+* Fixed - Issue where JS error triggered if cart/checkout page combined using Elementor
+* Fixed - Apple Pay and Payment Request wallet requiring shipping address for variable virtual products
 = 3.2.0 =
 * Fixed - Conflict with Checkout Field Editor for WooCommerce and JS checkout field variable
 * Fixed - Mini-cart html

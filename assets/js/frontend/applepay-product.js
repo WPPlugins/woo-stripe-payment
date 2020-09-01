@@ -56,15 +56,20 @@
         $('#wc-stripe-applepay-container').append(this.$button);
     }
 
-    ApplePay.prototype.add_to_cart = function (e) {
-        if (this.$button.is('.disabled') && this.can_pay) {
-            $('[name="quantity"]').val(this.old_qty);
-            this.submit_error(this.params.messages.choose_product);
-            return;
-        }
+    ApplePay.prototype.add_to_cart = function () {
+        this.disable_payment_button();
         this.old_qty = this.get_quantity();
         var variation = this.get_product_data().variation;
-        this.cart_calculation(variation.variation_id);
+        this.cart_calculation(variation.variation_id).then(function () {
+            if (this.is_variable_product()) {
+                this.createPaymentRequest();
+                wc_stripe.ApplePay.prototype.canMakePayment.apply(this, arguments).then(function () {
+                    this.enable_payment_button();
+                }.bind(this));
+            } else {
+                this.enable_payment_button();
+            }
+        }.bind(this));
     }
 
     new ApplePay();

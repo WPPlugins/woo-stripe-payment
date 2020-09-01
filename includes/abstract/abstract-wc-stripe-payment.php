@@ -264,6 +264,9 @@ abstract class WC_Stripe_Payment {
 	/**
 	 *
 	 * @param WC_Order $order
+	 * @param string $type
+	 *
+	 * @return string
 	 */
 	public function get_name_from_order( $order, $type ) {
 		if ( $type === 'billing' ) {

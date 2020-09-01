@@ -87,9 +87,10 @@ class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe {
 			array(
 				'env'          => $this->get_plaid_environment(),
 				'client_name'  => $this->get_option( 'client_name' ),
-				'public_key'   => $this->get_option( 'public_key' ),
-				'metadata_key' => '[name="' . $this->metadata_key . '"]',
 				'fees_enabled' => $this->fees_enabled(),
+				'routes'       => array(
+					'link_token' => wc_stripe()->rest_api->plaid->rest_url( 'link-token' )
+				)
 			)
 		);
 	}
@@ -156,7 +157,7 @@ class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe {
 			array(
 				'client_id'    => $this->get_option( 'client_id' ),
 				'secret'       => $this->get_option( "{$env}_secret" ),
-				'public_token' => $public_token,
+				'public_token' => $public_token
 			)
 		);
 	}
@@ -171,6 +172,30 @@ class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe {
 				'secret'       => $this->get_option( "{$env}_secret" ),
 				'access_token' => $access_token,
 				'account_id'   => $this->get_metadata()['account_id'],
+			)
+		);
+	}
+
+	/**
+	 * @return mixed|null
+	 * @throws Exception
+	 * @since 3.2.1
+	 */
+	public function fetch_link_token() {
+		$env = $this->get_plaid_environment();
+
+		return $this->do_api_request(
+			'link/token/create',
+			array(
+				'client_id'     => $this->get_option( 'client_id' ),
+				'secret'        => $this->get_option( "{$env}_secret" ),
+				'client_name'   => $this->get_option( 'client_name' ),
+				'language'      => 'en',
+				'country_codes' => array( 'US' ),
+				'user'          => array(
+					'client_user_id' => WC()->session->get_customer_id()
+				),
+				'products'      => array( 'auth' )
 			)
 		);
 	}

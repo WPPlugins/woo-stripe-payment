@@ -1,4 +1,4 @@
-(function($, wc_stripe) {
+(function ($, wc_stripe) {
 
     /**
      * @construct
@@ -18,10 +18,10 @@
     /**
      * @return {[type]}
      */
-    GPay.prototype.initialize = function() {
+    GPay.prototype.initialize = function () {
         // create payments client
         this.createPaymentsClient();
-        this.isReadyToPay().then(function() {
+        this.isReadyToPay().then(function () {
             $(this.container).show();
             if (this.banner_enabled()) {
                 var $button = $(this.paymentsClient.createButton({
@@ -38,7 +38,7 @@
     /**
      * @return {[type]}
      */
-    GPay.prototype.create_button = function() {
+    GPay.prototype.create_button = function () {
         wc_stripe.GooglePay.prototype.create_button.apply(this, arguments);
         $("#place_order").parent().append(this.$button);
         this.trigger_payment_method_selected();
@@ -47,7 +47,7 @@
     /**
      * @return {[type]}
      */
-    GPay.prototype.updated_checkout = function() {
+    GPay.prototype.updated_checkout = function () {
         if (this.can_pay) {
             $(this.container).show();
             this.create_button();
@@ -58,17 +58,24 @@
      * [banner_checkout description]
      * @return {[type]} [description]
      */
-    GPay.prototype.banner_checkout = function() {
+    GPay.prototype.banner_checkout = function () {
         this.set_payment_method(this.gateway_id);
         this.set_use_new_option(true);
         wc_stripe.GooglePay.prototype.start.apply(this, arguments);
     }
 
-    GPay.prototype.on_token_received = function() {
+    GPay.prototype.on_token_received = function () {
         wc_stripe.CheckoutGateway.prototype.on_token_received.apply(this, arguments);
+        this.maybe_set_ship_to_different();
+        this.fields.toFormFields({update_shipping_method: false});
         if (this.checkout_fields_valid()) {
             this.get_form().submit();
         }
+    }
+
+    GPay.prototype.payment_data_updated = function (response) {
+        this.populate_billing_fields(response.address);
+        this.fields.toFormFields({update_shipping_method: false});
     }
 
     new GPay();

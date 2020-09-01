@@ -58,6 +58,8 @@
 
     ApplePay.prototype.on_token_received = function () {
         wc_stripe.CheckoutGateway.prototype.on_token_received.apply(this, arguments);
+        this.maybe_set_ship_to_different();
+        this.fields.toFormFields({update_shipping_method: false});
         if (this.checkout_fields_valid()) {
             this.get_form().submit();
         }

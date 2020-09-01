@@ -203,6 +203,7 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 	private function actions() {
 		add_action( 'woocommerce_after_checkout_validation', array( $this, 'after_checkout_validation' ), 10, 2 );
 		add_action( 'woocommerce_checkout_order_processed', array( $this, 'checkout_order_processed' ), 10, 3 );
+		add_action( 'woocommerce_checkout_posted_data', array( $this, 'filter_posted_data' ) );
 	}
 
 	/**
@@ -290,5 +291,19 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 		$data = WC()->session->get( 'wc_stripe_cart', array() );
 		unset( $data['product_cart'] );
 		WC()->session->set( 'wc_stripe_cart', $data );
+	}
+
+	/**
+	 * @param $data
+	 *
+	 * @return mixed
+	 * @since 3.2.1
+	 */
+	public function filter_posted_data( $data ) {
+		if ( isset( $data['shipping_method'], $data['shipping_country'], $data['shipping_state'] ) ) {
+			$data['shipping_state'] = wc_stripe_filter_address_state( $data['shipping_state'], $data['shipping_country'] );
+		}
+
+		return $data;
 	}
 }

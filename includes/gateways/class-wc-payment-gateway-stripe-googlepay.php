@@ -109,213 +109,79 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 		return $data;
 	}
 
-	/**
-	 * @param string $page
-	 * @param null $order
-	 *
-	 * @return array|mixed|void
-	 */
-	public function get_display_items( $page = 'checkout', $order = null ) {
-		$items = array();
-		global $wp;
-		$decimals = ( ( $decimals = wc_get_price_decimals() ) < 2 ? $decimals : 2 );
-		if ( wcs_stripe_active() && WC_Subscriptions_Change_Payment_Gateway::$is_request_to_change_payment ) {
-			$subscription = wcs_get_subscription( absint( $_GET['change_payment_method'] ) );
-			$items[]      = array(
-				'label' => __( 'Subscription', 'woo-stripe-payment' ),
-				'type'  => 'SUBTOTAL',
-				'price' => strval( $subscription->get_total() ),
-			);
-		} elseif ( 'product' === $page ) {
-			global $product;
-			$items[] = array(
-				'label' => esc_attr( $product->get_name() ),
-				'type'  => 'LINE_ITEM',
-				'price' => strval( $product->get_price() ),
-			);
-		} elseif ( 'order_pay' === $page ) {
-			// add all order items
-			foreach ( $order->get_items() as $item ) {
-				/**
-				 *
-				 * @var WC_Order_Item_Product $item
-				 */
-				$qty = $item->get_quantity();
-
-				$items[] = array(
-					'label' => $qty > 1 ? sprintf( '%s X %s', $item->get_name(), $qty ) : $item->get_name(),
-					'type'  => 'LINE_ITEM',
-					'price' => strval( round( $item->get_subtotal(), $decimals ) ),
-				);
-			}
-			// shipping total
-			if ( $order->get_shipping_total() ) {
-				$items[] = array(
-					'label' => __( 'Shipping', 'woo-stripe-payment' ),
-					'type'  => 'LINE_ITEM',
-					'price' => strval( round( $order->get_shipping_total(), $decimals ) ),
-				);
-			}
-			// discount total
-			if ( $order->get_total_discount() ) {
-				$items[] = array(
-					'label' => __( 'Discount', 'woo-stripe-payment' ),
-					'type'  => 'LINE_ITEM',
-					'price' => strval( - 1 * $order->get_total_discount() ),
-				);
-			}
-			if ( $order->get_fees() ) {
-				$fee_total = 0;
-				foreach ( $order->get_fees() as $fee ) {
-					$fee_total += $fee->get_total();
-				}
-				$items[] = array(
-					'label' => __( 'Fees', 'woo-stripe-payment' ),
-					'type'  => 'LINE_ITEM',
-					'price' => strval( round( $fee_total, $decimals ) ),
-				);
-			}
-			// tax total
-			if ( $order->get_total_tax() ) {
-				$items[] = array(
-					'label' => __( 'Tax', 'woocommerce' ),
-					'type'  => 'TAX',
-					'price' => strval( round( $order->get_total_tax(), $decimals ) ),
-				);
-			}
-		} elseif ( in_array( $page, array( 'cart', 'checkout' ) ) ) {
-			$this->get_cart_display_items( $items );
+	protected function get_display_item_for_cart( $price, $label, $type, ...$args ) {
+		switch ( $type ) {
+			case 'tax':
+				$type = 'TAX';
+				break;
+			default:
+				$type = 'LINE_ITEM';
+				break;
 		}
 
-		return $items;
+		return array(
+			'label' => $label,
+			'type'  => $type,
+			'price' => strval( round( $price, 2 ) )
+		);
 	}
 
-	/**
-	 * @param array $items
-	 *
-	 * @since 3.1.7
-	 */
-	private function get_cart_display_items( &$items = array() ) {
-		$incl_tax = wc_stripe_display_prices_including_tax();
-		$decimals = ( ( $decimals = wc_get_price_decimals() ) < 2 ? $decimals : 2 );
-		foreach ( WC()->cart->get_cart() as $cart_item ) {
-			/**
-			 *
-			 * @var WC_Product $product
-			 */
-			$product = $cart_item['data'];
-			$qty     = $cart_item['quantity'];
-			$args    = array( 'qty' => $qty );
-			$items[] = array(
-				'label' => $qty > 1 ? sprintf( '%s X %s', $product->get_name(), $qty ) : $product->get_name(),
-				'type'  => 'LINE_ITEM',
-				'price' => strval( round( $incl_tax ? wc_get_price_including_tax( $product, $args ) : wc_get_price_excluding_tax( $product, $args ), $decimals ) ),
-			);
-		}
-		if ( WC()->cart->needs_shipping() ) {
-			$items[] = array(
-				'label' => __( 'Shipping', 'woo-stripe-payment' ),
-				'type'  => 'LINE_ITEM',
-				'price' => strval( round( $incl_tax ? WC()->cart->shipping_total + WC()->cart->shipping_tax_total : WC()->cart->shipping_total, $decimals ) ),
-			);
-		}
-
-		// fees
-		foreach ( WC()->cart->get_fees() as $fee_item ) {
-			/**
-			 *
-			 * @var WC_Order_I
-			 */
-			$items[] = array(
-				'label' => $fee_item->name,
-				'type'  => 'LINE_ITEM',
-				'price' => strval( round( $incl_tax ? $fee_item->total + $fee_item->tax : $fee_item->total, $decimals ) ),
-			);
-		}
-
-		// coupons
-		if ( 0 < WC()->cart->discount_cart ) {
-			$items[] = array(
-				'label' => __( 'Discount', 'woo-stripe-payment' ),
-				'type'  => 'LINE_ITEM',
-				'price' => strval(
-					round(
-						- 1 *
-						abs( $incl_tax ? WC()->cart->discount_cart + WC()->cart->discount_cart_tax : WC()->cart->discount_cart ),
-						$decimals
-					)
-				),
-			);
-		}
-
-		if ( ! $incl_tax && wc_tax_enabled() ) {
-			$item = array(
-				'label' => __( 'Tax', 'woo-stripe-payment' ),
-				'type'  => 'TAX',
-				'price' => strval( round( WC()->cart->get_taxes_total(), $decimals ) ),
-			);
-			if ( 'itemized' === get_option( 'woocommerce_tax_total_display' ) ) {
-				if ( 0 < WC()->cart->get_taxes_total() ) {
-					$items[] = $item;
-				}
-			} else {
-				$items[] = $item;
-			}
-		}
+	protected function get_display_item_for_product( $product ) {
+		return array(
+			'label' => esc_attr( $product->get_name() ),
+			'type'  => 'SUBTOTAL',
+			'price' => strval( round( $product->get_price(), 2 ) )
+		);
 	}
 
-	public function get_shipping_methods() {
-		if ( wcs_stripe_active() && WC_Subscriptions_Change_Payment_Gateway::$is_request_to_change_payment ) {
-			$methods = array();
-		} else {
-			$methods  = array();
-			$packages = $this->get_shipping_packages();
-			foreach ( $packages as $i => $package ) {
-				foreach ( $package['rates'] as $rate ) {
-					/**
-					 *
-					 * @var WC_Shipping_Rate $rate
-					 */
-					$methods[] = array(
-						'id'          => sprintf( '%s:%s', $i, $rate->id ),
-						'label'       => $this->get_shipping_method_label( $rate ),
-						'description' => '',
-					);
-				}
-			}
-			if ( empty( $methods ) ) {
-				// GPay does not like empty shipping methods. Make a temporary one;
-				$methods[] = array(
-					'id'          => 'default',
-					'label'       => __( 'Waiting...', 'woo-stripe-payment' ),
-					'description' => __( 'loading shipping methods...', 'woo-stripe-payment' ),
-				);
-			}
+	protected function get_display_item_for_order( $price, $label, $order, $type, ...$args ) {
+		switch ( $type ) {
+			case 'tax':
+				$type = 'TAX';
+				break;
+			default:
+				$type = 'LINE_ITEM';
+				break;
+		}
+
+		return array(
+			'label' => $label,
+			'type'  => $type,
+			'price' => strval( round( $price, 2 ) )
+		);
+	}
+
+	public function get_formatted_shipping_methods( $methods = array() ) {
+		$methods = parent::get_formatted_shipping_methods( $methods );
+		if ( empty( $methods ) ) {
+			// GPay does not like empty shipping methods. Make a temporary one;
+			$methods[] = array(
+				'id'          => 'default',
+				'label'       => __( 'Waiting...', 'woo-stripe-payment' ),
+				'description' => __( 'loading shipping methods...', 'woo-stripe-payment' ),
+			);
 		}
 
 		return $methods;
 	}
 
+	public function get_formatted_shipping_method( $price, $rate, $i, $package, $incl_tax ) {
+		return array(
+			'id'          => $this->get_shipping_method_id( $rate->id, $i ),
+			'label'       => $this->get_formatted_shipping_label( $price, $rate, $incl_tax ),
+			'description' => ''
+		);
+	}
+
 	/**
-	 * Return a formatted shipping method label.
-	 * <strong>Example</strong>&nbsp;5 Day shipping: 5 USD
-	 *
+	 * @param float $price
 	 * @param WC_Shipping_Rate $rate
+	 * @param bool $incl_tax
 	 *
-	 * @return
+	 * @return string|void
 	 */
-	public function get_shipping_method_label( $rate ) {
-		$incl_tax = wc_stripe_display_prices_including_tax();
-
-		if ( $incl_tax ) {
-			$total = $rate->cost + $rate->get_shipping_tax();
-		} else {
-			$total = $rate->cost;
-		}
-		$decimals = ( ( $decimals = wc_get_price_decimals() ) < 2 ? $decimals : 2 );
-		$total    = number_format( $total, $decimals );
-		$label    = sprintf( '%s: %s %s', $rate->get_label(), $total, get_woocommerce_currency() );
-
+	protected function get_formatted_shipping_label( $price, $rate, $incl_tax ) {
+		$label = sprintf( '%s: %s %s', esc_attr( $rate->get_label() ), number_format( $price, 2 ), get_woocommerce_currency() );
 		if ( $incl_tax ) {
 			if ( $rate->get_shipping_tax() > 0 && ! wc_prices_include_tax() ) {
 				$label .= ' ' . WC()->countries->inc_tax_or_vat();
@@ -327,6 +193,23 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 		}
 
 		return $label;
+	}
+
+	/**
+	 * Return a formatted shipping method label.
+	 * <strong>Example</strong>&nbsp;5 Day shipping: 5 USD
+	 *
+	 * @param WC_Shipping_Rate $rate
+	 *
+	 * @return
+	 * @deprecated
+	 *
+	 */
+	public function get_shipping_method_label( $rate ) {
+		$incl_tax = wc_stripe_display_prices_including_tax();
+		$price    = $incl_tax ? $rate->cost + $rate->get_shipping_tax() : $rate->cost;
+
+		return $this->get_formatted_shipping_label( $price, $rate, $incl_tax );
 	}
 
 	public function add_to_cart_response( $data ) {

@@ -44,6 +44,19 @@ trait WC_Stripe_Controller_Cart_Trait {
 
 		return array();
 	}
+
+	/**
+	 * @param array $address
+	 * @param WP_REST_Request $request
+	 */
+	public function validate_shipping_address( $address, $request ) {
+		if ( isset( $address['state'], $address['country'] ) ) {
+			$address['state']   = wc_stripe_filter_address_state( $address['state'], $address['country'] );
+			$request['address'] = $address;
+		}
+
+		return true;
+	}
 }
 
 /**

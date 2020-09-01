@@ -3,7 +3,7 @@ return array(
 	'desc'               => array(
 		'type'        => 'description',
 		'description' => sprintf( '<div>%s</div>', __( 'For US customers only.', 'woo-stripe-payment' ) ) .
-			 sprintf( '<p>%s</p>', sprintf( __( 'Read through our %1$sdocumentation%2$s to configure ACH payments', 'woo-stripe-payment' ), '<a target="_blank" href="https://docs.paymentplugins.com/wc-stripe/config/#/stripe_ach">', '</a>' ) ),
+		                 sprintf( '<p>%s</p>', sprintf( __( 'Read through our %1$sdocumentation%2$s to configure ACH payments', 'woo-stripe-payment' ), '<a target="_blank" href="https://docs.paymentplugins.com/wc-stripe/config/#/stripe_ach">', '</a>' ) ),
 	),
 	'enabled'            => array(
 		'title'       => __( 'Enabled', 'woo-stripe-payment' ),
@@ -34,13 +34,6 @@ return array(
 		'title'       => __( 'Client ID' ),
 		'default'     => '',
 		'description' => __( 'ID that identifies your Plaid account.', 'woo-stripe-payment' ),
-		'desc_tip'    => true,
-	),
-	'public_key'         => array(
-		'type'        => 'text',
-		'title'       => __( 'Public Key' ),
-		'default'     => '',
-		'description' => __( 'Used to identify ACH payments initiated from your site.', 'woo-stripe-payment' ),
 		'desc_tip'    => true,
 	),
 	'plaid_secrets'      => array(

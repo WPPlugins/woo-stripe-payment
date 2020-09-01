@@ -7,39 +7,20 @@
      */
     function MiniCart(params) {
         this.message_container = '.widget_shopping_cart_content';
-        wc_stripe.BaseGateway.call(this, params);
-    }
-
-    /**
-     * This is the mini-cart so always return "cart" for the page.
-     * @returns {string}
-     */
-    MiniCart.prototype.get_page = function () {
-        return 'cart';
-    }
-
-    MiniCart.prototype.init_events = function () {
-
-    }
-
-    MiniCart.prototype.get_gateway_data = function () {
-        return $(this.container).find('#' + this.gateway_id + '_' + this.get_page() + '_data').data('gateway');
-    }
-
-    MiniCart.prototype.set_gateway_data = function (data) {
-        $(this.container).find('#' + this.gateway_id + '_' + this.get_page() + '_data').data('gateway', data);
+        wc_stripe.BaseGateway.call(this, params, container);
     }
 
     MiniCart.prototype.on_token_received = function () {
         this.block();
+        this.block_cart();
         wc_stripe.BaseGateway.prototype.on_token_received.apply(this, arguments);
     }
 
-    MiniCart.prototype.block = function () {
+    MiniCart.prototype.block_cart = function () {
         $(this.container).closest('.widget_shopping_cart_content').find('.wc-stripe-overlay').addClass('active');
     }
 
-    MiniCart.prototype.unblock = function () {
+    MiniCart.prototype.unblock_cart = function () {
         $(this.container).closest('.widget_shopping_cart_content').find('.wc-stripe-overlay').addClass('active');
     }
 
@@ -51,7 +32,6 @@
     GPay.prototype = Object.assign({}, wc_stripe.BaseGateway.prototype, MiniCart.prototype, wc_stripe.GooglePay.prototype);
 
     GPay.prototype.initialize = function () {
-        this.container = container;
         this.createPaymentsClient();
         this.isReadyToPay().then(function () {
             this.$button.find('.gpay-button').addClass('button');
@@ -82,7 +62,6 @@
 
 
     ApplePay.prototype.initialize = function () {
-        this.container = container;
         wc_stripe.ApplePay.prototype.initialize.apply(this, arguments);
     }
 
@@ -99,7 +78,6 @@
     PaymentRequest.prototype = Object.assign({}, wc_stripe.BaseGateway.prototype, MiniCart.prototype, wc_stripe.PaymentRequest.prototype);
 
     PaymentRequest.prototype.initialize = function () {
-        this.container = container;
         wc_stripe.PaymentRequest.prototype.initialize.apply(this, arguments);
     }
 

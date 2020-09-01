@@ -1,4 +1,4 @@
-(function($, wc_stripe) {
+(function ($, wc_stripe) {
 
     /**
      * @constructor
@@ -17,9 +17,9 @@
     /**
      * @return {[type]}
      */
-    GPay.prototype.initialize = function() {
+    GPay.prototype.initialize = function () {
         this.createPaymentsClient();
-        this.isReadyToPay().then(function() {
+        this.isReadyToPay().then(function () {
             $(this.container).show();
             $(this.container).parent().parent().addClass('active');
         }.bind(this))
@@ -28,7 +28,7 @@
     /**
      * @return {[type]}
      */
-    GPay.prototype.create_button = function() {
+    GPay.prototype.create_button = function () {
         wc_stripe.GooglePay.prototype.create_button.apply(this, arguments);
         $('#wc-stripe-googlepay-container').append(this.$button);
 
@@ -41,21 +41,26 @@
     /**
      * @return {[type]}
      */
-    GPay.prototype.get_button = function() {
+    GPay.prototype.get_button = function () {
         return $(this.$button).find('.gpay-button');
     }
 
     /**
      * @return {[type]}
      */
-    GPay.prototype.start = function() {
+    GPay.prototype.start = function () {
         if (this.get_quantity() > 0) {
-            this.add_to_cart().then(function(data) {
+            this.add_to_cart().then(function () {
                 wc_stripe.GooglePay.prototype.start.apply(this, arguments);
             }.bind(this))
         } else {
             this.submit_error(this.params.messages.invalid_amount);
         }
+    }
+
+    GPay.prototype.found_variation = function () {
+        wc_stripe.ProductGateway.prototype.found_variation.apply(this, arguments);
+        this.enable_payment_button();
     }
 
     new GPay();
