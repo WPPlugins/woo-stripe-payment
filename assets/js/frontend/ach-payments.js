@@ -29,6 +29,7 @@
                     this.set_nonce(public_token);
                     this.set_metadata(metadata);
                     this.fields.toFormFields();
+                    $('#place_order').text($('#place_order').data('value'));
                     this.get_form().submit();
                 }.bind(this),
                 onExit: function (err, metadata) {
@@ -76,7 +77,7 @@
             $.post({
                 url: this.params.routes.link_token,
                 dataType: 'json',
-                data: {_wpnonce: this.params.rest_nonce}
+                data: {wp_rest_nonce: this.params.rest_nonce}
             }).done(function (response) {
                 resolve(response.token);
             }.bind(this)).fail(function (xhr, textStatus, errorThrown) {

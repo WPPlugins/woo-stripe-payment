@@ -80,4 +80,19 @@ trait WC_Stripe_Controller_Frontend_Trait {
 		WC()->cart->get_cart();
 		WC()->payment_gateways();
 	}
+
+	/**
+	 * @param $request
+	 *
+	 * @return bool|WP_Error
+	 * @since 3.2.2
+	 */
+	public function validate_rest_nonce( $request ) {
+		$this->frontend_includes();
+		if ( ! isset( $request['wp_rest_nonce'] ) || ! wp_verify_nonce( $request['wp_rest_nonce'], 'wp_rest' ) ) {
+			return new WP_Error( 'rest_cookie_invalid_nonce', __( 'Cookie nonce is invalid' ), array( 'status' => 403 ) );
+		}
+
+		return true;
+	}
 }

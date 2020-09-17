@@ -85,7 +85,7 @@ class WC_Payment_Token_Stripe_CC extends WC_Payment_Token_Stripe {
 	}
 
 	public function get_formats() {
-		return array(
+		return apply_filters( 'wc_stripe_get_token_formats', array(
 			'type_ending_in'          => array(
 				'label'   => __( 'Type Ending In', 'woo-stripe-payment' ),
 				'example' => 'Visa ending in 1111',
@@ -121,6 +121,6 @@ class WC_Payment_Token_Stripe_CC extends WC_Payment_Token_Stripe {
 				'example' => 'Visa',
 				'format'  => '{brand}',
 			),
-		);
+		) );
 	}
 }

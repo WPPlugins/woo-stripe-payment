@@ -221,21 +221,26 @@
 
 
     wc_stripe.BaseGateway.prototype.block = function () {
-        $.blockUI({
-            message: null,
-            overlayCSS: {
-                background: '#fff',
-                opacity: 0.6
-            }
-        });
-    };
+        if ($().block) {
+            $.blockUI({
+                message: null,
+                overlayCSS: {
+                    background: '#fff',
+                    opacity: 0.6
+                }
+            });
+        }
+        ;
+    }
     /**
      * @return {[type]}
      */
 
 
     wc_stripe.BaseGateway.prototype.unblock = function () {
-        $.unblockUI();
+        if ($().block) {
+            $.unblockUI();
+        }
     };
     /**
      * @return {[type]}
@@ -583,7 +588,7 @@
     };
 
     wc_stripe.BaseGateway.prototype.serialize_fields = function () {
-        return this.fields.toJson();
+        return $.extend({}, this.fields.toJson(), $(document.body).triggerHandler('wc_stripe_process_checkout_data', [this, this.fields]));
     };
     /**
      * @param  {[type]}
@@ -819,13 +824,16 @@
 
 
     wc_stripe.CheckoutGateway.prototype.block = function () {
-        $('form.checkout').block({
-            message: null,
-            overlayCSS: {
-                background: '#fff',
-                opacity: 0.6
-            }
-        });
+        if ($().block) {
+            $('form.checkout').block({
+                message: null,
+                overlayCSS: {
+                    background: '#fff',
+                    opacity: 0.6
+                }
+            });
+        }
+
     };
     /**
      * @return {[type]}
@@ -833,7 +841,9 @@
 
 
     wc_stripe.CheckoutGateway.prototype.unblock = function () {
-        $('form.checkout').unblock();
+        if ($().block) {
+            $('form.checkout').unblock();
+        }
     };
 
     wc_stripe.CheckoutGateway.prototype.hide_place_order = function () {
@@ -984,7 +994,7 @@
 
         $('form.cart').on('found_variation', this.found_variation.bind(this));
         $('form.cart').on('reset_data', this.reset_variation_data.bind(this));
-        this.buttonWidth = $('div.quantity').outerWidth(true) + $('.single_add_to_cart_button').outerWidth();
+        this.buttonWidth = $('form.cart div.quantity').outerWidth(true) + $('.single_add_to_cart_button').outerWidth();
         var marginLeft = $('.single_add_to_cart_button').css('marginLeft');
 
         if (marginLeft) {

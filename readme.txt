@@ -4,7 +4,7 @@ Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofo
 Requires at least: 3.0.1
 Tested up to: 5.5
 Requires PHP: 5.6
-Stable tag: 3.2.1
+Stable tag: 3.2.2
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -58,6 +58,11 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 8. Edit payment gateways on the product page
 
 == Changelog ==
+= 3.2.2 =
+* Fixed - 403 for logged out user when link-token fetched on checkout page
+* Added - Payment method format for GPay. Example: Visa 1111 (Google Pay)
+* Added - Filter for product and cart page checkout so 3rd party plugins can add custom fields to checkout process
+* Updated - Stripe PHP lib version to 7.52.0
 = 3.2.1 =
 * Updated - Plaid Link integration to use new Link Token
 * Updated - Convert state long name i.e. Texas = TX in case address is not abbreviated in wallet

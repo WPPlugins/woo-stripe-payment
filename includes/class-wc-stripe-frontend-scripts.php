@@ -67,6 +67,7 @@ class WC_Stripe_Frontend_Scripts {
 				'api_key' => wc_stripe_get_publishable_key(),
 				'account' => wc_stripe_get_account_id(),
 				'page'    => $this->get_page_id(),
+				'version' => wc_stripe()->version()
 			),
 			'wc_stripe_params_v3'
 		);

@@ -56,7 +56,7 @@ return array(
 		'class'       => 'wc-enhanced-select',
 		'options'     => wp_list_pluck( $this->get_method_formats(), 'example' ),
 		'value'       => '',
-		'default'     => 'type_ending_in',
+		'default'     => 'gpay_name',
 		'desc_tip'    => true,
 		'description' => __( 'This option allows you to customize how the credit card will display for your customers on orders, subscriptions, etc.' ),
 	),
