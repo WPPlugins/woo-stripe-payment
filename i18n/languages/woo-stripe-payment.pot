@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the Stripe For WooCommerce plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Stripe For WooCommerce 3.2.2\n"
+"Project-Id-Version: Stripe For WooCommerce 3.2.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-stripe-payment\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2020-09-17T20:01:51+00:00\n"
+"POT-Creation-Date: 2020-10-06T19:14:35+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.4.0\n"
 "X-Domain: woo-stripe-payment\n"
@@ -98,7 +98,11 @@ msgstr ""
 msgid " & billing country is <strong>%s</strong>"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:417
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:406
+msgid "Please fill out all required fields."
+msgstr ""
+
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:421
 #: includes/controllers/class-wc-stripe-controller-cart.php:136
 #: includes/controllers/class-wc-stripe-controller-cart.php:196
 #: includes/controllers/class-wc-stripe-controller-googlepay.php:137
@@ -106,137 +110,137 @@ msgstr ""
 msgid "Total"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:477
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:481
 msgid "User must be logged in."
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:489
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:493
 msgid "Error saving your payment method. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:504
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:508
 msgid "Error saving payment method. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:523
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:527
 msgid "Order refunded in Stripe. Amount: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:561
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:565
 msgid "Order amount captured in Stripe. Amount: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:571
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:575
 msgid "Error capturing charge in Stripe. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:592
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:596
 msgid "Error voiding charge. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:594
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:598
 msgid "Charge voided in Stripe."
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:764
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:768
 msgid "n/a"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:792
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:796
 #: includes/admin/meta-boxes/views/html-order-pay.php:42
 msgid "New Card"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:796
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:800
 #: includes/admin/meta-boxes/views/html-order-pay.php:30
 msgid "Saved Cards"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:999
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1007
 msgid "Attemp to save payment method failed. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1021
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1029
 msgid "We were not able to save your payment method. To prevent billing issues with your subscription, please add a payment method to the subscription."
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1023
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1031
 msgid "We were not able to save your payment method. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1057
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1065
 msgid "Payment Method Token"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1077
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1085
 msgid "Recurring payment for order failed. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1090
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1098
 msgid "Recurring payment captured in Stripe. Payment method: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1092
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1100
 msgid "Recurring payment authorized in Stripe. Payment method: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1095
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1354
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1103
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1362
 msgid "Customer must manually complete payment for payment method %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1111
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1119
 msgid "Error saving payment method for subscription. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1172
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1180
 #: includes/abstract/abstract-wc-stripe-payment.php:219
 msgid "Order %1$s from %2$s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1341
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1349
 msgid "Pre-order payment for order failed. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1349
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1357
 msgid "Pre-order payment captured in Stripe. Payment method: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1351
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1359
 msgid "Pre-order payment authorized in Stripe. Payment method: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1423
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1431
 msgid "Cannot process payment"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1431
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1439
 msgid "Increase your conversion rate by offering %1$s on your Product and Cart pages, or at the top of the checkout page. <br/><strong>Note:</strong> you can control which products display %s by going to the product edit page."
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1542
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1573
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1550
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1581
 #: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:189
 #: includes/wc-stripe-functions.php:405
 #: includes/wc-stripe-functions.php:470
 msgid "Shipping"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1550
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1576
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1558
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1584
 #: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:199
 #: includes/wc-stripe-functions.php:422
 #: includes/wc-stripe-functions.php:478
 msgid "Discount"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1553
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1561
 #: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:221
 #: includes/wc-stripe-functions.php:430
 msgid "Tax"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1583
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1591
 #: includes/wc-stripe-functions.php:489
 msgid "Fees"
 msgstr ""
@@ -267,6 +271,7 @@ msgid "Error processing payment. Reason: %s"
 msgstr ""
 
 #: includes/abstract/abstract-wc-stripe-rest-controller.php:58
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:26
 msgid "You do not have permissions to access this resource."
 msgstr ""
 
@@ -289,10 +294,10 @@ msgstr ""
 msgid "Documentation"
 msgstr ""
 
-#: includes/admin/class-wc-stripe-admin-notices.php:51
+#: includes/admin/class-wc-stripe-admin-notices.php:52
 msgid ""
-"At Stripe's request we have updated how the Stripe for WooCommerce\n"
-"                                    plugin integrates with Stripe. This new integration offers even more security and \n"
+"At Stripe's request we have updated how the Stripe for WooCommerce\r\n"
+"                                    plugin integrates with Stripe. This new integration offers even more security and \r\n"
 "                                    Stripe is requesting that all merchants switch. %1$sUpdate Integration%2$s"
 msgstr ""
 
@@ -352,7 +357,7 @@ msgstr ""
 
 #: includes/admin/meta-boxes/views/html-charge-data-subview.php:25
 #: includes/admin/settings/class-wc-stripe-api-settings.php:38
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:184
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:190
 msgid "Live"
 msgstr ""
 
@@ -510,7 +515,7 @@ msgid "API Settings"
 msgstr ""
 
 #: includes/admin/settings/class-wc-stripe-api-settings.php:37
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:184
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:190
 msgid "Test"
 msgstr ""
 
@@ -697,44 +702,44 @@ msgstr ""
 msgid "Quantity must be greater than zero."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-checkout.php:229
+#: includes/controllers/class-wc-stripe-controller-checkout.php:273
 msgid "Some required fields were missing. Please click %1$shere%2$s to complete your payment."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-checkout.php:278
+#: includes/controllers/class-wc-stripe-controller-checkout.php:322
 msgid "Please review your order details then click Place Order."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:82
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:88
 msgid "You cannot register your domain until you have configured your Live API keys."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:111
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:117
 msgid "Domain registered successfully. You can confirm in your Stripe Dashboard at https://dashboard.stripe.com/account/apple_pay."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:135
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:141
 msgid "You must configure your secret key before creating webhooks."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:148
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:154
 msgid "There is already a webhook configured for this site. If you want to delete the webhook, login to your Stripe Dashboard."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:182
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:188
 msgid "Webhook created in Stripe for %s environment. You can test your webhook by logging in to the Stripe dashboard"
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:205
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:211
 msgid "Mode: %s. Invalid secret key. Please check your entry."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:217
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:220
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:223
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:226
 msgid "Mode: %s. Invalid publishable key. Please check your entry."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:226
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:232
 msgid "Connection test to Stripe was successful. Mode: %s."
 msgstr ""
 

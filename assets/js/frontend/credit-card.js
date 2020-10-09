@@ -10,9 +10,10 @@
         wc_stripe.CheckoutGateway.call(this);
         window.addEventListener('hashchange', this.hashChange.bind(this));
         wc_stripe.credit_card = this;
+        this.has3DSecureParams();
     }
 
-    const elementClasses = {
+    var elementClasses = {
         focus: 'focused',
         empty: 'empty',
         invalid: 'invalid'
@@ -178,23 +179,15 @@
         if (this.is_gateway_selected()) {
             var match = e.newURL.match(/response=(.*)/);
             if (match) {
-                var obj = JSON.parse(window.atob(match[1]));
-                this.stripe.handleCardAction(obj.client_secret).then(function (result) {
-                    if (result.error) {
-                        this.payment_token_received = false;
-                        this.submit_error(result.error);
-                        this.sync_payment_intent(obj.order_id, obj.client_secret).catch(function (response) {
-                            this.submit_error(response.message);
-                        }.bind(this));
-                        return;
+                try {
+                    var obj = JSON.parse(window.atob(match[1]));
+                    if (obj && obj.hasOwnProperty('client_secret')) {
+                        history.pushState({}, '', window.location.pathname);
+                        this.handle_card_action(obj);
                     }
-                    var $form = $(this.token_selector).closest('form');
-                    $form.unblock().removeClass('processing');
-                    $form.submit();
-                }.bind(this)).catch(function (error) {
-                    this.submit_error(error.message);
-                }.bind(this))
-                return false;
+                } catch (err) {
+
+                }
             }
             return true;
         }
@@ -223,17 +216,19 @@
             } else {
                 if (!this.payment_token_received && !this.is_saved_method_selected()) {
                     e.preventDefault();
-                    this.stripe.createPaymentMethod({
-                        type: 'card',
-                        card: this.is_custom_form() ? this.cardNumber : this.card,
-                        billing_details: this.get_billing_details()
-                    }).then(function (result) {
-                        if (result.error) {
-                            this.submit_error(result.error);
-                            return;
-                        }
-                        this.on_token_received(result.paymentMethod);
-                    }.bind(this))
+                    if (this.checkout_fields_valid()) {
+                        this.stripe.createPaymentMethod({
+                            type: 'card',
+                            card: this.is_custom_form() ? this.cardNumber : this.card,
+                            billing_details: this.get_billing_details()
+                        }).then(function (result) {
+                            if (result.error) {
+                                this.submit_error(result.error);
+                                return;
+                            }
+                            this.on_token_received(result.paymentMethod);
+                        }.bind(this))
+                    }
                 }
             }
         }
@@ -423,6 +418,72 @@
 
     CC.prototype.can_create_setup_intent = function () {
         return this.is_add_payment_method_page() || this.is_change_payment_method();
+    }
+
+    CC.prototype.has3DSecureParams = function () {
+        if (this.is_gateway_selected() && this.get_page() === 'order_pay') {
+            if (window.location.hash && typeof window.location.hash === 'string') {
+                var match = window.location.hash.match(/response=(.*)/);
+                try {
+                    var obj = JSON.parse(window.atob(match[1]));
+                    if (obj && obj.hasOwnProperty('client_secret')) {
+                        $('[name="terms"]').prop('checked', true);
+                        this.handle_card_action(obj);
+                    }
+                } catch (err) {
+
+                }
+            }
+        }
+    }
+
+    CC.prototype.handle_card_action = function (obj) {
+        try {
+            this.stripe.handleCardAction(obj.client_secret).then(function (result) {
+                if (result.error) {
+                    this.payment_token_received = false;
+                    this.submit_error(result.error);
+                    this.sync_payment_intent(obj.order_id, obj.client_secret).catch(function (response) {
+                        this.submit_error(response.message);
+                    }.bind(this));
+                    return;
+                }
+                if (this.get_page() === 'checkout' && $('.woocommerce-remove-coupon').length) {
+                    // coupons so process via REST
+                    this.submit_checkout_order();
+                } else {
+                    var $form = this.get_form();
+                    $form.unblock().removeClass('processing');
+                    $form.submit();
+                }
+            }.bind(this)).catch(function (error) {
+                this.submit_error(error.message);
+            }.bind(this))
+            return false;
+        } catch (err) {
+
+        }
+    }
+
+    CC.prototype.submit_checkout_order = function () {
+        $.ajax({
+            method: 'POST',
+            url: this.params.routes.checkout_payment,
+            dataType: 'json',
+            data: $.extend({}, this.fields.toJson(), {'wp_rest_nonce': this.params.rest_nonce})
+        }).done(function (result) {
+            if (result.result && result.result === 'success') {
+                window.location = result.redirect;
+            } else {
+                if (result.messages) {
+                    this.submit_error(result.messages);
+                } else {
+                    this.submit_error(wc_checkout_params.i18n_checkout_error);
+                }
+            }
+        }.bind(this)).fail(function () {
+
+        }.bind(this))
     }
 
     new CC();

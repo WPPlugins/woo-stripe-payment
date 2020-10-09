@@ -25,7 +25,7 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 	}
 
 	public function get_icon() {
-		return wc_stripe_get_template(
+		return wc_stripe_get_template_html(
 			'card-icons.php',
 			array(
 				'cards' => $this->get_option( 'cards' ),
@@ -48,6 +48,7 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 
 	public function get_localized_params() {
 		$data = parent::get_localized_params();
+
 		return array_merge(
 			$data,
 			array(
@@ -89,6 +90,7 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 				),
 			);
 		}
+
 		return apply_filters( 'wc_stripe_cc_element_style', $style );
 	}
 
@@ -111,6 +113,7 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 
 	public function get_custom_form_template() {
 		$form = $this->get_option( 'custom_form' );
+
 		return wc_stripe_get_custom_forms()[ $form ]['template'];
 	}
 

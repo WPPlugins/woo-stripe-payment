@@ -1312,3 +1312,33 @@ function wc_stripe_filter_address_state( $state, $country ) {
 
 	return $state;
 }
+
+/**
+ * @since 3.2.3
+ * @retun string
+ */
+function wc_stripe_get_current_page() {
+	global $wp;
+	if ( is_product() ) {
+		return 'product';
+	}
+	if ( is_cart() ) {
+		return 'cart';
+	}
+	if ( is_checkout() ) {
+		if ( ! empty( $wp->query_vars['order-pay'] ) ) {
+			if ( wcs_stripe_active() && WC_Subscriptions_Change_Payment_Gateway::$is_request_to_change_payment ) {
+				return 'change_payment_method';
+			}
+
+			return 'order_pay';
+		}
+
+		return 'checkout';
+	}
+	if ( is_add_payment_method_page() ) {
+		return 'add_payment_method';
+	}
+
+	return '';
+}

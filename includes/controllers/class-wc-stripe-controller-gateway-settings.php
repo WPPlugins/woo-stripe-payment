@@ -18,7 +18,13 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'register_apple_domain' ),
-				'permission_callback' => array( $this, 'admin_permission_check' )
+				'permission_callback' => function () {
+					if ( current_user_can( 'manage_woocommerce' ) ) {
+						return true;
+					}
+
+					return new WP_Error( 'permission-error', __( 'You do not have permissions to access this resource.', 'woo-stripe-payment' ), array( 'status' => 403 ) );
+				}
 			)
 		);
 		register_rest_route(

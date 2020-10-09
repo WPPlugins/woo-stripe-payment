@@ -401,7 +401,10 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 			'api_key'               => wc_stripe_get_publishable_key(),
 			'saved_method_selector' => '[name="' . $this->saved_method_key . '"]',
 			'token_selector'        => '[name="' . $this->token_key . '"]',
-			'messages'              => array( 'terms' => __( 'Please read and accept the terms and conditions to proceed with your order.', 'woocommerce' ) ),
+			'messages'              => array(
+				'terms'          => __( 'Please read and accept the terms and conditions to proceed with your order.', 'woocommerce' ),
+				'required_field' => __( 'Please fill out all required fields.', 'woo-stripe-payment' )
+			),
 			'routes'                => array(
 				'setup_intent'     => wc_stripe()->rest_api->payment_intent->rest_url( 'setup-intent' ),
 				'sync_intent'      => wc_stripe()->rest_api->payment_intent->rest_url( 'sync-payment-intent' ),
@@ -410,6 +413,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 				'shipping_method'  => wc_stripe()->rest_api->cart->rest_url( 'shipping-method' ),
 				'shipping_address' => wc_stripe()->rest_api->cart->rest_url( 'shipping-address' ),
 				'checkout'         => wc_stripe()->rest_api->checkout->rest_url( 'checkout' ),
+				'checkout_payment' => wc_stripe()->rest_api->checkout->rest_url( 'checkout/payment' )
 			),
 			'rest_nonce'            => wp_create_nonce( 'wp_rest' ),
 			'banner_enabled'        => $this->banner_checkout_enabled(),
@@ -831,12 +835,12 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 * @return bool
 	 */
 	public function should_save_payment_method( $order ) {
-		if ( ! $this->use_saved_source() ) {
-			if ( wcs_stripe_active() ) {
-				if ( wcs_order_contains_subscription( $order ) && $this->supports( 'subscriptions' ) ) {
+		if ( ! $this->use_saved_source() && ! $this->is_processing_scheduled_payment() ) {
+			if ( wcs_stripe_active() && $this->supports( 'subscriptions' ) ) {
+				if ( wcs_order_contains_subscription( $order ) ) {
 					return true;
 				}
-				if ( wcs_cart_contains_renewal() ) {
+				if ( wcs_order_contains_renewal( $order ) ) {
 					return true;
 				}
 			}
@@ -854,24 +858,28 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 * @return boolean
 	 */
 	public function show_save_source() {
-		global $wp;
-		if ( wcs_stripe_active() ) {
-			if ( WC_Subscriptions_Cart::cart_contains_subscription() ) {
-				return false;
-			}
-			if ( WC_Subscriptions_Change_Payment_Gateway::$is_request_to_change_payment ) {
-				return false;
-			}
-			if ( wcs_cart_contains_renewal() ) {
-				return false;
-			}
-		}
-		// @since 3.1.5
-		if ( wc_stripe_pre_orders_active() && WC_Pre_Orders_Cart::cart_contains_pre_order() ) {
-			return ! WC_Pre_Orders_Product::product_is_charged_upon_release( WC_Pre_Orders_Cart::get_pre_order_product() );
-		}
+		$page = wc_stripe_get_current_page();
 
-		return is_user_logged_in() && is_checkout() && $this->is_active( 'save_card_enabled' );
+		if ( 'checkout' === $page ) {
+			if ( wcs_stripe_active() ) {
+				if ( WC_Subscriptions_Cart::cart_contains_subscription() ) {
+					return false;
+				}
+				if ( wcs_cart_contains_renewal() ) {
+					return false;
+				}
+			}
+			// @since 3.1.5
+			if ( wc_stripe_pre_orders_active() && WC_Pre_Orders_Cart::cart_contains_pre_order() ) {
+				return ! WC_Pre_Orders_Product::product_is_charged_upon_release( WC_Pre_Orders_Cart::get_pre_order_product() );
+			}
+
+			return is_user_logged_in() && $this->is_active( 'save_card_enabled' );
+		} elseif ( in_array( $page, array( 'add_payment_method', 'change_payment_method' ) ) ) {
+			return false;
+		} elseif ( 'order_pay' === $page ) {
+			return is_user_logged_in() && $this->is_active( 'save_card_enabled' );
+		}
 	}
 
 	/**
@@ -1709,5 +1717,14 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 */
 	protected function get_formatted_shipping_label( $price, $rate, $incl_tax ) {
 		return sprintf( '%s', esc_attr( $rate->get_label() ) );
+	}
+
+	/**
+	 * Returns true if a scheduled subscription payment is being processed.
+	 * @return bool
+	 * @since 3.2.3
+	 */
+	protected function is_processing_scheduled_payment() {
+		return doing_action( 'woocommerce_scheduled_subscription_payment_' . $this->id );
 	}
 }

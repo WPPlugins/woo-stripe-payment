@@ -17,7 +17,7 @@
 
         $(document.body).on('click', '#place_order', this.place_order.bind(this));
 
-        if ($(document.body).is('.woocommerce-order-pay')) {
+        if (this.get_page() === 'order_pay') {
             $('#order_review').on('submit', this.process_order_pay.bind(this));
         }
 

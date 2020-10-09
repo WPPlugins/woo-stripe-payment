@@ -43,10 +43,11 @@ class WC_Stripe_Admin_Notices {
 			'connect_notice' => array(
 				'callback' => function () {
 					return ( ! isset( $_GET['_stripe_connect_nonce'] ) &&
-						 ( ! wc_stripe()->api_settings->get_option( 'account_id' ) && get_option( 'wc_stripe_connect_notice', 'no' ) == 'yes' ) );
+					         ( ! wc_stripe()->api_settings->get_option( 'account_id' ) && get_option( 'wc_stripe_connect_notice', 'no' ) == 'yes' ) );
 				},
 				'message'  => function () {
 					wp_enqueue_style( 'wc-stripe-styles', wc_stripe()->assets_url( 'css/admin/admin.css' ), array(), wc_stripe()->version() );
+
 					return sprintf(
 						__(
 							'At Stripe\'s request we have updated how the Stripe for WooCommerce
@@ -54,14 +55,13 @@ class WC_Stripe_Admin_Notices {
                                     Stripe is requesting that all merchants switch. %1$sUpdate Integration%2$s',
 							'woo-stripe-payment'
 						),
-						' <a href = "' .
-						wc_stripe()->api_settings->get_connect_url() . '" class = "stripe-connect light-blue do-stripe-connect" > < span > ',
-						' < / span > < / a > '
+						' <a href = "' . wc_stripe()->api_settings->get_connect_url() . '" class = "stripe-connect light-blue do-stripe-connect"><span>', '</span></a>'
 					);
 				},
 			),
 		);
 	}
 }
+
 \PaymentPlugins\WC_Stripe_Admin_Notices::init();
 

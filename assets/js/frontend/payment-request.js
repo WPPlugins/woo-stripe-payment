@@ -48,9 +48,6 @@
             this.cart_calculation(variation.variation_id).then(function () {
                 if (this.is_variable_product() && $(this.container).is('.processingFoundVariation')) {
                     this.createPaymentRequest();
-                    if (this.paymentRequestButton) {
-                        this.paymentRequestButton.destroy();
-                    }
                     this.createPaymentRequestButton();
                     wc_stripe.PaymentRequest.prototype.canMakePayment.apply(this, arguments).then(function () {
                         this.enable_payment_button();
@@ -133,14 +130,6 @@
         }
 
         /**
-         * New paymentRequest is needed since cart might have changed.
-         * @return {[type]} [description]
-         */
-        PaymentRequest.prototype.init_payment_request = function () {
-            this.paymentRequestButton.destroy();
-        }
-
-        /**
          * [updated_html description]
          * @return {[type]} [description]
          */
@@ -149,7 +138,6 @@
                 this.can_pay = false;
             }
             if (this.can_pay) {
-                this.paymentRequestButton.destroy();
                 this.initialize();
             }
         }
@@ -234,8 +222,9 @@
          */
         PaymentRequest.prototype.updated_checkout = function () {
             if (this.can_pay) {
-                $(this.container).show();
-                this.create_button();
+                this.createPaymentRequest();
+                this.createPaymentRequestButton();
+                wc_stripe.PaymentRequest.prototype.canMakePayment.apply(this, arguments);
             }
         }
 
@@ -252,7 +241,9 @@
         PaymentRequest.prototype.on_token_received = function () {
             wc_stripe.CheckoutGateway.prototype.on_token_received.apply(this, arguments);
             this.fields.toFormFields();
-            this.maybe_set_ship_to_different();
+            if (this.payment_request_options.requestShipping) {
+                this.maybe_set_ship_to_different();
+            }
             if (this.checkout_fields_valid()) {
                 this.get_form().submit();
             }

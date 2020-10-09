@@ -37,6 +37,15 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 		);
 		register_rest_route(
 			$this->rest_uri(),
+			'checkout/payment',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'process_payment' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+		register_rest_route(
+			$this->rest_uri(),
 			'order-pay',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
@@ -102,6 +111,41 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 		}
 
 		return $this->send_response( true );
+	}
+
+	/**
+	 * @param WP_REST_Request $request
+	 *
+	 * @since 3.2.3
+	 */
+	public function process_payment( $request ) {
+		wc_maybe_define_constant( 'DOING_AJAX', true );
+		wc_maybe_define_constant( 'WOOCOMMERCE_CHECKOUT', true );
+		$this->frontend_includes();;
+		try {
+			if ( ! isset( $request['wp_rest_nonce'] ) || ! wp_verify_nonce( $request['wp_rest_nonce'], 'wp_rest' ) ) {
+				throw new Exception( 'You are not authorized.' );
+			}
+			$order_id = absint( WC()->session->get( 'order_awaiting_payment' ) );
+			$order    = wc_get_order( $order_id );
+
+			/**
+			 * @var WC_Payment_Gateway_Stripe $payment_method
+			 */
+			$payment_method = WC()->payment_gateways()->payment_gateways()[ $order->get_payment_method() ];
+
+			$result = $payment_method->process_payment( $order_id );
+
+			if ( isset( $result['result'] ) && 'success' === $result['result'] ) {
+				return $this->send_response( true, $result );
+			}
+
+			return $this->send_response( false, $result );
+		} catch ( Exception $e ) {
+			wc_add_notice( $e->getMessage(), 'error' );
+
+			return $this->send_response( false );
+		}
 	}
 
 	/**
@@ -182,13 +226,13 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 		}
 	}
 
-	private function send_response( $success ) {
+	private function send_response( $success, $defaults = array() ) {
 		$reload = WC()->session->get( 'reload_checkout', false );
-		$data   = array(
+		$data   = wp_parse_args( $defaults, array(
 			'result'   => $success ? 'success' : 'failure',
 			'messages' => $reload ? null : $this->get_error_messages(),
 			'reload'   => $reload,
-		);
+		) );
 		unset( WC()->session->reload_checkout );
 
 		return rest_ensure_response( $data );
