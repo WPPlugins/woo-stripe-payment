@@ -77,11 +77,16 @@ abstract class WC_Payment_Token_Stripe extends WC_Payment_Token {
 
 	/**
 	 * Return a human readable representation of the payment method.
+	 *
+	 * @param string $format
+	 *
+	 * @retun string
 	 */
 	public function get_payment_method_title( $format = '' ) {
 		$format = empty( $format ) ? $this->get_format() : $format;
 		$format = $this->get_formats()[ $format ]['format'];
 		$data   = $this->get_props_data();
+
 		return apply_filters( 'wc_stripe_payment_method_title', str_replace( array_keys( $data ), $data, $format ), $this );
 	}
 
@@ -94,6 +99,7 @@ abstract class WC_Payment_Token_Stripe extends WC_Payment_Token {
 				$data[ '{' . $k . '}' ] = $this->get_prop( $k );
 			}
 		}
+
 		return $data;
 	}
 
@@ -113,6 +119,7 @@ abstract class WC_Payment_Token_Stripe extends WC_Payment_Token {
 			if ( is_subclass_of( get_parent_class( $instance ), 'WC_Payment_Token_Stripe' ) ) {
 				$data = array_merge( $this->get_stripe_data( get_parent_class( $instance ) ), $data );
 			}
+
 			return $data;
 		} catch ( Exception $e ) {
 			return array();
@@ -173,6 +180,7 @@ abstract class WC_Payment_Token_Stripe extends WC_Payment_Token {
 	public static function token_exists( $token_id, $user_id ) {
 		global $wpdb;
 		$count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}woocommerce_payment_tokens WHERE token = %s AND gateway_id LIKE %s AND user_id = %d", $token_id, '%stripe_%', $user_id ) );
+
 		return $count > 0;
 	}
 }

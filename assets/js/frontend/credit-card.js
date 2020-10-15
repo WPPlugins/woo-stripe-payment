@@ -21,6 +21,12 @@
 
     CC.prototype = $.extend({}, wc_stripe.BaseGateway.prototype, wc_stripe.CheckoutGateway.prototype);
 
+    CC.prototype.mappings = {
+        cardNumber: '#stripe-card-number',
+        cardExpiry: '#stripe-exp',
+        cardCvc: '#stripe-cvv'
+    }
+
     /**
      *
      */
@@ -59,6 +65,9 @@
                 style: this.params.style,
                 classes: elementClasses
             });
+            this.cardNumber.on('change', this.on_input_change.bind(this));
+            this.cardExpiry.on('change', this.on_input_change.bind(this));
+            this.cardCvc.on('change', this.on_input_change.bind(this));
             if (this.fields.required('billing_postcode') && '' !== this.fields.get('billing_postcode')) {
                 if ($('#stripe-postal-code').length > 0) {
                     $('#stripe-postal-code').val(this.fields.get('billing_postcode'));
@@ -124,15 +133,15 @@
     CC.prototype.create_card_element = function () {
         if (this.is_custom_form()) {
             if ($('#wc-stripe-cc-custom-form').length && $('#wc-stripe-cc-custom-form').find('iframe').length == 0) {
-                if ($('#stripe-card-number').length) {
-                    this.cardNumber.mount('#stripe-card-number');
-                    $('#stripe-card-number').prepend(this.params.html.card_brand);
+                if ($(this.mappings.cardNumber).length) {
+                    this.cardNumber.mount(this.mappings.cardNumber);
+                    $(this.mappings.cardNumber).prepend(this.params.html.card_brand);
                 }
-                if ($('#stripe-exp').length) {
-                    this.cardExpiry.mount('#stripe-exp');
+                if ($(this.mappings.cardExpiry).length) {
+                    this.cardExpiry.mount(this.mappings.cardExpiry);
                 }
-                if ($('#stripe-cvv').length) {
-                    this.cardCvc.mount('#stripe-cvv');
+                if ($(this.mappings.cardCvc).length) {
+                    this.cardCvc.mount(this.mappings.cardCvc);
                 }
                 if ($('#stripe-postal-code').length) {
                     $('#stripe-postal-code, .postalCode').on('focus', function (e) {
@@ -368,12 +377,35 @@
     }
 
     CC.prototype.card_number_change = function (data) {
-        if (data.brand === "unkown") {
+        if (data.brand === "unknown") {
             $('#wc-stripe-card').removeClass('active');
         } else {
             $('#wc-stripe-card').addClass('active');
         }
         $('#wc-stripe-card').attr('src', this.params.cards[data.brand]);
+    }
+
+    CC.prototype.on_input_change = function (event) {
+        if (event.complete) {
+            var $elements = $('#wc-stripe-cc-custom-form').find('.StripeElement, #stripe-postal-code');
+            var order = [];
+            $elements.each(function (idx, el) {
+                order.push('#' + $(el).attr('id'));
+            }.bind(this));
+            var selector = this.mappings[event.elementType];
+            var idx = order.indexOf(selector);
+            if (typeof order[idx + 1] !== 'undefined') {
+                if (order[idx + 1] === '#stripe-postal-code') {
+                    document.getElementById('stripe-postal-code').focus();
+                } else {
+                    for (var k in this.mappings) {
+                        if (this.mappings[k] === order[idx + 1]) {
+                            this[k].focus();
+                        }
+                    }
+                }
+            }
+        }
     }
 
     CC.prototype.clear_card_elements = function () {

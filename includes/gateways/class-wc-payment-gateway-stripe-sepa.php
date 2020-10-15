@@ -22,12 +22,12 @@ class WC_Payment_Gateway_Stripe_Sepa extends WC_Payment_Gateway_Stripe_Local_Pay
 		$this->id                 = 'stripe_sepa';
 		$this->tab_title          = __( 'SEPA', 'woo-stripe-payment' );
 		$this->template_name      = 'local-payment.php';
-		$this->token_type         = 'Stripe_Local';
 		$this->method_title       = __( 'Sepa', 'woo-stripe-payment' );
 		$this->method_description = __( 'Sepa gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
 		$this->icon               = wc_stripe()->assets_url( 'img/sepa.svg' );
 		$this->order_button_text  = $this->get_order_button_text( __( 'SEPA', 'woo-stripe-payment' ) );
 		parent::__construct();
+		$this->token_type = 'Stripe_Sepa';
 
 		$this->local_payment_description = sprintf(
 			__(
@@ -41,24 +41,53 @@ class WC_Payment_Gateway_Stripe_Sepa extends WC_Payment_Gateway_Stripe_Local_Pay
 		);
 	}
 
+	public function init_supports() {
+		parent::init_supports();
+		$this->supports[] = 'subscriptions';
+		$this->supports[] = 'subscription_cancellation';
+		$this->supports[] = 'multiple_subscriptions';
+		$this->supports[] = 'subscription_reactivation';
+		$this->supports[] = 'subscription_suspension';
+		$this->supports[] = 'subscription_date_changes';
+		$this->supports[] = 'subscription_payment_method_change_admin';
+	}
+
 	public function get_element_params() {
 		return array_merge( parent::get_element_params(), array( 'supportedCountries' => array( 'SEPA' ) ) );
 	}
 
 	public function get_local_payment_settings() {
 		return parent::get_local_payment_settings() + array(
-			'company_name' => array(
-				'title'       => __( 'Company Name', 'woo-stripe-payment' ),
-				'type'        => 'text',
-				'default'     => get_bloginfo( 'name' ),
-				'desc_tip'    => true,
-				'description' => __( 'The name of your company that will appear in the SEPA mandate.', 'woo-stripe-payment' ),
-			),
-		);
+				'company_name' => array(
+					'title'       => __( 'Company Name', 'woo-stripe-payment' ),
+					'type'        => 'text',
+					'default'     => get_bloginfo( 'name' ),
+					'desc_tip'    => true,
+					'description' => __( 'The name of your company that will appear in the SEPA mandate.', 'woo-stripe-payment' ),
+				),
+			);
 	}
 
 	public function get_payment_description() {
 		return parent::get_payment_description() .
-			 sprintf( '<p><a target="_blank" href="https://stripe.com/docs/sources/sepa-debit#testing">%s</a></p>', __( 'SEPA Test Accounts', 'woo-stripe-payment' ) );
+		       sprintf( '<p><a target="_blank" href="https://stripe.com/docs/sources/sepa-debit#testing">%s</a></p>', __( 'SEPA Test Accounts', 'woo-stripe-payment' ) );
+	}
+
+	public function get_new_method_label() {
+		return __( 'New Account', 'woo-stripe-payment' );
+	}
+
+	public function get_saved_methods_label() {
+		return __( 'Saved Accounts', 'woo-stripe-payment' );
+	}
+
+	public function get_tokens() {
+		// always return an empty array if this is the checkout page because
+		// saved SEPA src's can only be used for the amount specified at source creation.
+		if ( is_checkout() ) {
+			return array();
+		}
+
+		return parent::get_tokens();
 	}
 }

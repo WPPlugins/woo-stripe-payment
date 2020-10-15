@@ -194,6 +194,12 @@ label.wc-stripe-label-payment-type:after {
     background-image: url(../img/cards/jcb.svg);
 }
 
+.select2-container .select2-selection--single .wc-stripe-select2-container.stripe_sepa:before,
+.select2-results__options li.wc-stripe-select2-container.stripe_sepa:before,
+.select2-results__options li.wc-stripe-select2-container.stripe_sepa:before {
+    background-image: url(../img/sepa.svg);
+}
+
 .select2-results__options li.wc-stripe-select2-container.wc-stripe-ach:before {
     display: none;
 }

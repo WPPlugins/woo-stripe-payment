@@ -5,7 +5,6 @@
      */
     function GPay() {
         wc_stripe.BaseGateway.call(this, wc_stripe_googlepay_product_params);
-        wc_stripe.ProductGateway.call(this);
     }
 
     /**
@@ -18,6 +17,10 @@
      * @return {[type]}
      */
     GPay.prototype.initialize = function () {
+        if (!$(this.container).length) {
+            return setTimeout(this.initialize.bind(this), 1000);
+        }
+        wc_stripe.ProductGateway.call(this);
         this.createPaymentsClient();
         this.isReadyToPay().then(function () {
             $(this.container).show();

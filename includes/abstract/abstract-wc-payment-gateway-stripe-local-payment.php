@@ -195,6 +195,21 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 	}
 
 	/**
+	 * @param WC_Order $order
+	 *
+	 * @retun array
+	 * @since 3.2.4
+	 */
+	public function get_update_source_args( $order ) {
+		return array(
+			'metadata' => array(
+				'order_id' => $order->get_id(),
+				'created'  => time(),
+			),
+		);
+	}
+
+	/**
 	 *
 	 * @param WC_Order $order
 	 *

@@ -4,7 +4,7 @@ Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofo
 Requires at least: 3.0.1
 Tested up to: 5.5
 Requires PHP: 5.6
-Stable tag: 3.2.3
+Stable tag: 3.2.4
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -58,6 +58,12 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 8. Edit payment gateways on the product page
 
 == Changelog ==
+= 3.2.4 =
+* Fixed - Payment request button disappearing on variable product page
+* Updated - Only validate visible fields on checkout page
+* Update - WC tested up to 4.6.0
+* Added - SEPA WooCommerce Subscriptions support
+* Added - Autofocus on custom credit card forms
 = 3.2.3 =
 * Fixed - 3DS pop up on order pay page
 * Fixed - One time use coupon error when 3DS triggered on checkout page

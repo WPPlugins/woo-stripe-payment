@@ -12,6 +12,10 @@
     ApplePay.prototype = $.extend({}, wc_stripe.BaseGateway.prototype, wc_stripe.ProductGateway.prototype, wc_stripe.ApplePay.prototype);
 
     ApplePay.prototype.initialize = function () {
+        if (!$('.wc_stripe_product_payment_methods ' + this.container).length) {
+            setTimeout(this.initialize.bind(this), 1000);
+            return;
+        }
         this.container = '.wc_stripe_product_payment_methods ' + this.container;
         wc_stripe.ProductGateway.call(this);
         wc_stripe.ApplePay.prototype.initialize.call(this);

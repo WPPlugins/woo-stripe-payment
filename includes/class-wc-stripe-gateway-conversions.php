@@ -24,13 +24,20 @@ class WC_Stripe_Gateway_Conversion {
 
 		switch ( $payment_method ) {
 			case 'stripe':
+				// Another Stripe plugin is active, don't convert $payment_method as that could affect
+				// checkout functionality.
+				if ( did_action( 'woocommerce_checkout_order_processed' ) ) {
+					return $payment_method;
+				}
 				$payment_method = 'stripe_cc';
 				break;
 		}
 		if ( $payment_method != $old_payment_method && ! empty( $payment_method ) ) {
 			update_post_meta( $order->get_id(), '_payment_method', $payment_method );
 		}
+
 		return $payment_method;
 	}
 }
+
 WC_Stripe_Gateway_Conversion::init();

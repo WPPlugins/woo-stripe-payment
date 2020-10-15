@@ -10,11 +10,14 @@ defined( 'ABSPATH' ) || exit();
  */
 class WC_Payment_Token_Stripe_Local extends WC_Payment_Token_Stripe {
 
+	use WC_Payment_Token_Source_Trait;
+
 	protected $type = 'Stripe_Local';
 
 	protected $stripe_data = array( 'gateway_title' => '' );
 
-	public function details_to_props( $details ) {}
+	public function details_to_props( $details ) {
+	}
 
 	public function set_gateway_title( $value ) {
 		$this->set_prop( 'gateway_title', $value );
@@ -25,16 +28,16 @@ class WC_Payment_Token_Stripe_Local extends WC_Payment_Token_Stripe {
 	}
 
 	public function get_formats() {
-		return array(
+		return apply_filters( 'wc_stripe_get_local_token_formats', array(
 			'gateway_title' => array(
 				'label'   => __( 'Gateway Title', 'woo-stripe-payment' ),
 				'example' => 'P24',
 				'format'  => '{gateway_title}',
-			),
-		);
+			)
+		), $this );
 	}
 
-	public function save_payment_method() {}
-
-	public function delete_from_stripe() {}
+	public function get_html_classes() {
+		return $this->get_gateway_id();
+	}
 }

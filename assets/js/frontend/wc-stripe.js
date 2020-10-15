@@ -1011,8 +1011,12 @@
 
         return valid;
     };
-    /************** Product Gateway ***************/
 
+    wc_stripe.CheckoutGateway.prototype.cart_contains_subscription = function () {
+        return typeof wc_stripe_cart_contains_subscription !== 'undefined' && wc_stripe_cart_contains_subscription === true;
+    }
+
+    /************** Product Gateway ***************/
 
     wc_stripe.ProductGateway = function () {
         this.message_container = 'div.product'; // events
@@ -1194,34 +1198,20 @@
             }.bind(this));
         }.bind(this));
     };
+
     /************* Cart Gateway *************/
 
-    /**
-     * @constructor
-     */
-
-
     wc_stripe.CartGateway = function () {
-        this.message_container = 'div.woocommerce'; // cart events
+        this.message_container = 'div.woocommerce';
 
         $(document.body).on('updated_wc_div', this.updated_html.bind(this));
         $(document.body).on('updated_cart_totals', this.updated_html.bind(this));
         $(document.body).on('wc_cart_emptied', this.cart_emptied.bind(this));
     };
-    /**
-     * @param  {[type]}
-     * @return {[type]}
-     */
-
 
     wc_stripe.CartGateway.prototype.submit_error = function (message) {
         this.submit_message(this.get_error_message(message));
     };
-    /**
-     * @param  {[@event]}
-     * @return {[null]}
-     */
-
 
     wc_stripe.CartGateway.prototype.updated_html = function (e) {
     };
@@ -1978,7 +1968,7 @@
         for (var k in this.params) {
             var field = this.params[k];
             if (k.indexOf(prefix) > -1 && field.required) {
-                if ($('#' + k).length) {
+                if ($('#' + k).length && $('#' + k).is(':visible')) {
                     var val = $('#' + k).val();
                     if (typeof val === 'undefined' || val === null || val.length === 0) {
                         return false;

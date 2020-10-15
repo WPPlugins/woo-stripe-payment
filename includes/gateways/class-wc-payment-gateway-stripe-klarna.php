@@ -99,7 +99,7 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 		);
 	}
 
-	private function get_update_source_args( $order ) {
+	public function get_update_source_args( $order ) {
 		$args = $this->get_source_args( $order, true );
 		unset( $args['type'], $args['currency'], $args['statement_descriptor'], $args['redirect'], $args['klarna']['product'], $args['klarna']['locale'], $args['klarna']['custom_payment_methods'] );
 

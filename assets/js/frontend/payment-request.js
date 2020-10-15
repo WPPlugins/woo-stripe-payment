@@ -13,6 +13,9 @@
         PaymentRequest.prototype = $.extend({}, wc_stripe.BaseGateway.prototype, wc_stripe.ProductGateway.prototype, wc_stripe.PaymentRequest.prototype);
 
         PaymentRequest.prototype.initialize = function () {
+            if (!$(this.container).length) {
+                return setTimeout(this.initialize.bind(this), 1000);
+            }
             wc_stripe.ProductGateway.call(this);
             wc_stripe.PaymentRequest.prototype.initialize.call(this);
         }

@@ -43,6 +43,9 @@ class WC_Stripe_Field_Manager {
 	}
 
 	public static function output_checkout_fields() {
+		if ( WC()->cart && wcs_stripe_active() && WC_Subscriptions_Cart::cart_contains_subscription() ) {
+			wp_add_inline_script( 'wc-checkout', 'var wc_stripe_cart_contains_subscription = true;' );
+		}
 		do_action( 'wc_stripe_output_checkout_fields' );
 	}
 

@@ -423,6 +423,15 @@
         return args;
     }
 
+    Sepa.prototype.getSourceArgs = function () {
+        return $.extend({}, LocalPayment.prototype.getSourceArgs.apply(this, arguments), {
+            mandate: {
+                notification_method: 'email',
+                interval: this.cart_contains_subscription() ? 'scheduled' : 'one_time'
+            }
+        });
+    }
+
     IDEAL.prototype = $.extend({}, LocalPayment.prototype, IDEAL.prototype);
 
     Sepa.prototype = $.extend({}, LocalPayment.prototype, Sepa.prototype);
