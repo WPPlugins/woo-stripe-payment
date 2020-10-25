@@ -19,6 +19,9 @@
      * @return {[type]}
      */
     GPay.prototype.initialize = function () {
+        if (!$(this.container).length) {
+            return;
+        }
         // create payments client
         this.createPaymentsClient();
         this.isReadyToPay().then(function () {
@@ -30,7 +33,7 @@
                     buttonType: this.params.button_style
                 }));
                 $(this.banner_container).show().parent().parent().addClass('active');
-                $(this.banner_container).append($button);
+                $(this.banner_container).empty().append($button);
             }
         }.bind(this))
     }
@@ -48,10 +51,7 @@
      * @return {[type]}
      */
     GPay.prototype.updated_checkout = function () {
-        if (this.can_pay) {
-            $(this.container).show();
-            this.create_button();
-        }
+        this.initialize();
     }
 
     /**

@@ -372,6 +372,10 @@ class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe {
 
 		return parent::create_payment_method( $id, $customer_id );
 	}
+
+	public function has_enqueued_scripts( $scripts ) {
+		return wp_script_is( $scripts->get_handle( 'ach' ) );
+	}
 }
 
 WC_Payment_Gateway_Stripe_ACH::init();

@@ -29,6 +29,7 @@ class WC_Stripe_Frontend_Scripts {
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_scripts' ) );
 		add_action( 'wp_print_scripts', array( $this, 'localize_scripts' ), 5 );
 		add_action( 'wp_print_footer_scripts', array( $this, 'localize_scripts' ), 5 );
+		add_action( 'wp_print_footer_scripts', array( $this, 'print_footer_scripts' ), 6 );
 	}
 
 	/**
@@ -186,5 +187,22 @@ class WC_Stripe_Frontend_Scripts {
 		}
 
 		return '';
+	}
+
+	public function print_footer_scripts() {
+		if ( is_checkout() && ! isset( $wp->query_vars['order_pay'] ) ) {
+			$available_gateways = array_keys( WC()->payment_gateways()->get_available_payment_gateways() );
+			$gateways           = array_filter( WC()->payment_gateways()->payment_gateways(), function ( $gateway ) use ( $available_gateways ) {
+				return $gateway instanceof WC_Payment_Gateway_Stripe && $gateway->is_available() && ( ! in_array( $gateway->id, $available_gateways ) || ! $gateway->has_enqueued_scripts( $this ) );
+			} );
+			// If there are entries in the $gateways array that means some plugin filtered out the gateway.
+			// It still needs to output its scripts
+			foreach ( $gateways as $gateway ) {
+				/**
+				 * @var WC_Payment_Gateway_Stripe $gateway
+				 */
+				$gateway->enqueue_frontend_scripts( 'checkout' );
+			}
+		}
 	}
 }

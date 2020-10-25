@@ -28,6 +28,10 @@ class WC_Stripe_Rest_API {
 		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
 	}
 
+	public static function init() {
+		add_action( 'init', array( __CLASS__, 'add_3rd_party_hooks' ), 1 );
+	}
+
 	/**
 	 *
 	 * @param WC_Stripe_Rest_Controller $key
@@ -123,4 +127,21 @@ class WC_Stripe_Rest_API {
 
 		return false;
 	}
+
+	/**
+	 * @since 3.2.5
+	 */
+	public static function add_3rd_party_hooks() {
+		if ( self::is_rest_api_request() ) {
+			add_filter( 'wcml_load_multi_currency_in_ajax', function ( $bool ) {
+				return true;
+			} );
+			add_filter( 'wcml_client_currency', function ( $currency ) {
+				return isset( $_POST['currency'] ) ? $_POST['currency'] : $currency;
+			} );
+		}
+
+	}
 }
+
+WC_Stripe_Rest_API::init();

@@ -231,4 +231,8 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 
 		return $deps;
 	}
+
+	public function has_enqueued_scripts( $scripts ) {
+		return wp_script_is( $scripts->get_handle( 'googlepay-checkout' ) );
+	}
 }

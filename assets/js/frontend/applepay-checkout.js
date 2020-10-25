@@ -15,7 +15,9 @@
 
     ApplePay.prototype.initialize = function () {
         wc_stripe.CheckoutGateway.call(this);
-        wc_stripe.ApplePay.prototype.initialize.call(this);
+        if ($(this.container).length) {
+            wc_stripe.ApplePay.prototype.initialize.call(this);
+        }
     }
 
     ApplePay.prototype.canMakePayment = function () {
@@ -38,9 +40,8 @@
     }
 
     ApplePay.prototype.updated_checkout = function () {
-        if (this.can_pay) {
-            this.createPaymentRequest();
-            wc_stripe.ApplePay.prototype.canMakePayment.apply(this, arguments);
+        if ($(this.container).length) {
+            wc_stripe.ApplePay.prototype.initialize.call(this);
         }
     }
 

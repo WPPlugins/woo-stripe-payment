@@ -173,4 +173,8 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 			$args['payment_method_options']['card']['request_three_d_secure'] = 'any';
 		}
 	}
+
+	public function has_enqueued_scripts( $scripts ) {
+		return wp_script_is( $scripts->get_handle( 'credit-card' ) );
+	}
 }

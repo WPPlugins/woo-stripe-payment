@@ -146,7 +146,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 
 	public function hooks() {
 		add_filter( 'wc_stripe_settings_nav_tabs', array( $this, 'admin_nav_tab' ) );
-		add_action( 'woocommerce_settings_checkout_' . $this->id, array( $this, 'enqueue_admin_scripts' ) );
+		add_action( 'woocommerce_stripe_settings_checkout_' . $this->id, array( $this, 'enqueue_admin_scripts' ) );
 		add_action( 'woocommerce_update_options_payment_gateways_' . $this->id, array( $this, 'process_admin_options' ) );
 		add_filter( 'woocommerce_payment_methods_list_item', array( $this, 'payment_methods_list_item' ), 10, 2 );
 		add_action( 'wc_stripe_payment_token_deleted_' . $this->id, array( $this, 'delete_payment_method' ), 10, 2 );
@@ -286,6 +286,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		}
 		if ( ! empty( wc_stripe()->scripts()->enqueued_scripts ) ) {
 			wp_enqueue_style( wc_stripe()->scripts()->prefix . 'styles', wc_stripe()->assets_url( 'css/stripe' . wc_stripe()->scripts()->get_min() . '.css' ), array(), wc_stripe()->version() );
+			wp_style_add_data( wc_stripe()->scripts()->prefix . 'styles', 'rtl', 'replace' );
 		}
 	}
 
@@ -1726,5 +1727,15 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 */
 	protected function is_processing_scheduled_payment() {
 		return doing_action( 'woocommerce_scheduled_subscription_payment_' . $this->id );
+	}
+
+	/**
+	 * @param WC_Stripe_Frontend_Scripts $scripts
+	 *
+	 * @return bool
+	 * @since 3.2.5
+	 */
+	public function has_enqueued_scripts( $scripts ) {
+		return false;
 	}
 }

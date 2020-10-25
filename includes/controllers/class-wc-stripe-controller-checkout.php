@@ -72,7 +72,7 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 	 * @return WP_REST_Response
 	 */
 	public function process_checkout( $request ) {
-		$this->frontend_includes();
+		$this->frontend_includes( $request );
 		wc_maybe_define_constant( 'DOING_AJAX', true );
 		$this->actions();
 		$checkout       = WC()->checkout();
@@ -121,7 +121,7 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 	public function process_payment( $request ) {
 		wc_maybe_define_constant( 'DOING_AJAX', true );
 		wc_maybe_define_constant( 'WOOCOMMERCE_CHECKOUT', true );
-		$this->frontend_includes();;
+		$this->frontend_includes( $request );;
 		try {
 			if ( ! isset( $request['wp_rest_nonce'] ) || ! wp_verify_nonce( $request['wp_rest_nonce'], 'wp_rest' ) ) {
 				throw new Exception( 'You are not authorized.' );
@@ -156,7 +156,7 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 	 * @since 3.1.8
 	 */
 	public function process_order_pay( $request ) {
-		$this->frontend_includes();
+		$this->frontend_includes( $request );
 
 		global $wp;
 
@@ -185,7 +185,7 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 	 * @since 3.1.7
 	 */
 	public function delete_source( $request ) {
-		$this->frontend_includes();
+		$this->frontend_includes( $request );
 		$order_id = WC()->session->get( 'order_awaiting_payment', null );
 		if ( $order_id ) {
 			$order = wc_get_order( $order_id );

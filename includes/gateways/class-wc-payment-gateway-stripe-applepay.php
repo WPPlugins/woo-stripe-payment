@@ -111,4 +111,8 @@ class WC_Payment_Gateway_Stripe_ApplePay extends WC_Payment_Gateway_Stripe {
 			return $this->get_option( 'button_type_product' );
 		}
 	}
+
+	public function has_enqueued_scripts( $scripts ) {
+		return wp_script_is( $scripts->get_handle( 'applepay-checkout' ) );
+	}
 }

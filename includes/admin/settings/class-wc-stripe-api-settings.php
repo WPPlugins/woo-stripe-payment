@@ -20,7 +20,7 @@ class WC_Stripe_API_Settings extends WC_Stripe_Settings_API {
 		parent::hooks();
 		add_action( 'woocommerce_update_options_checkout_' . $this->id, array( $this, 'process_admin_options' ) );
 		add_filter( 'wc_stripe_settings_nav_tabs', array( $this, 'admin_nav_tab' ) );
-		add_action( 'woocommerce_settings_checkout_' . $this->id, array( $this, 'admin_options' ) );
+		add_action( 'woocommerce_stripe_settings_checkout_' . $this->id, array( $this, 'admin_options' ) );
 	}
 
 	public function init_form_fields() {

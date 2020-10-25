@@ -42,9 +42,7 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 		add_filter( 'wc_stripe_local_gateway_tabs', array( $this, 'local_gateway_tab' ) );
 		remove_filter( 'wc_stripe_settings_nav_tabs', array( $this, 'admin_nav_tab' ) );
 		add_filter( 'wc_stripe_local_gateways_tab', array( $this, 'admin_nav_tab' ) );
-		add_action( 'woocommerce_settings_checkout_stripe_local_gateways_' . $this->id, array( $this, 'admin_options' ) );
-		add_action( 'wc_stripe_settings_before_options_stripe_local_gateways_' . $this->id, array( $this, 'navigation_menu' ) );
-		add_action( 'woocommerce_update_options_checkout_stripe_local_gateways_' . $this->id, array( $this, 'process_admin_options' ) );
+		add_action( 'woocommerce_update_options_checkout_' . $this->id, array( $this, 'process_admin_options' ) );
 	}
 
 	/**
@@ -301,5 +299,9 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 	 */
 	public function get_order_button_text( $text ) {
 		return apply_filters( 'wc_stripe_order_button_text', $text, $this );
+	}
+
+	public function has_enqueued_scripts( $scripts ) {
+		return wp_script_is( $scripts->get_handle( 'local-payment' ) );
 	}
 }

@@ -176,17 +176,19 @@
 
         PaymentRequest.prototype.initialize = function () {
             wc_stripe.CheckoutGateway.call(this);
-            wc_stripe.PaymentRequest.prototype.initialize.call(this);
+            if ($(this.container).length) {
+                wc_stripe.PaymentRequest.prototype.initialize.call(this);
+            }
         }
         /**
          * [canMakePayment description]
          * @return {[type]} [description]
          */
         PaymentRequest.prototype.canMakePayment = function () {
-            wc_stripe.PaymentRequest.prototype.canMakePayment.apply(this, arguments).then(function (result) {
+            wc_stripe.PaymentRequest.prototype.canMakePayment.apply(this, arguments).then(function () {
                 if (this.banner_enabled()) {
                     $(this.banner_container).show().append('<div id="wc-stripe-payment-request-banner"></div>');
-                    $(this.banner_container).show().parent().parent().addClass('active');
+                    $(this.banner_container).show().empty().parent().parent().addClass('active');
                     var elements = this.stripe.elements();
                     var button = elements.create("paymentRequestButton", {
                         paymentRequest: this.paymentRequest,
@@ -224,10 +226,8 @@
          * @return {[type]} [description]
          */
         PaymentRequest.prototype.updated_checkout = function () {
-            if (this.can_pay) {
-                this.createPaymentRequest();
-                this.createPaymentRequestButton();
-                wc_stripe.PaymentRequest.prototype.canMakePayment.apply(this, arguments);
+            if ($(this.container).length) {
+                wc_stripe.PaymentRequest.prototype.initialize.call(this);
             }
         }
 

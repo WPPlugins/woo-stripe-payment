@@ -323,17 +323,16 @@
         try {
             this.payment_request_options = this.get_payment_request_options();
             this.paymentRequest = stripe.paymentRequest(this.payment_request_options);
+            if (this.payment_request_options.requestShipping) {
+                this.paymentRequest.on('shippingaddresschange', this.update_shipping_address.bind(this));
+                this.paymentRequest.on('shippingoptionchange', this.update_shipping_method.bind(this));
+            }
+
+            this.paymentRequest.on('paymentmethod', this.on_payment_method_received.bind(this));
         } catch (err) {
             this.submit_error(err.message);
             return;
         }
-
-        if (this.payment_request_options.requestShipping) {
-            this.paymentRequest.on('shippingaddresschange', this.update_shipping_address.bind(this));
-            this.paymentRequest.on('shippingoptionchange', this.update_shipping_method.bind(this));
-        }
-
-        this.paymentRequest.on('paymentmethod', this.on_payment_method_received.bind(this));
     };
     /**
      * @return {[Object]}
@@ -588,7 +587,8 @@
                 dataType: 'json',
                 data: $.extend({}, this.serialize_fields(), {
                     payment_method: this.gateway_id,
-                    page_id: this.get_page()
+                    page_id: this.get_page(),
+                    currency: this.get_currency(),
                 }),
                 beforeSend: this.ajax_before_send.bind(this)
             }).done(function (result) {
@@ -681,7 +681,8 @@
                 data: {
                     address: this.map_address(ev.shippingAddress),
                     payment_method: this.gateway_id,
-                    page_id: this.get_page()
+                    page_id: this.get_page(),
+                    currency: this.get_currency()
                 },
                 beforeSend: this.ajax_before_send.bind(this)
             }).done(function (response) {
@@ -711,6 +712,7 @@
                 data: {
                     shipping_method: ev.shippingOption.id,
                     payment_method: this.gateway_id,
+                    currency: this.get_currency(),
                     page_id: this.get_page()
                 },
                 beforeSend: this.ajax_before_send.bind(this)
@@ -1149,6 +1151,7 @@
                     variation_id: this.is_variable_product() ? $('[name="variation_id"]').val() : 0,
                     qty: $('[name="quantity"]').val(),
                     payment_method: this.gateway_id,
+                    currency: this.get_currency(),
                     page_id: this.get_page()
                 },
                 beforeSend: this.ajax_before_send.bind(this)
@@ -1181,6 +1184,7 @@
                     product_id: this.get_product_data().id,
                     variation_id: this.is_variable_product() && variation_id ? variation_id : 0,
                     qty: $('[name="quantity"]').val(),
+                    currency: this.get_currency(),
                     payment_method: this.gateway_id
                 },
                 beforeSend: this.ajax_before_send.bind(this)
@@ -1278,7 +1282,8 @@
                 data: {
                     shipping_address: this.map_address(data.shippingAddress),
                     shipping_method: shipping_method,
-                    page_id: this.get_page()
+                    page_id: this.get_page(),
+                    currency: this.get_currency()
                 },
                 beforeSend: this.ajax_before_send.bind(this)
             })).done(function (response) {
@@ -1465,13 +1470,6 @@
     };
 
     wc_stripe.ApplePay.prototype.initialize = function () {
-        var selector = '.apple-pay-button';
-
-        if (['checkout', 'order_pay'].indexOf(this.get_page()) < 0) {
-            selector = this.container + ' .apple-pay-button';
-        }
-
-        $(document.body).on('click', selector, this.start.bind(this));
         this.createPaymentRequest();
         this.canMakePayment();
     };
@@ -1482,6 +1480,7 @@
         }
 
         this.$button = $(this.params.button);
+        this.$button.on('click', this.start.bind(this));
         this.append_button();
     };
 
@@ -1569,6 +1568,11 @@
             $('form.checkout').on('change', '.input-text, select', this.onChange.bind(this));
             $('form.checkout').on('change', '[name="ship_to_different_address"]', this.on_ship_to_address_change.bind(this));
             this.init_i18n();
+            if ($('[name="ship_to_different_address"]').is(':checked')) {
+                this.update_required_fields($('#shipping_country').val(), 'shipping_country');
+            } else {
+                this.update_required_fields($('#billing_country').val(), 'billing_country');
+            }
         }
     };
 
@@ -1612,7 +1616,7 @@
 
     wc_stripe.CheckoutFields.prototype.on_ship_to_address_change = function (e) {
         if ($(e.currentTarget).is(':checked')) {
-            this.update_required_fields($('shipping_country'), 'shipping_country');
+            this.update_required_fields($('#shipping_country').val(), 'shipping_country');
         }
     };
 

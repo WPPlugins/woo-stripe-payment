@@ -95,4 +95,8 @@ class WC_Payment_Gateway_Stripe_Payment_Request extends WC_Payment_Gateway_Strip
 		if ( ! empty( $user_agent ) ) {
 		}
 	}
+
+	public function has_enqueued_scripts( $scripts ) {
+		return wp_script_is( $scripts->get_handle( 'payment-request' ) );
+	}
 }
