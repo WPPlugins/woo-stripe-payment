@@ -25,7 +25,8 @@
             if (this.banner_enabled()) {
                 var $button = $(this.params.button);
                 $button.addClass('banner-checkout');
-                $(this.banner_container).append($button);
+                $button.on('click', this.start.bind(this));
+                $(this.banner_container).empty().append($button);
                 $(this.banner_container).show().parent().parent().addClass('active');
             }
         }.bind(this))

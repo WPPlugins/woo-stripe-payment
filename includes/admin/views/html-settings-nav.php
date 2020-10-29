@@ -21,5 +21,5 @@ $tab_active = false;
 <div class="clear"></div>
 <div class="wc-stripe-docs">
     <a target="_blank" class="button button-secondary"
-       href="https://docs.paymentplugins.com/wc-stripe/config/#/<?php echo $current_section; ?>"><?php _e( 'Documentation', 'woo-stripe-payment' ); ?></a>
+       href="<?php echo $this->get_stripe_documentation_url(); ?>"><?php _e( 'Documentation', 'woo-stripe-payment' ); ?></a>
 </div>

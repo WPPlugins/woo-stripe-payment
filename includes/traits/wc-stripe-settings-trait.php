@@ -15,6 +15,7 @@ trait WC_Stripe_Settings_Trait {
 
 	public function admin_nav_tab( $tabs ) {
 		$tabs[ $this->id ] = $this->tab_title;
+
 		return $tabs;
 	}
 
@@ -59,6 +60,7 @@ trait WC_Stripe_Settings_Trait {
 	public function generate_multiselect_html( $key, $data ) {
 		$value           = (array) $this->get_option( $key, array() );
 		$data['options'] = array_merge( array_flip( $value ), $data['options'] );
+
 		return parent::generate_multiselect_html( $key, $data );
 	}
 
@@ -70,6 +72,7 @@ trait WC_Stripe_Settings_Trait {
 				}
 			}
 		}
+
 		return parent::get_custom_attribute_html( $attribs );
 	}
 
@@ -85,6 +88,7 @@ trait WC_Stripe_Settings_Trait {
 		);
 		ob_start();
 		include wc_stripe()->plugin_path() . 'includes/admin/views/html-description.php';
+
 		return ob_get_clean();
 	}
 
@@ -105,6 +109,7 @@ trait WC_Stripe_Settings_Trait {
 		}
 		ob_start();
 		include wc_stripe()->plugin_path() . 'includes/admin/views/html-paragraph.php';
+
 		return ob_get_clean();
 	}
 
@@ -125,6 +130,7 @@ trait WC_Stripe_Settings_Trait {
 		);
 		ob_start();
 		include wc_stripe()->plugin_path() . 'includes/admin/views/html-button.php';
+
 		return ob_get_clean();
 	}
 
@@ -143,6 +149,7 @@ trait WC_Stripe_Settings_Trait {
 		);
 		ob_start();
 		include wc_stripe()->plugin_path() . 'includes/admin/views/html-button-demo.php';
+
 		return ob_get_clean();
 	}
 
@@ -174,5 +181,9 @@ trait WC_Stripe_Settings_Trait {
 		}
 
 		return update_option( $this->get_option_key(), apply_filters( 'woocommerce_settings_api_sanitized_fields_' . $this->id, $this->settings ), 'yes' );
+	}
+
+	public function get_stripe_documentation_url() {
+		return sprintf( 'https://docs.paymentplugins.com/wc-stripe/config/#/%s', $this->id );
 	}
 }

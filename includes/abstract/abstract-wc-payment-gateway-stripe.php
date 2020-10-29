@@ -1738,4 +1738,14 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	public function has_enqueued_scripts( $scripts ) {
 		return false;
 	}
+
+	public function get_transaction_url( $order ) {
+		if ( wc_stripe_order_mode( $order ) === 'test' ) {
+			$this->view_transaction_url = 'https://dashboard.stripe.com/test/payments/%s';
+		} else {
+			$this->view_transaction_url = 'https://dashboard.stripe.com/payments/%s';
+		}
+
+		return parent::get_transaction_url( $order );
+	}
 }

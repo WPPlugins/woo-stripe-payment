@@ -175,7 +175,11 @@
     };
 
     wc_stripe.BaseGateway.prototype.get_gateway_data = function () {
-        return $(this.container).find(".woocommerce_".concat(this.gateway_id, "_gateway_data")).data('gateway');
+        var data = $(this.container).find(".woocommerce_".concat(this.gateway_id, "_gateway_data")).data('gateway');
+        if (typeof data === 'undefined' && this.is_current_page('checkout')) {
+            data = $('form.checkout').find(".woocommerce_".concat(this.gateway_id, "_gateway_data")).data('gateway');
+        }
+        return data;
     };
 
     wc_stripe.BaseGateway.prototype.set_gateway_data = function (data) {

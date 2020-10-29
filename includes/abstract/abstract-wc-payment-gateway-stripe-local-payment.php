@@ -304,4 +304,8 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 	public function has_enqueued_scripts( $scripts ) {
 		return wp_script_is( $scripts->get_handle( 'local-payment' ) );
 	}
+
+	public function get_stripe_documentation_url() {
+		return 'https://docs.paymentplugins.com/wc-stripe/config/#/stripe_local_gateways';
+	}
 }

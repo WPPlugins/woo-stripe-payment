@@ -23,9 +23,18 @@ class WC_Stripe_Admin_Assets {
 		$js_path   = wc_stripe()->assets_url() . 'js/';
 		$css_path  = wc_stripe()->assets_url() . 'css/';
 
-		wp_register_script( 'wc-stripe-admin-settings', $js_path . 'admin/admin-settings.js', array( 'jquery', 'jquery-blockui' ), wc_stripe()->version, true );
-		wp_register_script( 'wc-stripe-meta-boxes-order', $js_path . 'admin/meta-boxes-order.js', array( 'jquery', 'jquery-blockui' ), wc_stripe()->version, true );
-		wp_register_script( 'wc-stripe-meta-boxes-subscription', $js_path . 'admin/meta-boxes-subscription.js', array( 'jquery', 'jquery-blockui' ), wc_stripe()->version, true );
+		wp_register_script( 'wc-stripe-admin-settings', $js_path . 'admin/admin-settings.js', array(
+			'jquery',
+			'jquery-blockui'
+		), wc_stripe()->version, true );
+		wp_register_script( 'wc-stripe-meta-boxes-order', $js_path . 'admin/meta-boxes-order.js', array(
+			'jquery',
+			'jquery-blockui'
+		), wc_stripe()->version, true );
+		wp_register_script( 'wc-stripe-meta-boxes-subscription', $js_path . 'admin/meta-boxes-subscription.js', array(
+			'jquery',
+			'jquery-blockui'
+		), wc_stripe()->version, true );
 		wp_register_script(
 			'wc-stripe-product-data',
 			$js_path . 'admin/meta-boxes-product-data.js',
@@ -46,6 +55,7 @@ class WC_Stripe_Admin_Assets {
 			if ( isset( $_REQUEST['section'] ) && preg_match( '/stripe_[\w]*/', $_REQUEST['section'] ) ) {
 				wp_enqueue_script( 'wc-stripe-admin-settings' );
 				wp_enqueue_style( 'wc-stripe-admin-style' );
+				wp_style_add_data( 'wc-stripe-admin-style', 'rtl', 'replace' );
 				wp_enqueue_script( 'stripe-help-widget', $js_path . 'admin/help-widget.js', array(), wc_stripe()->version(), true );
 				wp_localize_script(
 					'wc-stripe-admin-settings',
@@ -96,4 +106,5 @@ class WC_Stripe_Admin_Assets {
 		do_action( 'wc_stripe_localize_' . $wc_stripe_subsection . '_settings' );
 	}
 }
+
 new WC_Stripe_Admin_Assets();

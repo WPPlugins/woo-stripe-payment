@@ -25,7 +25,7 @@ class WC_Stripe_Manager {
 	 *
 	 * @var string
 	 */
-	public $version = '3.2.5';
+	public $version = '3.2.6';
 
 	/**
 	 *
@@ -305,7 +305,7 @@ class WC_Stripe_Manager {
 	 */
 	public function scheduled_actions() {
 		if ( function_exists( 'WC' ) ) {
-			if ( ! WC()->queue()->get_next( 'wc_stripe_remove_order_locks' ) ) {
+			if ( method_exists( WC(), 'queue' ) && ! WC()->queue()->get_next( 'wc_stripe_remove_order_locks' ) ) {
 				WC()->queue()->schedule_recurring( strtotime( 'today midnight' ), DAY_IN_SECONDS, 'wc_stripe_remove_order_locks' );
 			}
 		}
