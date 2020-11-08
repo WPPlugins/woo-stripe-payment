@@ -18,13 +18,7 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'register_apple_domain' ),
-				'permission_callback' => function () {
-					if ( current_user_can( 'manage_woocommerce' ) ) {
-						return true;
-					}
-
-					return new WP_Error( 'permission-error', __( 'You do not have permissions to access this resource.', 'woo-stripe-payment' ), array( 'status' => 403 ) );
-				}
+				'permission_callback' => array( $this, 'shop_manager_permission_check' )
 			)
 		);
 		register_rest_route(
@@ -33,7 +27,7 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'create_webhook' ),
-				'permission_callback' => array( $this, 'admin_permission_check' )
+				'permission_callback' => array( $this, 'shop_manager_permission_check' )
 			)
 		);
 		register_rest_route(
@@ -42,7 +36,7 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'connection_test' ),
-				'permission_callback' => array( $this, 'admin_permission_check' )
+				'permission_callback' => array( $this, 'shop_manager_permission_check' )
 			)
 		);
 	}
@@ -230,5 +224,13 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 		}
 
 		return rest_ensure_response( array( 'message' => sprintf( __( 'Connection test to Stripe was successful. Mode: %s.', 'woo-stripe-payment' ), $mode ) ) );
+	}
+
+	public function shop_manager_permission_check() {
+		if ( current_user_can( 'manage_woocommerce' ) ) {
+			return true;
+		}
+
+		return new WP_Error( 'permission-error', __( 'You do not have permissions to access this resource.', 'woo-stripe-payment' ), array( 'status' => 403 ) );
 	}
 }

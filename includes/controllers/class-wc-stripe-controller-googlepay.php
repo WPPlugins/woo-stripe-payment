@@ -44,8 +44,8 @@ class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
 				'callback'            => array( $this, 'update_shipping_data' ),
 				'permission_callback' => '__return_true',
 				'args'                => array(
-					'shipping_address' => array( 'required' => true, 'validate_callback' => array( $this, 'validate_shipping_address' ) ),
-					'shipping_method'  => array( 'required' => false )
+					'address'         => array( 'required' => true, 'validate_callback' => array( $this, 'validate_shipping_address' ) ),
+					'shipping_method' => array( 'required' => false )
 				),
 			)
 		);
@@ -57,11 +57,9 @@ class WC_Stripe_Controller_GooglePay extends WC_Stripe_Rest_Controller {
 	 * @param WP_REST_Request $request
 	 */
 	public function update_shipping_data( $request ) {
-		$this->cart_includes();
 		wc_maybe_define_constant( 'WOOCOMMERCE_CART', true );
-		wc_maybe_define_constant( 'DOING_AJAX', true );
 
-		$address                  = $request->get_param( 'shipping_address' );
+		$address                  = $request->get_param( 'address' );
 		$this->shipping_method_id = ( ( $method_id = $request->get_param( 'shipping_method' ) ) ? $method_id : 'default' );
 
 		$this->gateway = WC()->payment_gateways()->payment_gateways()['stripe_googlepay'];

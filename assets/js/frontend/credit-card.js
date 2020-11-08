@@ -502,7 +502,7 @@
             method: 'POST',
             url: this.params.routes.checkout_payment,
             dataType: 'json',
-            data: $.extend({}, this.fields.toJson(), {'wp_rest_nonce': this.params.rest_nonce})
+            data: $.extend({}, this.fields.toJson(), {'_wpnonce': this.params.rest_nonce})
         }).done(function (result) {
             if (result.result && result.result === 'success') {
                 window.location = result.redirect;

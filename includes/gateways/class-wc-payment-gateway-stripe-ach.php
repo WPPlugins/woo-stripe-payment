@@ -47,8 +47,14 @@ class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe {
 	 */
 	public function is_available() {
 		$is_available = parent::is_available();
+		global $wp;
+		if ( isset( $wp->query_vars['order-pay'] ) ) {
+			$order = wc_get_order( absint( $wp->query_vars['order-pay'] ) );
 
-		return $is_available && get_woocommerce_currency() == 'USD';
+			return $is_available && $order->get_currency() === 'USD';
+		}
+
+		return $is_available && get_woocommerce_currency() === 'USD';
 	}
 
 	/**
@@ -89,7 +95,7 @@ class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe {
 				'client_name'  => $this->get_option( 'client_name' ),
 				'fees_enabled' => $this->fees_enabled(),
 				'routes'       => array(
-					'link_token' => wc_stripe()->rest_api->plaid->rest_url( 'link-token' )
+					'link_token' => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->plaid->rest_uri( 'link-token' ) )
 				)
 			)
 		);

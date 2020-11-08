@@ -25,11 +25,8 @@ class WC_Stripe_Rest_API {
 
 	public function __construct() {
 		$this->include_classes();
+		add_action( 'wc_ajax_wc_stripe_frontend_request', array( $this, 'process_frontend_request' ) );
 		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
-	}
-
-	public static function init() {
-		add_action( 'init', array( __CLASS__, 'add_3rd_party_hooks' ), 1 );
 	}
 
 	/**
@@ -129,19 +126,39 @@ class WC_Stripe_Rest_API {
 	}
 
 	/**
-	 * @since 3.2.5
+	 * Return true if this is a WP rest request. This function is a wrapper for WC()->is_rest_api_request()
+	 * if it exists.
+	 * @return bool
+	 * @since 3.2.7
 	 */
-	public static function add_3rd_party_hooks() {
-		if ( self::is_rest_api_request() ) {
-			add_filter( 'wcml_load_multi_currency_in_ajax', function ( $bool ) {
-				return true;
-			} );
-			add_filter( 'wcml_client_currency', function ( $currency ) {
-				return isset( $_POST['currency'] ) ? $_POST['currency'] : $currency;
-			} );
+	public static function is_wp_rest_request() {
+		if ( function_exists( 'WC' ) && property_exists( WC(), 'is_rest_api_request' ) ) {
+			return WC()->is_rest_api_request();
 		}
 
+		return ! empty( $_SERVER['REQUEST_URI'] ) && strpos( $_SERVER['REQUEST_URI'], trailingslashit( rest_get_url_prefix() ) ) !== false;
+	}
+
+	/**
+	 * @since 3.2.7
+	 */
+	public function process_frontend_request() {
+		if ( isset( $_GET['path'] ) ) {
+			global $wp;
+			$wp->set_query_var( 'rest_route', sanitize_text_field( $_GET['path'] ) );
+			rest_api_loaded();
+		}
+	}
+
+	/**
+	 * Return an endpoint for ajax requests that integrate with the WP Rest API.
+	 *
+	 * @param string $path
+	 *
+	 * @return string
+	 * @since 3.2.7
+	 */
+	public static function get_endpoint( $path ) {
+		return add_query_arg( 'path', '/' . trim( $path, '/' ), WC_AJAX::get_endpoint( 'wc_stripe_frontend_request' ) );
 	}
 }
-
-WC_Stripe_Rest_API::init();

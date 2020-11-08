@@ -25,7 +25,7 @@ class WC_Stripe_Manager {
 	 *
 	 * @var string
 	 */
-	public $version = '3.2.6';
+	public $version = '3.2.7';
 
 	/**
 	 *
@@ -323,7 +323,7 @@ class WC_Stripe_Manager {
 		}
 		switch ( $type ) {
 			case 'frontend':
-				return ( ! is_admin() || defined( 'DOING_AJAX' ) ) && ! defined( 'DOING_CRON' ) && ! WC()->is_rest_api_request();
+				return ( ! is_admin() || defined( 'DOING_AJAX' ) ) && ! defined( 'DOING_CRON' ) && ! WC_Stripe_Rest_API::is_wp_rest_request();
 			default:
 				return true;
 		}

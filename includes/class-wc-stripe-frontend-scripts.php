@@ -190,7 +190,7 @@ class WC_Stripe_Frontend_Scripts {
 	}
 
 	public function print_footer_scripts() {
-		if ( is_checkout() && ! isset( $wp->query_vars['order_pay'] ) ) {
+		if ( is_checkout() && ! isset( $wp->query_vars['order_pay'] ) && ! is_order_received_page() ) {
 			$available_gateways = array_keys( WC()->payment_gateways()->get_available_payment_gateways() );
 			$gateways           = array_filter( WC()->payment_gateways()->payment_gateways(), function ( $gateway ) use ( $available_gateways ) {
 				return $gateway instanceof WC_Payment_Gateway_Stripe && $gateway->is_available() && ( ! in_array( $gateway->id, $available_gateways ) || ! $gateway->has_enqueued_scripts( $this ) );

@@ -42,7 +42,6 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 		add_filter( 'wc_stripe_local_gateway_tabs', array( $this, 'local_gateway_tab' ) );
 		remove_filter( 'wc_stripe_settings_nav_tabs', array( $this, 'admin_nav_tab' ) );
 		add_filter( 'wc_stripe_local_gateways_tab', array( $this, 'admin_nav_tab' ) );
-		add_action( 'woocommerce_update_options_checkout_' . $this->id, array( $this, 'process_admin_options' ) );
 	}
 
 	/**
@@ -142,8 +141,8 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 				),
 				'element_params'     => $this->get_element_params(),
 				'routes'             => array(
-					'order_pay'     => wc_stripe()->rest_api->checkout->rest_url( 'order-pay' ),
-					'delete_source' => wc_stripe()->rest_api->checkout->rest_url( 'source' )
+					'order_pay'     => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->checkout->rest_uri( 'order-pay' ) ),
+					'delete_source' => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->checkout->rest_uri( 'source' ) )
 				)
 			)
 		);

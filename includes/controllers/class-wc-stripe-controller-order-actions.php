@@ -20,7 +20,7 @@ class WC_Stripe_Controller_Order_Actions extends WC_Stripe_Rest_Controller {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'capture' ),
-				'permission_callback' => array( $this, 'admin_permission_check' ),
+				'permission_callback' => array( $this, 'order_actions_permission_check' ),
 				'args'                => array(
 					'order_id' => array(
 						'required'          => true,
@@ -40,7 +40,7 @@ class WC_Stripe_Controller_Order_Actions extends WC_Stripe_Rest_Controller {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'void' ),
-				'permission_callback' => array( $this, 'admin_permission_check' ),
+				'permission_callback' => array( $this, 'order_actions_permission_check' ),
 				'args'                => array(
 					'order_id' => array(
 						'required'          => true,
@@ -59,7 +59,7 @@ class WC_Stripe_Controller_Order_Actions extends WC_Stripe_Rest_Controller {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'process_payment' ),
-				'permission_callback' => array( $this, 'admin_permission_check' ),
+				'permission_callback' => array( $this, 'order_actions_permission_check' ),
 				'args'                => array(
 					'order_id' => array(
 						'required'          => true,
@@ -78,7 +78,7 @@ class WC_Stripe_Controller_Order_Actions extends WC_Stripe_Rest_Controller {
 			array(
 				'methods'             => WP_REST_Server::READABLE,
 				'callback'            => array( $this, 'customer_payment_methods' ),
-				'permission_callback' => array( $this, 'admin_permission_check' ),
+				'permission_callback' => array( $this, 'order_actions_permission_check' ),
 				'args'                => array(
 					'customer_id' => array(
 						'required' => true,
@@ -93,7 +93,7 @@ class WC_Stripe_Controller_Order_Actions extends WC_Stripe_Rest_Controller {
 			array(
 				'methods'             => WP_REST_Server::READABLE,
 				'callback'            => array( $this, 'charge_view' ),
-				'permission_callback' => array( $this, 'admin_permission_check' ),
+				'permission_callback' => array( $this, 'order_actions_permission_check' ),
 				'args'                => array(
 					'order_id' => array(
 						'required' => true,
@@ -170,7 +170,6 @@ class WC_Stripe_Controller_Order_Actions extends WC_Stripe_Rest_Controller {
 	 * @param WP_REST_Request $request
 	 */
 	public function process_payment( $request ) {
-		$this->frontend_includes();
 		$order_id     = $request->get_param( 'order_id' );
 		$payment_type = $request->get_param( 'payment_type' );
 		$order        = wc_get_order( $order_id );
@@ -314,5 +313,22 @@ class WC_Stripe_Controller_Order_Actions extends WC_Stripe_Rest_Controller {
 		} catch ( Exception $e ) {
 			return new WP_Error( 'charge-error', $e->getMessage(), array( 'status' => 200 ) );
 		}
+	}
+
+	/**
+	 * @param $request
+	 */
+	public function order_actions_permission_check( $request ) {
+		if ( ! current_user_can( 'edit_shop_orders' ) ) {
+			return new WP_Error(
+				'permission-error',
+				__( 'You do not have permissions to access this resource.', 'woo-stripe-payment' ),
+				array(
+					'status' => 403,
+				)
+			);
+		}
+
+		return true;
 	}
 }

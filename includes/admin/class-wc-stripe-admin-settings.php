@@ -11,7 +11,6 @@ class WC_Stripe_Admin_Settings {
 
 	public static function init() {
 		add_action( 'woocommerce_settings_checkout', array( __CLASS__, 'output' ) );
-		add_action( 'woocommerce_stripe_settings_checkout_stripe_advanced', array( __CLASS__, 'output_advanced_settings' ) );
 		add_filter( 'wc_stripe_settings_nav_tabs', array( __CLASS__, 'admin_settings_tabs' ), 20 );
 		add_action( 'woocommerce_update_options_checkout', array( __CLASS__, 'save' ) );
 		add_filter( 'woocommerce_get_settings_email', array( __CLASS__, 'get_email_settings' ) );

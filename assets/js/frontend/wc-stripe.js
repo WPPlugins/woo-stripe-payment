@@ -27,7 +27,11 @@
     };
 
     wc_stripe.BaseGateway.prototype.get_page = function () {
-        return wc_stripe_params_v3.page;
+        var page = wc_stripe_params_v3.page;
+        if ('cart' === page && $(document.body).is('.woocommerce-checkout')) {
+            page = 'checkout';
+        }
+        return page;
     };
 
     wc_stripe.BaseGateway.prototype.set_nonce = function (value) {
@@ -1284,7 +1288,7 @@
                 dataType: 'json',
                 method: 'POST',
                 data: {
-                    shipping_address: this.map_address(data.shippingAddress),
+                    address: this.map_address(data.shippingAddress),
                     shipping_method: shipping_method,
                     page_id: this.get_page(),
                     currency: this.get_currency()
@@ -1568,7 +1572,7 @@
             return [k, this.params[k].value];
         }.bind(this)));
 
-        if ('checkout' === page) {
+        if ('checkout' === page || ('cart' === page && $(document.body).is('.woocommerce-checkout'))) {
             $('form.checkout').on('change', '.input-text, select', this.onChange.bind(this));
             $('form.checkout').on('change', '[name="ship_to_different_address"]', this.on_ship_to_address_change.bind(this));
             this.init_i18n();

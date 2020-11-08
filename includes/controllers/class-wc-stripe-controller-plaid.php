@@ -11,7 +11,7 @@ class WC_Stripe_Controller_Plaid extends WC_Stripe_Rest_Controller {
 		register_rest_route( $this->rest_uri(), 'link-token', array(
 			'methods'             => WP_REST_Server::CREATABLE,
 			'callback'            => array( $this, 'get_link_token' ),
-			'permission_callback' => array( $this, 'validate_rest_nonce' )
+			'permission_callback' => '__return_true'
 		) );
 	}
 

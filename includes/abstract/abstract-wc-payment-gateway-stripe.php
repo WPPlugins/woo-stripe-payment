@@ -407,14 +407,14 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 				'required_field' => __( 'Please fill out all required fields.', 'woo-stripe-payment' )
 			),
 			'routes'                => array(
-				'setup_intent'     => wc_stripe()->rest_api->payment_intent->rest_url( 'setup-intent' ),
-				'sync_intent'      => wc_stripe()->rest_api->payment_intent->rest_url( 'sync-payment-intent' ),
-				'add_to_cart'      => wc_stripe()->rest_api->cart->rest_url( 'add-to-cart' ),
-				'cart_calculation' => wc_stripe()->rest_api->cart->rest_url( 'cart-calculation' ),
-				'shipping_method'  => wc_stripe()->rest_api->cart->rest_url( 'shipping-method' ),
-				'shipping_address' => wc_stripe()->rest_api->cart->rest_url( 'shipping-address' ),
-				'checkout'         => wc_stripe()->rest_api->checkout->rest_url( 'checkout' ),
-				'checkout_payment' => wc_stripe()->rest_api->checkout->rest_url( 'checkout/payment' )
+				'setup_intent'     => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->payment_intent->rest_uri( 'setup-intent' ) ),
+				'sync_intent'      => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->payment_intent->rest_uri( 'sync-payment-intent' ) ),
+				'add_to_cart'      => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->cart->rest_uri( 'add-to-cart' ) ),
+				'cart_calculation' => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->cart->rest_uri( 'cart-calculation' ) ),
+				'shipping_method'  => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->cart->rest_uri( 'shipping-method' ) ),
+				'shipping_address' => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->cart->rest_uri( 'shipping-address' ) ),
+				'checkout'         => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->checkout->rest_uri( 'checkout' ) ),
+				'checkout_payment' => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->checkout->rest_uri( 'checkout/payment' ) )
 			),
 			'rest_nonce'            => wp_create_nonce( 'wp_rest' ),
 			'banner_enabled'        => $this->banner_checkout_enabled(),
@@ -442,7 +442,6 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		$order->update_meta_data( WC_Stripe_Constants::MODE, wc_stripe_mode() );
 		$order->update_meta_data( WC_Stripe_Constants::CHARGE_STATUS, $charge->status );
 		$order->update_meta_data( WC_Stripe_Constants::PAYMENT_METHOD_TOKEN, $token->get_token() );
-		$order->save();
 
 		// if WCS is active and there are subscriptions in the order, save meta data
 		if ( wcs_stripe_active() && wcs_order_contains_subscription( $order ) ) {
@@ -456,6 +455,16 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 				$subscription->save();
 			}
 		}
+		/**
+		 * @param WC_Order $order
+		 * @param WC_Payment_Gateway_Stripe $this
+		 * @param \Stripe\Charge $charge
+		 *
+		 * @since 3.2.7
+		 */
+		do_action( 'wc_stripe_save_order_meta', $order, $this, $charge );
+
+		$order->save();
 	}
 
 	/**
@@ -1244,7 +1253,6 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		$order->update_meta_data( WC_Stripe_Constants::MODE, wc_stripe_mode() );
 		$order->update_meta_data( WC_Stripe_Constants::PAYMENT_METHOD_TOKEN, $token->get_token() );
 		$order->update_meta_data( WC_Stripe_Constants::CUSTOMER_ID, wc_stripe_get_customer_id( $order->get_user_id() ) );
-		$order->save();
 
 		if ( wcs_stripe_active() && wcs_order_contains_subscription( $order ) ) {
 			foreach ( wcs_get_subscriptions_for_order( $order ) as $subscription ) {
@@ -1259,6 +1267,16 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 				$subscription->save();
 			}
 		}
+		/**
+		 * @param WC_Order $order
+		 * @param WC_Payment_Gateway_Stripe $this
+		 * @param null $charge
+		 *
+		 * @since 3.2.7
+		 */
+		do_action( 'wc_stripe_save_order_meta', $order, $this, null );
+
+		$order->save();
 	}
 
 	/**

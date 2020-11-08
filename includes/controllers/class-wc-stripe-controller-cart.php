@@ -101,9 +101,7 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 	 * @param WP_REST_Request $request
 	 */
 	public function update_shipping_method( $request ) {
-		$this->cart_includes();
 		wc_maybe_define_constant( 'WOOCOMMERCE_CART', true );
-		wc_maybe_define_constant( 'DOING_AJAX', true );
 
 		$payment_method = $request->get_param( 'payment_method' );
 		/**
@@ -157,9 +155,7 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 	 * @param WP_REST_Request $request
 	 */
 	public function update_shipping_address( $request ) {
-		$this->cart_includes();
 		wc_maybe_define_constant( 'WOOCOMMERCE_CART', true );
-		wc_maybe_define_constant( 'DOING_AJAX', true );
 
 		$address        = $request->get_param( 'address' );
 		$payment_method = $request->get_param( 'payment_method' );
@@ -230,10 +226,7 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 	 * @return WP_REST_Response
 	 */
 	public function add_to_cart( $request ) {
-		$this->cart_includes();
-		// WC 3.0.0 requires WOOCOMMERCE_CART to be defined.
 		wc_maybe_define_constant( 'WOOCOMMERCE_CART', true );
-		wc_maybe_define_constant( 'DOING_AJAX', true );
 
 		$payment_method = $request->get_param( 'payment_method' );
 		/**
@@ -285,10 +278,7 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 	 * @param WP_REST_Request $request
 	 */
 	public function cart_calculation( $request ) {
-		$this->cart_includes();
-		// WC 3.0.0 requires WOOCOMMERCE_CART to be defined.
 		wc_maybe_define_constant( 'WOOCOMMERCE_CART', true );
-		wc_maybe_define_constant( 'DOING_AJAX', true );
 
 		$product_id   = $request->get_param( 'product_id' );
 		$qty          = $request->get_param( 'qty' );
