@@ -62,7 +62,7 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 
 	public function output_settings_nav() {
 		parent::output_settings_nav();
-		include wc_stripe()->plugin_path() . 'includes/admin/views/html-settings-local-payments-nav.php';
+		include stripe_wc()->plugin_path() . 'includes/admin/views/html-settings-local-payments-nav.php';
 	}
 
 	public function init_form_fields() {
@@ -141,8 +141,9 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 				),
 				'element_params'     => $this->get_element_params(),
 				'routes'             => array(
-					'order_pay'     => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->checkout->rest_uri( 'order-pay' ) ),
-					'delete_source' => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->checkout->rest_uri( 'source' ) )
+					'order_pay'           => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->checkout->rest_uri( 'order-pay' ) ),
+					'delete_order_source' => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->checkout->rest_uri( 'order/source' ) ),
+					'update_source'       => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->source->rest_uri( 'update' ) )
 				)
 			)
 		);
@@ -222,7 +223,7 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 
 		return add_query_arg(
 			array(
-				'_payment_nonce'          => wp_create_nonce( 'local-payment' ),
+				'order_key'               => $order->get_order_key(),
 				'wc-stripe-local-gateway' => $this->id,
 			),
 			$url

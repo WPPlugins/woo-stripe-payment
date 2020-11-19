@@ -37,7 +37,7 @@ trait WC_Stripe_Settings_Trait {
 	}
 
 	public function output_settings_nav() {
-		include wc_stripe()->plugin_path() . 'includes/admin/views/html-settings-nav.php';
+		include stripe_wc()->plugin_path() . 'includes/admin/views/html-settings-nav.php';
 	}
 
 	/**
@@ -87,7 +87,7 @@ trait WC_Stripe_Settings_Trait {
 			)
 		);
 		ob_start();
-		include wc_stripe()->plugin_path() . 'includes/admin/views/html-description.php';
+		include stripe_wc()->plugin_path() . 'includes/admin/views/html-description.php';
 
 		return ob_get_clean();
 	}
@@ -108,7 +108,7 @@ trait WC_Stripe_Settings_Trait {
 			$data['label'] = $data['title'];
 		}
 		ob_start();
-		include wc_stripe()->plugin_path() . 'includes/admin/views/html-paragraph.php';
+		include stripe_wc()->plugin_path() . 'includes/admin/views/html-paragraph.php';
 
 		return ob_get_clean();
 	}
@@ -129,7 +129,7 @@ trait WC_Stripe_Settings_Trait {
 			)
 		);
 		ob_start();
-		include wc_stripe()->plugin_path() . 'includes/admin/views/html-button.php';
+		include stripe_wc()->plugin_path() . 'includes/admin/views/html-button.php';
 
 		return ob_get_clean();
 	}
@@ -148,7 +148,7 @@ trait WC_Stripe_Settings_Trait {
 			)
 		);
 		ob_start();
-		include wc_stripe()->plugin_path() . 'includes/admin/views/html-button-demo.php';
+		include stripe_wc()->plugin_path() . 'includes/admin/views/html-button-demo.php';
 
 		return ob_get_clean();
 	}

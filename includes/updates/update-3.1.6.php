@@ -2,4 +2,4 @@
 /**
  * Schedule actions required by the plugin.
  */
-wc_stripe()->scheduled_actions();
+stripe_wc()->scheduled_actions();

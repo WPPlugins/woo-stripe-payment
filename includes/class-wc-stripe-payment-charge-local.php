@@ -30,7 +30,10 @@ class WC_Stripe_Payment_Charge_Local extends WC_Stripe_Payment_Charge {
 					}
 
 					// update the source's metadata with the order id
-					$source = $this->gateway->sources->mode( wc_stripe_order_mode( $order ) )->update( $source_id, $this->payment_method->get_update_source_args( $order ) );
+					if ( 'chargeable' !== $source->status ) {
+						$source = $this->gateway->sources->mode( wc_stripe_order_mode( $order ) )->update( $source_id, $this->payment_method->get_update_source_args( $order ) );
+
+					}
 				} else {
 					// create the source
 					$args                         = $this->payment_method->get_source_args( $order );

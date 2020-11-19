@@ -26,7 +26,7 @@ class WC_Payment_Gateway_Stripe_ApplePay extends WC_Payment_Gateway_Stripe {
 		$this->method_description = __( 'Apple Pay gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
 		$this->has_digital_wallet = true;
 		parent::__construct();
-		$this->icon = wc_stripe()->assets_url( 'img/applepay.svg' );
+		$this->icon = stripe_wc()->assets_url( 'img/applepay.svg' );
 	}
 
 	public function init_supports() {
@@ -44,7 +44,7 @@ class WC_Payment_Gateway_Stripe_ApplePay extends WC_Payment_Gateway_Stripe {
 			array(
 				$scripts->get_handle( 'wc-stripe' )
 			),
-			wc_stripe()->version(),
+			stripe_wc()->version(),
 			true
 		);
 		$scripts->localize_script( 'applepay-product', $this->get_localized_params() );
@@ -57,7 +57,7 @@ class WC_Payment_Gateway_Stripe_ApplePay extends WC_Payment_Gateway_Stripe {
 			array(
 				$scripts->get_handle( 'wc-stripe' )
 			),
-			wc_stripe()->version(),
+			stripe_wc()->version(),
 			true
 		);
 		$scripts->localize_script( 'applepay-cart', $this->get_localized_params() );
@@ -70,7 +70,7 @@ class WC_Payment_Gateway_Stripe_ApplePay extends WC_Payment_Gateway_Stripe {
 			array(
 				$scripts->get_handle( 'wc-stripe' )
 			),
-			wc_stripe()->version(),
+			stripe_wc()->version(),
 			true
 		);
 		$scripts->localize_script( 'applepay-checkout', $this->get_localized_params() );

@@ -7,7 +7,7 @@ $tab_active = false;
 ?>
 <div class="wc-stripe-settings-logo">
     <img
-            src="<?php echo wc_stripe()->assets_url() . 'img/stripe_logo.svg'; ?>"/>
+            src="<?php echo stripe_wc()->assets_url() . 'img/stripe_logo.svg'; ?>"/>
 </div>
 <div class="stripe-settings-nav">
 	<?php foreach ( $tabs as $id => $tab ) : $idx ++ ?>

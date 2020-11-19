@@ -14,6 +14,7 @@ defined( 'ABSPATH' ) || exit();
  * @property WC_Stripe_Rest_Controller $webhook
  * @property WC_Stripe_Rest_Controller $product_data
  * @property WC_Stripe_Rest_Controller $plaid
+ * @property WC_Stripe_Rest_Controller $source
  */
 class WC_Stripe_Rest_API {
 
@@ -36,7 +37,7 @@ class WC_Stripe_Rest_API {
 	public function __get( $key ) {
 		$controller = isset( $this->controllers[ $key ] ) ? $this->controllers[ $key ] : '';
 		if ( empty( $controller ) ) {
-			wc_doing_it_wrong( __FUNCTION__, sprintf( __( '%1$s is an invalid controller name.', 'woo-stripe-payment' ), $key ), wc_stripe()->version );
+			wc_doing_it_wrong( __FUNCTION__, sprintf( __( '%1$s is an invalid controller name.', 'woo-stripe-payment' ), $key ), stripe_wc()->version );
 		}
 
 		return $controller;
@@ -58,6 +59,7 @@ class WC_Stripe_Rest_API {
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/controllers/class-wc-stripe-controller-webhook.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/controllers/class-wc-stripe-controller-product-data.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/controllers/class-wc-stripe-controller-plaid.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/controllers/class-wc-stripe-controller-source.php';
 
 		foreach ( $this->get_controllers() as $key => $class_name ) {
 			if ( class_exists( $class_name ) ) {
@@ -87,7 +89,8 @@ class WC_Stripe_Rest_API {
 			'settings'       => 'WC_Stripe_Controller_Gateway_Settings',
 			'webhook'        => 'WC_Stripe_Controller_Webhook',
 			'product_data'   => 'WC_Stripe_Controller_Product_Data',
-			'plaid'          => 'WC_Stripe_Controller_Plaid'
+			'plaid'          => 'WC_Stripe_Controller_Plaid',
+			'source'         => 'WC_Stripe_Controller_Source'
 		);
 
 		/**
@@ -100,14 +103,14 @@ class WC_Stripe_Rest_API {
 	 * @return string
 	 */
 	public function rest_url() {
-		return wc_stripe()->rest_url();
+		return stripe_wc()->rest_url();
 	}
 
 	/**
 	 * @return string
 	 */
 	public function rest_uri() {
-		return wc_stripe()->rest_uri();
+		return stripe_wc()->rest_uri();
 	}
 
 	/**
@@ -115,10 +118,10 @@ class WC_Stripe_Rest_API {
 	 */
 	public static function is_rest_api_request() {
 		global $wp;
-		if ( ! empty( $wp->query_vars['rest_route'] ) && strpos( $wp->query_vars['rest_route'], wc_stripe()->rest_uri() ) !== false ) {
+		if ( ! empty( $wp->query_vars['rest_route'] ) && strpos( $wp->query_vars['rest_route'], stripe_wc()->rest_uri() ) !== false ) {
 			return true;
 		}
-		if ( ! empty( $_SERVER['REQUEST_URI'] ) && strpos( $_SERVER['REQUEST_URI'], wc_stripe()->rest_uri() ) !== false ) {
+		if ( ! empty( $_SERVER['REQUEST_URI'] ) && strpos( $_SERVER['REQUEST_URI'], stripe_wc()->rest_uri() ) !== false ) {
 			return true;
 		}
 

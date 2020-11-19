@@ -176,6 +176,7 @@
 
         PaymentRequest.prototype.initialize = function () {
             wc_stripe.CheckoutGateway.call(this);
+            $('form.checkout').on('change', '.form-row:not(.address-field) .input-text', this.update_payment_request.bind(this));
             if ($(this.container).length) {
                 wc_stripe.PaymentRequest.prototype.initialize.call(this);
             }
@@ -249,6 +250,12 @@
             }
             if (this.checkout_fields_valid()) {
                 this.get_form().submit();
+            }
+        }
+
+        PaymentRequest.prototype.update_payment_request = function () {
+            if ($(this.container).length) {
+                wc_stripe.PaymentRequest.prototype.initialize.call(this);
             }
         }
     }

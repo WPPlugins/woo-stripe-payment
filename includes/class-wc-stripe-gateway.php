@@ -89,11 +89,11 @@ class WC_Stripe_Gateway {
 		if ( null != $secret_key ) {
 			$this->secret_key = $secret_key;
 		}
-		$this->client = new \Stripe\StripeClient( array( 'stripe_version' => '2020-03-02' ) );
+		$this->client = new \Stripe\StripeClient( array( 'stripe_version' => '2020-08-27' ) );
 	}
 
 	public static function init() {
-		\Stripe\Stripe::setAppInfo( 'WordPress woo-stripe-payment', wc_stripe()->version(), 'https://wordpress.org/plugins/woo-stripe-payment/', 'pp_partner_FdPtriN2Q7JLOe' );
+		\Stripe\Stripe::setAppInfo( 'WordPress woo-stripe-payment', stripe_wc()->version(), 'https://wordpress.org/plugins/woo-stripe-payment/', 'pp_partner_FdPtriN2Q7JLOe' );
 	}
 
 	public function __get( $key ) {

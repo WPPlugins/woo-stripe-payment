@@ -26,7 +26,7 @@ class WC_Payment_Gateway_Stripe_Sofort extends WC_Payment_Gateway_Stripe_Local_P
 		$this->token_type         = 'Stripe_Local';
 		$this->method_title       = __( 'Sofort', 'woo-stripe-payment' );
 		$this->method_description = __( 'Sofort gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
-		$this->icon               = wc_stripe()->assets_url( 'img/sofort.svg' );
+		$this->icon               = stripe_wc()->assets_url( 'img/sofort.svg' );
 		$this->order_button_text  = $this->get_order_button_text( __( 'SOFORT', 'woo-stripe-payment' ) );
 		parent::__construct();
 	}

@@ -356,7 +356,13 @@
                 label: this.params.total_label,
                 pending: true
             },
-            requestPayerName: true,
+            requestPayerName: (function () {
+                if (this.is_current_page('checkout')) {
+                    // if billing address is already filled out, then don't request it in wallet
+                    return !this.is_valid_address(this.get_address_object('billing'), 'billing', ['email', 'phone']);
+                }
+                return true;
+            }.bind(this)()),
             requestPayerEmail: this.fields.requestFieldInWallet('billing_email'),
             requestPayerPhone: this.fields.requestFieldInWallet('billing_phone'),
             requestShipping: (function () {
@@ -1391,7 +1397,12 @@
                 totalPriceLabel: this.params.total_price_label
             }
         });
-        request.allowedPaymentMethods[0].parameters['billingAddressRequired'] = true;
+        request.allowedPaymentMethods[0].parameters['billingAddressRequired'] = (function () {
+            if (this.is_current_page('checkout')) {
+                return !this.is_valid_address(this.get_address_object('billing'), 'billing', ['email', 'phone']);
+            }
+            return true;
+        }.bind(this)());
         request.allowedPaymentMethods[0].parameters['billingAddressParameters'] = {
             format: "FULL",
             phoneNumberRequired: this.fields.requestFieldInWallet('billing_phone')

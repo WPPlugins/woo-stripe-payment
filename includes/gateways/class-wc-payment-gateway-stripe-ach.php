@@ -28,7 +28,7 @@ class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe {
 		$this->token_type         = 'Stripe_ACH';
 		$this->method_title       = __( 'Stripe ACH', 'woo-stripe-payment' );
 		$this->method_description = __( 'ACH gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
-		$this->icon               = wc_stripe()->assets_url( 'img/ach.svg' );
+		$this->icon               = stripe_wc()->assets_url( 'img/ach.svg' );
 		$this->order_button_text  = __( 'Bank Payment', 'woo-stripe-payment' );
 		$this->metadata_key       = $this->id . '_metadata';
 		parent::__construct();
@@ -95,7 +95,7 @@ class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe {
 				'client_name'  => $this->get_option( 'client_name' ),
 				'fees_enabled' => $this->fees_enabled(),
 				'routes'       => array(
-					'link_token' => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->plaid->rest_uri( 'link-token' ) )
+					'link_token' => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->plaid->rest_uri( 'link-token' ) )
 				)
 			)
 		);
@@ -268,7 +268,7 @@ class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe {
 		);
 		$data      = wp_parse_args( $data, $defaults );
 		ob_start();
-		include wc_stripe()->plugin_path() . 'includes/admin/views/html-ach-fee.php';
+		include stripe_wc()->plugin_path() . 'includes/admin/views/html-ach-fee.php';
 
 		return ob_get_clean();
 	}

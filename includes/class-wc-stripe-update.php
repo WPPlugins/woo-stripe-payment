@@ -14,7 +14,8 @@ class WC_Stripe_Update {
 		'3.1.0' => 'update-3.1.0.php',
 		'3.1.1' => 'update-3.1.1.php',
 		'3.1.6' => 'update-3.1.6.php',
-		'3.1.7' => 'update-3.1.7.php'
+		'3.1.7' => 'update-3.1.7.php',
+		'3.2.8' => 'update-3.2.8.php'
 	);
 
 	public static function init() {
@@ -29,13 +30,13 @@ class WC_Stripe_Update {
 		$current_version = get_option( 'stripe_wc_version', '3.0.6' );
 
 		// if database version is less than plugin version, an update might be required.
-		if ( version_compare( $current_version, wc_stripe()->version(), '<' ) ) {
+		if ( version_compare( $current_version, stripe_wc()->version(), '<' ) ) {
 			foreach ( self::$updates as $version => $path ) {
 				/*
 				 * If the current version is less than the version in the loop, then perform upgrade.
 				 */
 				if ( version_compare( $current_version, $version, '<' ) ) {
-					$file = wc_stripe()->plugin_path() . 'includes/updates/' . $path;
+					$file = stripe_wc()->plugin_path() . 'includes/updates/' . $path;
 					if ( file_exists( $file ) ) {
 						include $file;
 					}
@@ -54,7 +55,7 @@ class WC_Stripe_Update {
 				}
 			}
 			// save latest version.
-			update_option( 'stripe_wc_version', wc_stripe()->version() );
+			update_option( 'stripe_wc_version', stripe_wc()->version() );
 		}
 	}
 

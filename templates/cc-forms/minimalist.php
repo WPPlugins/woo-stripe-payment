@@ -3,7 +3,7 @@
  * @version 3.0.5
  */
 $steps = $gateway->postal_enabled() ? 4 : 3;
-wc_stripe()->scripts()->enqueue_script('cc-forms', wc_stripe()->assets_url('js/frontend/cc-forms.js'), array(wc_stripe()->scripts()->get_handle('credit-card')));
+stripe_wc()->scripts()->enqueue_script('cc-forms', stripe_wc()->assets_url('js/frontend/cc-forms.js'), array(stripe_wc()->scripts()->get_handle('credit-card')));
 ?>
 <div class="wc-stripe-minimalist-form">
 	<div class="Wc-stripe-steps-container">

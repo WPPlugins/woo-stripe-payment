@@ -24,7 +24,7 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 		$this->method_description = __( 'Google Pay gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
 		$this->has_digital_wallet = true;
 		parent::__construct();
-		$this->icon = wc_stripe()->assets_url( 'img/' . $this->get_option( 'icon' ) . '.svg' );
+		$this->icon = stripe_wc()->assets_url( 'img/' . $this->get_option( 'icon' ) . '.svg' );
 	}
 
 	public function init_supports() {
@@ -43,7 +43,7 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 				$scripts->get_handle( 'wc-stripe' ),
 				$scripts->get_handle( 'gpay' ),
 			),
-			wc_stripe()->version(),
+			stripe_wc()->version(),
 			true
 		);
 		$scripts->localize_script( 'googlepay-checkout', $this->get_localized_params() );
@@ -57,7 +57,7 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 				$scripts->get_handle( 'wc-stripe' ),
 				$scripts->get_handle( 'gpay' ),
 			),
-			wc_stripe()->version(),
+			stripe_wc()->version(),
 			true
 		);
 		$scripts->localize_script( 'googlepay-product', $this->get_localized_params() );
@@ -71,22 +71,22 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 				$scripts->get_handle( 'wc-stripe' ),
 				$scripts->get_handle( 'gpay' ),
 			),
-			wc_stripe()->version(),
+			stripe_wc()->version(),
 			true
 		);
 		$scripts->localize_script( 'googlepay-cart', $this->get_localized_params() );
 	}
 
 	public function enqueue_admin_scripts() {
-		wp_register_script( 'gpay-external', wc_stripe()->scripts()->global_scripts['gpay'], array(), wc_stripe()->version(), true );
+		wp_register_script( 'gpay-external', stripe_wc()->scripts()->global_scripts['gpay'], array(), stripe_wc()->version(), true );
 		wp_enqueue_script(
 			'wc-stripe-gpay-admin',
-			wc_stripe()->assets_url( 'js/admin/googlepay.js' ),
+			stripe_wc()->assets_url( 'js/admin/googlepay.js' ),
 			array(
 				'gpay-external',
 				'wc-stripe-admin-settings',
 			),
-			wc_stripe()->version(),
+			stripe_wc()->version(),
 			true
 		);
 	}
@@ -101,7 +101,7 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 				'button_color'      => $this->get_option( 'button_color' ),
 				'button_style'      => $this->get_option( 'button_style' ),
 				'total_price_label' => __( 'Total', 'woo-stripe-payment' ),
-				'routes'            => array( 'payment_data' => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->googlepay->rest_uri( 'shipping-data' ) ) ),
+				'routes'            => array( 'payment_data' => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->googlepay->rest_uri( 'shipping-data' ) ) ),
 				'messages'          => array( 'invalid_amount' => __( 'Please update you product quantity before using Google Pay.', 'woo-stripe-payment' ) )
 			)
 		);

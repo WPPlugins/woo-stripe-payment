@@ -97,30 +97,30 @@ return array(
 		'title'   => __( 'Checkout button type', 'woo-stripe-payment' ),
 		'type'    => 'select',
 		'options' => array(
-			'plain' => __( 'Standard Button', 'woo-stripe-payment' ),
-			'buy'   => __( 'Buy with Apple Pay', 'woo-stripe-payment' ),
+			'plain'     => __( 'Standard Button', 'woo-stripe-payment' ),
+			'buy'       => __( 'Buy with Apple Pay', 'woo-stripe-payment' ),
+			'check-out' => __( 'Checkout with Apple Pay', 'woo-stripe-payment' )
 		),
-		// 'check-out' => __ ( 'Checkout with Apple Pay', 'woo-stripe-payment' )
 		'default' => 'plain',
 	),
 	'button_type_cart'     => array(
 		'title'   => __( 'Cart button type', 'woo-stripe-payment' ),
 		'type'    => 'select',
 		'options' => array(
-			'plain' => __( 'Standard Button', 'woo-stripe-payment' ),
-			'buy'   => __( 'Buy with Apple Pay', 'woo-stripe-payment' ),
+			'plain'     => __( 'Standard Button', 'woo-stripe-payment' ),
+			'buy'       => __( 'Buy with Apple Pay', 'woo-stripe-payment' ),
+			'check-out' => __( 'Checkout with Apple Pay', 'woo-stripe-payment' )
 		),
-		// 'check-out' => __ ( 'Checkout with Apple Pay', 'woo-stripe-payment' )
 		'default' => 'plain',
 	),
 	'button_type_product'  => array(
 		'title'   => __( 'Product button type', 'woo-stripe-payment' ),
 		'type'    => 'select',
 		'options' => array(
-			'plain' => __( 'Standard Button', 'woo-stripe-payment' ),
-			'buy'   => __( 'Buy with Apple Pay', 'woo-stripe-payment' ),
+			'plain'     => __( 'Standard Button', 'woo-stripe-payment' ),
+			'buy'       => __( 'Buy with Apple Pay', 'woo-stripe-payment' ),
+			'check-out' => __( 'Checkout with Apple Pay', 'woo-stripe-payment' )
 		),
-		// 'check-out' => __ ( 'Checkout with Apple Pay', 'woo-stripe-payment' )
 		'default' => 'buy',
 	),
 );

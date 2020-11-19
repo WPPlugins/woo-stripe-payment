@@ -185,7 +185,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	}
 
 	public function init_form_fields() {
-		$this->form_fields = include wc_stripe()->plugin_path() . 'includes/gateways/settings/' . str_replace( array( 'stripe_', '_' ), array(
+		$this->form_fields = include stripe_wc()->plugin_path() . 'includes/gateways/settings/' . str_replace( array( 'stripe_', '_' ), array(
 				'',
 				'-'
 			), $this->id ) . '-settings.php';
@@ -260,33 +260,33 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		global $wp;
 		if ( $page ) {
 			if ( 'product' === $page ) {
-				$this->enqueue_product_scripts( wc_stripe()->scripts() );
+				$this->enqueue_product_scripts( stripe_wc()->scripts() );
 			} elseif ( 'cart' === $page ) {
-				$this->enqueue_cart_scripts( wc_stripe()->scripts() );
+				$this->enqueue_cart_scripts( stripe_wc()->scripts() );
 			} elseif ( 'checkout' === $page ) {
-				$this->enqueue_checkout_scripts( wc_stripe()->scripts() );
+				$this->enqueue_checkout_scripts( stripe_wc()->scripts() );
 			} elseif ( 'mini_cart' === $page ) {
-				$this->enqueue_mini_cart_scripts( wc_stripe()->scripts() );
+				$this->enqueue_mini_cart_scripts( stripe_wc()->scripts() );
 			} else {
 				$this->enqueue_frontend_scripts();
 			}
 		} else {
 			if ( is_add_payment_method_page() ) {
-				$this->enqueue_add_payment_method_scripts( wc_stripe()->scripts() );
+				$this->enqueue_add_payment_method_scripts( stripe_wc()->scripts() );
 			}
 			if ( is_checkout() ) {
-				$this->enqueue_checkout_scripts( wc_stripe()->scripts() );
+				$this->enqueue_checkout_scripts( stripe_wc()->scripts() );
 			}
 			if ( is_cart() ) {
-				$this->enqueue_cart_scripts( wc_stripe()->scripts() );
+				$this->enqueue_cart_scripts( stripe_wc()->scripts() );
 			}
 			if ( is_product() ) {
-				$this->enqueue_product_scripts( wc_stripe()->scripts() );
+				$this->enqueue_product_scripts( stripe_wc()->scripts() );
 			}
 		}
-		if ( ! empty( wc_stripe()->scripts()->enqueued_scripts ) ) {
-			wp_enqueue_style( wc_stripe()->scripts()->prefix . 'styles', wc_stripe()->assets_url( 'css/stripe' . wc_stripe()->scripts()->get_min() . '.css' ), array(), wc_stripe()->version() );
-			wp_style_add_data( wc_stripe()->scripts()->prefix . 'styles', 'rtl', 'replace' );
+		if ( ! empty( stripe_wc()->scripts()->enqueued_scripts ) ) {
+			wp_enqueue_style( stripe_wc()->scripts()->prefix . 'styles', stripe_wc()->assets_url( 'css/stripe' . stripe_wc()->scripts()->get_min() . '.css' ), array(), stripe_wc()->version() );
+			wp_style_add_data( stripe_wc()->scripts()->prefix . 'styles', 'rtl', 'replace' );
 		}
 	}
 
@@ -407,14 +407,14 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 				'required_field' => __( 'Please fill out all required fields.', 'woo-stripe-payment' )
 			),
 			'routes'                => array(
-				'setup_intent'     => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->payment_intent->rest_uri( 'setup-intent' ) ),
-				'sync_intent'      => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->payment_intent->rest_uri( 'sync-payment-intent' ) ),
-				'add_to_cart'      => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->cart->rest_uri( 'add-to-cart' ) ),
-				'cart_calculation' => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->cart->rest_uri( 'cart-calculation' ) ),
-				'shipping_method'  => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->cart->rest_uri( 'shipping-method' ) ),
-				'shipping_address' => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->cart->rest_uri( 'shipping-address' ) ),
-				'checkout'         => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->checkout->rest_uri( 'checkout' ) ),
-				'checkout_payment' => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->checkout->rest_uri( 'checkout/payment' ) )
+				'setup_intent'     => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->payment_intent->rest_uri( 'setup-intent' ) ),
+				'sync_intent'      => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->payment_intent->rest_uri( 'sync-payment-intent' ) ),
+				'add_to_cart'      => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->cart->rest_uri( 'add-to-cart' ) ),
+				'cart_calculation' => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->cart->rest_uri( 'cart-calculation' ) ),
+				'shipping_method'  => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->cart->rest_uri( 'shipping-method' ) ),
+				'shipping_address' => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->cart->rest_uri( 'shipping-address' ) ),
+				'checkout'         => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->checkout->rest_uri( 'checkout' ) ),
+				'checkout_payment' => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->checkout->rest_uri( 'checkout/payment' ) )
 			),
 			'rest_nonce'            => wp_create_nonce( 'wp_rest' ),
 			'banner_enabled'        => $this->banner_checkout_enabled(),
@@ -1462,17 +1462,18 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 * Outputs fields required by Google Pay to render the payment wallet.
 	 *
 	 * @param string $page
+	 * @param array $data
 	 */
-	public function output_display_items( $page = 'checkout' ) {
+	public function output_display_items( $page = 'checkout', $data = array() ) {
 		global $wp;
 		$order = null;
-		$data  = array(
+		$data  = wp_parse_args( $data, array(
 			'items'            => $this->has_digital_wallet ? $this->get_display_items( $page ) : array(),
 			'shipping_options' => $this->has_digital_wallet ? $this->get_formatted_shipping_methods() : array(),
 			'total'            => WC()->cart->total,
 			'total_cents'      => wc_stripe_add_number_precision( WC()->cart->total, get_woocommerce_currency() ),
 			'currency'         => get_woocommerce_currency()
-		);
+		) );
 		if ( in_array( $page, array( 'checkout', 'cart' ) ) ) {
 			if ( ! empty( $wp->query_vars['order-pay'] ) ) {
 				$order                  = wc_get_order( absint( $wp->query_vars['order-pay'] ) );

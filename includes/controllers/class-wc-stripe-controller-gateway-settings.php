@@ -23,7 +23,7 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 		);
 		register_rest_route(
 			$this->rest_uri(),
-			'create-webook',
+			'create-webhook',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'create_webhook' ),
@@ -123,8 +123,8 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 	 * @param WP_REST_Request $request
 	 */
 	public function create_webhook( $request ) {
-		$url          = wc_stripe()->rest_api->webhook->rest_url( 'webhook' );
-		$api_settings = wc_stripe()->api_settings;
+		$url          = stripe_wc()->rest_api->webhook->rest_url( 'webhook' );
+		$api_settings = stripe_wc()->api_settings;
 		$env          = $request->get_param( 'environment' );
 		$gateway      = new WC_Stripe_Gateway( $env );
 		// first fetch all webhooks

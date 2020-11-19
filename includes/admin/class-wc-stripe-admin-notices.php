@@ -43,10 +43,10 @@ class WC_Stripe_Admin_Notices {
 			'connect_notice' => array(
 				'callback' => function () {
 					return ( ! isset( $_GET['_stripe_connect_nonce'] ) &&
-					         ( ! wc_stripe()->api_settings->get_option( 'account_id' ) && get_option( 'wc_stripe_connect_notice', 'no' ) == 'yes' ) );
+					         ( ! stripe_wc()->api_settings->get_option( 'account_id' ) && get_option( 'wc_stripe_connect_notice', 'no' ) == 'yes' ) );
 				},
 				'message'  => function () {
-					wp_enqueue_style( 'wc-stripe-styles', wc_stripe()->assets_url( 'css/admin/admin.css' ), array(), wc_stripe()->version() );
+					wp_enqueue_style( 'wc-stripe-styles', stripe_wc()->assets_url( 'css/admin/admin.css' ), array(), stripe_wc()->version() );
 
 					return sprintf(
 						__(
@@ -55,7 +55,7 @@ class WC_Stripe_Admin_Notices {
                                     Stripe is requesting that all merchants switch. %1$sUpdate Integration%2$s',
 							'woo-stripe-payment'
 						),
-						' <a href = "' . wc_stripe()->api_settings->get_connect_url() . '" class = "stripe-connect light-blue do-stripe-connect"><span>', '</span></a>'
+						' <a href = "' . stripe_wc()->api_settings->get_connect_url() . '" class = "stripe-connect light-blue do-stripe-connect"><span>', '</span></a>'
 					);
 				},
 			),

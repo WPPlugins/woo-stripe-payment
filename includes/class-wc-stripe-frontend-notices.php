@@ -17,7 +17,7 @@ class WC_Stripe_Frontend_Notices {
 
 	public static function enqueue_scripts() {
 		if ( isset( $wp->query_vars['order-received'] ) ) {
-			$scripts  = wc_stripe()->scripts();
+			$scripts  = stripe_wc()->scripts();
 			$order_id = absint( $wp->query_vars['order-received'] );
 			$order    = wc_get_order( $order_id );
 			$notices  = array();
@@ -45,7 +45,7 @@ class WC_Stripe_Frontend_Notices {
 	}
 
 	public static function enqueue_notices( $notices ) {
-		$scripts->enqueue_script( 'notices', $scripts->assets_url( 'js/frontend/notices.js' ), array( 'jquery' ), wc_stripe()->version(), true );
+		$scripts->enqueue_script( 'notices', $scripts->assets_url( 'js/frontend/notices.js' ), array( 'jquery' ), stripe_wc()->version(), true );
 		$scripts->localize_script(
 			'notices',
 			array(

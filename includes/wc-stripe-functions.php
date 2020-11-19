@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit();
  *          Wrapper for wc_get_template that returns Stripe specfic templates.
  */
 function wc_stripe_get_template( $template_name, $args = array() ) {
-	wc_get_template( $template_name, $args, wc_stripe()->template_path(), wc_stripe()->default_template_path() );
+	wc_get_template( $template_name, $args, stripe_wc()->template_path(), stripe_wc()->default_template_path() );
 }
 
 /**
@@ -27,7 +27,7 @@ function wc_stripe_get_template( $template_name, $args = array() ) {
  * @package Stripe/Functions
  */
 function wc_stripe_get_template_html( $template_name, $args = array() ) {
-	return wc_get_template_html( $template_name, $args, wc_stripe()->template_path(), wc_stripe()->default_template_path() );
+	return wc_get_template_html( $template_name, $args, stripe_wc()->template_path(), stripe_wc()->default_template_path() );
 }
 
 /**
@@ -79,7 +79,7 @@ function wc_stripe_hidden_field( $id, $class = '', $value = '' ) {
  * @package Stripe/Functions
  */
 function wc_stripe_mode() {
-	return apply_filters( 'wc_stripe_mode', wc_stripe()->api_settings->get_option( 'mode' ) );
+	return apply_filters( 'wc_stripe_mode', stripe_wc()->api_settings->get_option( 'mode' ) );
 }
 
 /**
@@ -94,7 +94,7 @@ function wc_stripe_mode() {
 function wc_stripe_get_secret_key( $mode = '' ) {
 	$mode = empty( $mode ) ? wc_stripe_mode() : $mode;
 
-	return apply_filters( 'wc_stripe_get_secret_key', wc_stripe()->api_settings->get_option( "secret_key_{$mode}" ), $mode );
+	return apply_filters( 'wc_stripe_get_secret_key', stripe_wc()->api_settings->get_option( "secret_key_{$mode}" ), $mode );
 }
 
 /**
@@ -109,7 +109,7 @@ function wc_stripe_get_secret_key( $mode = '' ) {
 function wc_stripe_get_publishable_key( $mode = '' ) {
 	$mode = empty( $mode ) ? wc_stripe_mode() : $mode;
 
-	return apply_filters( 'wc_stripe_get_publishable_key', wc_stripe()->api_settings->get_option( "publishable_key_{$mode}" ), $mode );
+	return apply_filters( 'wc_stripe_get_publishable_key', stripe_wc()->api_settings->get_option( "publishable_key_{$mode}" ), $mode );
 }
 
 /**
@@ -120,7 +120,7 @@ function wc_stripe_get_publishable_key( $mode = '' ) {
  * @package Stripe/Functions
  */
 function wc_stripe_get_account_id() {
-	return apply_filters( 'wc_stripe_get_account_id', wc_stripe()->api_settings->get_option( 'account_id' ) );
+	return apply_filters( 'wc_stripe_get_account_id', stripe_wc()->api_settings->get_option( 'account_id' ) );
 }
 
 /**
@@ -183,7 +183,7 @@ function wc_stripe_woocommerce_payment_token_deleted( $token_id, $token ) {
  * @package Stripe/Functions
  */
 function wc_stripe_log( $level, $message ) {
-	if ( wc_stripe()->api_settings->is_active( 'debug_log' ) ) {
+	if ( stripe_wc()->api_settings->is_active( 'debug_log' ) ) {
 		$log = wc_get_logger();
 		$log->log( $level, $message, array( 'source' => 'wc-stripe' ) );
 	}
@@ -236,7 +236,7 @@ function wc_stripe_order_mode( $order ) {
  * @since 3.0.0
  */
 function wc_stripe_payment_gateways( $gateways ) {
-	return array_merge( $gateways, wc_stripe()->payment_gateways() );
+	return array_merge( $gateways, stripe_wc()->payment_gateways() );
 }
 
 /**
@@ -811,7 +811,7 @@ function wc_stripe_get_custom_forms() {
 			'bootstrap'  => array(
 				'template'       => 'cc-forms/bootstrap.php',
 				'label'          => __( 'Bootstrap form', 'woo-stripe-payment' ),
-				'cardBrand'      => wc_stripe()->assets_url( 'img/card_brand2.svg' ),
+				'cardBrand'      => stripe_wc()->assets_url( 'img/card_brand2.svg' ),
 				'elementStyles'  => array(
 					'base'    => array(
 						'color'             => '#495057',
@@ -837,7 +837,7 @@ function wc_stripe_get_custom_forms() {
 			'simple'     => array(
 				'template'       => 'cc-forms/simple.php',
 				'label'          => __( 'Simple form', 'woo-stripe-payment' ),
-				'cardBrand'      => wc_stripe()->assets_url( 'img/card_brand2.svg' ),
+				'cardBrand'      => stripe_wc()->assets_url( 'img/card_brand2.svg' ),
 				'elementStyles'  => array(
 					'base'    => array(
 						'color'             => '#32325D',
@@ -860,7 +860,7 @@ function wc_stripe_get_custom_forms() {
 			'minimalist' => array(
 				'template'       => 'cc-forms/minimalist.php',
 				'label'          => __( 'Minimalist form', 'woo-stripe-payment' ),
-				'cardBrand'      => wc_stripe()->assets_url( 'img/card_brand2.svg' ),
+				'cardBrand'      => stripe_wc()->assets_url( 'img/card_brand2.svg' ),
 				'elementStyles'  => array(
 					'base'    => array(
 						'color'             => '#495057',
@@ -886,7 +886,7 @@ function wc_stripe_get_custom_forms() {
 			'inline'     => array(
 				'template'       => 'cc-forms/inline.php',
 				'label'          => __( 'Inline Form', 'woo-stripe-payment' ),
-				'cardBrand'      => wc_stripe()->assets_url( 'img/card_brand.svg' ),
+				'cardBrand'      => stripe_wc()->assets_url( 'img/card_brand.svg' ),
 				'elementStyles'  => array(
 					'base'    => array(
 						'color'               => '#819efc',
@@ -908,7 +908,7 @@ function wc_stripe_get_custom_forms() {
 			'rounded'    => array(
 				'template'       => 'cc-forms/round.php',
 				'label'          => __( 'Rounded Form', 'woo-stripe-payment' ),
-				'cardBrand'      => wc_stripe()->assets_url( 'img/card_brand.svg' ),
+				'cardBrand'      => stripe_wc()->assets_url( 'img/card_brand.svg' ),
 				'elementStyles'  => array(
 					'base'    => array(
 						'color'               => '#fff',

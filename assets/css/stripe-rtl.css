@@ -312,7 +312,9 @@ li.payment_method_stripe_payment_request {
 }
 
 .wc_stripe_product_payment_methods .gpay-button,
-.wc_stripe_cart_payment_methods .gpay-button {
+.wc_stripe_cart_payment_methods .gpay-button,
+.wc_stripe_product_payment_methods .gpay-card-info-container,
+.wc_stripe_cart_payment_methods .gpay-card-info-container{
     width: 100% !important;
     margin: 0;
 }
@@ -405,10 +407,12 @@ li.payment_method_stripe_ach label:first-of-type img {
 
     .apple-pay-button-black {
         -apple-pay-button-style: black;
+        background-color: black !important;
     }
 
     .apple-pay-button-white {
         -apple-pay-button-style: white;
+        background-color: white !important;
     }
 
     .apple-pay-button-white-with-line {
@@ -482,11 +486,13 @@ li.payment_method_stripe_ach label:first-of-type img {
     display: none;
 }
 
-.wc-stripe-banner-checkout ul.wc_stripe_checkout_banner_gateways li.wc-stripe-checkout-banner-gateway .gpay-button {
+.wc-stripe-banner-checkout ul.wc_stripe_checkout_banner_gateways li.wc-stripe-checkout-banner-gateway .gpay-button,
+.wc-stripe-banner-checkout ul.wc_stripe_checkout_banner_gateways li.wc-stripe-checkout-banner-gateway .gpay-card-info-container{
     margin: 0;
 }
 
-.wc-stripe-banner-checkout ul.wc_stripe_checkout_banner_gateways .gpay-button {
+.wc-stripe-banner-checkout ul.wc_stripe_checkout_banner_gateways .gpay-button,
+.wc-stripe-banner-checkout ul.wc_stripe_checkout_banner_gateways .gpay-card-info-container{
     width: 100%;
 }
 
@@ -783,6 +789,7 @@ li.payment_method_stripe_wechat {
     border: none;
 }
 a.wc-stripe-gpay-mini-cart .gpay-button,
+a.wc-stripe-gpay-mini-cart .gpay-card-info-container
 a.wc-stripe-applepay-mini-cart .apple-pay-button{
     width: 100%;
     margin: 0;
@@ -809,3 +816,44 @@ a.wc-stripe-applepay-mini-cart .apple-pay-button{
     display: block !important;
     z-index: 9999;
 }
+
+.wc-stripe-klarna-loader {
+    display: flex;
+    justify-content: center;
+    position: relative;
+    width: 100%;
+    height: 30px;
+    box-sizing: border-box;
+    transform: scale(.65);
+}
+.wc-stripe-klarna-loader div {
+    box-sizing: border-box;
+    display: block;
+    position: absolute;
+    box-sizing: border-box;
+    width: 30px;
+    height: 30px;
+    border: 3px solid #000;
+    border-radius: 50%;
+    animation: klarna-payments-loader 1.3s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+    border-color: #000 transparent transparent transparent;
+}
+.wc-stripe-klarna-loader div:nth-child(1) {
+    animation-delay: -0.45s;
+}
+.wc-stripe-klarna-loader div:nth-child(2) {
+    animation-delay: -0.3s;
+}
+.wc-stripe-klarna-loader div:nth-child(3) {
+    animation-delay: -0.15s;
+}
+@keyframes klarna-payments-loader {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(-360deg);
+    }
+}
+
+

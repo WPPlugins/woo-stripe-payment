@@ -53,15 +53,6 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 				'permission_callback' => '__return_true',
 			)
 		);
-		register_rest_route(
-			$this->rest_uri(),
-			'source',
-			array(
-				'methods'             => WP_REST_Server::DELETABLE,
-				'callback'            => array( $this, 'delete_source' ),
-				'permission_callback' => '__return_true',
-			)
-		);
 	}
 
 	/**
@@ -165,25 +156,6 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 				)
 			);
 		}
-	}
-
-	/**
-	 * Deletes a source from an order if the order exists.
-	 *
-	 * @param WP_REST_Request $request
-	 *
-	 * @return WP_REST_Response
-	 * @since 3.1.7
-	 */
-	public function delete_source( $request ) {
-		$order_id = WC()->session->get( 'order_awaiting_payment', null );
-		if ( $order_id ) {
-			$order = wc_get_order( $order_id );
-			$order->delete_meta_data( WC_Stripe_Constants::SOURCE_ID );
-			$order->save();
-		}
-
-		return rest_ensure_response( array( 'success' => true ) );
 	}
 
 

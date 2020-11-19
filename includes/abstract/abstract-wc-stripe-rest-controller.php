@@ -34,7 +34,7 @@ abstract class WC_Stripe_Rest_Controller {
 	abstract public function register_routes();
 
 	public function rest_uri( $uri = '' ) {
-		$rest_uri = wc_stripe()->rest_api->rest_uri() . ( ! empty( $this->namespace ) ? $this->namespace : '' );
+		$rest_uri = stripe_wc()->rest_api->rest_uri() . ( ! empty( $this->namespace ) ? $this->namespace : '' );
 		if ( $uri ) {
 			$rest_uri = trailingslashit( $rest_uri ) . $uri;
 		}
@@ -42,7 +42,7 @@ abstract class WC_Stripe_Rest_Controller {
 	}
 
 	public function rest_url( $uri = '' ) {
-		$rest_url = wc_stripe()->rest_api->rest_url() . ( ! empty( $this->namespace ) ? trailingslashit( $this->namespace ) : '' );
+		$rest_url = stripe_wc()->rest_api->rest_url() . ( ! empty( $this->namespace ) ? trailingslashit( $this->namespace ) : '' );
 		if ( $uri ) {
 			$rest_url = trailingslashit( $rest_url ) . $uri;
 		}

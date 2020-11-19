@@ -15,6 +15,7 @@
 
     ApplePay.prototype.initialize = function () {
         wc_stripe.CheckoutGateway.call(this);
+        $('form.checkout').on('change', '.form-row:not(.address-field) .input-text', this.update_payment_request.bind(this));
         if ($(this.container).length) {
             wc_stripe.ApplePay.prototype.initialize.call(this);
         }
@@ -66,6 +67,12 @@
         this.fields.toFormFields({update_shipping_method: false});
         if (this.checkout_fields_valid()) {
             this.get_form().submit();
+        }
+    }
+
+    ApplePay.prototype.update_payment_request = function () {
+        if ($(this.container).length) {
+            wc_stripe.ApplePay.prototype.initialize.call(this);
         }
     }
 

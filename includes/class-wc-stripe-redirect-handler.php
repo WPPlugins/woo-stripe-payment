@@ -18,7 +18,7 @@ class WC_Stripe_Redirect_Handler {
 	 * Check if this request is for a local payment redirect.
 	 */
 	public static function local_payment_redirect() {
-		if ( isset( $_GET['wc-stripe-local-gateway'], $_GET['_payment_nonce'] ) && wp_verify_nonce( $_GET['_payment_nonce'], 'local-payment' ) ) {
+		if ( isset( $_GET['wc-stripe-local-gateway'], $_GET['order_key'] ) ) {
 			self::process_redirect();
 		}
 	}
@@ -27,14 +27,16 @@ class WC_Stripe_Redirect_Handler {
 	 */
 	public static function process_redirect() {
 		if ( isset( $_GET['source'] ) ) {
-			$result = WC_Stripe_Gateway::load()->sources->retrieve( wc_clean( $_GET['source'] ) );
+			$result        = WC_Stripe_Gateway::load()->sources->retrieve( wc_clean( $_GET['source'] ) );
+			$client_secret = $_GET['client_secret'];
 		} else {
-			$result = WC_Stripe_Gateway::load()->paymentIntents->retrieve( wc_clean( $_GET['payment_intent'] ) );
+			$result        = WC_Stripe_Gateway::load()->paymentIntents->retrieve( wc_clean( $_GET['payment_intent'] ) );
+			$client_secret = $_GET['payment_intent_client_secret'];
 		}
 		if ( is_wp_error( $result ) ) {
 			wc_add_notice( sprintf( __( 'Error retrieving payment source. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message() ), 'error' );
-
-			return;
+		} elseif ( ! hash_equals( $client_secret, $result->client_secret ) ) {
+			wc_add_notice( __( 'This request is invalid. Please try again.', 'woo-stripe-payment' ), 'error' );
 		} else {
 			define( WC_Stripe_Constants::REDIRECT_HANDLER, true );
 			$order_id = $result->metadata['order_id'];

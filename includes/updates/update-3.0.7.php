@@ -9,8 +9,8 @@ use Stripe\ApiOperations\Delete;
  * This update reconfigured the webhooks for each environment.
  */
 $environments = array( 'live', 'test' );
-$api_settings = wc_stripe()->api_settings;
-$url          = wc_stripe()->rest_api->webhook->rest_url( 'webhook' );
+$api_settings = stripe_wc()->api_settings;
+$url          = stripe_wc()->rest_api->webhook->rest_url( 'webhook' );
 
 foreach ( $environments as $env ) {
 	$gateway  = new WC_Stripe_Gateway();

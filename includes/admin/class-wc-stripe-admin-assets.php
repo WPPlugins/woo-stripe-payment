@@ -20,21 +20,21 @@ class WC_Stripe_Admin_Assets {
 		global $current_section, $wc_stripe_subsection;
 		$screen    = get_current_screen();
 		$screen_id = $screen ? $screen->id : '';
-		$js_path   = wc_stripe()->assets_url() . 'js/';
-		$css_path  = wc_stripe()->assets_url() . 'css/';
+		$js_path   = stripe_wc()->assets_url() . 'js/';
+		$css_path  = stripe_wc()->assets_url() . 'css/';
 
 		wp_register_script( 'wc-stripe-admin-settings', $js_path . 'admin/admin-settings.js', array(
 			'jquery',
 			'jquery-blockui'
-		), wc_stripe()->version, true );
+		), stripe_wc()->version, true );
 		wp_register_script( 'wc-stripe-meta-boxes-order', $js_path . 'admin/meta-boxes-order.js', array(
 			'jquery',
 			'jquery-blockui'
-		), wc_stripe()->version, true );
+		), stripe_wc()->version, true );
 		wp_register_script( 'wc-stripe-meta-boxes-subscription', $js_path . 'admin/meta-boxes-subscription.js', array(
 			'jquery',
 			'jquery-blockui'
-		), wc_stripe()->version, true );
+		), stripe_wc()->version, true );
 		wp_register_script(
 			'wc-stripe-product-data',
 			$js_path . 'admin/meta-boxes-product-data.js',
@@ -46,25 +46,25 @@ class WC_Stripe_Admin_Assets {
 				'jquery-ui-core',
 				'jquery-tiptip',
 			),
-			wc_stripe()->version(),
+			stripe_wc()->version(),
 			true
 		);
-		wp_register_style( 'wc-stripe-admin-style', $css_path . 'admin/admin.css', array(), wc_stripe()->version );
+		wp_register_style( 'wc-stripe-admin-style', $css_path . 'admin/admin.css', array(), stripe_wc()->version );
 
 		if ( strpos( $screen_id, 'wc-settings' ) !== false ) {
 			if ( isset( $_REQUEST['section'] ) && preg_match( '/stripe_[\w]*/', $_REQUEST['section'] ) ) {
 				wp_enqueue_script( 'wc-stripe-admin-settings' );
 				wp_enqueue_style( 'wc-stripe-admin-style' );
 				wp_style_add_data( 'wc-stripe-admin-style', 'rtl', 'replace' );
-				wp_enqueue_script( 'stripe-help-widget', $js_path . 'admin/help-widget.js', array(), wc_stripe()->version(), true );
+				wp_enqueue_script( 'stripe-help-widget', $js_path . 'admin/help-widget.js', array(), stripe_wc()->version(), true );
 				wp_localize_script(
 					'wc-stripe-admin-settings',
 					'wc_stripe_setting_params',
 					array(
 						'routes'     => array(
-							'apple_domain'    => wc_stripe()->rest_api->settings->rest_url( 'apple-domain' ),
-							'create_webhook'  => wc_stripe()->rest_api->settings->rest_url( 'create-webook' ),
-							'connection_test' => wc_stripe()->rest_api->settings->rest_url( 'connection-test' ),
+							'apple_domain'    => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->settings->rest_uri( 'apple-domain' ) ),
+							'create_webhook'  => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->settings->rest_uri( 'create-webhook' ) ),
+							'connection_test' => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->settings->rest_uri( 'connection-test' ) ),
 						),
 						'rest_nonce' => wp_create_nonce( 'wp_rest' ),
 					)
@@ -83,8 +83,8 @@ class WC_Stripe_Admin_Assets {
 				array(
 					'_wpnonce' => wp_create_nonce( 'wp_rest' ),
 					'routes'   => array(
-						'enable_gateway' => wc_stripe()->rest_api->product_data->rest_url( 'gateway' ),
-						'save'           => wc_stripe()->rest_api->product_data->rest_url( 'save' ),
+						'enable_gateway' => stripe_wc()->rest_api->product_data->rest_url( 'gateway' ),
+						'save'           => stripe_wc()->rest_api->product_data->rest_url( 'save' ),
 					),
 				)
 			);

@@ -57,7 +57,7 @@ class WC_Payment_Gateway_Stripe_Payment_Request extends WC_Payment_Gateway_Strip
 				$scripts->get_handle( 'wc-stripe' ),
 				$scripts->get_handle( 'external' ),
 			),
-			wc_stripe()->version(),
+			stripe_wc()->version(),
 			true
 		);
 
@@ -73,7 +73,7 @@ class WC_Payment_Gateway_Stripe_Payment_Request extends WC_Payment_Gateway_Strip
 					'theme'  => $this->get_option( 'button_theme' ),
 					'height' => $this->get_button_height(),
 				),
-				'icons'    => array( 'chrome' => wc_stripe()->assets_url( 'img/chrome.svg' ) ),
+				'icons'    => array( 'chrome' => stripe_wc()->assets_url( 'img/chrome.svg' ) ),
 				'messages' => array(
 					'invalid_amount' => __( 'Please update you product quantity before paying.', 'woo-stripe-payment' ),
 					'add_to_cart'    => __( 'Adding to cart...', 'woo-stripe-payment' ),

@@ -1,11 +1,11 @@
 <?php
 /**
- * @version 3.0.0
+ * @version 3.2.8
  */
 ?>
 <div class="wc-stripe-paymentRequest-icons-container">
 	<img class="wc-stripe-paymentRequest-icon"
-		src="<?php echo wc_stripe()->assets_url('img/chrome.svg')?>" /> <img
+		src="<?php echo stripe_wc()->assets_url('img/chrome.svg')?>" /> <img
 		class="wc-stripe-paymentRequest-icon"
-		src="<?php echo wc_stripe()->assets_url('img/edge.svg')?>" />
+		src="<?php echo stripe_wc()->assets_url('img/edge.svg')?>" />
 </div>

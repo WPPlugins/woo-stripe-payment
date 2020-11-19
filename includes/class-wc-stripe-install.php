@@ -14,13 +14,13 @@ class WC_Stripe_Install {
 	}
 
 	public static function install() {
-		update_option( 'stripe_wc_version', wc_stripe()->version() );
+		update_option( 'stripe_wc_version', stripe_wc()->version() );
 
 		/**
 		 * Schedule required actions. Actions are scheduled during install as they only need to be setup
 		 * once.
 		 */
-		wc_stripe()->scheduled_actions();
+		stripe_wc()->scheduled_actions();
 	}
 
 	/**

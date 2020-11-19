@@ -25,7 +25,7 @@ class WC_Payment_Gateway_Stripe_Multibanco extends WC_Payment_Gateway_Stripe_Loc
 		$this->token_type         = 'Stripe_Local';
 		$this->method_title       = __( 'Multibanco', 'woo-stripe-payment' );
 		$this->method_description = __( 'Multibanco gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
-		$this->icon               = wc_stripe()->assets_url( 'img/multibanco.svg' );
+		$this->icon               = stripe_wc()->assets_url( 'img/multibanco.svg' );
 		$this->order_button_text  = $this->get_order_button_text( __( 'Multibanco', 'woo-stripe-payment' ) );
 		parent::__construct();
 	}

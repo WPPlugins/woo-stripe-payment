@@ -63,7 +63,7 @@ class WC_Stripe_Admin_Order_Metaboxes {
 					$payment_methods = array_merge( $payment_methods, WC_Payment_Tokens::get_customer_tokens( $order->get_user_id(), $gateway->id ) );
 				}
 			}
-			wp_enqueue_script( 'wc-stripe-elements', 'https://js.stripe.com/v3/', array(), wc_stripe()->version, true );
+			wp_enqueue_script( 'wc-stripe-elements', 'https://js.stripe.com/v3/', array(), stripe_wc()->version, true );
 			wp_localize_script(
 				'wc-stripe-elements',
 				'wc_stripe_order_pay_params',
@@ -78,18 +78,18 @@ class WC_Stripe_Admin_Order_Metaboxes {
 					'order_status'    => $order->get_status(),
 				)
 			);
-			wp_enqueue_script( 'wc-stripe-admin-modals', wc_stripe()->assets_url( 'js/admin/modals.js' ), array(
+			wp_enqueue_script( 'wc-stripe-admin-modals', stripe_wc()->assets_url( 'js/admin/modals.js' ), array(
 				'wc-backbone-modal',
 				'jquery-blockui'
-			), wc_stripe()->version, true );
+			), stripe_wc()->version, true );
 		}
 	}
 
 	public static function enqueue_scripts() {
-		wp_enqueue_script( 'wc-stripe-order-metabox', wc_stripe()->assets_url( 'js/admin/meta-boxes-order.js' ), array(
+		wp_enqueue_script( 'wc-stripe-order-metabox', stripe_wc()->assets_url( 'js/admin/meta-boxes-order.js' ), array(
 			'jquery',
 			'jquery-blockui'
-		), wc_stripe()->version(), true );
+		), stripe_wc()->version(), true );
 
 		wp_localize_script(
 			'wc-stripe-order-metabox',
@@ -97,11 +97,11 @@ class WC_Stripe_Admin_Order_Metaboxes {
 			array(
 				'_wpnonce' => wp_create_nonce( 'wp_rest' ),
 				'routes'   => array(
-					'charge_view'     => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->order_actions->rest_uri( 'charge-view' ) ),
-					'capture'         => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->order_actions->rest_uri( 'capture' ) ),
-					'void'            => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->order_actions->rest_uri( 'void' ) ),
-					'pay'             => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->order_actions->rest_uri( 'pay' ) ),
-					'payment_methods' => WC_Stripe_Rest_API::get_endpoint( wc_stripe()->rest_api->order_actions->rest_uri( 'customer-payment-methods' ) ),
+					'charge_view'     => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->order_actions->rest_uri( 'charge-view' ) ),
+					'capture'         => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->order_actions->rest_uri( 'capture' ) ),
+					'void'            => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->order_actions->rest_uri( 'void' ) ),
+					'pay'             => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->order_actions->rest_uri( 'pay' ) ),
+					'payment_methods' => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->order_actions->rest_uri( 'customer-payment-methods' ) ),
 				),
 			)
 		);

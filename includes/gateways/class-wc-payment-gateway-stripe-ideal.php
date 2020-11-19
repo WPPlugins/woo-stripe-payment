@@ -25,7 +25,7 @@ class WC_Payment_Gateway_Stripe_Ideal extends WC_Payment_Gateway_Stripe_Local_Pa
 		$this->tab_title          = __( 'iDEAL', 'woo-stripe-payment' );
 		$this->method_title       = __( 'iDEAL', 'woo-stripe-payment' );
 		$this->method_description = __( 'Ideal gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
-		$this->icon               = wc_stripe()->assets_url( 'img/ideal.svg' );
+		$this->icon               = stripe_wc()->assets_url( 'img/ideal.svg' );
 		$this->order_button_text  = $this->get_order_button_text( __( 'iDEAL', 'woo-stripe-payment' ) );
 		parent::__construct();
 	}

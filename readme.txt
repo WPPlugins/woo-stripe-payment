@@ -4,7 +4,7 @@ Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofo
 Requires at least: 3.0.1
 Tested up to: 5.5
 Requires PHP: 5.6
-Stable tag: 3.2.7
+Stable tag: 3.2.8
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -58,6 +58,11 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 8. Edit payment gateways on the product page
 
 == Changelog ==
+= 3.2.8 =
+* Updated - Changed function wc_stripe to stripe_wc because WooCommerce Stripe Payment Gateway introduced a function with same name in version 4.5.4 which caused a fatal error.
+* Updated - Apple Pay and GPay - if billing address already populated, don't request it in wallet.
+* Updated - Convert long version of state/province for GPay to abbreviation. California = CA
+* Updated - Updated Klarna checkout flow for improved user experience.
 = 3.2.7 =
 * Added - Better support for mixed cart/checkout page using Elementor
 * Added - wc_stripe_save_order_meta action added so custom data can be added to order

@@ -28,8 +28,9 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 		return wc_stripe_get_template_html(
 			'card-icons.php',
 			array(
-				'cards' => $this->get_option( 'cards' ),
-				'style' => $this->get_option( 'icon_style' ),
+				'cards'      => $this->get_option( 'cards' ),
+				'style'      => $this->get_option( 'icon_style' ),
+				'assets_url' => stripe_wc()->assets_url()
 			)
 		);
 	}
@@ -57,13 +58,13 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 				'custom_form'    => $this->is_custom_form_active(),
 				'html'           => array( 'card_brand' => sprintf( '<img id="wc-stripe-card" src="%s" />', $this->get_custom_form()['cardBrand'] ) ),
 				'cards'          => array(
-					'visa'       => wc_stripe()->assets_url( 'img/cards/visa.svg' ),
-					'amex'       => wc_stripe()->assets_url( 'img/cards/amex.svg' ),
-					'mastercard' => wc_stripe()->assets_url( 'img/cards/mastercard.svg' ),
-					'discover'   => wc_stripe()->assets_url( 'img/cards/discover.svg' ),
-					'diners'     => wc_stripe()->assets_url( 'img/cards/diners.svg' ),
-					'jcb'        => wc_stripe()->assets_url( 'img/cards/jcb.svg' ),
-					'unionpay'   => wc_stripe()->assets_url( 'img/cards/china_union_pay.svg' ),
+					'visa'       => stripe_wc()->assets_url( 'img/cards/visa.svg' ),
+					'amex'       => stripe_wc()->assets_url( 'img/cards/amex.svg' ),
+					'mastercard' => stripe_wc()->assets_url( 'img/cards/mastercard.svg' ),
+					'discover'   => stripe_wc()->assets_url( 'img/cards/discover.svg' ),
+					'diners'     => stripe_wc()->assets_url( 'img/cards/diners.svg' ),
+					'jcb'        => stripe_wc()->assets_url( 'img/cards/jcb.svg' ),
+					'unionpay'   => stripe_wc()->assets_url( 'img/cards/china_union_pay.svg' ),
 					'unknown'    => $this->get_custom_form()['cardBrand'],
 				),
 				'postal_regex'   => $this->get_postal_code_regex(),

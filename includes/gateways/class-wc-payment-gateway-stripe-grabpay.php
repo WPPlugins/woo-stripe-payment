@@ -25,7 +25,7 @@ class WC_Payment_Gateway_Stripe_GrabPay extends WC_Payment_Gateway_Stripe_Local_
 		$this->tab_title          = __( 'GrabPay', 'woo-stripe-payment' );
 		$this->method_title       = __( 'GrabPay', 'woo-stripe-payment' );
 		$this->method_description = __( 'GrabPay gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
-		$this->icon               = wc_stripe()->assets_url( 'img/grabpay.svg' );
+		$this->icon               = stripe_wc()->assets_url( 'img/grabpay.svg' );
 		$this->order_button_text  = $this->get_order_button_text( __( 'GrabPay', 'woo-stripe-payment' ) );
 		parent::__construct();
 	}

@@ -41,7 +41,7 @@ class WC_Stripe_Admin_User_Edit {
 				}
 			}
 		}
-		include wc_stripe()->plugin_path() . 'includes/admin/views/html-user-profile.php';
+		include stripe_wc()->plugin_path() . 'includes/admin/views/html-user-profile.php';
 	}
 
 	/**

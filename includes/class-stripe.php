@@ -25,7 +25,7 @@ class WC_Stripe_Manager {
 	 *
 	 * @var string
 	 */
-	public $version = '3.2.7';
+	public $version = '3.2.8';
 
 	/**
 	 *
@@ -112,6 +112,31 @@ class WC_Stripe_Manager {
 
 	public function plugins_loaded() {
 		load_plugin_textdomain( 'woo-stripe-payment', false, dirname( WC_STRIPE_PLUGIN_NAME ) . '/i18n/languages' );
+
+		/**
+		 * Version 4.5.4 of the WooCommerce Stripe Gateway plugin also includes a function named wc_stripe so don't include if that plugin
+		 * is installed to prevent conflicts.
+		 */
+		if ( ! function_exists( 'wc_stripe' ) ) {
+			if ( ( defined( 'WC_STRIPE_VERSION' ) && version_compare( WC_STRIPE_VERSION, '4.5.4', '<' ) ) || ! in_array( 'woocommerce-gateway-stripe/woocommerce-gateway-stripe.php', (array) get_option( 'active_plugins', array() ), true ) && ! ( is_admin() && ! isset( $_GET['activate'], $_GET['plugin'] ) ) ) {
+
+				/**
+				 * Returns the global instance of the WC_Stripe_Manager.
+				 *
+				 * @return WC_Stripe_Manager
+				 * @package Stripe/Functions
+				 * @deprecated 3.2.8
+				 */
+				function wc_stripe() {
+					if ( function_exists( 'wc_deprecated_function' ) ) {
+						wc_deprecated_function( 'wc_stripe', '3.2.8', 'stripe_wc' );
+					}
+
+					return stripe_wc();
+				}
+			}
+		}
+
 	}
 
 	/**
@@ -331,14 +356,17 @@ class WC_Stripe_Manager {
 }
 
 /**
- * Returns the global instance of the WC_Stripe_Manager.
+ * Returns the global instance of the WC_Stripe_Manager. This function replaces
+ * the wc_stripe function as of version 3.2.8
  *
  * @return WC_Stripe_Manager
  * @package Stripe/Functions
+ * @since 3.2.8
  */
-function wc_stripe() {
+function stripe_wc() {
 	return WC_Stripe_Manager::instance();
 }
 
+
 // load singleton
-wc_stripe();
+stripe_wc();

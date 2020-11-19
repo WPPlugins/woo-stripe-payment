@@ -68,7 +68,7 @@ class WC_Stripe_Frontend_Scripts {
 				'api_key' => wc_stripe_get_publishable_key(),
 				'account' => wc_stripe_get_account_id(),
 				'page'    => $this->get_page_id(),
-				'version' => wc_stripe()->version()
+				'version' => stripe_wc()->version()
 			),
 			'wc_stripe_params_v3'
 		);
@@ -100,7 +100,7 @@ class WC_Stripe_Frontend_Scripts {
 			if ( ! empty( $data['gateways'] ) ) {
 				$this->enqueue_script(
 					'local-payment',
-					$this->assets_url( 'js/frontend/local-payment.js' ),
+					$this->assets_url( 'js/frontend/local-payment' . $this->get_min() . '.js' ),
 					array(
 						$this->get_handle( 'external' ),
 						$this->get_handle( 'wc-stripe' ),
@@ -112,14 +112,14 @@ class WC_Stripe_Frontend_Scripts {
 	}
 
 	public function register_script( $handle, $src, $deps = array(), $version = '', $footer = true ) {
-		$version                    = empty( $version ) ? wc_stripe()->version() : $version;
+		$version                    = empty( $version ) ? stripe_wc()->version() : $version;
 		$this->registered_scripts[] = $this->get_handle( $handle );
 		wp_register_script( $this->get_handle( $handle ), $src, $deps, $version, $footer );
 	}
 
 	public function enqueue_script( $handle, $src = '', $deps = array(), $version = '', $footer = true ) {
 		$handle  = $this->get_handle( $handle );
-		$version = empty( $version ) ? wc_stripe()->version() : $version;
+		$version = empty( $version ) ? stripe_wc()->version() : $version;
 		if ( ! in_array( $handle, $this->registered_scripts ) ) {
 			$this->register_script( $handle, $src, $deps, $version, $footer );
 		}
@@ -160,7 +160,7 @@ class WC_Stripe_Frontend_Scripts {
 	 * @param string $uri
 	 */
 	public function assets_url( $uri = '' ) {
-		return untrailingslashit( wc_stripe()->assets_url( $uri ) );
+		return untrailingslashit( stripe_wc()->assets_url( $uri ) );
 	}
 
 	public function get_min() {

@@ -5,7 +5,7 @@ defined( 'ABSPATH' ) || exit();
 $environments = array( 'live', 'test' );
 
 foreach ( $environments as $env ) {
-	$webhook_id = wc_stripe()->api_settings->get_option( "webhook_id_{$env}" );
+	$webhook_id = stripe_wc()->api_settings->get_option( "webhook_id_{$env}" );
 	if ( $webhook_id ) {
 		$gateway = WC_Stripe_Gateway::load( $env );
 

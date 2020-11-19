@@ -68,7 +68,7 @@ class WC_Stripe_API_Settings extends WC_Stripe_Settings_API {
 				'type'        => 'paragraph',
 				'title'       => __( 'Webhook url', 'woo-stripe-payment' ),
 				'class'       => 'wc-stripe-webhook',
-				'text'        => wc_stripe()->rest_api->webhook->rest_url( 'webhook' ),
+				'text'        => stripe_wc()->rest_api->webhook->rest_url( 'webhook' ),
 				'description' => sprintf( __( '<strong>Important:</strong> the webhook url is called by Stripe when events occur in your account, like a source becomes chargeable. You must add this webhook to your Stripe Dashboard if you are using any of the local gateways. %1$sWebhook guide%2$s', 'woo-stripe-payment' ), '<a target="_blank" href="https://docs.paymentplugins.com/wc-stripe/config/#/webhooks?id=configure-webhooks">', '</a>' ),
 			),
 			'webhook_secret_live' => array(
@@ -118,7 +118,7 @@ class WC_Stripe_API_Settings extends WC_Stripe_Settings_API {
 			$data['label'] = __( 'Click To Re-Connect', 'woo-stripe-payment' );
 		}
 		ob_start();
-		include wc_stripe()->plugin_path() . 'includes/admin/views/html-stripe-connect.php';
+		include stripe_wc()->plugin_path() . 'includes/admin/views/html-stripe-connect.php';
 
 		return ob_get_clean();
 	}
@@ -175,7 +175,7 @@ class WC_Stripe_API_Settings extends WC_Stripe_Settings_API {
 	public function get_connect_url() {
 		return \Stripe\OAuth::authorizeUrl( array(
 			'response_type'  => 'code',
-			'client_id'      => wc_stripe()->client_id,
+			'client_id'      => stripe_wc()->client_id,
 			'stripe_landing' => 'login',
 			'always_prompt'  => 'true',
 			'scope'          => 'read_write',

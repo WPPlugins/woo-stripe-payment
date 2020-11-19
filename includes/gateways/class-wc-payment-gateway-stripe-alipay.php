@@ -24,7 +24,7 @@ class WC_Payment_Gateway_Stripe_Alipay extends WC_Payment_Gateway_Stripe_Local_P
 		$this->token_type         = 'Stripe_Local';
 		$this->method_title       = __( 'Alipay', 'woo-stripe-payment' );
 		$this->method_description = __( 'Alipay gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
-		$this->icon               = wc_stripe()->assets_url( 'img/alipay.svg' );
+		$this->icon               = stripe_wc()->assets_url( 'img/alipay.svg' );
 		$this->order_button_text  = $this->get_order_button_text( __( 'Alipay', 'woo-stripe-payment' ) );
 		parent::__construct();
 	}
@@ -36,8 +36,8 @@ class WC_Payment_Gateway_Stripe_Alipay extends WC_Payment_Gateway_Stripe_Local_P
 	 * @return bool
 	 */
 	public function validate_local_payment_available( $currency, $billing_country ) {
-		$country          = wc_stripe()->account_settings->get_option( 'country' );
-		$default_currency = wc_stripe()->account_settings->get_option( 'default_currency' );
+		$country          = stripe_wc()->account_settings->get_option( 'country' );
+		$default_currency = stripe_wc()->account_settings->get_option( 'default_currency' );
 
 		// https://stripe.com/docs/sources/alipay#create-source
 		// Currency must be one of the allowed values

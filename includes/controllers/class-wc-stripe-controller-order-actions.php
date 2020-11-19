@@ -297,7 +297,7 @@ class WC_Stripe_Controller_Order_Actions extends WC_Stripe_Rest_Controller {
 			$order->update_meta_data( WC_Stripe_Constants::CHARGE_STATUS, $charge->status );
 			$order->save();
 			ob_start();
-			include wc_stripe()->plugin_path() . 'includes/admin/meta-boxes/views/html-charge-data-subview.php';
+			include stripe_wc()->plugin_path() . 'includes/admin/meta-boxes/views/html-charge-data-subview.php';
 			$html = ob_get_clean();
 
 			return rest_ensure_response(
