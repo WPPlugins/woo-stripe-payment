@@ -32,7 +32,7 @@ class WC_Stripe_Gateway_Conversion {
 				$payment_method = 'stripe_cc';
 				break;
 		}
-		if ( $payment_method != $old_payment_method && ! empty( $payment_method ) ) {
+		if ( $payment_method !== $old_payment_method && ! empty( $payment_method ) ) {
 			update_post_meta( $order->get_id(), '_payment_method', $payment_method );
 		}
 

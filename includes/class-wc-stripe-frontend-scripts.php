@@ -60,6 +60,16 @@ class WC_Stripe_Frontend_Scripts {
 				}
 			}
 		}
+
+		if ( function_exists( 'wp_add_inline_script' ) ) {
+			wp_add_inline_script( $this->get_handle( 'wc-stripe' ), '(function(){
+				if(window.navigator.userAgent.match(/MSIE|Trident/)){
+					var script = document.createElement(\'script\');
+					script.setAttribute(\'src\', \'' . $this->assets_url( 'js/frontend/promise-polyfill.js' ) . '\');
+					document.head.appendChild(script);
+				}
+			}())' );
+		}
 	}
 
 	public function localize_scripts() {

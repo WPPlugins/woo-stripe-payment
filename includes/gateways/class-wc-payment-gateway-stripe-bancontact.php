@@ -22,12 +22,9 @@ class WC_Payment_Gateway_Stripe_Bancontact extends WC_Payment_Gateway_Stripe_Loc
 		$this->countries          = array( 'BE' );
 		$this->id                 = 'stripe_bancontact';
 		$this->tab_title          = __( 'Bancontact', 'woo-stripe-payment' );
-		$this->template_name      = 'local-payment.php';
-		$this->token_type         = 'Stripe_Local';
 		$this->method_title       = __( 'Bancontact', 'woo-stripe-payment' );
 		$this->method_description = __( 'Bancontact gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
 		$this->icon               = stripe_wc()->assets_url( 'img/bancontact.svg' );
-		$this->order_button_text  = $this->get_order_button_text( __( 'Bancontact', 'woo-stripe-payment' ) );
 		parent::__construct();
 	}
 }

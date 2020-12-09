@@ -756,6 +756,7 @@
         this.banner_container = 'li.banner_payment_method_' + this.gateway_id;
         $(document.body).on('update_checkout', this.update_checkout.bind(this));
         $(document.body).on('updated_checkout', this.updated_checkout.bind(this));
+        $(document.body).on('updated_checkout', this.container_styles.bind(this));
         $(document.body).on('cfw_updated_checkout', this.updated_checkout.bind(this));
         $(document.body).on('checkout_error', this.checkout_error.bind(this));
         $(this.token_selector).closest('form').on('checkout_place_order_' + this.gateway_id, this.checkout_place_order.bind(this)); // events for showing gateway payment buttons
@@ -770,8 +771,19 @@
             }
         }
 
+        this.container_styles();
+
         this.order_review();
     };
+
+    wc_stripe.CheckoutGateway.prototype.container_styles = function () {
+        if (!this.params.description) {
+            $(this.container).addClass('wc-stripe-no-desc');
+        }
+        if (!$(this.container).find('.wc-stripe-saved-methods').length) {
+            $(this.container).find('.payment_box').addClass('wc-stripe-no-methods');
+        }
+    }
 
     wc_stripe.CheckoutGateway.prototype.order_review = function () {
         var url = window.location.href;
@@ -1266,7 +1278,13 @@
      */
 
     wc_stripe.GooglePay.prototype.update_addresses = function (paymentData) {
-        this.populate_billing_fields(paymentData.paymentMethodData.info.billingAddress);
+        if (paymentData.paymentMethodData.info.billingAddress) {
+            var billing_address = paymentData.paymentMethodData.info.billingAddress;
+            if (this.is_current_page('checkout') && this.is_valid_address(this.billing_address_object, 'billing', ['phone', 'email'])) {
+                billing_address = {phoneNumber: billing_address.phoneNumber};
+            }
+            this.populate_billing_fields(billing_address);
+        }
 
         if (paymentData.shippingAddress) {
             this.populate_shipping_fields(paymentData.shippingAddress);
@@ -1390,6 +1408,7 @@
                 return false;
             }.bind(this))(),
             transactionInfo: {
+                countryCode: this.params.processing_country,
                 currencyCode: this.get_currency(),
                 totalPriceStatus: "ESTIMATED",
                 totalPrice: this.get_total_price().toString(),
@@ -1397,16 +1416,23 @@
                 totalPriceLabel: this.params.total_price_label
             }
         });
-        request.allowedPaymentMethods[0].parameters['billingAddressRequired'] = (function () {
+        request.allowedPaymentMethods[0].parameters.billingAddressRequired = (function () {
             if (this.is_current_page('checkout')) {
-                return !this.is_valid_address(this.get_address_object('billing'), 'billing', ['email', 'phone']);
+                var address = this.billing_address_object = this.get_address_object('billing');
+                // phone is in address object, so if phone is required and empty, request address. If address is not filled out, then request it.
+                if (this.fields.requestFieldInWallet('billing_phone') || !this.is_valid_address(address, 'billing', ['email'])) {
+                    return true;
+                }
+                return false;
             }
             return true;
         }.bind(this)());
-        request.allowedPaymentMethods[0].parameters['billingAddressParameters'] = {
-            format: "FULL",
-            phoneNumberRequired: this.fields.requestFieldInWallet('billing_phone')
-        };
+        if (request.allowedPaymentMethods[0].parameters.billingAddressRequired) {
+            request.allowedPaymentMethods[0].parameters.billingAddressParameters = {
+                format: "FULL",
+                phoneNumberRequired: this.fields.requestFieldInWallet('billing_phone')
+            };
+        }
 
         if (request.shippingAddressRequired) {
             request.shippingAddressParameters = {};
@@ -1480,7 +1506,7 @@
             if (err.statusMessage && err.statusMessage.indexOf("paymentDataRequest.callbackIntent") > -1) {
                 this.submit_error_code("DEVELOPER_ERROR_WHITELIST");
             } else {
-                this.submit_error(err.message);
+                this.submit_error(err.statusMessage);
             }
         }.bind(this));
     };
@@ -1576,9 +1602,14 @@
     wc_stripe.CheckoutFields = function (params, page) {
         this.params = params;
         this.page = page;
+        this.session_values = this.supportSessionStorage() && sessionStorage.getItem('wc_stripe_checkout_fields') ? JSON.parse(sessionStorage.getItem('wc_stripe_checkout_fields')) : {};
         this.fields = new Map(Object.keys(this.params).map(function (k) {
             if (this.params[k].value === null) {
-                this.params[k].value = "";
+                if (k in this.session_values && this.session_values[k] !== null) {
+                    this.params[k].value = this.session_values[k];
+                } else {
+                    this.params[k].value = "";
+                }
             }
             return [k, this.params[k].value];
         }.bind(this)));
@@ -1594,6 +1625,15 @@
             }
         }
     };
+
+    wc_stripe.CheckoutFields.prototype.supportSessionStorage = function () {
+        if ('sessionStorage' in window && window.sessionStorage !== null) {
+            return ['getItem', 'setItem'].reduce(function (exists, method) {
+                return !exists ? exists : method in sessionStorage;
+            }.bind(this), true);
+        }
+        return false;
+    }
 
     wc_stripe.CheckoutFields.prototype.init_i18n = function () {
         if (typeof wc_address_i18n_params !== 'undefined') {
@@ -1611,6 +1651,9 @@
 
             if (name === 'billing_country' || name === 'shipping_country') {
                 this.update_required_fields(value, name);
+            }
+            if (this.supportSessionStorage()) {
+                sessionStorage.setItem('wc_stripe_checkout_fields', JSON.stringify(this.toJson()));
             }
         } catch (err) {
             console.log(err);

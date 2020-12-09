@@ -421,7 +421,8 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 			'currency'              => get_woocommerce_currency(),
 			'total_label'           => __( 'Total', 'woo-stripe-payment' ),
 			'country_code'          => wc_get_base_location()['country'],
-			'user_id'               => get_current_user_id()
+			'user_id'               => get_current_user_id(),
+			'description'           => $this->get_description()
 		);
 	}
 

@@ -25,7 +25,6 @@ class WC_Payment_Gateway_Stripe_Alipay extends WC_Payment_Gateway_Stripe_Local_P
 		$this->method_title       = __( 'Alipay', 'woo-stripe-payment' );
 		$this->method_description = __( 'Alipay gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
 		$this->icon               = stripe_wc()->assets_url( 'img/alipay.svg' );
-		$this->order_button_text  = $this->get_order_button_text( __( 'Alipay', 'woo-stripe-payment' ) );
 		parent::__construct();
 	}
 

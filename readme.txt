@@ -2,9 +2,9 @@
 Contributors: mr.clayton
 Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofort
 Requires at least: 3.0.1
-Tested up to: 5.5
+Tested up to: 5.6
 Requires PHP: 5.6
-Stable tag: 3.2.8
+Stable tag: 3.2.9
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -58,6 +58,14 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 8. Edit payment gateways on the product page
 
 == Changelog ==
+= 3.2.9 =
+* Updated - WP tested to 5.6
+* Updated - Tested with PHP 8
+* Added - GrabPay gateway
+* Added - Promise polyfill for older browsers
+* Added - GPay added SCA required fields (https://developers.google.com/pay/api/web/guides/resources/sca)
+* Added - Order button text option for local payment methods
+* Added - new filter wc_stripe_force_save_payment_method
 = 3.2.8 =
 * Updated - Changed function wc_stripe to stripe_wc because WooCommerce Stripe Payment Gateway introduced a function with same name in version 4.5.4 which caused a fatal error.
 * Updated - Apple Pay and GPay - if billing address already populated, don't request it in wallet.

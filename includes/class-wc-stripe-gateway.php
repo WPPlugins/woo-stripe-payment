@@ -435,7 +435,11 @@ class WC_Stripe_Gateway {
 	 * @todo use in future version to replace manual returns of WP_Error in each method
 	 */
 	public function get_wp_error( $e, $code = 'stripe-error' ) {
-		$err = $e->getJsonBody()['error'];
+		if ( ( $json_body = $e->getJsonBody() ) ) {
+			$err = $json_body['error'];
+		} else {
+			$err = '';
+		}
 
 		return new WP_Error( $code, $this->get_error_message( $err ), $err );
 	}

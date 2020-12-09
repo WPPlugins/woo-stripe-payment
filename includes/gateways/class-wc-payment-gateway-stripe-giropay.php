@@ -26,7 +26,6 @@ class WC_Payment_Gateway_Stripe_Giropay extends WC_Payment_Gateway_Stripe_Local_
 		$this->method_title       = __( 'Giropay', 'woo-stripe-payment' );
 		$this->method_description = __( 'Giropay gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
 		$this->icon               = stripe_wc()->assets_url( 'img/giropay.svg' );
-		$this->order_button_text  = $this->get_order_button_text( __( 'Giropay', 'woo-stripe-payment' ) );
 		parent::__construct();
 	}
 }

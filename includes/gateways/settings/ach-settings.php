@@ -79,6 +79,13 @@ return array(
 		'description' => __( 'Leave blank if you don\'t want a description to show for the gateway.', 'woo-stripe-payment' ),
 		'desc_tip'    => true,
 	),
+	'order_button_text'  => array(
+		'title'       => __( 'Order Button Text', 'woo-stripe-payment' ),
+		'type'        => 'text',
+		'default'     => __( 'Bank Payment', 'woo-stripe-payment' ),
+		'description' => __( 'The text on the Place Order button that displays when the gateway is selected on the checkout page.', 'woo-stripe-payment' ),
+		'desc_tip'    => true
+	),
 	'client_name'        => array(
 		'type'        => 'text',
 		'title'       => __( 'Client Name', 'woo-stripe-payment' ),

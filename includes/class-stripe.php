@@ -25,7 +25,7 @@ class WC_Stripe_Manager {
 	 *
 	 * @var string
 	 */
-	public $version = '3.2.8';
+	public $version = '3.2.9';
 
 	/**
 	 *
@@ -255,7 +255,7 @@ class WC_Stripe_Manager {
 				'WC_Payment_Gateway_Stripe_FPX',
 				'WC_Payment_Gateway_Stripe_BECS',
 				'WC_Payment_Gateway_Stripe_Alipay',
-				//'WC_Payment_Gateway_Stripe_GrabPay'
+				'WC_Payment_Gateway_Stripe_GrabPay'
 			)
 		);
 

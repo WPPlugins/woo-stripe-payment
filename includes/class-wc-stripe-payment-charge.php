@@ -19,7 +19,7 @@ class WC_Stripe_Payment_Charge extends WC_Stripe_Payment {
 	 * @see WC_Stripe_Payment::process_payment()
 	 */
 	public function process_payment( $order ) {
-		if ( $this->payment_method->should_save_payment_method( $order ) ) {
+		if ( $this->payment_method->should_save_payment_method( $order ) || ( $this->payment_method->supports( 'add_payment_method' ) && apply_filters( 'wc_stripe_force_save_payment_method', false, $order, $this->payment_method ) ) ) {
 			$result = $this->payment_method->save_payment_method( $this->payment_method->get_new_source_token(), $order );
 			if ( is_wp_error( $result ) ) {
 				$this->add_payment_failed_note( $order, $result );

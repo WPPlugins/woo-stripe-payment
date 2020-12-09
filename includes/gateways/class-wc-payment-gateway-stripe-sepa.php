@@ -22,10 +22,9 @@ class WC_Payment_Gateway_Stripe_Sepa extends WC_Payment_Gateway_Stripe_Local_Pay
 		$this->id                 = 'stripe_sepa';
 		$this->tab_title          = __( 'SEPA', 'woo-stripe-payment' );
 		$this->template_name      = 'local-payment.php';
-		$this->method_title       = __( 'Sepa', 'woo-stripe-payment' );
-		$this->method_description = __( 'Sepa gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
+		$this->method_title       = __( 'SEPA', 'woo-stripe-payment' );
+		$this->method_description = __( 'SEPA gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
 		$this->icon               = stripe_wc()->assets_url( 'img/sepa.svg' );
-		$this->order_button_text  = $this->get_order_button_text( __( 'SEPA', 'woo-stripe-payment' ) );
 		parent::__construct();
 		$this->token_type = 'Stripe_Sepa';
 

@@ -224,7 +224,7 @@ class WC_Stripe_Payment_Intent extends WC_Stripe_Payment {
 			$args['customer'] = $customer_id;
 		}
 
-		if ( $this->payment_method->should_save_payment_method( $order ) ) {
+		if ( $this->payment_method->should_save_payment_method( $order ) || ( $this->payment_method->supports( 'add_payment_method' ) && apply_filters( 'wc_stripe_force_save_payment_method', false, $order, $this->payment_method ) ) ) {
 			$args['setup_future_usage'] = 'off_session';
 		}
 

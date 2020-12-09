@@ -29,10 +29,10 @@ class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe {
 		$this->method_title       = __( 'Stripe ACH', 'woo-stripe-payment' );
 		$this->method_description = __( 'ACH gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
 		$this->icon               = stripe_wc()->assets_url( 'img/ach.svg' );
-		$this->order_button_text  = __( 'Bank Payment', 'woo-stripe-payment' );
 		$this->metadata_key       = $this->id . '_metadata';
 		parent::__construct();
 		$this->settings['charge_type'] = 'capture';
+		$this->order_button_text       = $this->get_option( 'order_button_text' );
 	}
 
 	public static function init() {

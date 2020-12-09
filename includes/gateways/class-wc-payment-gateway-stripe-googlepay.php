@@ -95,14 +95,15 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 		$data = array_merge_recursive(
 			parent::get_localized_params(),
 			array(
-				'environment'       => wc_stripe_mode() === 'test' ? 'TEST' : 'PRODUCTION',
-				'merchant_id'       => wc_stripe_mode() === 'test' ? '' : $this->get_option( 'merchant_id' ),
-				'merchant_name'     => $this->get_option( 'merchant_name' ),
-				'button_color'      => $this->get_option( 'button_color' ),
-				'button_style'      => $this->get_option( 'button_style' ),
-				'total_price_label' => __( 'Total', 'woo-stripe-payment' ),
-				'routes'            => array( 'payment_data' => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->googlepay->rest_uri( 'shipping-data' ) ) ),
-				'messages'          => array( 'invalid_amount' => __( 'Please update you product quantity before using Google Pay.', 'woo-stripe-payment' ) )
+				'environment'        => wc_stripe_mode() === 'test' ? 'TEST' : 'PRODUCTION',
+				'merchant_id'        => wc_stripe_mode() === 'test' ? '' : $this->get_option( 'merchant_id' ),
+				'merchant_name'      => $this->get_option( 'merchant_name' ),
+				'processing_country' => WC()->countries ? WC()->countries->get_base_country() : wc_get_base_location()['country'],
+				'button_color'       => $this->get_option( 'button_color' ),
+				'button_style'       => $this->get_option( 'button_style' ),
+				'total_price_label'  => __( 'Total', 'woo-stripe-payment' ),
+				'routes'             => array( 'payment_data' => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->googlepay->rest_uri( 'shipping-data' ) ) ),
+				'messages'           => array( 'invalid_amount' => __( 'Please update you product quantity before using Google Pay.', 'woo-stripe-payment' ) )
 			)
 		);
 

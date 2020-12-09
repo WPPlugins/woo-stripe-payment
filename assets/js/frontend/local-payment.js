@@ -639,6 +639,8 @@
 
     BECS.prototype = $.extend({}, LocalPayment.prototype, BECS.prototype);
 
+    GrabPay.prototype = $.extend({}, LocalPayment.prototype, GrabPay.prototype);
+
     /**
      * Local payment types that require JS integration
      * @type {Object}
@@ -649,7 +651,8 @@
         'klarna': Klarna,
         'fpx': FPX,
         'wechat': WeChat,
-        'au_becs_debit': BECS
+        'au_becs_debit': BECS,
+        'grabpay': GrabPay
     }
 
     for (var i in wc_stripe_local_payment_params.gateways) {

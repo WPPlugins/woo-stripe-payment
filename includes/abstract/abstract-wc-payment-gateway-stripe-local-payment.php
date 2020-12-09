@@ -35,6 +35,7 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 		$this->settings['method_format'] = 'gateway_title';
 		$this->settings['charge_type']   = 'capture';
 		$this->settings['order_status']  = 'default';
+		$this->order_button_text         = $this->get_option( 'order_button_text' );
 	}
 
 	public function hooks() {
@@ -94,11 +95,11 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 	 */
 	public function get_local_payment_settings() {
 		return array(
-			'desc'             => array(
+			'desc'              => array(
 				'type'        => 'description',
 				'description' => $this->get_payment_description(),
 			),
-			'enabled'          => array(
+			'enabled'           => array(
 				'title'       => __( 'Enabled', 'woo-stripe-payment' ),
 				'type'        => 'checkbox',
 				'default'     => 'no',
@@ -106,24 +107,31 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 				'desc_tip'    => true,
 				'description' => sprintf( __( 'If enabled, your site can accept %s payments through Stripe.', 'woo-stripe-payment' ), $this->get_method_title() ),
 			),
-			'general_settings' => array(
+			'general_settings'  => array(
 				'type'  => 'title',
 				'title' => __( 'General Settings', 'woo-stripe-payment' ),
 			),
-			'title_text'       => array(
+			'title_text'        => array(
 				'type'        => 'text',
 				'title'       => __( 'Title', 'woo-stripe-payment' ),
 				'default'     => $this->get_method_title(),
 				'desc_tip'    => true,
 				'description' => sprintf( __( 'Title of the %s gateway' ), $this->get_method_title() ),
 			),
-			'description'      => array(
+			'description'       => array(
 				'title'       => __( 'Description', 'woo-stripe-payment' ),
 				'type'        => 'text',
 				'default'     => '',
 				'description' => __( 'Leave blank if you don\'t want a description to show for the gateway.', 'woo-stripe-payment' ),
 				'desc_tip'    => true,
 			),
+			'order_button_text' => array(
+				'title'       => __( 'Order Button Text', 'woo-stripe-payment' ),
+				'type'        => 'text',
+				'default'     => $this->get_order_button_text( $this->method_title ),
+				'description' => __( 'The text on the Place Order button that displays when the gateway is selected on the checkout page.', 'woo-stripe-payment' ),
+				'desc_tip'    => true
+			)
 		);
 	}
 
