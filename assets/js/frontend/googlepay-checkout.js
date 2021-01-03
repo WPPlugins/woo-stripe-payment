@@ -7,6 +7,8 @@
         this.can_pay = false;
         wc_stripe.BaseGateway.call(this, wc_stripe_googlepay_checkout_params);
         wc_stripe.CheckoutGateway.call(this);
+        window.addEventListener('hashchange', this.hashchange.bind(this));
+        this.has3DSecureParams();
     }
 
     /**

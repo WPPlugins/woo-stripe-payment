@@ -26,6 +26,12 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 
 	public $countries = array();
 
+	/**
+	 * @var array
+	 * @since 3.2.10
+	 */
+	protected $limited_countries = array();
+
 	protected $local_payment_description = '';
 
 	public function __construct() {
@@ -33,9 +39,13 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 		$this->template_name = 'local-payment.php';
 		parent::__construct();
 		$this->settings['method_format'] = 'gateway_title';
-		$this->settings['charge_type']   = 'capture';
-		$this->settings['order_status']  = 'default';
-		$this->order_button_text         = $this->get_option( 'order_button_text' );
+
+		if ( ! isset( $this->form_fields['charge_type'] ) ) {
+			$this->settings['charge_type'] = 'capture';
+		}
+
+		$this->settings['order_status'] = 'default';
+		$this->order_button_text        = $this->get_option( 'order_button_text' );
 	}
 
 	public function hooks() {
@@ -95,11 +105,11 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 	 */
 	public function get_local_payment_settings() {
 		return array(
-			'desc'              => array(
+			'desc'               => array(
 				'type'        => 'description',
-				'description' => $this->get_payment_description(),
+				'description' => array( $this, 'get_payment_description' ),
 			),
-			'enabled'           => array(
+			'enabled'            => array(
 				'title'       => __( 'Enabled', 'woo-stripe-payment' ),
 				'type'        => 'checkbox',
 				'default'     => 'no',
@@ -107,30 +117,70 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 				'desc_tip'    => true,
 				'description' => sprintf( __( 'If enabled, your site can accept %s payments through Stripe.', 'woo-stripe-payment' ), $this->get_method_title() ),
 			),
-			'general_settings'  => array(
+			'general_settings'   => array(
 				'type'  => 'title',
 				'title' => __( 'General Settings', 'woo-stripe-payment' ),
 			),
-			'title_text'        => array(
+			'title_text'         => array(
 				'type'        => 'text',
 				'title'       => __( 'Title', 'woo-stripe-payment' ),
 				'default'     => $this->get_method_title(),
 				'desc_tip'    => true,
 				'description' => sprintf( __( 'Title of the %s gateway' ), $this->get_method_title() ),
 			),
-			'description'       => array(
+			'description'        => array(
 				'title'       => __( 'Description', 'woo-stripe-payment' ),
 				'type'        => 'text',
 				'default'     => '',
 				'description' => __( 'Leave blank if you don\'t want a description to show for the gateway.', 'woo-stripe-payment' ),
 				'desc_tip'    => true,
 			),
-			'order_button_text' => array(
+			'order_button_text'  => array(
 				'title'       => __( 'Order Button Text', 'woo-stripe-payment' ),
 				'type'        => 'text',
 				'default'     => $this->get_order_button_text( $this->method_title ),
 				'description' => __( 'The text on the Place Order button that displays when the gateway is selected on the checkout page.', 'woo-stripe-payment' ),
 				'desc_tip'    => true
+			),
+			'allowed_countries'  => array(
+				'title'    => __( 'Selling location(s)', 'woocommerce' ),
+				'desc'     => __( 'This option lets you limit which countries you are willing to sell to.', 'woocommerce' ),
+				'default'  => 'specific',
+				'type'     => 'select',
+				'class'    => 'wc-enhanced-select wc-stripe-allowed-countries',
+				'css'      => 'min-width: 350px;',
+				'desc_tip' => true,
+				'options'  => array(
+					'all'        => __( 'Sell to all countries', 'woocommerce' ),
+					'all_except' => __( 'Sell to all countries, except for&hellip;', 'woocommerce' ),
+					'specific'   => __( 'Sell to specific countries', 'woocommerce' ),
+				),
+			),
+			'except_countries'   => array(
+				'title'             => __( 'Sell to all countries, except for&hellip;', 'woocommerce' ),
+				'type'              => 'multi_select_countries',
+				'css'               => 'min-width: 350px;',
+				'options'           => $this->limited_countries,
+				'default'           => array(),
+				'desc_tip'          => true,
+				'description'       => __( 'When the billing country matches one of these values, the payment method will be hidden on the checkout page.', 'woo-stripe-payment' ),
+				'custom_attributes' => array( 'data-show-if' => array( 'allowed_countries' => 'all_except' ) ),
+				'sanitize_callback' => function ( $value ) {
+					return is_array( $value ) ? $value : array();
+				}
+			),
+			'specific_countries' => array(
+				'title'             => __( 'Sell to specific countries', 'woocommerce' ),
+				'type'              => 'multi_select_countries',
+				'css'               => 'min-width: 350px;',
+				'options'           => $this->limited_countries,
+				'default'           => $this->countries,
+				'desc_tip'          => true,
+				'description'       => __( 'When the billing country matches one of these values, the payment method will be shown on the checkout page.', 'woo-stripe-payment' ),
+				'custom_attributes' => array( 'data-show-if' => array( 'allowed_countries' => 'specific' ) ),
+				'sanitize_callback' => function ( $value ) {
+					return is_array( $value ) ? $value : array();
+				}
 			)
 		);
 	}
@@ -149,7 +199,7 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 				),
 				'element_params'     => $this->get_element_params(),
 				'routes'             => array(
-					'order_pay'           => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->checkout->rest_uri( 'order-pay' ) ),
+					'order_pay'           => stripe_wc()->rest_api->checkout->rest_url( 'order-pay' ),
 					'delete_order_source' => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->checkout->rest_uri( 'order/source' ) ),
 					'update_source'       => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->source->rest_uri( 'update' ) )
 				)
@@ -176,6 +226,8 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 	/**
 	 *
 	 * @param WC_Order $order
+	 *
+	 * @return array
 	 */
 	public function get_source_args( $order ) {
 		$args = array(
@@ -184,12 +236,23 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 			'currency'             => $order->get_currency(),
 			'statement_descriptor' => sprintf( __( 'Order %s', 'woo-stripe-payment' ), $order->get_order_number() ),
 			'owner'                => array(
-				'name' => $this->payment_object->get_name_from_order( $order, 'billing' )
+				'name'    => $this->payment_object->get_name_from_order( $order, 'billing' ),
+				'address' => array(
+					'city'        => $order->get_billing_city(),
+					'country'     => $order->get_billing_country(),
+					'line1'       => $order->get_billing_address_1(),
+					'line2'       => $order->get_billing_address_2(),
+					'postal_code' => $order->get_billing_postcode(),
+					'state'       => $order->get_billing_state(),
+				)
 			),
 			'redirect'             => array( 'return_url' => $this->get_local_payment_return_url( $order ) ),
 		);
 		if ( ( $email = $order->get_billing_email() ) ) {
 			$args['owner']['email'] = $email;
+		}
+		if ( ( $phone = $order->get_billing_phone() ) ) {
+			$args['owner']['phone'] = $phone;
 		}
 
 		/**
@@ -240,6 +303,7 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 
 	public function is_local_payment_available() {
 		global $wp;
+		$_available = false;
 		if ( isset( $wp->query_vars['order-pay'] ) ) {
 			$order           = wc_get_order( absint( $wp->query_vars['order-pay'] ) );
 			$currency        = $order->get_currency();
@@ -252,15 +316,27 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 				$billing_country = WC()->countries->get_base_country();
 			}
 		}
-		if ( method_exists( $this, 'validate_local_payment_available' ) ) {
-			return $this->validate_local_payment_available( $currency, $billing_country );
-		} else {
-			if ( empty( $this->countries ) ) {
-				return in_array( $currency, $this->currencies );
+		if ( in_array( $currency, $this->currencies ) ) {
+			$type = $this->get_option( 'allowed_countries' );
+			if ( 'all_except' === $type ) {
+				$_available = ! in_array( $billing_country, $this->get_option( 'except_countries', array() ) );
+			} elseif ( 'specific' === $type ) {
+				$_available = in_array( $billing_country, $this->get_option( 'specific_countries', array() ) );
 			} else {
-				return $billing_country && in_array( $currency, $this->currencies ) && in_array( $billing_country, $this->countries );
+				$_available = $this->limited_countries ? in_array( $billing_country, $this->limited_countries ) : true;
 			}
 		}
+		if ( $_available && method_exists( $this, 'validate_local_payment_available' ) ) {
+			$_available = $this->validate_local_payment_available( $currency, $billing_country );
+		}
+
+		/**
+		 * @param array
+		 * @param WC_Payment_Gateway_Stripe_Local_Payment
+		 *
+		 * @since 3.2.10
+		 */
+		return apply_filters( 'wc_stripe_local_payment_available', $_available, $this );
 	}
 
 	public function get_payment_token( $method_id, $method_details = array() ) {
@@ -284,8 +360,14 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 		if ( $this->currencies ) {
 			$desc .= sprintf( __( 'Gateway will appear when store currency is <strong>%s</strong>', 'woo-stripe-payment' ), implode( ', ', $this->currencies ) );
 		}
-		if ( $this->countries ) {
-			$desc .= sprintf( __( ' & billing country is <strong>%s</strong>', 'woo-stripe-payment' ), implode( ', ', $this->countries ) );
+		if ( 'all_except' === $this->get_option( 'allowed_countries' ) ) {
+			$desc .= sprintf( __( ' & billing country is not <strong>%s</strong>', 'woo-stripe-payment' ), implode( ', ', $this->get_option( 'except_countries' ) ) );
+		} elseif ( 'specific' === $this->get_option( 'allowed_countries' ) ) {
+			$desc .= sprintf( __( ' & billing country is <strong>%s</strong>', 'woo-stripe-payment' ), implode( ', ', $this->get_option( 'specific_countries' ) ) );
+		} else {
+			if ( $this->limited_countries ) {
+				$desc .= sprintf( __( ' & billing country is <strong>%s</strong>', 'woo-stripe-payment' ), implode( ', ', $this->limited_countries ) );
+			}
 		}
 
 		return $desc;

@@ -4,7 +4,7 @@ Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofo
 Requires at least: 3.0.1
 Tested up to: 5.6
 Requires PHP: 5.6
-Stable tag: 3.2.9
+Stable tag: 3.2.10
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -58,6 +58,18 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 8. Edit payment gateways on the product page
 
 == Changelog ==
+= 3.2.10 =
+* Added - Refund webhook support so refunds created in Stripe dashboard sync with WooCommerce store
+* Added - Option to control when local payment methods are visible on checkout page based on billing country
+* Added - wc_stripe_refund_args filter
+* Added - Support for SEPA subscription amount changes
+* Added - SEPA to subscription customer change payment method page
+* Added - Filter so frontend error html can be customized
+* Added - Authorize option for Klarna payments so they can be authorized or captured
+* Added - Handle SCA for subscriptions with free trial
+* Fixed - Sorting of Apple Pay payment methods in Apple Wallet
+* Updated - GPay gateway converted to payment intents for SCA.
+* Updated - Credit card form moved Saved Card label to right of checkbox
 = 3.2.9 =
 * Updated - WP tested to 5.6
 * Updated - Tested with PHP 8

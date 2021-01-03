@@ -1,4 +1,4 @@
-jQuery(function($) {
+jQuery(function ($) {
 
     function Settings() {
         this.params = wc_stripe_setting_params;
@@ -10,7 +10,7 @@ jQuery(function($) {
      * [init description]
      * @return {[type]} [description]
      */
-    Settings.prototype.init = function() {
+    Settings.prototype.init = function () {
         $('[name^="woocommerce_stripe"]').on('change', this.display_children.bind(this));
 
         $('select.stripe-accepted-cards').on('select2:select', this.reorder_multiselect);
@@ -21,7 +21,7 @@ jQuery(function($) {
 
         $('.wc-stripe-connection-test').on('click', this.do_connection_test.bind(this));
 
-        if (typeof(wc_stripe_admin_notices) != 'undefined') {
+        if (typeof (wc_stripe_admin_notices) != 'undefined') {
             this.display_notices();
         }
 
@@ -33,13 +33,13 @@ jQuery(function($) {
      * @param  {[type]} e [description]
      * @return {[type]}   [description]
      */
-    Settings.prototype.display_children = function(e) {
-        $('[data-show-if]').each(function(i, el) {
+    Settings.prototype.display_children = function (e) {
+        $('[data-show-if]').each(function (i, el) {
             var $this = $(el);
             var values = $this.data('show-if');
             var hidden = [];
-            $.each(values, function(k, v) {
-                $key = $(this.prefix + k);
+            $.each(values, function (k, v) {
+                var $key = $(this.prefix + k);
                 if (hidden.indexOf($this.attr('id')) == -1) {
                     if ($key.is(':checkbox')) {
                         if ($key.is(':checked') == v) {
@@ -69,7 +69,7 @@ jQuery(function($) {
      * @param  {[type]} e [description]
      * @return {[type]}   [description]
      */
-    Settings.prototype.reorder_multiselect = function(e) {
+    Settings.prototype.reorder_multiselect = function (e) {
         var element = e.params.data.element;
         var $element = $(element);
         $element.detach();
@@ -81,28 +81,28 @@ jQuery(function($) {
      * [register_domain description]
      * @return {[type]} [description]
      */
-    Settings.prototype.register_domain = function(e) {
+    Settings.prototype.register_domain = function (e) {
         e.preventDefault();
         this.block();
         $.ajax({
             url: this.params.routes.apple_domain,
             dataType: 'json',
             method: 'POST',
-            data: { _wpnonce: this.params.rest_nonce }
-        }).done(function(response) {
+            data: {_wpnonce: this.params.rest_nonce}
+        }).done(function (response) {
             this.unblock();
             if (response.code) {
                 window.alert(response.message);
             } else {
                 window.alert(response.message);
             }
-        }.bind(this)).fail(function(xhr, textStatus, errorThrown) {
+        }.bind(this)).fail(function (xhr, textStatus, errorThrown) {
             this.unblock();
             window.alert(errorThrown);
         }.bind(this))
     }
 
-    Settings.prototype.create_webhook = function(e) {
+    Settings.prototype.create_webhook = function (e) {
         e.preventDefault();
         this.block();
         var env = $('#woocommerce_stripe_api_mode').val();
@@ -110,8 +110,8 @@ jQuery(function($) {
             url: this.params.routes.create_webhook,
             dataType: 'json',
             method: 'POST',
-            data: { _wpnonce: this.params.rest_nonce, environment: env }
-        }).done(function(response) {
+            data: {_wpnonce: this.params.rest_nonce, environment: env}
+        }).done(function (response) {
             this.unblock();
             if (response.code) {
                 window.alert(response.message);
@@ -119,13 +119,13 @@ jQuery(function($) {
                 $('#woocommerce_stripe_api_webhook_secret_' + env).val(response.secret);
                 window.alert(response.message);
             }
-        }.bind(this)).fail(function(xhr, textStatus, errorThrown) {
+        }.bind(this)).fail(function (xhr, textStatus, errorThrown) {
             this.unblock();
             window.alert(errorThrown);
         }.bind(this))
     }
 
-    Settings.prototype.do_connection_test = function(e) {
+    Settings.prototype.do_connection_test = function (e) {
         e.preventDefault();
         this.block();
         var mode = $('#woocommerce_stripe_api_mode').val();
@@ -133,25 +133,32 @@ jQuery(function($) {
             url: this.params.routes.connection_test,
             dataType: 'json',
             method: 'POST',
-            data: {
-                _wpnonce: this.params.rest_nonce,
-                mode: mode
-            }
-        }).done(function(response) {
+            data: (function () {
+                var data = {
+                    _wpnonce: this.params.rest_nonce,
+                    mode: mode
+                };
+                if (mode === 'test') {
+                    data.secret_key = $('#woocommerce_stripe_api_secret_key_test').val();
+                    data.publishable_key = $('#woocommerce_stripe_api_publishable_key_test').val();
+                }
+                return data;
+            }.bind(this)())
+        }).done(function (response) {
             this.unblock();
             if (response.code) {
                 window.alert(response.message);
             } else {
                 window.alert(response.message);
             }
-        }.bind(this)).fail(function(xhr, textStatus, errorThrown) {
+        }.bind(this)).fail(function (xhr, textStatus, errorThrown) {
             this.unblock();
             window.alert(errorThrown);
         }.bind(this))
     }
 
-    Settings.prototype.display_notices = function() {
-        $.each(wc_stripe_admin_notices, function(idx, notice) {
+    Settings.prototype.display_notices = function () {
+        $.each(wc_stripe_admin_notices, function (idx, notice) {
             $('.woo-nav-tab-wrapper').after(notice);
         }.bind(this))
     }
@@ -161,7 +168,7 @@ jQuery(function($) {
      * @param  {[type]} $el [description]
      * @return {[type]}     [description]
      */
-    Settings.prototype.block = function() {
+    Settings.prototype.block = function () {
         $('.wc-stripe-settings-container').block({
             message: null,
             overlayCSS: {
@@ -176,7 +183,7 @@ jQuery(function($) {
      * @param  {[type]} $el [description]
      * @return {[type]}     [description]
      */
-    Settings.prototype.unblock = function() {
+    Settings.prototype.unblock = function () {
         $('.wc-stripe-settings-container').unblock();
     }
 

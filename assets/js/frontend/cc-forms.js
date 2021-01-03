@@ -20,7 +20,7 @@
 	minimalist.prototype.prev = function(e) {
 		e.preventDefault();
 		this.index--;
-		$('.wc-stripe-minimalist-form .field-container[data-index="' + (this.index + 1) + '"]').addClass('field-container--hidden');;
+		$('.wc-stripe-minimalist-form .field-container[data-index="' + (this.index + 1) + '"]').addClass('field-container--hidden');
 		$('.wc-stripe-minimalist-form .field-container[data-index="' + this.index + '"]').removeClass('field-container--hidden');
 		this.updateSteppers();
 	}

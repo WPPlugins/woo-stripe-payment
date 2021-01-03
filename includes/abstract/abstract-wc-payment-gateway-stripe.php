@@ -1484,6 +1484,8 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 				$data['total']          = $order->get_total();
 				$data['total_cents']    = wc_stripe_add_number_precision( $order->get_total(), $order->get_currency() );
 				$data['currency']       = $order->get_currency();
+				$data['pre_order']      = $this->order_contains_pre_order( $order );
+
 			} else {
 				$data['needs_shipping'] = WC()->cart->needs_shipping();
 				if ( 'checkout' === $page && is_cart() ) {
@@ -1667,6 +1669,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 
 	/**
 	 * @param array $methods
+	 * @param $sort
 	 *
 	 * @return array
 	 * @since 3.2.1
@@ -1675,15 +1678,32 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		if ( wcs_stripe_active() && WC_Subscriptions_Change_Payment_Gateway::$is_request_to_change_payment ) {
 			return $methods;
 		} else {
-			$methods  = array();
-			$packages = $this->get_shipping_packages();
-			$incl_tax = wc_stripe_display_prices_including_tax();
+			$methods        = array();
+			$chosen_methods = array();
+			$packages       = $this->get_shipping_packages();
+			$incl_tax       = wc_stripe_display_prices_including_tax();
+			foreach ( WC()->session->get( 'chosen_shipping_methods', array() ) as $i => $id ) {
+				$chosen_methods[] = $this->get_shipping_method_id( $id, $i );
+			}
 			foreach ( $packages as $i => $package ) {
 				foreach ( $package['rates'] as $rate ) {
 					$price     = $incl_tax ? $rate->cost + $rate->get_shipping_tax() : $rate->cost;
 					$methods[] = $this->get_formatted_shipping_method( $price, $rate, $i, $package, $incl_tax );
 				}
 			}
+
+			/**
+			 * Sort shipping methods so the selected method is first in the array.
+			 */
+			usort( $methods, function ( $method ) use ( $chosen_methods ) {
+				foreach ( $chosen_methods as $id ) {
+					if ( in_array( $id, $method, true ) ) {
+						return - 1;
+					}
+				}
+
+				return 1;
+			} );
 		}
 
 		return $methods;

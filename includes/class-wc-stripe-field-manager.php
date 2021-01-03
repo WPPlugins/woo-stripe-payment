@@ -46,6 +46,9 @@ class WC_Stripe_Field_Manager {
 		if ( WC()->cart && wcs_stripe_active() && WC_Subscriptions_Cart::cart_contains_subscription() ) {
 			wp_add_inline_script( 'wc-checkout', 'var wc_stripe_cart_contains_subscription = true;' );
 		}
+		if ( WC()->cart && wc_stripe_pre_orders_active() && WC_Pre_Orders_Cart::cart_contains_pre_order() && WC_Pre_Orders_Product::product_is_charged_upon_release( WC_Pre_Orders_Cart::get_pre_order_product() ) ) {
+			wp_add_inline_script( 'wc-checkout', 'var wc_stripe_preorder_exists = true;' );
+		}
 		do_action( 'wc_stripe_output_checkout_fields' );
 	}
 

@@ -56,7 +56,7 @@ jQuery(function($) {
      */
     Handler.prototype.payment_type_change = function() {
         var gateway = this.get_payment_method();
-        $input = $('[name="' + gateway + '_payment_type_key"]:checked');
+        var $input = $('[name="' + gateway + '_payment_type_key"]:checked');
         if ($input.length === 0 || $input.val() === "new") {
             $('.wc-' + gateway + '-saved-methods-container').slideUp(400, function() {
                 $('.wc-' + gateway + '-new-method-container').slideDown(400);

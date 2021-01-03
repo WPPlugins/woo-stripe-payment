@@ -17,7 +17,7 @@
 
         $(document.body).on('click', '#place_order', this.place_order.bind(this));
 
-        if (this.get_page() === 'order_pay') {
+        if (this.is_current_page('order_pay')) {
             $('#order_review').on('submit', this.process_order_pay.bind(this));
         }
 
@@ -86,7 +86,7 @@
 
     LocalPayment.prototype.place_order = function (e) {
         if (this.is_gateway_selected()) {
-            if (!this.payment_token_received) {
+            if (!this.payment_token_received && !this.is_saved_method_selected()) {
                 e.preventDefault();
                 this.createSource();
             }
@@ -235,7 +235,7 @@
             }).done(function (response) {
                 resolve(response);
             }.bind(this)).fail(function () {
-                reject(response);
+                reject();
             }.bind(this))
         }.bind(this))
     }
@@ -619,12 +619,16 @@
     }
 
     Sepa.prototype.getSourceArgs = function () {
-        return $.extend({}, LocalPayment.prototype.getSourceArgs.apply(this, arguments), {
+        var args = $.extend({}, LocalPayment.prototype.getSourceArgs.apply(this, arguments), {
             mandate: {
                 notification_method: 'email',
-                interval: this.cart_contains_subscription() ? 'scheduled' : 'one_time'
+                interval: this.cart_contains_subscription() || this.is_change_payment_method() ? 'scheduled' : 'one_time'
             }
         });
+        if (args.mandate.interval === 'scheduled') {
+            delete args.amount;
+        }
+        return args;
     }
 
     IDEAL.prototype = $.extend({}, LocalPayment.prototype, IDEAL.prototype);

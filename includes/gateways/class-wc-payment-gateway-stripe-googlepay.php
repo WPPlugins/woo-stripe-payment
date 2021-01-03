@@ -13,7 +13,9 @@ if ( ! class_exists( 'WC_Payment_Gateway_Stripe' ) ) {
  */
 class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 
-	use WC_Stripe_Payment_Charge_Trait;
+	use WC_Stripe_Payment_Intent_Trait;
+
+	protected $payment_method_type = 'card';
 
 	public function __construct() {
 		$this->id                 = 'stripe_googlepay';

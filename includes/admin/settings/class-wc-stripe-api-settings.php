@@ -25,11 +25,15 @@ class WC_Stripe_API_Settings extends WC_Stripe_Settings_API {
 
 	public function init_form_fields() {
 		$this->form_fields = array(
-			'title'               => array(
+			'title'                => array(
 				'type'  => 'title',
 				'title' => __( 'API Settings', 'woo-stripe-payment' ),
 			),
-			'mode'                => array(
+			'test_mode_keys'       => array(
+				'type'        => 'description',
+				'description' => __( 'When test mode is enabled you can manually enter your API keys or go through the connect process. Live mode requires that you click the Connect button.', 'woo-stripe-payment' ),
+			),
+			'mode'                 => array(
 				'type'        => 'select',
 				'title'       => __( 'Mode', 'woo-stripe-payment' ),
 				'class'       => 'wc-enhanced-select',
@@ -41,7 +45,7 @@ class WC_Stripe_API_Settings extends WC_Stripe_Settings_API {
 				'desc_tip'    => true,
 				'description' => __( 'The mode determines if you are processing test transactions or live transactions on your site. Test mode allows you to simulate payments so you can test your integration.', 'woo-stripe-payment' ),
 			),
-			'account_id'          => array(
+			'account_id'           => array(
 				'type'        => 'paragraph',
 				'title'       => __( 'Account ID', 'woo-stripe-payment' ),
 				'text'        => '',
@@ -50,40 +54,81 @@ class WC_Stripe_API_Settings extends WC_Stripe_Settings_API {
 				'desc_tip'    => true,
 				'description' => __( 'This is your Stripe Connect ID and serves as a unique identifier.', 'woo-stripe-payment' ),
 			),
-			'stripe_connect'      => array(
+			'stripe_connect'       => array(
 				'type'        => 'stripe_connect',
 				'title'       => __( 'Connect Stripe Account', 'woo-stripe-payment' ),
 				'label'       => __( 'Click to Connect', 'woo-stripe-payment' ),
 				'class'       => 'do-stripe-connect',
 				'description' => __( 'We make it easy to connect Stripe to your site. Click the Connect button to go through our connect flow.', 'woo-stripe-payment' ),
 			),
-			'connection_test'     => array(
-				'type'        => 'stripe_button',
-				'title'       => __( 'Connection Test', 'woo-stripe-payment' ),
-				'label'       => __( 'Connection Test', 'woo-stripe-payment' ),
-				'class'       => 'wc-stripe-connection-test button-secondary',
-				'description' => __( 'Click this button to perform a connection test. If successful, your site is connected to Stripe.', 'woo-stripe-payment' ),
+			'publishable_key_test' => array(
+				'title'             => __( 'Test Publishable Key', 'woo-stripe-payment' ),
+				'type'              => 'text',
+				'default'           => '',
+				'desc_tip'          => true,
+				'description'       => __( 'Your publishable key is used to initialize Stripe assets.', 'woo-stripe-payment' ),
+				'custom_attributes' => array(
+					'data-show-if' => array(
+						'mode' => 'test'
+					)
+				)
 			),
-			'webhook_url'         => array(
+			'secret_key_test'      => array(
+				'title'             => __( 'Test Secret Key', 'woo-stripe-payment' ),
+				'type'              => 'password',
+				'default'           => '',
+				'desc_tip'          => true,
+				'description'       => __( 'Your secret key is used to authenticate requests to Stripe.', 'woo-stripe-payment' ),
+				'custom_attributes' => array(
+					'data-show-if' => array(
+						'mode' => 'test'
+					)
+				)
+			),
+			'connection_test_live' => array(
+				'type'              => 'stripe_button',
+				'title'             => __( 'Connection Test', 'woo-stripe-payment' ),
+				'label'             => __( 'Connection Test', 'woo-stripe-payment' ),
+				'class'             => 'wc-stripe-connection-test live-mode button-secondary',
+				'description'       => __( 'Click this button to perform a connection test. If successful, your site is connected to Stripe.', 'woo-stripe-payment' ),
+				'custom_attributes' => array(
+					'data-show-if' => array(
+						'mode' => 'live'
+					)
+				)
+			),
+			'connection_test_test' => array(
+				'type'              => 'stripe_button',
+				'title'             => __( 'Connection Test', 'woo-stripe-payment' ),
+				'label'             => __( 'Connection Test', 'woo-stripe-payment' ),
+				'class'             => 'wc-stripe-connection-test test-mode button-secondary',
+				'description'       => __( 'Click this button to perform a connection test. If successful, your site is connected to Stripe.', 'woo-stripe-payment' ),
+				'custom_attributes' => array(
+					'data-show-if' => array(
+						'mode' => 'test'
+					)
+				)
+			),
+			'webhook_url'          => array(
 				'type'        => 'paragraph',
 				'title'       => __( 'Webhook url', 'woo-stripe-payment' ),
 				'class'       => 'wc-stripe-webhook',
 				'text'        => stripe_wc()->rest_api->webhook->rest_url( 'webhook' ),
 				'description' => sprintf( __( '<strong>Important:</strong> the webhook url is called by Stripe when events occur in your account, like a source becomes chargeable. You must add this webhook to your Stripe Dashboard if you are using any of the local gateways. %1$sWebhook guide%2$s', 'woo-stripe-payment' ), '<a target="_blank" href="https://docs.paymentplugins.com/wc-stripe/config/#/webhooks?id=configure-webhooks">', '</a>' ),
 			),
-			'webhook_secret_live' => array(
+			'webhook_secret_live'  => array(
 				'type'              => 'password',
 				'title'             => __( 'Live Webhook Secret', 'woo-stripe-payment' ),
 				'description'       => sprintf( __( 'The webhook secret is used to authenticate webhooks sent from Stripe. It ensures no 3rd party can send you events, pretending to be Stripe. %1$sWebhook guide%2$s', 'woo-stripe-payment' ), '<a target="_blank" href="https://docs.paymentplugins.com/wc-stripe/config/#/webhooks?id=configure-webhooks">', '</a>' ),
 				'custom_attributes' => array( 'data-show-if' => array( 'mode' => 'live' ) ),
 			),
-			'webhook_secret_test' => array(
+			'webhook_secret_test'  => array(
 				'type'              => 'password',
 				'title'             => __( 'Test Webhook Secret', 'woo-stripe-payment' ),
 				'description'       => sprintf( __( 'The webhook secret is used to authenticate webhooks sent from Stripe. It ensures no 3rd party can send you events, pretending to be Stripe. %1$sWebhook guide%2$s', 'woo-stripe-payment' ), '<a target="_blank" href="https://docs.paymentplugins.com/wc-stripe/config/#/webhooks?id=configure-webhooks">', '</a>' ),
 				'custom_attributes' => array( 'data-show-if' => array( 'mode' => 'test' ) ),
 			),
-			'debug_log'           => array(
+			'debug_log'            => array(
 				'title'       => __( 'Debug Log', 'woo-stripe-payment' ),
 				'type'        => 'checkbox',
 				'desc_tip'    => true,
@@ -96,7 +141,9 @@ class WC_Stripe_API_Settings extends WC_Stripe_Settings_API {
 			$this->form_fields['stripe_connect']['description'] = sprintf( __( '%s Your Stripe account has been connected. You can now accept Live and Test payments. You can Re-Connect if you want to recycle your API keys for security.', 'woo-stripe-payment' ), '<span class="dashicons dashicons-yes stipe-connect-active"></span>' );
 			$this->form_fields['stripe_connect']['active']      = true;
 		} else {
-			unset( $this->form_fields['account_id'], $this->form_fields['connection_test'], $this->form_fields['mode'], $this->form_fields['webhook_url'] );
+			unset( $this->form_fields['account_id'] );
+			// don't show the live connection test unless connect process has been completed.
+			unset( $this->form_fields['connection_test_live'] );
 		}
 	}
 
@@ -187,5 +234,9 @@ class WC_Stripe_API_Settings extends WC_Stripe_Settings_API {
 				)
 			)
 		) );
+	}
+
+	public function localize_settings() {
+		return parent::localize_settings(); // TODO: Change the autogenerated stub
 	}
 }

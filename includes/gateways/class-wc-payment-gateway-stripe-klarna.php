@@ -18,6 +18,7 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 	public function __construct() {
 		$this->local_payment_type = 'klarna';
 		$this->currencies         = array( 'EUR', 'SEK', 'NOK', 'DKK', 'GBP', 'USD' );
+		$this->countries          = $this->limited_countries = array( 'US', 'AT', 'FI', 'DE', 'NL', 'DK', 'NO', 'SE', 'GB' );
 		$this->id                 = 'stripe_klarna';
 		$this->tab_title          = __( 'Klarna', 'woo-stripe-payment' );
 		$this->template_name      = 'local-payment.php';
@@ -50,7 +51,7 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 		if ( $billing_country ) {
 			$params = $this->get_required_parameters();
 
-			return isset( $params[ $currency ] ) && array_search( $billing_country, $params[ $currency ] ) !== false;
+			return isset( $params[ $currency ] ) && in_array( $billing_country, $params[ $currency ] ) !== false;
 		}
 
 		return false;
@@ -71,6 +72,18 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 	public function get_local_payment_settings() {
 		return wp_parse_args(
 			array(
+				'charge_type'        => array(
+					'type'        => 'select',
+					'title'       => __( 'Charge Type', 'woo-stripe-payment' ),
+					'default'     => 'capture',
+					'class'       => 'wc-enhanced-select',
+					'options'     => array(
+						'capture'   => __( 'Capture', 'woo-stripe-payment' ),
+						'authorize' => __( 'Authorize', 'woo-stripe-payment' ),
+					),
+					'desc_tip'    => true,
+					'description' => __( 'This option determines whether the customer\'s funds are captured immediately or authorized and can be captured at a later date.', 'woo-stripe-payment' ),
+				),
 				'payment_categories' => array(
 					'title'       => __( 'Payment Categories', 'woo-stripe-payment' ),
 					'type'        => 'multiselect',

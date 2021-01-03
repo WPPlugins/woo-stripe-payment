@@ -49,6 +49,13 @@ class WC_Payment_Gateway_Stripe_Sepa extends WC_Payment_Gateway_Stripe_Local_Pay
 		$this->supports[] = 'subscription_suspension';
 		$this->supports[] = 'subscription_date_changes';
 		$this->supports[] = 'subscription_payment_method_change_admin';
+		$this->supports[] = 'subscription_amount_changes';
+		$this->supports[] = 'subscription_payment_method_change_customer';
+	}
+
+	public function init_form_fields() {
+		parent::init_form_fields();
+		$this->form_fields['allowed_countries']['default'] = 'all';
 	}
 
 	public function get_element_params() {
@@ -80,7 +87,7 @@ class WC_Payment_Gateway_Stripe_Sepa extends WC_Payment_Gateway_Stripe_Local_Pay
 		return __( 'Saved Accounts', 'woo-stripe-payment' );
 	}
 
-	public function get_tokens() {
+	/*public function get_tokens() {
 		// always return an empty array if this is the checkout page because
 		// saved SEPA src's can only be used for the amount specified at source creation.
 		if ( is_checkout() ) {
@@ -88,5 +95,5 @@ class WC_Payment_Gateway_Stripe_Sepa extends WC_Payment_Gateway_Stripe_Local_Pay
 		}
 
 		return parent::get_tokens();
-	}
+	}*/
 }

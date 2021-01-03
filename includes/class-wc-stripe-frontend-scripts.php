@@ -21,8 +21,7 @@ class WC_Stripe_Frontend_Scripts {
 
 	public $global_scripts = array(
 		'external' => 'https://js.stripe.com/v3/',
-		'gpay'     => 'https://pay.google.com/gp/p/js/pay.js',
-		'plaid'    => 'https://cdn.plaid.com/link/v2/stable/link-initialize.js',
+		'gpay'     => 'https://pay.google.com/gp/p/js/pay.js'
 	);
 
 	public function __construct() {
@@ -78,7 +77,8 @@ class WC_Stripe_Frontend_Scripts {
 				'api_key' => wc_stripe_get_publishable_key(),
 				'account' => wc_stripe_get_account_id(),
 				'page'    => $this->get_page_id(),
-				'version' => stripe_wc()->version()
+				'version' => stripe_wc()->version(),
+				'mode'    => wc_stripe_mode()
 			),
 			'wc_stripe_params_v3'
 		);
@@ -122,14 +122,14 @@ class WC_Stripe_Frontend_Scripts {
 	}
 
 	public function register_script( $handle, $src, $deps = array(), $version = '', $footer = true ) {
-		$version                    = empty( $version ) ? stripe_wc()->version() : $version;
+		$version                    = empty( $version ) && null !== $version ? stripe_wc()->version() : $version;
 		$this->registered_scripts[] = $this->get_handle( $handle );
 		wp_register_script( $this->get_handle( $handle ), $src, $deps, $version, $footer );
 	}
 
 	public function enqueue_script( $handle, $src = '', $deps = array(), $version = '', $footer = true ) {
 		$handle  = $this->get_handle( $handle );
-		$version = empty( $version ) ? stripe_wc()->version() : $version;
+		$version = empty( $version ) && null !== $version ? stripe_wc()->version() : $version;
 		if ( ! in_array( $handle, $this->registered_scripts ) ) {
 			$this->register_script( $handle, $src, $deps, $version, $footer );
 		}
@@ -178,25 +178,7 @@ class WC_Stripe_Frontend_Scripts {
 	}
 
 	private function get_page_id() {
-		global $wp;
-		if ( is_product() ) {
-			return 'product';
-		}
-		if ( is_cart() ) {
-			return 'cart';
-		}
-		if ( is_checkout() ) {
-			if ( ! empty( $wp->query_vars['order-pay'] ) ) {
-				return 'order_pay';
-			}
-
-			return 'checkout';
-		}
-		if ( is_add_payment_method_page() ) {
-			return 'add_payment_method';
-		}
-
-		return '';
+		return wc_stripe_get_current_page();
 	}
 
 	public function print_footer_scripts() {

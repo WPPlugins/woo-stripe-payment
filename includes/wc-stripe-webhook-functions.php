@@ -162,3 +162,57 @@ function wc_stripe_process_charge_failed( $charge, $request ) {
 		}
 	}
 }
+
+/**
+ * Function that processes the charge.refund webhook. If the refund is created in the Stripe dashboard, a
+ * refund will be created in the WC system to keep WC and Stripe in sync.
+ *
+ * @param \Stripe\Charge $charge
+ *
+ * @since 3.2.15
+ */
+function wc_stripe_process_create_refund( $charge ) {
+	$mode  = $charge->livemode ? 'live' : 'test';
+	$order = null;
+	// get the order ID from the charge
+	if ( isset( $charge->metadata['order_id'] ) ) {
+		$order = wc_get_order( absint( $charge->metadata['order_id'] ) );
+	} else {
+		// charge didn't have order ID for whatever reason, so get order from charge ID
+		$order = wc_stripe_get_order_from_transaction( $charge->id );
+	}
+	try {
+		if ( ! $order ) {
+			throw new Exception( sprintf( 'Could not match order with charge %s.', $charge->id ) );
+		}
+		// get the list of refunds and loop through them. Find the refund that doesn't have the required metadata attributes.
+		foreach ( $charge->refunds as $refund ) {
+			/**
+			 * @var \Stripe\Refund $refund
+			 */
+			// refund was not created via WC
+			if ( ! isset( $refund->metadata['order_id'], $refund->metadata['created_via'] ) ) {
+				// create the refund then update it in Stripe
+				$result = wc_create_refund( array(
+					'amount'         => wc_stripe_remove_number_precision( $refund->amount, $order->get_currency() ),
+					'order_id'       => $order->get_id(),
+					'reason'         => $refund->reason,
+					'refund_payment' => false
+				) );
+				if ( ! is_wp_error( $result ) ) {
+					$order->add_order_note( sprintf( __( 'Order refunded in Stripe. Amount: %s', 'woo-stripe-payment' ), $result->get_formatted_refund_amount() ) );
+					WC_Stripe_Gateway::load( $mode )->refunds->update( $refund->id, array(
+						'metadata' => array(
+							'order_id'    => $order->get_id(),
+							'created_via' => 'stripe_dashboard'
+						)
+					) );
+				} else {
+					throw new Exception( $result->get_error_message() );
+				}
+			}
+		}
+	} catch ( Exception $e ) {
+		wc_stripe_log_error( sprintf( 'Error processing refund webhook. Error: %s', $e->getMessage() ) );
+	}
+}

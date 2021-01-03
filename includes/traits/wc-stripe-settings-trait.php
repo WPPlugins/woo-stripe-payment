@@ -86,6 +86,9 @@ trait WC_Stripe_Settings_Trait {
 				'description' => '',
 			)
 		);
+		if ( is_callable( $data['description'] ) ) {
+			$data['description'] = call_user_func( $data['description'] );
+		}
 		ob_start();
 		include stripe_wc()->plugin_path() . 'includes/admin/views/html-description.php';
 
@@ -153,6 +156,27 @@ trait WC_Stripe_Settings_Trait {
 		return ob_get_clean();
 	}
 
+	public function generate_multi_select_countries_html( $key, $data ) {
+		$field_key = $this->get_field_key( $key );
+		$value     = (array) $this->get_option( $key );
+		$data      = wp_parse_args(
+			$data,
+			array(
+				'title'       => '',
+				'class'       => '',
+				'style'       => '',
+				'description' => '',
+				'desc_tip'    => false,
+				'id'          => $field_key,
+				'options'     => ! empty( $this->limited_countries ) ? $this->limited_countries : array()
+			)
+		);
+		ob_start();
+		include stripe_wc()->plugin_path() . 'includes/admin/views/html-multi-select-countries.php';
+
+		return ob_get_clean();
+	}
+
 	/**
 	 * Added override to provide more control on which fields are saved and which are skipped.
 	 * This plugin
@@ -185,5 +209,9 @@ trait WC_Stripe_Settings_Trait {
 
 	public function get_stripe_documentation_url() {
 		return sprintf( 'https://docs.paymentplugins.com/wc-stripe/config/#/%s', $this->id );
+	}
+
+	public function validate_multi_select_countries_field( $key, $value ) {
+		return is_array( $value ) ? array_map( 'wc_clean', array_map( 'stripslashes', $value ) ) : '';
 	}
 }

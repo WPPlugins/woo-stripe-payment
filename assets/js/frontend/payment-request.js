@@ -1,12 +1,15 @@
 (function ($, wc_stripe) {
 
+    var PaymentRequest;
+
     // Product page functionality
     if ($(document.body).is('.single-product')) {
         /**
          * [PaymentRequest description]
          */
-        function PaymentRequest() {
+        PaymentRequest = function () {
             wc_stripe.BaseGateway.call(this, wc_stripe_payment_request_params);
+            window.addEventListener('hashchange', this.hashchange.bind(this));
             this.old_qty = this.get_quantity();
         }
 
@@ -115,8 +118,9 @@
         /**
          * [PaymentRequest description]
          */
-        function PaymentRequest() {
+        PaymentRequest = function () {
             wc_stripe.BaseGateway.call(this, wc_stripe_payment_request_params);
+            window.addEventListener('hashchange', this.hashchange.bind(this));
         }
 
         PaymentRequest.prototype = $.extend({}, wc_stripe.BaseGateway.prototype, wc_stripe.CartGateway.prototype, wc_stripe.PaymentRequest.prototype);
@@ -168,8 +172,9 @@
         /**
          * [PaymentRequest description]
          */
-        function PaymentRequest() {
+        PaymentRequest = function () {
             wc_stripe.BaseGateway.call(this, wc_stripe_payment_request_params);
+            window.addEventListener('hashchange', this.hashchange.bind(this));
         }
 
         PaymentRequest.prototype = $.extend({}, wc_stripe.BaseGateway.prototype, wc_stripe.CheckoutGateway.prototype, wc_stripe.PaymentRequest.prototype);

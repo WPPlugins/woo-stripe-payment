@@ -75,6 +75,7 @@ class WC_Payment_Gateway_Stripe_ACH extends WC_Payment_Gateway_Stripe {
 	 * @see WC_Payment_Gateway_Stripe::enqueue_checkout_scripts()
 	 */
 	public function enqueue_checkout_scripts( $scripts ) {
+		$scripts->register_script( 'plaid', 'https://cdn.plaid.com/link/v2/stable/link-initialize.js', array(), null );
 		$scripts->enqueue_script(
 			'ach',
 			$scripts->assets_url( 'js/frontend/ach-payments.js' ),

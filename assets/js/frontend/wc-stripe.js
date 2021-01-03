@@ -87,13 +87,21 @@
      */
 
 
-    wc_stripe.BaseGateway.prototype.submit_error = function (message) {
-        message = this.get_error_message(message);
+    wc_stripe.BaseGateway.prototype.submit_error = function (error) {
+        var message = this.get_error_message(error);
 
-        if (message.indexOf('</ul>') == -1) {
-            message = '<div class="woocommerce-error">' + message + '</div>';
+        if (message.indexOf('</ul>') < 0) {
+            var classes = (function () {
+                var classes = 'woocommerce-NoticeGroup';
+                if (this.is_current_page('checkout')) {
+                    classes += ' woocommerce-NoticeGroup-checkout';
+                }
+                return classes;
+            }.bind(this)());
+            message = '<div class="' + classes + '"><ul class="woocommerce-error"><li>' + message + '</li></ul></div>';
         }
-
+        var custom_message = $(document.body).triggerHandler('wc_stripe_submit_error', [message, error, this]);
+        message = typeof custom_message === 'undefined' ? message : custom_message;
         this.submit_message(message);
     };
 
@@ -139,6 +147,30 @@
         }
     };
 
+    wc_stripe.BaseGateway.prototype.get_billing_details = function () {
+        var details = {
+            name: this.get_customer_name('billing'),
+            address: {
+                city: this.fields.get('billing_city', null),
+                country: this.fields.get('billing_country', null),
+                line1: this.fields.get('billing_address_1', null),
+                line2: this.fields.get('billing_address_2', null),
+                postal_code: this.fields.get('billing_postcode', null),
+                state: this.fields.get('billing_state', null)
+            }
+        }
+        if (!details.name || details.name === ' ') {
+            delete details.name;
+        }
+        if (this.fields.get('billing_email') != '') {
+            details.email = this.fields.get('billing_email');
+        }
+        if (this.fields.get('billing_phone') != '') {
+            details.phone = this.fields.get('billing_phone');
+        }
+        return details;
+    }
+
     wc_stripe.BaseGateway.prototype.get_first_name = function (prefix) {
         return $('#' + prefix + '_first_name').val();
     };
@@ -182,6 +214,9 @@
         var data = $(this.container).find(".woocommerce_".concat(this.gateway_id, "_gateway_data")).data('gateway');
         if (typeof data === 'undefined' && this.is_current_page('checkout')) {
             data = $('form.checkout').find(".woocommerce_".concat(this.gateway_id, "_gateway_data")).data('gateway');
+            if (typeof data === 'undefined') {
+                data = $('.woocommerce_' + this.gateway_id + '_gateway_data').data('gateway');
+            }
         }
         return data;
     };
@@ -239,7 +274,6 @@
                 }
             });
         }
-        ;
     }
     /**
      * @return {[type]}
@@ -626,10 +660,95 @@
             }.bind(this));
         }.bind(this));
     };
-    /**
-     * @return {[type]}
-     */
 
+    wc_stripe.BaseGateway.prototype.process_payment = function () {
+        $.ajax({
+            method: 'POST',
+            url: this.params.routes.checkout_payment,
+            dataType: 'json',
+            data: $.extend({}, this.fields.toJson(), {'_wpnonce': this.params.rest_nonce})
+        }).done(function (result) {
+            if (result.result && result.result === 'success') {
+                window.location = result.redirect;
+            } else {
+                if (result.messages) {
+                    this.submit_error(result.messages);
+                } else {
+                    this.submit_error(wc_checkout_params.i18n_checkout_error);
+                }
+            }
+        }.bind(this)).fail(function () {
+
+        }.bind(this))
+    }
+
+    wc_stripe.BaseGateway.prototype.handle_card_action = function (obj) {
+        try {
+            this.stripe.handleCardAction(obj.client_secret).then(function (result) {
+                if (result.error) {
+                    this.payment_token_received = false;
+                    this.submit_error(result.error);
+                    this.sync_payment_intent(obj.order_id, obj.client_secret).catch(function (response) {
+                        this.submit_error(response.message);
+                    }.bind(this));
+                    return;
+                }
+                if (this.is_current_page('order_pay')) {
+                    this.get_form().submit();
+                } else {
+                    this.process_payment();
+                }
+            }.bind(this)).catch(function (error) {
+                this.submit_error(error.message);
+            }.bind(this))
+            return false;
+        } catch (err) {
+
+        }
+    }
+
+    wc_stripe.BaseGateway.prototype.hashchange = function (e) {
+        var match = e.newURL.match(/response=(.*)/);
+        if (match) {
+            try {
+                var obj = JSON.parse(window.atob(match[1]));
+                if (obj && obj.hasOwnProperty('client_secret') && obj.gateway_id === this.gateway_id) {
+                    history.pushState({}, '', window.location.pathname);
+                    this.handle_card_action(obj);
+                }
+            } catch (err) {
+
+            }
+        }
+        return true;
+    }
+
+    /**
+     * [sync_payment_intent description]
+     * @param  {[type]} order_id      [description]
+     * @param  {[type]} client_secret [description]
+     * @return {[type]}               [description]
+     */
+    wc_stripe.BaseGateway.prototype.sync_payment_intent = function (order_id, client_secret) {
+        return new Promise(function (resolve, reject) {
+            // call intent api
+            $.when($.ajax({
+                method: 'POST',
+                dataType: 'json',
+                url: this.params.routes.sync_intent,
+                data: {order_id: order_id, client_secret: client_secret},
+                beforeSend: this.ajax_before_send.bind(this)
+            })).done(function (response) {
+                if (response.code) {
+                    reject(response);
+                } else {
+                    resolve(response);
+                }
+            }).fail(function (xhr, textStatus, errorThrown) {
+                this.submit_error(errorThrown);
+            }.bind(this));
+        }.bind(this))
+    }
 
     wc_stripe.BaseGateway.prototype.serialize_form = function ($form) {
         var formData = $form.find('input').filter(function (i, e) {
@@ -800,6 +919,23 @@
             }
         }
     };
+
+    wc_stripe.CheckoutGateway.prototype.has3DSecureParams = function () {
+        if (this.is_gateway_selected() && (this.is_current_page('order_pay') || this.is_change_payment_method())) {
+            if (window.location.hash && typeof window.location.hash === 'string') {
+                var match = window.location.hash.match(/response=(.*)/);
+                try {
+                    var obj = JSON.parse(window.atob(match[1]));
+                    if (obj && obj.hasOwnProperty('client_secret')) {
+                        $('[name="terms"]').prop('checked', true);
+                        this.handle_card_action(obj);
+                    }
+                } catch (err) {
+
+                }
+            }
+        }
+    }
 
     wc_stripe.CheckoutGateway.prototype.update_shipping_address = function () {
         return wc_stripe.BaseGateway.prototype.update_shipping_address.apply(this, arguments).then(function (data) {
@@ -1262,21 +1398,21 @@
         apiVersion: 2,
         apiVersionMinor: 0
     };
-    var allowedCardNetworks = ["AMEX", "DISCOVER", "INTERAC", "JCB", "MASTERCARD", "VISA"];
-    var allowedCardAuthMethods = ["PAN_ONLY"];
+
     var baseCardPaymentMethod = {
         type: 'CARD',
         parameters: {
-            allowedAuthMethods: allowedCardAuthMethods,
-            allowedCardNetworks: allowedCardNetworks
+            allowedAuthMethods: ["PAN_ONLY"],
+            allowedCardNetworks: ["AMEX", "DISCOVER", "INTERAC", "JCB", "MASTERCARD", "VISA"],
+            assuranceDetailsRequired: true
         }
     };
+
     /**
      * Populate the WC checkout fields.
      * @param  {[type]}
      * @return {[type]}
      */
-
     wc_stripe.GooglePay.prototype.update_addresses = function (paymentData) {
         if (paymentData.paymentMethodData.info.billingAddress) {
             var billing_address = paymentData.paymentMethodData.info.billingAddress;
@@ -1497,7 +1633,17 @@
         this.paymentsClient.loadPaymentData(this.build_payment_request()).then(function (paymentData) {
             var data = JSON.parse(paymentData.paymentMethodData.tokenizationData.token);
             this.update_addresses(paymentData);
-            this.on_token_received(data);
+            // convert token to payment method
+            this.stripe.createPaymentMethod({
+                type: 'card',
+                card: {token: data.id},
+                billing_details: this.get_billing_details()
+            }).then(function (result) {
+                if (result.error) {
+                    return this.submit_error(result.error);
+                }
+                this.on_token_received(result.paymentMethod);
+            }.bind(this));
         }.bind(this))["catch"](function (err) {
             if (err.statusCode === "CANCELED") {
                 return;
@@ -1602,7 +1748,7 @@
     wc_stripe.CheckoutFields = function (params, page) {
         this.params = params;
         this.page = page;
-        this.session_values = this.supportSessionStorage() && sessionStorage.getItem('wc_stripe_checkout_fields') ? JSON.parse(sessionStorage.getItem('wc_stripe_checkout_fields')) : {};
+        this.session_values = this.supportsSessionStorage() && sessionStorage.getItem('wc_stripe_checkout_fields') ? JSON.parse(sessionStorage.getItem('wc_stripe_checkout_fields')) : {};
         this.fields = new Map(Object.keys(this.params).map(function (k) {
             if (this.params[k].value === null) {
                 if (k in this.session_values && this.session_values[k] !== null) {
@@ -1626,7 +1772,7 @@
         }
     };
 
-    wc_stripe.CheckoutFields.prototype.supportSessionStorage = function () {
+    wc_stripe.CheckoutFields.prototype.supportsSessionStorage = function () {
         if ('sessionStorage' in window && window.sessionStorage !== null) {
             return ['getItem', 'setItem'].reduce(function (exists, method) {
                 return !exists ? exists : method in sessionStorage;
@@ -1637,7 +1783,7 @@
 
     wc_stripe.CheckoutFields.prototype.init_i18n = function () {
         if (typeof wc_address_i18n_params !== 'undefined') {
-            this.locales = $.parseJSON(wc_address_i18n_params.locale.replace(/&quot;/g, '"'));
+            this.locales = JSON.parse(wc_address_i18n_params.locale.replace(/&quot;/g, '"'));
         } else {
             this.locales = null;
         }
@@ -1652,7 +1798,7 @@
             if (name === 'billing_country' || name === 'shipping_country') {
                 this.update_required_fields(value, name);
             }
-            if (this.supportSessionStorage()) {
+            if (this.supportsSessionStorage()) {
                 sessionStorage.setItem('wc_stripe_checkout_fields', JSON.stringify(this.toJson()));
             }
         } catch (err) {
@@ -1701,10 +1847,11 @@
     };
 
     wc_stripe.CheckoutFields.prototype.get = function (k, prefix) {
+        var value;
         if (this[k] && typeof this[k] === 'function') {
-            var value = this[k]().get.call(this, prefix);
+            value = this[k]().get.call(this, prefix);
         } else {
-            var value = this.fields.get(k);
+            value = this.fields.get(k);
 
             if (typeof value === 'undefined' || value === null || value === '') {
                 if (typeof prefix !== 'undefined') {
@@ -2046,9 +2193,12 @@
     }
 
     try {
-        stripe = Stripe(wc_stripe_params_v3.api_key, {
-            stripeAccount: wc_stripe_params_v3.account
-        });
+        stripe = Stripe(wc_stripe_params_v3.api_key, (function () {
+            if (wc_stripe_params_v3.mode === 'test' && wc_stripe_params_v3.account === '') {
+                return {};
+            }
+            return {stripeAccount: wc_stripe_params_v3.account};
+        }()));
     } catch (error) {
         window.alert(error);
         console.log(error);

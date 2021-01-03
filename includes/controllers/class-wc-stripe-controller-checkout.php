@@ -141,8 +141,9 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 	 */
 	public function process_order_pay( $request ) {
 		global $wp;
+		$this->frontend_includes();
 
-		$wp->query_vars['order-pay'] = $request->get_param( 'order_id' );
+		$wp->set_query_var( 'order-pay', $request->get_param( 'order_id' ) );
 
 		wc_maybe_define_constant( WC_Stripe_Constants::WOOCOMMERCE_STRIPE_ORDER_PAY, true );
 

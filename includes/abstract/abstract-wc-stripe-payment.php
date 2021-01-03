@@ -126,15 +126,23 @@ abstract class WC_Stripe_Payment {
 			if ( empty( $charge ) ) {
 				throw new Exception( __( 'Transaction Id cannot be empty.', 'woo-stripe-payment' ) );
 			}
-			$result = $this->gateway->refunds->mode( wc_stripe_order_mode( $order ) )->create(
-				array(
-					'charge' => $charge,
-					'amount' => wc_stripe_add_number_precision(
-						$amount,
-						$order->get_currency()
-					),
+
+			/**
+			 * @param array
+			 * @param WC_Stripe_Payment
+			 * @param WC_Order
+			 *
+			 * @since 3.2.10
+			 */
+			$args   = apply_filters( 'wc_stripe_refund_args', array(
+				'charge'   => $charge,
+				'amount'   => wc_stripe_add_number_precision( $amount, $order->get_currency() ),
+				'metadata' => array(
+					'order_id'    => $order->get_id(),
+					'created_via' => 'woocommerce'
 				)
-			);
+			), $this, $order );
+			$result = $this->gateway->refunds->mode( wc_stripe_order_mode( $order ) )->create( $args );
 			if ( ! is_wp_error( $result ) ) {
 				return true;
 			}

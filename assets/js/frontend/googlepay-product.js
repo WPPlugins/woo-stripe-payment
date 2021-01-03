@@ -5,6 +5,7 @@
      */
     function GPay() {
         wc_stripe.BaseGateway.call(this, wc_stripe_googlepay_product_params);
+        window.addEventListener('hashchange', this.hashchange.bind(this));
     }
 
     /**

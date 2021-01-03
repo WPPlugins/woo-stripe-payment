@@ -133,16 +133,5 @@ return array(
 		'description'       => __( 'If enabled, the CC form will show the postal code on the checkout page. If disabled, the billing field\'s postal code will be used. The postal code will show on the Add Payment Method page for security reasons.', 'woo-stripe-payment' ),
 		'desc_tip'          => true,
 		'custom_attributes' => array( 'data-show-if' => array( 'form_type' => 'custom' ) ),
-	),
-		/* 'cvv_enabled' => array(
-				'title' => __ ( 'CVV Code', 'woo-stripe-payment' ),
-				'type' => 'checkbox', 'default' => 'yes',
-				'description' => __ ( 'If enabled, the CC form will show the cvv field.', 'woo-stripe-payment' ),
-				'desc_tip' => true,
-				'custom_attributes' => array(
-						'data-show-if' => array(
-								'form_type' => 'custom'
-						)
-				)
-		)  */
+	)
 );

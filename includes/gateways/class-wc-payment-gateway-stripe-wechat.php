@@ -28,6 +28,11 @@ class WC_Payment_Gateway_Stripe_WeChat extends WC_Payment_Gateway_Stripe_Local_P
 		parent::__construct();
 	}
 
+	public function init_form_fields() {
+		parent::init_form_fields();
+		$this->form_fields['allowed_countries']['default'] = 'all';
+	}
+
 	/**
 	 *
 	 * {@inheritDoc}

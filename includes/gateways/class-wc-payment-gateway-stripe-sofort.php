@@ -19,7 +19,7 @@ class WC_Payment_Gateway_Stripe_Sofort extends WC_Payment_Gateway_Stripe_Local_P
 		$this->synchronous        = false;
 		$this->local_payment_type = 'sofort';
 		$this->currencies         = array( 'EUR' );
-		$this->countries          = array( 'AT', 'BE', 'DE', 'ES', 'IT', 'NL' );
+		$this->countries          = $this->limited_countries = array( 'AT', 'BE', 'DE', 'ES', 'IT', 'NL' );
 		$this->id                 = 'stripe_sofort';
 		$this->tab_title          = __( 'Sofort', 'woo-stripe-payment' );
 		$this->template_name      = 'local-payment.php';

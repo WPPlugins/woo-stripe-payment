@@ -83,7 +83,7 @@ class WC_Stripe_Controller_Payment_Intent extends WC_Stripe_Rest_Controller {
 			$order->update_meta_data( WC_Stripe_Constants::PAYMENT_INTENT, $intent->jsonSerialize() );
 			$order->save();
 
-			return rest_ensure_response( array() );
+			return rest_ensure_response( array( 'success' => true ) );
 		} catch ( Exception $e ) {
 			return new WP_Error( 'payment-intent-error', $e->getMessage(), array( 'status' => 200 ) );
 		}

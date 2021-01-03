@@ -798,6 +798,24 @@ function wc_stripe_add_number_precision( $value, $currency = '', $round = true )
 }
 
 /**
+ * Remove precision from a number.
+ *
+ * @param $value
+ * @param string $currency
+ * @param bool $round
+ *
+ * @since 3.2.10
+ */
+function wc_stripe_remove_number_precision( $value, $currency = '', $round = true ) {
+	$currency   = empty( $currency ) ? get_woocommerce_currency() : $currency;
+	$currencies = wc_stripe_get_currencies();
+	$exp        = isset( $currencies[ $currency ] ) ? $currencies[ $currency ] : 2;
+	$number     = $value / pow( 10, $exp );
+
+	return $round ? round( $number, wc_get_price_decimals() ) : $number;
+}
+
+/**
  * Return an array of credit card forms.
  *
  * @return mixed

@@ -20,7 +20,7 @@ class WC_Payment_Gateway_Stripe_FPX extends WC_Payment_Gateway_Stripe_Local_Paym
 	public function __construct() {
 		$this->local_payment_type = 'fpx';
 		$this->currencies         = array( 'MYR' );
-		$this->countries          = array();
+		$this->countries          = array( 'MY' );
 		$this->id                 = 'stripe_fpx';
 		$this->tab_title          = __( 'FPX', 'woo-stripe-payment' );
 		$this->method_title       = __( 'FPX', 'woo-stripe-payment' );

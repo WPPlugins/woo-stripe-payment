@@ -55,7 +55,7 @@
 	box-shadow: inset 0 0 0 1.25px #1b9404;
 	-webkit-box-shadow: inset 0 0 0 1.25px #1b9404;
 }
-.wc-stripe-bootstrap-form #stripe-postal-code:not(.empty)+label{
+.wc-stripe-bootstrap-form #stripe-postal-code:not(.empty):not(.StripeElement--complete):not(.focused)+label{
 	-webkit-transform: translateY(-150%);
     -ms-transform: translateY(-150%);
     transform: translateY(-150%);
@@ -90,7 +90,7 @@ li.payment_method_stripe_cc .payment_box{
 }
 .wc-stripe-bootstrap-form .mb-3,
 .wc-stripe-bootstrap-form .my-3 {
-  margin-bottom: 1rem !important;
+  margin-bottom: 18px !important;
 }
 .wc-stripe-bootstrap-form .col-md-3,
 .wc-stripe-bootstrap-form .col-md-4,

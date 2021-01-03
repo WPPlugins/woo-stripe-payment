@@ -79,7 +79,7 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 		try {
 			$api_key = wc_stripe_get_secret_key( 'live' );
 			if ( empty( $api_key ) ) {
-				throw new Exception( __( 'You cannot register your domain until you have configured your Live API keys.', 'woo-stripe-payment' ) );
+				throw new Exception( __( 'You cannot register your domain until you have completed the Connect process on the API Settings page. A registered domain is not required when test mode is enabled.', 'woo-stripe-payment' ) );
 			}
 			// fetch the Apple domains
 			$registered_domains = $gateway->applePayDomains->mode( 'live' )->all( array( 'limit' => 50 ) );
@@ -195,9 +195,21 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 	 * @param WP_REST_Request $request
 	 */
 	public function connection_test( $request ) {
-		$mode = $request->get_param( 'mode' );
-
+		$mode     = $request->get_param( 'mode' );
+		$settings = stripe_wc()->api_settings;
+		$api_keys = null;
 		try {
+			if ( $mode === 'test' ) {
+				// if test mode and keys not empty, save them so connect test uses most recently entered keys.
+				$api_keys = array( $request->get_param( 'secret_key' ), $request->get_param( 'publishable_key' ) );
+
+				if ( in_array( null, $api_keys ) ) {
+					throw new Exception( sprintf( __( 'You must enter your API keys or connect the plugin before performing a connection test.', 'woo-stripe-payment' ) ) );
+				}
+				$settings->settings['publishable_key_test'] = $settings->validate_text_field( 'publishable_key_test', $request->get_param( 'publishable_key' ) );
+				$settings->settings['secret_key_test']      = $settings->validate_password_field( 'secret_key_test', $request->get_param( 'secret_key' ) );
+			}
+
 			// test the secret key
 			$response = WC_Stripe_Gateway::load()->customers->mode( $mode )->all( array( 'limit' => 1 ) );
 
@@ -218,6 +230,11 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 			}
 			if ( $response['response']['code'] == 401 ) {
 				throw new Exception( sprintf( __( 'Mode: %s. Invalid publishable key. Please check your entry.', 'woo-stripe-payment' ), $mode ) );
+			}
+
+			// if test mode and keys are good, save them
+			if ( $api_keys ) {
+				update_option( $settings->get_option_key(), $settings->settings, 'yes' );
 			}
 		} catch ( Exception $e ) {
 			return new WP_Error( 'connection-failure', $e->getMessage(), array( 'status' => 200 ) );

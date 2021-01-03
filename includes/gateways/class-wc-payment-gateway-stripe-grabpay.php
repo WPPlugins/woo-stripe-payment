@@ -20,7 +20,7 @@ class WC_Payment_Gateway_Stripe_GrabPay extends WC_Payment_Gateway_Stripe_Local_
 	public function __construct() {
 		$this->local_payment_type = 'grabpay';
 		$this->currencies         = array( 'SGD', 'MYR' );
-		$this->countries          = array();
+		$this->countries          = array( 'MY', 'SG' );
 		$this->id                 = 'stripe_grabpay';
 		$this->tab_title          = __( 'GrabPay', 'woo-stripe-payment' );
 		$this->method_title       = __( 'GrabPay', 'woo-stripe-payment' );

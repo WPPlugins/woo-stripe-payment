@@ -39,6 +39,7 @@ trait WC_Stripe_Payment_Intent_Trait {
 					array(
 						'client_secret' => $intent->client_secret,
 						'order_id'      => $order->get_id(),
+						'gateway_id'    => $this->id,
 						'time'          => rand(
 							0,
 							999999
