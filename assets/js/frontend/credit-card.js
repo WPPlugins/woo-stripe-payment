@@ -36,13 +36,7 @@
         this.create_card_element();
 
         if (this.can_create_setup_intent()) {
-            this.create_setup_intent().then(function (response) {
-                if (response.code) {
-                    this.submit_error(response.message);
-                } else {
-                    this.client_secret = response.intent.client_secret;
-                }
-            }.bind(this))
+            this.create_setup_intent();
         }
     }
 
@@ -251,11 +245,13 @@
                 beforeSend: this.ajax_before_send.bind(this)
             })).done(function (response) {
                 if (response.code) {
-                    reject(response);
+                    this.submit_error(response.message);
+                    resolve(response);
                 } else {
+                    this.client_secret = response.intent.client_secret;
                     resolve(response);
                 }
-            }).fail(function (xhr, textStatus, errorThrown) {
+            }.bind(this)).fail(function (xhr, textStatus, errorThrown) {
                 this.submit_error(errorThrown);
             }.bind(this));
         }.bind(this))
@@ -284,6 +280,9 @@
      */
     CC.prototype.updated_checkout = function () {
         this.create_card_element();
+        if (this.can_create_setup_intent() && !this.client_secret) {
+            this.create_setup_intent();
+        }
     }
 
     /**

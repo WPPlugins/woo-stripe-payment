@@ -192,7 +192,7 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 				'local_payment_type' => $this->local_payment_type,
 				'return_url'         => add_query_arg(
 					array(
-						'_payment_nonce'          => wp_create_nonce( 'local-payment' ),
+						'key'                     => wp_create_nonce( 'local-payment' ),
 						'wc-stripe-local-gateway' => $this->id,
 					),
 					wc_get_checkout_url()
@@ -294,7 +294,8 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 
 		return add_query_arg(
 			array(
-				'order_key'               => $order->get_order_key(),
+				'key'                     => $order->get_order_key(),
+				'order_id'                => $order->get_id(),
 				'wc-stripe-local-gateway' => $this->id,
 			),
 			$url

@@ -192,13 +192,27 @@ function wc_stripe_process_create_refund( $charge ) {
 			 */
 			// refund was not created via WC
 			if ( ! isset( $refund->metadata['order_id'], $refund->metadata['created_via'] ) ) {
-				// create the refund then update it in Stripe
-				$result = wc_create_refund( array(
+				$args = array(
 					'amount'         => wc_stripe_remove_number_precision( $refund->amount, $order->get_currency() ),
 					'order_id'       => $order->get_id(),
 					'reason'         => $refund->reason,
 					'refund_payment' => false
-				) );
+				);
+				// if the order has been fully refunded, items should be re-stocked
+				if ( $order->get_total() == ( $args['amount'] + $order->get_total_refunded() ) ) {
+					$args['restock_items'] = true;
+					$line_items            = array();
+					foreach ( $order->get_items() as $item_id => $item ) {
+						$line_items[ $item_id ] = array(
+							'qty' => $item->get_quantity()
+						);
+					}
+					$args['line_items'] = $line_items;
+				}
+				// create the refund
+				$result = wc_create_refund( $args );
+
+				// Update the refund in Stripe with metadata
 				if ( ! is_wp_error( $result ) ) {
 					$order->add_order_note( sprintf( __( 'Order refunded in Stripe. Amount: %s', 'woo-stripe-payment' ), $result->get_formatted_refund_amount() ) );
 					WC_Stripe_Gateway::load( $mode )->refunds->update( $refund->id, array(

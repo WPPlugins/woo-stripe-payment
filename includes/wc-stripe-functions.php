@@ -1044,7 +1044,7 @@ function wc_stripe_stash_cart( $cart, $product_cart = true ) {
 	$cart->empty_cart( false );
 	if ( $product_cart && isset( $data['product_cart'] ) ) {
 		foreach ( $data['product_cart'] as $cart_item ) {
-			$cart->add_to_cart( $cart_item['product_id'], $cart_item['quantity'], $cart_item['variation_id'] );
+			$cart->add_to_cart( $cart_item['product_id'], $cart_item['quantity'], $cart_item['variation_id'], $cart_item['variation'] );
 		}
 	}
 }

@@ -27,25 +27,30 @@ trait WC_Stripe_Payment_Intent_Trait {
 
 	/**
 	 *
-	 * @param \Stripe\PaymentIntent $secret
+	 * @param \Stripe\PaymentIntent $intent
 	 * @param WC_Order $order
 	 */
 	public function get_payment_intent_checkout_url( $intent, $order ) {
+		global $wp;
+
 		// rand is used to generate some random entropy so that window hash events are triggered.
+		$args = array(
+			'client_secret' => $intent->client_secret,
+			'order_id'      => $order->get_id(),
+			'order_key'     => $order->get_order_key(),
+			'gateway_id'    => $this->id,
+			'status'        => $intent->status,
+			'pm'            => $intent->payment_method,
+			'entropy'       => rand( 0, 999999 )
+		);
+		if ( ! empty( $wp->query_vars['order-pay'] ) ) {
+			$args['save_method'] = ! empty( $_POST[ $this->save_source_key ] );
+		}
+
 		return sprintf(
 			'#response=%s',
 			base64_encode(
-				wp_json_encode(
-					array(
-						'client_secret' => $intent->client_secret,
-						'order_id'      => $order->get_id(),
-						'gateway_id'    => $this->id,
-						'time'          => rand(
-							0,
-							999999
-						),
-					)
-				)
+				wp_json_encode( $args )
 			)
 		);
 	}
@@ -103,7 +108,7 @@ trait WC_Stripe_Local_Payment_Intent_Trait {
 						'client_secret' => $intent->client_secret,
 						'gateway_id'    => $this->id,
 						'return_url'    => $this->get_local_payment_return_url( $order ),
-						'time'          => rand(
+						'entropy'       => rand(
 							0,
 							999999
 						),

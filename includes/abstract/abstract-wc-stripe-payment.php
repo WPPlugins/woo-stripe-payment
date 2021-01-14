@@ -130,7 +130,8 @@ abstract class WC_Stripe_Payment {
 			/**
 			 * @param array
 			 * @param WC_Stripe_Payment
-			 * @param WC_Order
+			 * @param WC_Order $order
+			 * @param float $amount
 			 *
 			 * @since 3.2.10
 			 */
@@ -141,7 +142,7 @@ abstract class WC_Stripe_Payment {
 					'order_id'    => $order->get_id(),
 					'created_via' => 'woocommerce'
 				)
-			), $this, $order );
+			), $this, $order, $amount );
 			$result = $this->gateway->refunds->mode( wc_stripe_order_mode( $order ) )->create( $args );
 			if ( ! is_wp_error( $result ) ) {
 				return true;

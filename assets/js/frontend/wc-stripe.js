@@ -661,16 +661,20 @@
         }.bind(this));
     };
 
-    wc_stripe.BaseGateway.prototype.process_payment = function () {
+    wc_stripe.BaseGateway.prototype.process_payment = function (order_id, order_key) {
         $.ajax({
             method: 'POST',
             url: this.params.routes.checkout_payment,
             dataType: 'json',
-            data: $.extend({}, this.fields.toJson(), {'_wpnonce': this.params.rest_nonce})
+            data: $.extend({}, this.fields.toJson(), {order_id: order_id, order_key: order_key}),
+            beforeSend: this.ajax_before_send.bind(this)
         }).done(function (result) {
             if (result.result && result.result === 'success') {
                 window.location = result.redirect;
             } else {
+                if (result.reload) {
+                    return window.location.reload();
+                }
                 if (result.messages) {
                     this.submit_error(result.messages);
                 } else {
@@ -696,7 +700,7 @@
                 if (this.is_current_page('order_pay')) {
                     this.get_form().submit();
                 } else {
-                    this.process_payment();
+                    this.process_payment(obj.order_id, obj.order_key);
                 }
             }.bind(this)).catch(function (error) {
                 this.submit_error(error.message);
@@ -892,7 +896,7 @@
 
         this.container_styles();
 
-        this.order_review();
+        this.hasOrderReviewParams();
     };
 
     wc_stripe.CheckoutGateway.prototype.container_styles = function () {
@@ -904,34 +908,47 @@
         }
     }
 
-    wc_stripe.CheckoutGateway.prototype.order_review = function () {
-        var url = window.location.href;
-        var matches = url.match(/order_review.+payment_method=([\w]+).+payment_nonce=(.+)/);
+    wc_stripe.CheckoutGateway.prototype.hasOrderReviewParams = function () {
+        var params = window.location.search;
+        var match = params.match(/_stripe_order_review=(.+)/);
 
-        if (matches && matches.length > 1) {
-            var payment_method = matches[1],
-                nonce = matches[2];
-
-            if (this.gateway_id === payment_method) {
-                this.payment_token_received = true;
-                this.set_nonce(nonce);
-                this.set_use_new_option(true);
+        if (match && match.length > 1) {
+            try {
+                var obj = JSON.parse(window.atob(match[1]));
+                if (this.gateway_id === obj.payment_method) {
+                    this.payment_token_received = true;
+                    this.set_nonce(obj.payment_nonce);
+                    this.set_use_new_option(true);
+                    history.pushState({}, '', window.location.pathname);
+                }
+            } catch (err) {
             }
         }
     };
 
     wc_stripe.CheckoutGateway.prototype.has3DSecureParams = function () {
-        if (this.is_gateway_selected() && (this.is_current_page('order_pay') || this.is_change_payment_method())) {
+        if (this.is_current_page('order_pay') || this.is_change_payment_method()) {
             if (window.location.hash && typeof window.location.hash === 'string') {
                 var match = window.location.hash.match(/response=(.*)/);
-                try {
-                    var obj = JSON.parse(window.atob(match[1]));
-                    if (obj && obj.hasOwnProperty('client_secret')) {
-                        $('[name="terms"]').prop('checked', true);
-                        this.handle_card_action(obj);
-                    }
-                } catch (err) {
+                if (match) {
+                    try {
+                        var obj = JSON.parse(window.atob(match[1]));
+                        if (obj && obj.hasOwnProperty('client_secret') && obj.gateway_id === this.gateway_id) {
+                            $(function () {
+                                this.set_payment_method(this.gateway_id);
+                                this.set_use_new_option(true);
+                                this.set_nonce(obj.pm);
+                                if (obj.save_method === true) {
+                                    this.set_save_payment_method(true);
+                                }
+                                $('[name="terms"]').prop('checked', true);
+                            }.bind(this));
+                            history.pushState({}, '', window.location.pathname + window.location.search);
+                            this.handle_card_action(obj);
+                        }
+                    } catch (err) {
 
+                    }
                 }
             }
         }
@@ -1180,6 +1197,10 @@
         return typeof wc_stripe_cart_contains_subscription !== 'undefined' && wc_stripe_cart_contains_subscription === true;
     }
 
+    wc_stripe.CheckoutGateway.prototype.set_save_payment_method = function (bool) {
+        $('[name="' + this.gateway_id + '_save_source_key' + '"]').prop('checked', bool);
+    }
+
     /************** Product Gateway ***************/
 
     wc_stripe.ProductGateway = function () {
@@ -1196,29 +1217,14 @@
 
         $(this.container).css('max-width', this.buttonWidth + 'px');
     };
-    /**
-     * @return {[@int]}
-     */
-
 
     wc_stripe.ProductGateway.prototype.get_quantity = function () {
         return parseInt($('[name="quantity"]').val());
     };
-    /**
-     * @param {[type]}
-     * @param {[type]}
-     */
-
 
     wc_stripe.ProductGateway.prototype.set_rest_nonce = function (e, nonce) {
         this.params.rest_nonce = nonce;
     };
-    /**
-     * @param  {[type]}
-     * @param  {[type]}
-     * @return {[type]}
-     */
-
 
     wc_stripe.ProductGateway.prototype.found_variation = function (e, variation) {
         var data = this.get_gateway_data();
@@ -1227,10 +1233,6 @@
         data.product.variation = variation;
         this.set_gateway_data(data);
     };
-    /**
-     * @return {[type]}
-     */
-
 
     wc_stripe.ProductGateway.prototype.reset_variation_data = function () {
         var data = this.get_product_data();
@@ -1238,38 +1240,22 @@
         this.set_product_data(data);
         this.disable_payment_button();
     };
-    /**
-     * @return {[type]}
-     */
-
 
     wc_stripe.ProductGateway.prototype.disable_payment_button = function () {
         if (this.$button) {
             this.get_button().prop('disabled', true).addClass('disabled');
         }
     };
-    /**
-     * @return {[type]}
-     */
-
 
     wc_stripe.ProductGateway.prototype.enable_payment_button = function () {
         if (this.$button) {
             this.get_button().prop('disabled', false).removeClass('disabled');
         }
     };
-    /**
-     * @return {[type]}
-     */
-
 
     wc_stripe.ProductGateway.prototype.get_button = function () {
         return this.$button;
     };
-    /**
-     * @return {Boolean}
-     */
-
 
     wc_stripe.ProductGateway.prototype.is_variable_product = function () {
         return $('[name="variation_id"]').length > 0;
@@ -1278,28 +1264,16 @@
     wc_stripe.ProductGateway.prototype.variable_product_selected = function () {
         return this.get_product_data().variation !== false;
     };
-    /**
-     * @return {[type]}
-     */
-
 
     wc_stripe.ProductGateway.prototype.get_product_data = function () {
         return this.get_gateway_data().product;
     };
-    /**
-     * @return {[type]}
-     */
-
 
     wc_stripe.ProductGateway.prototype.set_product_data = function (product) {
         var data = this.get_gateway_data();
         data.product = product;
         this.set_gateway_data(data);
     };
-    /**
-     * Add a product to the WC shopping cart
-     */
-
 
     wc_stripe.ProductGateway.prototype.add_to_cart = function () {
         return new Promise(function (resolve, reject) {
@@ -1308,14 +1282,14 @@
                 url: this.params.routes.add_to_cart,
                 method: 'POST',
                 dataType: 'json',
-                data: {
+                data: $.extend({}, {
                     product_id: this.get_product_data().id,
                     variation_id: this.is_variable_product() ? $('[name="variation_id"]').val() : 0,
                     qty: $('[name="quantity"]').val(),
                     payment_method: this.gateway_id,
                     currency: this.get_currency(),
                     page_id: this.get_page()
-                },
+                }, this.get_product_variations()),
                 beforeSend: this.ajax_before_send.bind(this)
             }).done(function (response) {
                 this.unblock();
@@ -1342,13 +1316,13 @@
                 url: this.params.routes.cart_calculation,
                 method: 'POST',
                 dataType: 'json',
-                data: {
+                data: $.extend({}, {
                     product_id: this.get_product_data().id,
                     variation_id: this.is_variable_product() && variation_id ? variation_id : 0,
                     qty: $('[name="quantity"]').val(),
                     currency: this.get_currency(),
                     payment_method: this.gateway_id
-                },
+                }, this.get_product_variations()),
                 beforeSend: this.ajax_before_send.bind(this)
             }).done(function (response) {
                 if (response.code) {
@@ -1364,6 +1338,18 @@
             }.bind(this));
         }.bind(this));
     };
+
+    wc_stripe.ProductGateway.prototype.get_product_variations = function () {
+        var variations = {};
+        if (this.is_variable_product()) {
+            $('.variations [name^="attribute_"]').each(function (index, el) {
+                var $el = $(el);
+                var name = $el.data('attribute_name') || $el.attr('name');
+                variations[name] = $el.val();
+            });
+        }
+        return variations;
+    }
 
     /************* Cart Gateway *************/
 

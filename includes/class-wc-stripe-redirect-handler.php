@@ -18,7 +18,7 @@ class WC_Stripe_Redirect_Handler {
 	 * Check if this request is for a local payment redirect.
 	 */
 	public static function local_payment_redirect() {
-		if ( isset( $_GET['wc-stripe-local-gateway'], $_GET['order_key'] ) ) {
+		if ( isset( $_GET['wc-stripe-local-gateway'], $_GET['key'] ) ) {
 			self::process_redirect();
 		}
 	}

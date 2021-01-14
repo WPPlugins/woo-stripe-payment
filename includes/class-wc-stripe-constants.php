@@ -43,4 +43,9 @@ class WC_Stripe_Constants {
 	 * @var unknown
 	 */
 	const REDIRECT_HANDLER = 'redirect_handler';
+
+	/**
+	 * @since 3.2.11
+	 */
+	const PROCESSING_PAYMENT = 'processing_payment';
 }

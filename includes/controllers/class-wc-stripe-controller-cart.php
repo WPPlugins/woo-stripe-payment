@@ -235,14 +235,12 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 		 */
 		$gateway = WC()->payment_gateways()->payment_gateways()[ $payment_method ];
 
-		$product_id   = $request->get_param( 'product_id' );
-		$qty          = $request->get_param( 'qty' );
-		$variation_id = $request->get_param( 'variation_id' );
+		list( $product_id, $qty, $variation_id, $variation ) = $this->get_add_to_cart_args( $request );
 
 		// stash cart so clean calculation can be performed.
 		wc_stripe_stash_cart( WC()->cart, false );
 
-		if ( WC()->cart->add_to_cart( $product_id, $qty, $variation_id ) == false ) {
+		if ( WC()->cart->add_to_cart( $product_id, $qty, $variation_id, $variation ) == false ) {
 			return new WP_Error( 'cart-error', $this->get_error_messages(), array( 'status' => 200 ) );
 		} else {
 			$response = rest_ensure_response(
@@ -280,13 +278,11 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 	public function cart_calculation( $request ) {
 		wc_maybe_define_constant( 'WOOCOMMERCE_CART', true );
 
-		$product_id   = $request->get_param( 'product_id' );
-		$qty          = $request->get_param( 'qty' );
-		$variation_id = $request->get_param( 'variation_id' ) == null ? 0 : $request->get_param( 'variation_id' );
+		list( $product_id, $qty, $variation_id, $variation ) = $this->get_add_to_cart_args( $request );
 
 		wc_stripe_stash_cart( WC()->cart, false );
 
-		if ( WC()->cart->add_to_cart( $product_id, $qty, $variation_id ) ) {
+		if ( WC()->cart->add_to_cart( $product_id, $qty, $variation_id, $variation ) ) {
 			$payment_method = $request->get_param( 'payment_method' );
 			/**
 			 *
@@ -362,5 +358,32 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 		}
 
 		return false;
+	}
+
+	/**
+	 * Return an array of arguments used to add a product to the cart.
+	 *
+	 * @param WP_REST_Request $request
+	 *
+	 * @return array
+	 * @since 3.2.11
+	 */
+	private function get_add_to_cart_args( $request ) {
+		$args      = array(
+			$request->get_param( 'product_id' ),
+			$request->get_param( 'qty' ),
+			$request->get_param( 'variation_id' )
+		);
+		$variation = array();
+		if ( $request->get_param( 'variation_id' ) ) {
+			foreach ( $request->get_params() as $key => $value ) {
+				if ( 'attribute_' === substr( $key, 0, 10 ) ) {
+					$variation[ sanitize_title( wp_unslash( $key ) ) ] = wp_unslash( $value );
+				}
+			}
+		}
+		$args[] = $variation;
+
+		return $args;
 	}
 }

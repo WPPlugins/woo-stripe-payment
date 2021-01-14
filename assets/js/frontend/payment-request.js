@@ -51,18 +51,20 @@
             this.disable_payment_button();
             this.old_qty = this.get_quantity();
             var variation = this.get_product_data().variation;
-            this.cart_calculation(variation.variation_id).then(function () {
-                if (this.is_variable_product() && $(this.container).is('.processingFoundVariation')) {
-                    this.createPaymentRequest();
-                    this.createPaymentRequestButton();
-                    wc_stripe.PaymentRequest.prototype.canMakePayment.apply(this, arguments).then(function () {
+            if (!this.is_variable_product() || this.variable_product_selected()) {
+                this.cart_calculation(variation.variation_id).then(function () {
+                    if (this.is_variable_product() && $(this.container).is('.processingFoundVariation')) {
+                        this.createPaymentRequest();
+                        this.createPaymentRequestButton();
+                        wc_stripe.PaymentRequest.prototype.canMakePayment.apply(this, arguments).then(function () {
+                            this.enable_payment_button();
+                            $(this.container).removeClass('processingFoundVariation');
+                        }.bind(this));
+                    } else {
                         this.enable_payment_button();
-                        $(this.container).removeClass('processingFoundVariation');
-                    }.bind(this));
-                } else {
-                    this.enable_payment_button();
-                }
-            }.bind(this));
+                    }
+                }.bind(this));
+            }
         }
 
         PaymentRequest.prototype.cart_calculation = function () {

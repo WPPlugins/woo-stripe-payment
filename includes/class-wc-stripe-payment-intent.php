@@ -76,13 +76,7 @@ class WC_Stripe_Payment_Intent extends WC_Stripe_Payment {
 				);
 			}
 		}
-		if ( $intent->status === 'requires_source_action' || $intent->status === 'requires_action' ) {
-			return (object) array(
-				'complete_payment' => false,
-				'redirect'         => $this->payment_method->get_payment_intent_checkout_url( $intent, $order ),
-			);
-		}
-		if ( $intent->status === 'requires_source' || $intent->status === 'requires_payment_method' ) {
+		if ( in_array( $intent->status, array( 'requires_action', 'requires_payment_method', 'requires_source_action', 'requires_source' ), true ) ) {
 			return (object) array(
 				'complete_payment' => false,
 				'redirect'         => $this->payment_method->get_payment_intent_checkout_url( $intent, $order ),
@@ -173,7 +167,7 @@ class WC_Stripe_Payment_Intent extends WC_Stripe_Payment {
 	 * @param WC_Order $order
 	 */
 	public function can_update_payment_intent( $order ) {
-		if ( ! is_checkout() || defined( WC_Stripe_Constants::REDIRECT_HANDLER ) ) {
+		if ( ! is_checkout() || defined( WC_Stripe_Constants::REDIRECT_HANDLER ) || defined( WC_Stripe_Constants::PROCESSING_PAYMENT ) ) {
 			return false;
 		}
 		$intent = $order->get_meta( WC_Stripe_Constants::PAYMENT_INTENT );

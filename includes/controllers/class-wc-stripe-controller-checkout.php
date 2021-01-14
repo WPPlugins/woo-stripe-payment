@@ -42,6 +42,10 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'process_payment' ),
 				'permission_callback' => '__return_true',
+				'args'                => array(
+					'order_id'  => array( 'required' => true ),
+					'order_key' => array( 'required' => true )
+				)
 			)
 		);
 		register_rest_route(
@@ -109,10 +113,18 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 	 */
 	public function process_payment( $request ) {
 		wc_maybe_define_constant( 'WOOCOMMERCE_CHECKOUT', true );
-		try {
-			$order_id = absint( WC()->session->get( 'order_awaiting_payment' ) );
-			$order    = wc_get_order( $order_id );
 
+		// Indicator so we know payment is being processed after a 3DS authentication.
+		wc_maybe_define_constant( WC_Stripe_Constants::PROCESSING_PAYMENT, true );
+		try {
+			$order_id = absint( $request->get_param( 'order_id' ) );
+			$order    = wc_get_order( $order_id );
+			if ( ! $order ) {
+				throw new Exception( __( 'Invalid order ID.', 'woo-stripe-payment' ) );
+			}
+			if ( ! $order->key_is_valid( $request->get_param( 'order_key' ) ) ) {
+				throw new Exception( __( 'Invalid order key.', 'woo-stripe-payment' ) );
+			}
 			/**
 			 * @var WC_Payment_Gateway_Stripe $payment_method
 			 */
@@ -209,7 +221,6 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 
 	private function actions() {
 		add_action( 'woocommerce_after_checkout_validation', array( $this, 'after_checkout_validation' ), 10, 2 );
-		add_action( 'woocommerce_checkout_order_processed', array( $this, 'checkout_order_processed' ), 10, 3 );
 		add_action( 'woocommerce_checkout_posted_data', array( $this, 'filter_posted_data' ) );
 	}
 
@@ -228,16 +239,10 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 	 * @param WP_Error $errors
 	 */
 	public function after_checkout_validation( $data, $errors ) {
-		if ( $errors->get_error_message( 'required-field' ) ) {
+		if ( preg_grep( '/[\w_]+_required/', $errors->get_error_codes() ) ) {
 			wc_add_notice(
 				apply_filters(
-					'wc_stripe_after_checkout_validation_notice',
-					sprintf(
-						__( 'Some required fields were missing. Please click %1$shere%2$s to complete your payment.', 'woo-stripe-payment' ),
-						'<a href="' .
-						$this->get_order_review_url() . '">',
-						'</a>'
-					),
+					'wc_stripe_after_checkout_validation_notice', __( 'Please review your order details then click Place Order.', 'woo-stripe-payment' ),
 					$data,
 					$errors
 				),
@@ -245,8 +250,8 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 			);
 			wp_send_json(
 				array(
-					'result'   => 'failure',
-					'messages' => $this->get_messages( 'notice' ),
+					'result'   => 'success',
+					'redirect' => $this->get_order_review_url(),
 					'reload'   => false,
 				),
 				200
@@ -266,9 +271,10 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 	private function get_order_review_url() {
 		return add_query_arg(
 			array(
-				'order_review'   => 'true',
-				'payment_method' => $this->gateway->id,
-				'payment_nonce'  => $this->gateway->get_payment_source(),
+				'_stripe_order_review' => base64_encode( wp_json_encode( array(
+					'payment_method' => $this->gateway->id,
+					'payment_nonce'  => $this->gateway->get_payment_source(),
+				) ) ),
 			),
 			wc_get_checkout_url()
 		);

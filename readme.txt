@@ -4,7 +4,7 @@ Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofo
 Requires at least: 3.0.1
 Tested up to: 5.6
 Requires PHP: 5.6
-Stable tag: 3.2.10
+Stable tag: 3.2.11
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -58,6 +58,14 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 8. Edit payment gateways on the product page
 
 == Changelog ==
+= 3.2.11 =
+* Added - WC tested up to: 4.9.0
+* Added - Compatibility for Cartflows redirect to global checkout when local payment method used.
+* Added - Refund webhook: if refunded total equals order total, re-stock product(s)
+* Fixed - Apple Pay and Payment Request button disabled on product page when variable product has multiple variations
+* Fixed - 3DS issue on order pay page if credit card gateway not pre-selected
+* Fixed - Setup intent not created if 100% coupon entered on checkout page for subscription
+* Updated - If any required fields missing on product or cart page checkout, redirect to checkout page where customer can enter required fields then click Place Order
 = 3.2.10 =
 * Added - Refund webhook support so refunds created in Stripe dashboard sync with WooCommerce store
 * Added - Option to control when local payment methods are visible on checkout page based on billing country
