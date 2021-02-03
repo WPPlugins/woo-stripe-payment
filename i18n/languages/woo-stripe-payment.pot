@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the Stripe For WooCommerce plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Stripe For WooCommerce 3.2.11\n"
+"Project-Id-Version: Stripe For WooCommerce 3.2.12\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-stripe-payment\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2021-01-14T17:31:35+00:00\n"
+"POT-Creation-Date: 2021-02-03T06:59:33+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.4.0\n"
 "X-Domain: woo-stripe-payment\n"
@@ -132,135 +132,131 @@ msgstr ""
 msgid "User must be logged in."
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:504
-msgid "Error saving your payment method. Reason: %s"
-msgstr ""
-
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:519
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:517
 msgid "Error saving payment method. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:538
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:536
 #: includes/wc-stripe-webhook-functions.php:217
 msgid "Order refunded in Stripe. Amount: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:576
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:574
 msgid "Order amount captured in Stripe. Amount: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:586
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:584
 msgid "Error capturing charge in Stripe. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:607
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:605
 msgid "Error voiding charge. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:609
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:607
 msgid "Charge voided in Stripe."
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:779
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:770
 msgid "n/a"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:807
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:798
 #: includes/admin/meta-boxes/views/html-order-pay.php:42
 msgid "New Card"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:811
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:802
 #: includes/admin/meta-boxes/views/html-order-pay.php:30
 msgid "Saved Cards"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1018
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1009
 msgid "Attemp to save payment method failed. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1040
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1031
 msgid "We were not able to save your payment method. To prevent billing issues with your subscription, please add a payment method to the subscription."
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1042
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1033
 msgid "We were not able to save your payment method. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1076
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1067
 msgid "Payment Method Token"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1096
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1087
 msgid "Recurring payment for order failed. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1109
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1100
 msgid "Recurring payment captured in Stripe. Payment method: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1111
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1102
 msgid "Recurring payment authorized in Stripe. Payment method: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1114
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1382
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1105
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1390
 msgid "Customer must manually complete payment for payment method %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1130
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1121
 msgid "Error saving payment method for subscription. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1191
-#: includes/abstract/abstract-wc-stripe-payment.php:228
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1182
+#: includes/abstract/abstract-wc-stripe-payment.php:227
 msgid "Order %1$s from %2$s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1369
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1377
 msgid "Pre-order payment for order failed. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1377
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1385
 msgid "Pre-order payment captured in Stripe. Payment method: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1379
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1387
 msgid "Pre-order payment authorized in Stripe. Payment method: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1451
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1459
 msgid "Cannot process payment"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1459
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1467
 msgid "Increase your conversion rate by offering %1$s on your Product and Cart pages, or at the top of the checkout page. <br/><strong>Note:</strong> you can control which products display %s by going to the product edit page."
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1573
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1604
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1581
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1612
 #: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:192
-#: includes/wc-stripe-functions.php:405
-#: includes/wc-stripe-functions.php:470
+#: includes/wc-stripe-functions.php:412
+#: includes/wc-stripe-functions.php:477
 msgid "Shipping"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1581
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1607
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1589
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1615
 #: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:202
-#: includes/wc-stripe-functions.php:422
-#: includes/wc-stripe-functions.php:478
+#: includes/wc-stripe-functions.php:429
+#: includes/wc-stripe-functions.php:485
 msgid "Discount"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1584
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1592
 #: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:220
-#: includes/wc-stripe-functions.php:430
+#: includes/wc-stripe-functions.php:437
 msgid "Tax"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1614
-#: includes/wc-stripe-functions.php:489
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1622
+#: includes/wc-stripe-functions.php:496
 msgid "Fees"
 msgstr ""
 
@@ -284,7 +280,7 @@ msgstr ""
 msgid "Transaction Id cannot be empty."
 msgstr ""
 
-#: includes/abstract/abstract-wc-stripe-payment.php:295
+#: includes/abstract/abstract-wc-stripe-payment.php:294
 #: includes/gateways/class-wc-payment-gateway-stripe-ach.php:123
 msgid "Error processing payment. Reason: %s"
 msgstr ""
@@ -339,6 +335,10 @@ msgstr ""
 
 #: includes/admin/meta-boxes/class-wc-stripe-admin-meta-box-product-data.php:19
 msgid "Stripe Settings"
+msgstr ""
+
+#: includes/admin/meta-boxes/class-wc-stripe-admin-order-metaboxes.php:80
+msgid "You must create the order before payment can be processed."
 msgstr ""
 
 #: includes/admin/meta-boxes/views/html-charge-data-subview.php:9
@@ -707,8 +707,8 @@ msgstr ""
 msgid "%1$snote:%2$s payment methods will be deleted in Stripe if you use the delete action."
 msgstr ""
 
-#: includes/class-wc-stripe-customer-manager.php:29
-#: includes/class-wc-stripe-customer-manager.php:38
+#: includes/class-wc-stripe-customer-manager.php:39
+#: includes/class-wc-stripe-customer-manager.php:48
 msgid "Error saving customer. Reason: %s"
 msgstr ""
 
@@ -760,8 +760,8 @@ msgstr ""
 msgid "Invalid order key."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-checkout.php:245
-#: includes/controllers/class-wc-stripe-controller-checkout.php:291
+#: includes/controllers/class-wc-stripe-controller-checkout.php:244
+#: includes/controllers/class-wc-stripe-controller-checkout.php:290
 msgid "Please review your order details then click Place Order."
 msgstr ""
 
@@ -890,6 +890,7 @@ msgstr ""
 
 #: includes/gateways/class-wc-payment-gateway-stripe-applepay.php:22
 #: includes/gateways/settings/applepay-settings.php:25
+#: includes/tokens/class-wc-payment-token-stripe-applepay.php:19
 msgid "Apple Pay"
 msgstr ""
 
@@ -979,6 +980,7 @@ msgstr ""
 
 #: includes/gateways/class-wc-payment-gateway-stripe-googlepay.php:22
 #: includes/gateways/settings/googlepay-settings.php:43
+#: includes/tokens/class-wc-payment-token-stripe-googlepay.php:29
 msgid "Google Pay"
 msgstr ""
 
@@ -1239,6 +1241,7 @@ msgid "ACH Payment"
 msgstr ""
 
 #: includes/gateways/settings/ach-settings.php:85
+#: includes/tokens/class-wc-payment-token-stripe-ach.php:92
 msgid "Bank Payment"
 msgstr ""
 
@@ -1355,7 +1358,7 @@ msgid "Button Settings"
 msgstr ""
 
 #: includes/gateways/settings/applepay-settings.php:86
-#: includes/gateways/settings/googlepay-settings.php:144
+#: includes/gateways/settings/googlepay-settings.php:145
 msgid "Button Design"
 msgstr ""
 
@@ -1514,54 +1517,58 @@ msgid "Icon"
 msgstr ""
 
 #: includes/gateways/settings/googlepay-settings.php:109
-msgid "With Outline"
+msgid "With Rounded Outline"
 msgstr ""
 
 #: includes/gateways/settings/googlepay-settings.php:110
+msgid "With Outline"
+msgstr ""
+
+#: includes/gateways/settings/googlepay-settings.php:111
 msgid "Standard"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:114
+#: includes/gateways/settings/googlepay-settings.php:115
 msgid "This is the icon style that appears next to the gateway on the checkout page. Google's API team typically requires the With Outline option on the checkout page for branding purposes."
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:118
+#: includes/gateways/settings/googlepay-settings.php:119
 msgid "Button Options"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:121
+#: includes/gateways/settings/googlepay-settings.php:122
 msgid "Button Color"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:125
+#: includes/gateways/settings/googlepay-settings.php:126
 msgid "Black"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:126
+#: includes/gateways/settings/googlepay-settings.php:127
 msgid "White"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:129
+#: includes/gateways/settings/googlepay-settings.php:130
 msgid "The button color of the GPay button."
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:132
+#: includes/gateways/settings/googlepay-settings.php:133
 msgid "Button Style"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:136
+#: includes/gateways/settings/googlepay-settings.php:137
 msgid "Long"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:137
+#: includes/gateways/settings/googlepay-settings.php:138
 msgid "Short"
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:140
+#: includes/gateways/settings/googlepay-settings.php:141
 msgid "The button style of the GPay button."
 msgstr ""
 
-#: includes/gateways/settings/googlepay-settings.php:146
+#: includes/gateways/settings/googlepay-settings.php:147
 msgid "If you can't see the Google Pay button, try switching to a Chrome browser."
 msgstr ""
 
@@ -1629,6 +1636,13 @@ msgstr ""
 msgid "{bank_name} **** {last4}"
 msgstr ""
 
+#: includes/tokens/class-wc-payment-token-stripe-ach.php:80
+#: includes/tokens/class-wc-payment-token-stripe-cc.php:125
+#: includes/tokens/class-wc-payment-token-stripe-local-payment.php:33
+#: includes/tokens/class-wc-payment-token-stripe-sepa.php:60
+msgid "Gateway Title"
+msgstr ""
+
 #: includes/tokens/class-wc-payment-token-stripe-cc.php:92
 msgid "{brand} ending in {last4}"
 msgstr ""
@@ -1657,13 +1671,12 @@ msgstr ""
 msgid "Card Type"
 msgstr ""
 
-#: includes/tokens/class-wc-payment-token-stripe-googlepay.php:21
-msgid "Gateway Name"
+#: includes/tokens/class-wc-payment-token-stripe-cc.php:133
+msgid "Credit Card"
 msgstr ""
 
-#: includes/tokens/class-wc-payment-token-stripe-local-payment.php:33
-#: includes/tokens/class-wc-payment-token-stripe-sepa.php:60
-msgid "Gateway Title"
+#: includes/tokens/class-wc-payment-token-stripe-googlepay.php:21
+msgid "Gateway Name"
 msgstr ""
 
 #: includes/traits/wc-stripe-controller-traits.php:39
@@ -1691,218 +1704,230 @@ msgstr ""
 msgid "Kind Regards,"
 msgstr ""
 
-#: includes/wc-stripe-functions.php:831
+#: includes/wc-stripe-functions.php:838
 msgid "Bootstrap form"
 msgstr ""
 
-#: includes/wc-stripe-functions.php:857
+#: includes/wc-stripe-functions.php:864
 msgid "Simple form"
 msgstr ""
 
-#: includes/wc-stripe-functions.php:880
+#: includes/wc-stripe-functions.php:887
 msgid "Minimalist form"
 msgstr ""
 
-#: includes/wc-stripe-functions.php:906
+#: includes/wc-stripe-functions.php:913
 msgid "Inline Form"
 msgstr ""
 
-#: includes/wc-stripe-functions.php:928
+#: includes/wc-stripe-functions.php:935
 msgid "Rounded Form"
 msgstr ""
 
-#: includes/wc-stripe-functions.php:1146
+#: includes/wc-stripe-functions.php:1153
 msgid "There was an error processing your credit card."
 msgstr ""
 
-#: includes/wc-stripe-functions.php:1147
+#: includes/wc-stripe-functions.php:1154
 msgid "Your card number is incomplete."
 msgstr ""
 
-#: includes/wc-stripe-functions.php:1148
-msgid "The card number is incorrect. Check the card's number or use a different card."
-msgstr ""
-
-#: includes/wc-stripe-functions.php:1149
-msgid "The card's security code is incorrect. Check the card's security code or use a different card."
-msgstr ""
-
-#: includes/wc-stripe-functions.php:1150
-msgid "The card's ZIP code is incorrect. Check the card's ZIP code or use a different card."
-msgstr ""
-
-#: includes/wc-stripe-functions.php:1151
-#: includes/wc-stripe-functions.php:1156
-msgid "The card number is invalid. Check the card details or use a different card."
-msgstr ""
-
-#: includes/wc-stripe-functions.php:1152
-msgid "This value provided to the field contains characters that are unsupported by the field."
-msgstr ""
-
-#: includes/wc-stripe-functions.php:1153
-msgid "The card's security code is invalid. Check the card's security code or use a different card."
-msgstr ""
-
-#: includes/wc-stripe-functions.php:1154
-msgid "The card's expiration month is incorrect. Check the expiration date or use a different card."
-msgstr ""
-
 #: includes/wc-stripe-functions.php:1155
-msgid "The card's expiration year is incorrect. Check the expiration date or use a different card."
+msgid "Your card's expiration date is incomplete."
+msgstr ""
+
+#: includes/wc-stripe-functions.php:1156
+msgid "Your card's security code is incomplete."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1157
-msgid "The card's address is incorrect. Check the card's address or use a different card."
+msgid "Your card's zip code is incomplete."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1158
-msgid "The card has expired. Check the expiration date or use a different card."
+msgid "The card number is incorrect. Check the card's number or use a different card."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1159
-msgid "The card has been declined."
+msgid "The card's security code is incorrect. Check the card's security code or use a different card."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1160
-msgid "Your card's expiration year is in the past."
+msgid "The card's ZIP code is incorrect. Check the card's ZIP code or use a different card."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1161
-msgid "The bank account number provided is invalid (e.g., missing digits). Bank account information varies from country to country. We recommend creating validations in your entry forms based on the bank account formats we provide."
+#: includes/wc-stripe-functions.php:1166
+msgid "The card number is invalid. Check the card details or use a different card."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1162
-msgid "The specified amount is greater than the maximum amount allowed. Use a lower amount and try again."
+msgid "This value provided to the field contains characters that are unsupported by the field."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1163
-msgid "The specified amount is less than the minimum amount allowed. Use a higher amount and try again."
+msgid "The card's security code is invalid. Check the card's security code or use a different card."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1164
-msgid "The payment requires authentication to proceed. If your customer is off session, notify your customer to return to your application and complete the payment. If you provided the error_on_requires_action parameter, then your customer should try another card that does not require authentication."
+msgid "The card's expiration month is incorrect. Check the expiration date or use a different card."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1165
-msgid "The transfer or payout could not be completed because the associated account does not have a sufficient balance available. Create a new transfer or payout using an amount less than or equal to the account's available balance."
-msgstr ""
-
-#: includes/wc-stripe-functions.php:1166
-msgid "The bank account provided can not be used to charge, either because it is not verified yet or it is not supported."
+msgid "The card's expiration year is incorrect. Check the expiration date or use a different card."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1167
-msgid "The bank account provided already exists on the specified Customer object. If the bank account should also be attached to a different customer, include the correct customer ID when making the request again."
+msgid "The card's address is incorrect. Check the card's address or use a different card."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1168
-msgid "The bank account provided cannot be used for payouts. A different bank account must be used."
+msgid "The card has expired. Check the expiration date or use a different card."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1169
-msgid "Your Connect platform is attempting to share an unverified bank account with a connected account."
+msgid "The card has been declined."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1170
-msgid "The bank account cannot be verified, either because the microdeposit amounts provided do not match the actual amounts, or because verification has failed too many times."
+msgid "Your card's expiration year is in the past."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1171
-msgid "This card has been declined too many times. You can try to charge this card again after 24 hours. We suggest reaching out to your customer to make sure they have entered all of their information correctly and that there are no issues with their card."
+msgid "The bank account number provided is invalid (e.g., missing digits). Bank account information varies from country to country. We recommend creating validations in your entry forms based on the bank account formats we provide."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1172
-msgid "The charge you're attempting to capture has already been captured. Update the request with an uncaptured charge ID."
+msgid "The specified amount is greater than the maximum amount allowed. Use a lower amount and try again."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1173
-msgid "The charge you're attempting to refund has already been refunded. Update the request to use the ID of a charge that has not been refunded."
+msgid "The specified amount is less than the minimum amount allowed. Use a higher amount and try again."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1174
-msgid "The charge you're attempting to refund has been charged back. Check the disputes documentation to learn how to respond to the dispute."
+msgid "The payment requires authentication to proceed. If your customer is off session, notify your customer to return to your application and complete the payment. If you provided the error_on_requires_action parameter, then your customer should try another card that does not require authentication."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1175
-msgid "This charge would cause you to exceed your rolling-window processing limit for this source type. Please retry the charge later, or contact us to request a higher processing limit."
+msgid "The transfer or payout could not be completed because the associated account does not have a sufficient balance available. Create a new transfer or payout using an amount less than or equal to the account's available balance."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1176
-msgid "The charge cannot be captured as the authorization has expired. Auth and capture charges must be captured within seven days."
+msgid "The bank account provided can not be used to charge, either because it is not verified yet or it is not supported."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1177
-msgid "One or more provided parameters was not allowed for the given operation on the Charge. Check our API reference or the returned error message to see which values were not correct for that Charge."
+msgid "The bank account provided already exists on the specified Customer object. If the bank account should also be attached to a different customer, include the correct customer ID when making the request again."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1178
-msgid "The email address is invalid (e.g., not properly formatted). Check that the email address is properly formatted and only includes allowed characters."
+msgid "The bank account provided cannot be used for payouts. A different bank account must be used."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1179
-msgid "The idempotency key provided is currently being used in another request. This occurs if your integration is making duplicate requests simultaneously."
+msgid "Your Connect platform is attempting to share an unverified bank account with a connected account."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1180
-msgid "The specified amount is invalid. The charge amount must be a positive integer in the smallest currency unit, and not exceed the minimum or maximum amount."
+msgid "The bank account cannot be verified, either because the microdeposit amounts provided do not match the actual amounts, or because verification has failed too many times."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1181
-msgid "The source cannot be used because it is not in the correct state (e.g., a charge request is trying to use a source with a pending, failed, or consumed source). Check the status of the source you are attempting to use."
+msgid "This card has been declined too many times. You can try to charge this card again after 24 hours. We suggest reaching out to your customer to make sure they have entered all of their information correctly and that there are no issues with their card."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1182
-msgid "Both a customer and source ID have been provided, but the source has not been saved to the customer. To create a charge for a customer with a specified source, you must first save the card details."
+msgid "The charge you're attempting to capture has already been captured. Update the request with an uncaptured charge ID."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1183
-msgid "The ZIP code provided was incorrect."
+msgid "The charge you're attempting to refund has already been refunded. Update the request to use the ID of a charge that has not been refunded."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1184
-msgid "An error occurred while processing the card. Try again later or with a different payment method."
+msgid "The charge you're attempting to refund has been charged back. Check the disputes documentation to learn how to respond to the dispute."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1185
-msgid "The card does not support this type of purchase."
+msgid "This charge would cause you to exceed your rolling-window processing limit for this source type. Please retry the charge later, or contact us to request a higher processing limit."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1186
-#: includes/wc-stripe-functions.php:1189
-#: includes/wc-stripe-functions.php:1191
-msgid "The card has been declined for an unknown reason."
+msgid "The charge cannot be captured as the authorization has expired. Auth and capture charges must be captured within seven days."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1187
-msgid "The customer has exceeded the balance or credit limit available on their card."
+msgid "One or more provided parameters was not allowed for the given operation on the Charge. Check our API reference or the returned error message to see which values were not correct for that Charge."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1188
-msgid "The card does not support the specified currency."
+msgid "The email address is invalid (e.g., not properly formatted). Check that the email address is properly formatted and only includes allowed characters."
+msgstr ""
+
+#: includes/wc-stripe-functions.php:1189
+msgid "The idempotency key provided is currently being used in another request. This occurs if your integration is making duplicate requests simultaneously."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1190
-msgid "The payment has been declined as Stripe suspects it is fraudulent."
+msgid "The specified amount is invalid. The charge amount must be a positive integer in the smallest currency unit, and not exceed the minimum or maximum amount."
+msgstr ""
+
+#: includes/wc-stripe-functions.php:1191
+msgid "The source cannot be used because it is not in the correct state (e.g., a charge request is trying to use a source with a pending, failed, or consumed source). Check the status of the source you are attempting to use."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1192
-msgid "The PIN entered is incorrect. "
+msgid "Both a customer and source ID have been provided, but the source has not been saved to the customer. To create a charge for a customer with a specified source, you must first save the card details."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1193
-msgid "The card has insufficient funds to complete the purchase."
+msgid "The ZIP code provided was incorrect."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1194
-msgid "Please select a payment method before proceeding."
+msgid "An error occurred while processing the card. Try again later or with a different payment method."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1195
-msgid "Please enter your IBAN before proceeding."
+msgid "The card does not support this type of purchase."
 msgstr ""
 
 #: includes/wc-stripe-functions.php:1196
+#: includes/wc-stripe-functions.php:1199
+#: includes/wc-stripe-functions.php:1201
+msgid "The card has been declined for an unknown reason."
+msgstr ""
+
+#: includes/wc-stripe-functions.php:1197
+msgid "The customer has exceeded the balance or credit limit available on their card."
+msgstr ""
+
+#: includes/wc-stripe-functions.php:1198
+msgid "The card does not support the specified currency."
+msgstr ""
+
+#: includes/wc-stripe-functions.php:1200
+msgid "The payment has been declined as Stripe suspects it is fraudulent."
+msgstr ""
+
+#: includes/wc-stripe-functions.php:1202
+msgid "The PIN entered is incorrect. "
+msgstr ""
+
+#: includes/wc-stripe-functions.php:1203
+msgid "The card has insufficient funds to complete the purchase."
+msgstr ""
+
+#: includes/wc-stripe-functions.php:1204
+msgid "Please select a payment method before proceeding."
+msgstr ""
+
+#: includes/wc-stripe-functions.php:1205
+msgid "Please enter your IBAN before proceeding."
+msgstr ""
+
+#: includes/wc-stripe-functions.php:1206
 msgid "Please select a bank before proceeding"
 msgstr ""
 

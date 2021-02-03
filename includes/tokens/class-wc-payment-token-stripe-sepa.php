@@ -58,7 +58,7 @@ class WC_Payment_Token_Stripe_Sepa extends WC_Payment_Token_Stripe_Local {
 		return wp_parse_args( array(
 			'sepa_last4' => array(
 				'label'   => __( 'Gateway Title', 'woo-stripe-payment' ),
-				'example' => 'P24',
+				'example' => 'Sepa ending in 0005',
 				'format'  => '{gateway_title} ending in {last4}',
 			)
 		), parent::get_formats() );

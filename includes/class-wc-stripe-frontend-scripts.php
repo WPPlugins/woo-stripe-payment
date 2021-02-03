@@ -43,7 +43,7 @@ class WC_Stripe_Frontend_Scripts {
 		$this->register_script( 'form-handler', $this->assets_url( 'js/frontend/form-handler.js' ), array( 'jquery' ) );
 
 		// register scripts that aren't part of gateways
-		$this->register_script( 'wc-stripe', $this->assets_url( 'js/frontend/wc-stripe' . $this->get_min() . '.js' ),
+		$this->register_script( 'wc-stripe', $this->assets_url( 'js/frontend/wc-stripe.js' ),
 			array(
 				'jquery',
 				$this->get_handle( 'external' ),
@@ -64,7 +64,7 @@ class WC_Stripe_Frontend_Scripts {
 			wp_add_inline_script( $this->get_handle( 'wc-stripe' ), '(function(){
 				if(window.navigator.userAgent.match(/MSIE|Trident/)){
 					var script = document.createElement(\'script\');
-					script.setAttribute(\'src\', \'' . $this->assets_url( 'js/frontend/promise-polyfill.js' ) . '\');
+					script.setAttribute(\'src\', \'' . $this->assets_url( 'js/frontend/promise-polyfill.min.js' ) . '\');
 					document.head.appendChild(script);
 				}
 			}())' );
@@ -110,7 +110,7 @@ class WC_Stripe_Frontend_Scripts {
 			if ( ! empty( $data['gateways'] ) ) {
 				$this->enqueue_script(
 					'local-payment',
-					$this->assets_url( 'js/frontend/local-payment' . $this->get_min() . '.js' ),
+					$this->assets_url( 'js/frontend/local-payment.js' ),
 					array(
 						$this->get_handle( 'external' ),
 						$this->get_handle( 'wc-stripe' ),
@@ -170,6 +170,9 @@ class WC_Stripe_Frontend_Scripts {
 	 * @param string $uri
 	 */
 	public function assets_url( $uri = '' ) {
+		// if minification scripts required, convert the uri to it's min format.
+		$uri = ( ( $min = $this->get_min() ) ) ? preg_replace( '/([\w-]+)(\.(?<!min\.)(js|css))$/', '$1' . $min . '$2', $uri ) : $uri;
+
 		return untrailingslashit( stripe_wc()->assets_url( $uri ) );
 	}
 

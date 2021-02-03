@@ -4,7 +4,7 @@ Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofo
 Requires at least: 3.0.1
 Tested up to: 5.6
 Requires PHP: 5.6
-Stable tag: 3.2.11
+Stable tag: 3.2.12
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -58,6 +58,19 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 8. Edit payment gateways on the product page
 
 == Changelog ==
+= 3.2.12 =
+* Added - billing_details property to local payment methods
+* Added - Improved support for multisite. Replaced use of get_user_meta with get_user_option
+* Added - Filter wc_stripe_get_customer_id
+* Added - Filter wc_stripe_save_customer
+* Added - Stripe token object added to filter wc_stripe_get_token_formats
+* Added - Payment method formats (Credit Card, Apple Pay, Google Pay)
+* Added - Added address property to customer create and update API call
+* Added - New GPay rounded corners icon
+* Added - Additional credit card form error messages for translation.
+* Added - Guest checkout for Pre-Order products where payment method must be saved.
+* Updated - Removed stripe customer Id from metadata since it's redundant. Customer ID is already associated with charge object
+* Updated - Admin Pay for order - display message if order is not created or doesn't have pending payment status
 = 3.2.11 =
 * Added - WC tested up to: 4.9.0
 * Added - Compatibility for Cartflows redirect to global checkout when local payment method used.

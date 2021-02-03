@@ -190,11 +190,10 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 				// for email exists errors you want customer to either login or use a different email address.
 				throw new Exception( $result->get_error_message() );
 			}
-			$this->customer_id = $result;
 
 			// log the customer in
-			wp_set_current_user( $this->customer_id );
-			wc_set_customer_auth_cookie( $this->customer_id );
+			wp_set_current_user( $result );
+			wc_set_customer_auth_cookie( $result );
 
 			// As we are now logged in, cart will need to refresh to receive updated nonces
 			WC()->session->set( 'reload_checkout', true );
@@ -239,7 +238,7 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 	 * @param WP_Error $errors
 	 */
 	public function after_checkout_validation( $data, $errors ) {
-		if ( preg_grep( '/[\w_]+_required/', $errors->get_error_codes() ) ) {
+		if ( $errors->get_error_codes() ) {
 			wc_add_notice(
 				apply_filters(
 					'wc_stripe_after_checkout_validation_notice', __( 'Please review your order details then click Place Order.', 'woo-stripe-payment' ),
@@ -271,10 +270,10 @@ class WC_Stripe_Controller_Checkout extends WC_Stripe_Rest_Controller {
 	private function get_order_review_url() {
 		return add_query_arg(
 			array(
-				'_stripe_order_review' => base64_encode( wp_json_encode( array(
+				'_stripe_order_review' => rawurlencode( base64_encode( wp_json_encode( array(
 					'payment_method' => $this->gateway->id,
 					'payment_nonce'  => $this->gateway->get_payment_source(),
-				) ) ),
+				) ) ) ),
 			),
 			wc_get_checkout_url()
 		);

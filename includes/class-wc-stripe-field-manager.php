@@ -91,12 +91,12 @@ class WC_Stripe_Field_Manager {
 		}
 		ksort( $gateways );
 
-		if ( count( $gateways ) > 0 ) {
+		if ( count( apply_filters( 'wc_stripe_product_payment_methods', $gateways ) ) > 0 ) {
 			wc_stripe_get_template(
 				'product/payment-methods.php',
 				array(
 					'position' => self::$_product_button_position,
-					'gateways' => $gateways,
+					'gateways' => $gateways
 				)
 			);
 		}
@@ -113,7 +113,7 @@ class WC_Stripe_Field_Manager {
 				$gateways[ $gateway->id ] = $gateway;
 			}
 		}
-		if ( ! empty( $gateways ) ) {
+		if ( count( apply_filters( 'wc_stripe_cart_payment_methods', $gateways ) ) > 0 ) {
 			wc_stripe_get_template(
 				'cart/payment-methods.php',
 				array(
@@ -136,7 +136,7 @@ class WC_Stripe_Field_Manager {
 				$gateways[ $gateway->id ] = $gateway;
 			}
 		}
-		if ( ! empty( $gateways ) ) {
+		if ( count( apply_filters( 'wc_stripe_mini_cart_payment_methods', $gateways ) ) > 0 ) {
 
 			wc_stripe_get_template(
 				'mini-cart/payment-methods.php',

@@ -1,13 +1,5 @@
 (function ($, wc_stripe) {
 
-    var place_order_width = $('#place_order').css('width');
-
-    // this will ensure the place order's width does not change when the 
-    // text for the local payment method is added
-    $(document.body).on('updated_checkout', function () {
-        $('#place_order').css('min-width', place_order_width)
-    })
-
     /**
      * [LocalPayment description]
      */
@@ -188,7 +180,7 @@
             var match = e.newURL.match(/response=(.*)/);
             if (match) {
                 history.pushState({}, '', window.location.pathname);
-                var obj = JSON.parse(window.atob(match[1]));
+                var obj = JSON.parse(window.atob(decodeURIComponent(match[1])));
                 this.processConfirmation(obj);
             }
         }
@@ -206,9 +198,7 @@
     LocalPayment.prototype.get_confirmation_args = function (obj) {
         var args = {
             payment_method: {
-                billing_details: {
-                    name: this.get_first_name('billing') + ' ' + this.get_last_name('billing')
-                }
+                billing_details: this.get_billing_details()
             },
             return_url: obj.return_url
         };
@@ -587,7 +577,7 @@
             var match = e.newURL.match(/qrcode=(.*)/);
             if (match) {
                 history.pushState({}, '', window.location.pathname);
-                this.qrcode = JSON.parse(window.atob(match[1]));
+                this.qrcode = JSON.parse(window.atob(decodeURIComponent(match[1])));
                 this.get_form().unblock().removeClass('processing').addClass('wechat');
                 var qrCode = new QRCode('wc_stripe_local_payment_stripe_wechat', {
                     text: this.qrcode.code,

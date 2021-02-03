@@ -11,6 +11,16 @@ defined( 'ABSPATH' ) || exit();
  */
 class WC_Stripe_Customer_Manager {
 
+	private static $_instance;
+
+	public static function instance() {
+		if ( ! self::$_instance ) {
+			self::$_instance = new self();
+		}
+
+		return self::$_instance;
+	}
+
 	public function __construct() {
 		add_action( 'woocommerce_checkout_update_customer', array( $this, 'checkout_update_customer' ), 10, 2 );
 		add_action( 'wp_loaded', array( $this, 'wp_loaded' ) );
@@ -46,36 +56,18 @@ class WC_Stripe_Customer_Manager {
 	 *
 	 * @return \Stripe\Customer|WP_Error
 	 */
-	private function create_customer( $customer ) {
-		return WC_Stripe_Gateway::load()->customers->create(
-			apply_filters(
-				'wc_stripe_customer_args',
-				array(
-					'email'    => $customer->get_email(),
-					'name'     => sprintf( '%s %s', $customer->get_first_name(), $customer->get_last_name() ),
-					'phone'    => $customer->get_billing_phone(),
-					'metadata' => array(
-						'user_id'  => $customer->get_id(),
-						'username' => $customer->get_username(),
-						'website'  => get_site_url(),
-					),
-				)
-			)
-		);
+	public function create_customer( $customer ) {
+		return WC_Stripe_Gateway::load()->customers->create( apply_filters( 'wc_stripe_customer_args', $this->get_customer_args( $customer ) ) );
 	}
 
 	/**
 	 *
 	 * @param WC_Customer $customer
 	 */
-	private function update_customer( $customer ) {
+	public function update_customer( $customer ) {
 		return WC_Stripe_Gateway::load()->customers->update(
 			wc_stripe_get_customer_id( $customer->get_id() ),
-			apply_filters( 'wc_stripe_update_customer_args', array(
-				'email' => $customer->get_billing_email(),
-				'name'  => sprintf( '%s %s', $customer->get_billing_first_name(), $customer->get_billing_last_name() ),
-				'phone' => $customer->get_billing_phone(),
-			) )
+			apply_filters( 'wc_stripe_update_customer_args', $this->get_customer_args( $customer, 'update' ) )
 		);
 	}
 
@@ -188,8 +180,51 @@ class WC_Stripe_Customer_Manager {
 	 * @return array
 	 */
 	private function get_attribute_keys() {
-		return array( 'first_name', 'last_name', 'email' );
+		return apply_filters( 'wc_stripe_get_customer_attribute_keys', array(
+			'first_name',
+			'last_name',
+			'email',
+			'address_1',
+			'address_2',
+			'country',
+			'state',
+			'postcode'
+		) );
+	}
+
+	/**
+	 * Return an array of args used to create or update a customer.
+	 *
+	 * @param WC_Customer $customer
+	 * @param string $context
+	 *
+	 * @return array
+	 * @since 3.2.12
+	 */
+	private function get_customer_args( $customer, $context = 'create' ) {
+		$args = array(
+			'email'   => $customer->get_email(),
+			'name'    => sprintf( '%s %s', $customer->get_first_name(), $customer->get_last_name() ),
+			'phone'   => $customer->get_billing_phone(),
+			'address' => array(
+				'city'        => $customer->get_billing_city(),
+				'country'     => $customer->get_billing_country(),
+				'line1'       => $customer->get_billing_address_1(),
+				'line2'       => $customer->get_billing_address_2(),
+				'postal_code' => $customer->get_billing_postcode(),
+				'state'       => $customer->get_billing_state()
+			)
+		);
+		if ( 'create' === $context ) {
+			$args['metadata'] = array(
+				'user_id'  => $customer->get_id(),
+				'username' => $customer->get_username(),
+				'website'  => get_site_url(),
+			);
+		}
+
+		return $args;
 	}
 }
 
-new WC_Stripe_Customer_Manager();
+WC_Stripe_Customer_Manager::instance();

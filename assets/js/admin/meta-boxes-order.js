@@ -1,4 +1,8 @@
-(function($) {
+(function ($) {
+    if (typeof wc_stripe_order_metabox_params === 'undefined') {
+        return;
+    }
+
     /**
      * @constructor
      */
@@ -7,7 +11,7 @@
         this.initialize();
     }
 
-    MetaBox.prototype.initialize = function() {
+    MetaBox.prototype.initialize = function () {
         $(document.body).on('click', '.do-transaction-view',
             this.render_charge_view.bind(this)).on('click',
             '.do-api-capture', this.do_api_capture.bind(this)).on('click',
@@ -18,7 +22,7 @@
     /**
      * Fetch the charge view data and render the modal.
      */
-    MetaBox.prototype.render_charge_view = function(e) {
+    MetaBox.prototype.render_charge_view = function (e) {
         e.preventDefault();
         var $icon = $(e.target);
         $icon.addClass('disabled');
@@ -31,7 +35,7 @@
                     order_id: $icon.data('order'),
                     _wpnonce: this.params._wpnonce
                 }
-            })).done(function(response) {
+            })).done(function (response) {
                 if (!response.code) {
                     $icon.data('charge', response.data);
                     $icon.removeClass('disabled');
@@ -42,7 +46,7 @@
                 } else {
                     window.alert(response.message);
                 }
-            }.bind(this)).fail(function(jqXHR, textStatus, errorThrown) {
+            }.bind(this)).fail(function (jqXHR, textStatus, errorThrown) {
                 $icon.removeClass('disabled');
                 window.alert(errorThrown);
             }.bind(this))
@@ -55,9 +59,9 @@
     }
 
     /**
-     * 
+     *
      */
-    MetaBox.prototype.do_api_capture = function(e) {
+    MetaBox.prototype.do_api_capture = function (e) {
         e.preventDefault();
         var $modal = $('.wc-transaction-data');
         this.block($modal);
@@ -70,23 +74,23 @@
                 order_id: $('#post_ID').val(),
                 amount: $('[name="capture_amount"]').val()
             },
-        }).done(function(response) {
+        }).done(function (response) {
             if (!response.code) {
                 window.location.reload();
             } else {
                 this.unblock($modal);
                 window.alert(response.message);
             }
-        }.bind(this))).fail(function(jqXHR, textStatus, errorThrown) {
+        }.bind(this))).fail(function (jqXHR, textStatus, errorThrown) {
             this.unblock($modal);
             window.alert(errorThrown);
         }.bind(this));
     }
 
     /**
-     * 
+     *
      */
-    MetaBox.prototype.do_api_cancel = function(e) {
+    MetaBox.prototype.do_api_cancel = function (e) {
         e.preventDefault();
         var $modal = $('.wc-transaction-data');
         this.block($modal);
@@ -98,21 +102,24 @@
                 _wpnonce: this.params._wpnonce,
                 order_id: $('#post_ID').val()
             },
-        }).done(function(response) {
+        }).done(function (response) {
             if (!response.code) {
                 window.location.reload();
             } else {
                 this.unblock($modal);
                 window.alert(response.message);
             }
-        }.bind(this))).fail(function(jqXHR, textStatus, errorThrown) {
+        }.bind(this))).fail(function (jqXHR, textStatus, errorThrown) {
             this.unblock($modal);
             window.alert(errorThrown);
         }.bind(this));
     }
 
-    MetaBox.prototype.open_pay_order_modal = function(e) {
+    MetaBox.prototype.open_pay_order_modal = function (e) {
         e.preventDefault();
+        if (wc_stripe_order_pay_params.order_status !== 'pending') {
+            return window.alert(wc_stripe_order_pay_params.messages.order_status);
+        }
         $(e.target).WCStripePayOrderBackboneModal({
             template: 'wc-stripe-modal-pay-order',
             params: {
@@ -123,7 +130,7 @@
         })
     }
 
-    MetaBox.prototype.fetch_payment_methods = function(e) {
+    MetaBox.prototype.fetch_payment_methods = function (e) {
         wc_stripe_order_pay_params.payment_methods = [];
         var customer_id = $('#customer_user').val();
         if (customer_id) {
@@ -135,18 +142,18 @@
                     _wpnonce: this.params._wpnonce,
                     customer_id: customer_id
                 }
-            }).done(function(response) {
+            }).done(function (response) {
                 wc_stripe_order_pay_params.payment_methods = response.payment_methods;
-            }.bind(this)).fail(function() {
+            }.bind(this)).fail(function () {
 
             }.bind(this))
         }
     }
 
     /**
-     * 
+     *
      */
-    MetaBox.prototype.block = function($el) {
+    MetaBox.prototype.block = function ($el) {
         $el.block({
             message: null,
             overlayCSS: {
@@ -157,9 +164,9 @@
     }
 
     /**
-     * 
+     *
      */
-    MetaBox.prototype.unblock = function($el) {
+    MetaBox.prototype.unblock = function ($el) {
         $el.unblock();
     }
 

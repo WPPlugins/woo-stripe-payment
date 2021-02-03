@@ -65,7 +65,7 @@ class WC_Payment_Token_Stripe_ACH extends WC_Payment_Token_Stripe {
 	}
 
 	public function get_formats() {
-		return array(
+		return apply_filters( 'wc_stripe_get_token_formats', array(
 			'type_ending_in'    => array(
 				'label'   => __( 'Type Ending In', 'woo-stripe-payment' ),
 				'example' => 'Chase ending in 3434',
@@ -76,10 +76,19 @@ class WC_Payment_Token_Stripe_ACH extends WC_Payment_Token_Stripe {
 				'example' => 'Chase **** 3434',
 				'format'  => __( '{bank_name} **** {last4}', 'woo-stripe-payment' ),
 			),
-		);
+			'short_title'       => array(
+				'label'   => __( 'Gateway Title', 'woo-stripe-payment' ),
+				'example' => $this->get_basic_payment_method_title(),
+				'format'  => '{short_title}'
+			)
+		), $this );
 	}
 
 	public function get_html_classes() {
 		return 'wc-stripe-ach';
+	}
+
+	public function get_basic_payment_method_title() {
+		return __( 'Bank Payment', 'woo-stripe-payment' );
 	}
 }

@@ -186,14 +186,13 @@ abstract class WC_Stripe_Payment {
 	 */
 	public function add_order_metadata( &$args, $order ) {
 		$meta_data = array(
-			'gateway_id'  => $this->payment_method->id,
-			'order_id'    => $order->get_id(),
-			'user_id'     => $order->get_user_id(),
-			'customer_id' => wc_stripe_get_customer_id( $order->get_user_id() ),
-			'ip_address'  => $order->get_customer_ip_address(),
-			'user_agent'  => isset( $_SERVER['HTTP_USER_AGENT'] ) ? $_SERVER['HTTP_USER_AGENT'] : 'unavailable',
-			'partner'     => 'PaymentPlugins',
-			'created'     => time()
+			'gateway_id' => $this->payment_method->id,
+			'order_id'   => $order->get_id(),
+			'user_id'    => $order->get_user_id(),
+			'ip_address' => $order->get_customer_ip_address(),
+			'user_agent' => isset( $_SERVER['HTTP_USER_AGENT'] ) ? $_SERVER['HTTP_USER_AGENT'] : 'unavailable',
+			'partner'    => 'PaymentPlugins',
+			'created'    => time()
 		);
 		if ( has_action( 'woocommerce_order_number' ) ) {
 			$meta_data['order_number'] = $order->get_order_number();

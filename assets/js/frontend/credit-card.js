@@ -33,7 +33,6 @@
     CC.prototype.initialize = function () {
         $(document.body).on('click', '#place_order', this.place_order.bind(this));
         this.setup_card();
-        this.create_card_element();
 
         if (this.can_create_setup_intent()) {
             this.create_setup_intent();
@@ -160,6 +159,7 @@
         } else {
             if ($('#wc-stripe-card-element').length) {
                 if ($('#wc-stripe-card-element').find('iframe').length == 0) {
+                    this.card.unmount();
                     this.card.mount('#wc-stripe-card-element');
                     this.card.update({
                         value: {

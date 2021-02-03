@@ -24,4 +24,8 @@ class WC_Payment_Token_Stripe_GooglePay extends WC_Payment_Token_Stripe_CC {
 			       )
 		       ) + parent::get_formats();
 	}
+
+	public function get_basic_payment_method_title() {
+		return __( 'Google Pay', 'woo-stripe-payment' );
+	}
 }

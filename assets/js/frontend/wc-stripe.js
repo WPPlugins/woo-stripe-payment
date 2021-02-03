@@ -715,7 +715,7 @@
         var match = e.newURL.match(/response=(.*)/);
         if (match) {
             try {
-                var obj = JSON.parse(window.atob(match[1]));
+                var obj = JSON.parse(window.atob(decodeURIComponent(match[1])));
                 if (obj && obj.hasOwnProperty('client_secret') && obj.gateway_id === this.gateway_id) {
                     history.pushState({}, '', window.location.pathname);
                     this.handle_card_action(obj);
@@ -914,11 +914,13 @@
 
         if (match && match.length > 1) {
             try {
-                var obj = JSON.parse(window.atob(match[1]));
+                var obj = JSON.parse(window.atob(decodeURIComponent(match[1])));
                 if (this.gateway_id === obj.payment_method) {
-                    this.payment_token_received = true;
-                    this.set_nonce(obj.payment_nonce);
-                    this.set_use_new_option(true);
+                    $(function () {
+                        this.payment_token_received = true;
+                        this.set_nonce(obj.payment_nonce);
+                        this.set_use_new_option(true);
+                    }.bind(this));
                     history.pushState({}, '', window.location.pathname);
                 }
             } catch (err) {
@@ -932,7 +934,7 @@
                 var match = window.location.hash.match(/response=(.*)/);
                 if (match) {
                     try {
-                        var obj = JSON.parse(window.atob(match[1]));
+                        var obj = JSON.parse(window.atob(decodeURIComponent(match[1])));
                         if (obj && obj.hasOwnProperty('client_secret') && obj.gateway_id === this.gateway_id) {
                             $(function () {
                                 this.set_payment_method(this.gateway_id);

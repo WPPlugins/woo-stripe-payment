@@ -47,12 +47,7 @@ trait WC_Stripe_Payment_Intent_Trait {
 			$args['save_method'] = ! empty( $_POST[ $this->save_source_key ] );
 		}
 
-		return sprintf(
-			'#response=%s',
-			base64_encode(
-				wp_json_encode( $args )
-			)
-		);
+		return sprintf( '#response=%s', rawurlencode( base64_encode( wp_json_encode( $args ) ) ) );
 	}
 }
 
@@ -102,7 +97,7 @@ trait WC_Stripe_Local_Payment_Intent_Trait {
 		// rand is used to generate some random entropy so that window hash events are triggered.
 		return sprintf(
 			'#response=%s',
-			base64_encode(
+			rawurlencode( base64_encode(
 				wp_json_encode(
 					array(
 						'client_secret' => $intent->client_secret,
@@ -114,7 +109,7 @@ trait WC_Stripe_Local_Payment_Intent_Trait {
 						),
 					)
 				)
-			)
+			) )
 		);
 	}
 

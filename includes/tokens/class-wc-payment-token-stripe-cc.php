@@ -27,7 +27,7 @@ class WC_Payment_Token_Stripe_CC extends WC_Payment_Token_Stripe {
 		'exp_month'     => '',
 		'exp_year'      => '',
 		'last4'         => '',
-		'masked_number' => '',
+		'masked_number' => ''
 	);
 
 	public function details_to_props( $details ) {
@@ -121,6 +121,15 @@ class WC_Payment_Token_Stripe_CC extends WC_Payment_Token_Stripe {
 				'example' => 'Visa',
 				'format'  => '{brand}',
 			),
-		) );
+			'short_title'             => array(
+				'label'   => __( 'Gateway Title', 'woo-stripe-payment' ),
+				'example' => $this->get_basic_payment_method_title(),
+				'format'  => '{short_title}'
+			)
+		), $this );
+	}
+
+	public function get_basic_payment_method_title() {
+		return __( 'Credit Card', 'woo-stripe-payment' );
 	}
 }

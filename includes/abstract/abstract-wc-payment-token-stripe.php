@@ -99,6 +99,7 @@ abstract class WC_Payment_Token_Stripe extends WC_Payment_Token {
 				$data[ '{' . $k . '}' ] = $this->get_prop( $k );
 			}
 		}
+		$data['{short_title}'] = $this->get_basic_payment_method_title();
 
 		return $data;
 	}
@@ -182,5 +183,13 @@ abstract class WC_Payment_Token_Stripe extends WC_Payment_Token {
 		$count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}woocommerce_payment_tokens WHERE token = %s AND gateway_id LIKE %s AND user_id = %d", $token_id, '%stripe_%', $user_id ) );
 
 		return $count > 0;
+	}
+
+	/**
+	 * @return string
+	 * @since 3.2.12
+	 */
+	public function get_basic_payment_method_title() {
+		return '';
 	}
 }

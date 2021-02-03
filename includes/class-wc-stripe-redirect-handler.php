@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit();
 class WC_Stripe_Redirect_Handler {
 
 	public static function init() {
-		add_action( 'template_redirect', array( __CLASS__, 'local_payment_redirect' ) );
+		add_action( 'wp', array( __CLASS__, 'local_payment_redirect' ) );
 		add_action( 'get_header', array( __CLASS__, 'maybe_restore_cart' ), 100 );
 	}
 
@@ -18,7 +18,7 @@ class WC_Stripe_Redirect_Handler {
 	 * Check if this request is for a local payment redirect.
 	 */
 	public static function local_payment_redirect() {
-		if ( isset( $_GET['wc-stripe-local-gateway'], $_GET['key'] ) ) {
+		if ( isset( $_GET['_stripe_local_payment'], $_GET['key'] ) ) {
 			self::process_redirect();
 		}
 	}

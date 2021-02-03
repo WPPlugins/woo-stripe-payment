@@ -26,6 +26,10 @@ jQuery(function ($) {
         }
 
         this.display_children();
+
+        if (window.location.search.match(/_stripe_connect_nonce/)) {
+            history.pushState({}, '', window.location.pathname + '?page=wc-settings&tab=checkout&section=stripe_api');
+        }
     }
 
     /**

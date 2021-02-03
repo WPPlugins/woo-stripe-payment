@@ -141,7 +141,14 @@ function wc_stripe_get_customer_id( $user_id = '', $mode = '' ) {
 		$user_id = get_current_user_id();
 	}
 
-	return get_user_meta( $user_id, "wc_stripe_customer_{$mode}", true );
+	/**
+	 * @param string
+	 * @param int $user_id
+	 * @param string $mode
+	 *
+	 * @since 3.2.12
+	 */
+	return apply_filters( 'wc_stripe_get_customer_id', get_user_option( "wc_stripe_customer_{$mode}", $user_id ), $user_id, $mode );
 }
 
 /**
@@ -155,7 +162,7 @@ function wc_stripe_get_customer_id( $user_id = '', $mode = '' ) {
 function wc_stripe_save_customer( $customer_id, $user_id, $mode = '' ) {
 	$mode = empty( $mode ) ? wc_stripe_mode() : $mode;
 	$key  = "wc_stripe_customer_{$mode}";
-	update_user_meta( $user_id, $key, $customer_id );
+	update_user_option( $user_id, $key, apply_filters( 'wc_stripe_save_customer', $customer_id, $user_id, $mode ) );
 }
 
 /**
@@ -1145,6 +1152,9 @@ function wc_stripe_get_error_messages() {
 		array(
 			'stripe_cc_generic'                => __( 'There was an error processing your credit card.', 'woo-stripe-payment' ),
 			'incomplete_number'                => __( 'Your card number is incomplete.', 'woo-stripe-payment' ),
+			'incomplete_expiry'                => __( 'Your card\'s expiration date is incomplete.', 'woo-stripe-payment' ),
+			'incomplete_cvc'                   => __( 'Your card\'s security code is incomplete.', 'woo-stripe-payment' ),
+			'incomplete_zip'                   => __( 'Your card\'s zip code is incomplete.', 'woo-stripe-payment' ),
 			'incorrect_number'                 => __( 'The card number is incorrect. Check the card\'s number or use a different card.', 'woo-stripe-payment' ),
 			'incorrect_cvc'                    => __( 'The card\'s security code is incorrect. Check the card\'s security code or use a different card.', 'woo-stripe-payment' ),
 			'incorrect_zip'                    => __( 'The card\'s ZIP code is incorrect. Check the card\'s ZIP code or use a different card.', 'woo-stripe-payment' ),

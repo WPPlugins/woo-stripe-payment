@@ -76,6 +76,9 @@ class WC_Stripe_Admin_Order_Metaboxes {
 						$payment_methods
 					),
 					'order_status'    => $order->get_status(),
+					'messages'        => array(
+						'order_status' => __( 'You must create the order before payment can be processed.', 'woo-stripe-payment' )
+					)
 				)
 			);
 			wp_enqueue_script( 'wc-stripe-admin-modals', stripe_wc()->assets_url( 'js/admin/modals.js' ), array(
