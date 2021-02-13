@@ -57,24 +57,15 @@ class WC_Stripe_Payment_Intent extends WC_Stripe_Payment {
 
 		// the intent was processed.
 		if ( $intent->status === 'succeeded' || $intent->status === 'requires_capture' ) {
-
-			if ( isset( $intent['setup_future_usage'] ) && 'off_session' === $intent['setup_future_usage'] ) {
-				$result = $this->payment_method->save_payment_method( $this->payment_method->get_new_source_token(), $order );
-				if ( is_wp_error( $result ) ) {
-					$this->payment_method->set_payment_save_error( $order, $result );
-				}
+			$charge = $intent->charges->data[0];
+			if ( isset( $intent->setup_future_usage, $intent->customer, $charge->payment_method_details ) && 'off_session' === $intent->setup_future_usage ) {
+				$this->payment_method->save_payment_method( $intent->payment_method, $order, $charge->payment_method_details );
 			}
 
-			// payment has been processed.
-			$charges = $intent->charges;
-			if ( count( $charges->data ) > 0 ) {
-				$charge = $charges->data[0];
-
-				return (object) array(
-					'complete_payment' => true,
-					'charge'           => $charge,
-				);
-			}
+			return (object) array(
+				'complete_payment' => true,
+				'charge'           => $charge,
+			);
 		}
 		if ( in_array( $intent->status, array( 'requires_action', 'requires_payment_method', 'requires_source_action', 'requires_source' ), true ) ) {
 			return (object) array(

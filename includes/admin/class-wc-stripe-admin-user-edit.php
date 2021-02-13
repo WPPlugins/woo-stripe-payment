@@ -41,7 +41,11 @@ class WC_Stripe_Admin_User_Edit {
 				}
 			}
 		}
-		include stripe_wc()->plugin_path() . 'includes/admin/views/html-user-profile.php';
+
+
+		if ( current_user_can( 'manage_woocommerce' ) ) {
+			include stripe_wc()->plugin_path() . 'includes/admin/views/html-user-profile.php';
+		}
 	}
 
 	/**
@@ -52,10 +56,12 @@ class WC_Stripe_Admin_User_Edit {
 		$modes = array( 'test', 'live' );
 		if ( isset( $_POST['wc_stripe_live_id'] ) ) {
 			$old_live_id = wc_stripe_get_customer_id( $user_id, 'live' );
+			wc_stripe_delete_customer( $user_id, 'live', true );
 			wc_stripe_save_customer( wc_clean( $_POST['wc_stripe_live_id'] ), $user_id, 'live' );
 		}
 		if ( isset( $_POST['wc_stripe_test_id'] ) ) {
 			$old_test_id = wc_stripe_get_customer_id( $user_id, 'test' );
+			wc_stripe_delete_customer( $user_id, 'test', true );
 			wc_stripe_save_customer( wc_clean( $_POST['wc_stripe_test_id'] ), $user_id, 'test' );
 		}
 
@@ -106,4 +112,5 @@ class WC_Stripe_Admin_User_Edit {
 		}
 	}
 }
+
 WC_Stripe_Admin_User_Edit::init();

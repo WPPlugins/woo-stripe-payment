@@ -15,12 +15,15 @@ class WC_Stripe_Admin_Meta_Box_Product_Data {
 	}
 
 	public static function product_data_tabs( $tabs ) {
-		$tabs['stripe'] = array(
-			'label'    => __( 'Stripe Settings', 'woo-stripe-payment' ),
-			'target'   => 'stripe_product_data',
-			'class'    => array(),
-			'priority' => 100,
-		);
+		if ( current_user_can( 'manage_woocommerce' ) ) {
+			$tabs['stripe'] = array(
+				'label'    => __( 'Stripe Settings', 'woo-stripe-payment' ),
+				'target'   => 'stripe_product_data',
+				'class'    => array( 'hide_if_external' ),
+				'priority' => 100,
+			);
+		}
+
 		return $tabs;
 	}
 
@@ -28,8 +31,9 @@ class WC_Stripe_Admin_Meta_Box_Product_Data {
 		global $product_object;
 
 		self::init_gateways( $product_object );
-
-		include 'views/html-product-data.php';
+		if ( current_user_can( 'manage_woocommerce' ) ) {
+			include 'views/html-product-data.php';
+		}
 	}
 
 	private static function init_gateways( $product ) {
@@ -56,6 +60,7 @@ class WC_Stripe_Admin_Meta_Box_Product_Data {
 		foreach ( self::$_gateways as $gateway ) {
 			$gateways[ $gateway->id ] = $gateway;
 		}
+
 		return $gateways;
 	}
 
@@ -80,7 +85,7 @@ class WC_Stripe_Admin_Meta_Box_Product_Data {
 					self::get_product_option( $gateway )->set_option( 'charge_type', $_POST['stripe_capture_type'][ $i ] );
 					self::get_product_option( $gateway )->save();
 				}
-				$loop++;
+				$loop ++;
 			}
 		}
 		if ( isset( $_POST['_stripe_button_position'] ) ) {
@@ -89,4 +94,5 @@ class WC_Stripe_Admin_Meta_Box_Product_Data {
 		$product->update_meta_data( \WC_Stripe_Constants::PRODUCT_GATEWAY_ORDER, $order );
 	}
 }
+
 \PaymentPlugins\WC_Stripe_Admin_Meta_Box_Product_Data::init();

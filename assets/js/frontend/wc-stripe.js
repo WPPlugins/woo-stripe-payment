@@ -548,6 +548,9 @@
 
         if (data.payerPhone) {
             this.fields.set('phone', data.payerPhone, 'billing');
+            if (this.fields.exists('shipping_phone') && this.fields.isEmpty('shipping_phone')) {
+                this.fields.set('shipping_phone', data.payerPhone);
+            }
         }
 
         if (data.shippingAddress) {
@@ -1408,6 +1411,9 @@
                 billing_address = {phoneNumber: billing_address.phoneNumber};
             }
             this.populate_billing_fields(billing_address);
+            if (billing_address.phoneNumber && this.fields.exists('shipping_phone') && this.fields.isEmpty('shipping_phone')) {
+                this.fields.set('shipping_phone', billing_address.phoneNumber);
+            }
         }
 
         if (paymentData.shippingAddress) {
@@ -1866,6 +1872,10 @@
 
         return false;
     };
+
+    wc_stripe.CheckoutFields.prototype.exists = function (k) {
+        return k in this.params;
+    }
 
     wc_stripe.CheckoutFields.prototype.isEmpty = function (k) {
         if (this.fields.has(k)) {

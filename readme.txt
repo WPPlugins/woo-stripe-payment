@@ -4,7 +4,7 @@ Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofo
 Requires at least: 3.0.1
 Tested up to: 5.6
 Requires PHP: 5.6
-Stable tag: 3.2.12
+Stable tag: 3.2.13
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -58,6 +58,15 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 8. Edit payment gateways on the product page
 
 == Changelog ==
+= 3.2.13 =
+* Added - Save new payment method to subscription when failed renewal order is paid for.
+* Added - Permission check "manage_woocommerce" added to Edit Product page for rendering Stripe settings
+* Added - If shipping phone field exists and is empty, populate using GPay/Apple Pay phone number returned
+* Updated - WC Tested up to 5.0
+* Updated - Stripe PHP SDK 7.72.0
+* Updated - Fix change_payment_method request logic so it's processed in the process_payment function
+* Updated - Adjust cart page buttons so last button doesn't have bottom margin
+* Updated - Performance improvement on checkout page when saving a payment method and processing order
 = 3.2.12 =
 * Added - billing_details property to local payment methods
 * Added - Improved support for multisite. Replaced use of get_user_meta with get_user_option

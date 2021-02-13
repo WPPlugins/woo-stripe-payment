@@ -78,7 +78,7 @@ class WC_Stripe_Field_Manager {
 			 *
 			 * @var WC_Payment_Gateway_Stripe $gateway
 			 */
-			if ( $gateway->supports( 'wc_stripe_product_checkout' ) ) {
+			if ( $gateway->supports( 'wc_stripe_product_checkout' ) && ! $product->is_type( 'external' ) ) {
 				$option = new WC_Stripe_Product_Gateway_Option( $product, $gateway );
 				if ( $option->enabled() ) {
 					if ( isset( $ordering[ $gateway->id ] ) ) {

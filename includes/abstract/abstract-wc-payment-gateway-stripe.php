@@ -152,10 +152,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		add_action( 'wc_stripe_payment_token_deleted_' . $this->id, array( $this, 'delete_payment_method' ), 10, 2 );
 		add_filter( 'woocommerce_subscription_payment_meta', array( $this, 'subscription_payment_meta' ), 10, 2 );
 		add_action( 'woocommerce_scheduled_subscription_payment_' . $this->id, array( $this, 'scheduled_subscription_payment' ), 10, 2 );
-		if ( ! is_admin() ) {
-			add_action( 'woocommerce_subscriptions_pre_update_payment_method', array( $this, 'subscriptions_pre_update_payment_method' ), 10, 3 );
-			add_action( 'woocommerce_subscription_payment_method_updated_to_' . $this->id, array( $this, 'subscription_payment_method_updated' ) );
-		}
+		add_action( 'woocommerce_subscription_failing_payment_method_updated_' . $this->id, array( $this, 'update_failing_payment_method' ), 10, 2 );
 		add_action( 'wc_pre_orders_process_pre_order_completion_payment_' . $this->id, array( $this, 'process_pre_order_payment' ) );
 
 		/**
@@ -344,11 +341,8 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	public function process_payment( $order_id ) {
 		$order = wc_get_order( $order_id );
 
-		if ( $this->is_change_payment_method_request() ) {
-			return array(
-				'result'   => 'success',
-				'redirect' => $order->get_view_order_url(),
-			);
+		if ( $this->is_change_payment_method_request() && wcs_is_subscription( $order ) ) {
+			return $this->process_change_payment_method_request( $order );
 		}
 
 		do_action( 'wc_stripe_before_process_payment', $order, $this->id );
@@ -839,10 +833,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	public function should_save_payment_method( $order ) {
 		if ( ! $this->use_saved_source() && ! $this->is_processing_scheduled_payment() ) {
 			if ( wcs_stripe_active() && $this->supports( 'subscriptions' ) ) {
-				if ( wcs_order_contains_subscription( $order ) ) {
-					return true;
-				}
-				if ( wcs_order_contains_renewal( $order ) ) {
+				if ( wcs_order_contains_subscription( $order ) || wcs_order_contains_renewal( $order ) ) {
 					return true;
 				}
 			}
@@ -999,16 +990,22 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 *
 	 * @param string $id
 	 * @param WC_Order $order
+	 * @param
 	 *
 	 * @return WP_Error|bool
 	 */
-	public function save_payment_method( $id, $order ) {
-		$token = $this->create_payment_method( $id, wc_stripe_get_customer_id( $order->get_customer_id() ) );
-		if ( is_wp_error( $token ) ) {
-			$this->wp_error = $token;
-			$order->add_order_note( sprintf( __( 'Attemp to save payment method failed. Reason: %s', 'woo-stripe-payment' ), $token->get_error_message() ) );
+	public function save_payment_method( $id, $order, $payment_details = null ) {
+		if ( $payment_details ) {
+			$token = $this->get_payment_token( $id, $payment_details );
+			$token->set_customer_id( wc_stripe_get_customer_id( $order->get_customer_id() ) );
+		} else {
+			$token = $this->create_payment_method( $id, wc_stripe_get_customer_id( $order->get_customer_id() ) );
+			if ( is_wp_error( $token ) ) {
+				$this->wp_error = $token;
+				$order->add_order_note( sprintf( __( 'Attempt to save payment method failed. Reason: %s', 'woo-stripe-payment' ), $token->get_error_message() ) );
 
-			return $token;
+				return $token;
+			}
 		}
 		$token->set_user_id( $order->get_user_id() );
 		$token->save();
@@ -1025,6 +1022,8 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 *
 	 * @param WC_Order $order
 	 * @param WP_Error $error
+	 *
+	 * @deprecated
 	 */
 	public function set_payment_save_error( $order, $error ) {
 		if ( wcs_stripe_active() && wcs_order_contains_subscription( $order ) ) {
@@ -1107,49 +1106,6 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	}
 
 	/**
-	 *
-	 * @param WC_Subscription $subscription
-	 * @param string $new_payment_method
-	 * @param string $old_payment_method
-	 */
-	public function subscriptions_pre_update_payment_method( $subscription, $new_payment_method, $old_payment_method ) {
-		if ( $new_payment_method === $this->id ) {
-			// customer is using a new payment method so we need to save it.
-			if ( ! $this->use_saved_source() ) {
-				$result = $this->save_payment_method( $this->get_new_source_token(), $subscription );
-				if ( is_wp_error( $result ) ) {
-					wc_add_notice( sprintf( __( 'Error saving payment method for subscription. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message() ), 'error' );
-					// redirect to change payment method page.
-					wp_safe_redirect( $subscription->get_view_order_url() );
-					exit();
-				}
-			} else {
-				if ( ! $this->payment_method_token ) {
-					// set the payment method token so it can be used downstream.
-					$this->payment_method_token = $this->get_payment_source();
-				}
-			}
-		}
-	}
-
-	/**
-	 * Update the subscription with the new meta data for the gateway.
-	 * Save any new method the customer is trying to use.
-	 *
-	 * @param WC_Subscription $subscription
-	 */
-	public function subscription_payment_method_updated( $subscription ) {
-		$token = $this->get_token( $this->payment_method_token, $subscription->get_user_id() );
-
-		// update the meta data needed by the gateway to process a subscription payment.
-		$subscription->update_meta_data( WC_Stripe_Constants::PAYMENT_METHOD_TOKEN, $this->payment_method_token );
-		if ( $token ) {
-			$subscription->set_payment_method_title( $token->get_payment_method_title() );
-		}
-		$subscription->save();
-	}
-
-	/**
 	 * Return true if this request is to change the payment method of a WC Subscription.
 	 *
 	 * @return bool
@@ -1199,7 +1155,6 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 			$this->payment_method_token = $this->get_saved_source_id();
 		}
 		$this->save_zero_total_meta( $order );
-		$order_status = $this->get_option( 'order_status' );
 		if ( 'capture' === $this->get_option( 'charge_type' ) ) {
 			$order->payment_complete();
 		} else {
@@ -1795,5 +1750,45 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		}
 
 		return parent::get_transaction_url( $order );
+	}
+
+	/**
+	 * @param WC_Subscription $subscription
+	 *
+	 * @return array
+	 * @since 3.2.13
+	 */
+	protected function process_change_payment_method_request( $subscription ) {
+		if ( ! $this->use_saved_source() ) {
+			$result = $this->save_payment_method( $this->get_new_source_token(), $subscription );
+			if ( is_wp_error( $result ) ) {
+				wc_add_notice( sprintf( __( 'Error saving payment method for subscription. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message() ), 'error' );
+
+				return array( 'result' => 'error' );
+			}
+		} else {
+			$this->payment_method_token = $this->get_saved_source_id();
+		}
+		$token = $this->get_token( $this->payment_method_token, $subscription->get_user_id() );
+		// update the meta data needed by the gateway to process a subscription payment.
+		$subscription->update_meta_data( WC_Stripe_Constants::PAYMENT_METHOD_TOKEN, $this->payment_method_token );
+		if ( $token ) {
+			$subscription->set_payment_method_title( $token->get_payment_method_title() );
+		}
+		$subscription->save();
+
+		return array( 'result' => 'success', 'redirect' => wc_get_page_permalink( 'myaccount' ) );
+	}
+
+	/**
+	 * @param WC_Subscription $subscription
+	 * @param WC_Order $order
+	 */
+	public function update_failing_payment_method( $subscription, $order ) {
+		if ( ( $token = $this->get_token( $order->get_meta( WC_Stripe_Constants::PAYMENT_METHOD_TOKEN ), $order->get_customer_id() ) ) ) {
+			$subscription->update_meta_data( WC_Stripe_Constants::PAYMENT_METHOD_TOKEN, $token->get_token() );
+			$subscription->set_payment_method_title( $token->get_payment_method_title( $this->get_option( 'method_format' ) ) );
+			$subscription->save();
+		}
 	}
 }

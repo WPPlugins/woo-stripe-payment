@@ -317,6 +317,10 @@ li.payment_method_stripe_payment_request {
 .wc-stripe-cart-checkout-container ul.wc_stripe_cart_payment_methods li[class*=payment_method_stripe_] {
     margin: 0 0 1em 0;
 }
+.wc-stripe-product-checkout-container ul.wc_stripe_product_payment_methods li[class*=payment_method_stripe_]:last-child,
+.wc-stripe-cart-checkout-container ul.wc_stripe_cart_payment_methods li[class*=payment_method_stripe_]:last-child{
+    margin: 0;
+}
 
 .wc_stripe_product_payment_methods .gpay-button,
 .wc_stripe_cart_payment_methods .gpay-button,
