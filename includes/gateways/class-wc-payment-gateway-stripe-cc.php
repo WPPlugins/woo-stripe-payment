@@ -53,11 +53,12 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 		return array_merge(
 			$data,
 			array(
-				'style'          => $this->get_form_style(),
-				'elementOptions' => $this->get_element_options(),
-				'custom_form'    => $this->is_custom_form_active(),
-				'html'           => array( 'card_brand' => sprintf( '<img id="wc-stripe-card" src="%s" />', $this->get_custom_form()['cardBrand'] ) ),
-				'cards'          => array(
+				'cardOptions'        => $this->get_card_form_options(),
+				'customFieldOptions' => $this->get_card_custom_field_options(),
+				'elementOptions'     => $this->get_element_options(),
+				'custom_form'        => $this->is_custom_form_active(),
+				'html'               => array( 'card_brand' => sprintf( '<img id="wc-stripe-card" src="%s" />', $this->get_custom_form()['cardBrand'] ) ),
+				'cards'              => array(
 					'visa'       => stripe_wc()->assets_url( 'img/cards/visa.svg' ),
 					'amex'       => stripe_wc()->assets_url( 'img/cards/amex.svg' ),
 					'mastercard' => stripe_wc()->assets_url( 'img/cards/mastercard.svg' ),
@@ -67,9 +68,34 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 					'unionpay'   => stripe_wc()->assets_url( 'img/cards/china_union_pay.svg' ),
 					'unknown'    => $this->get_custom_form()['cardBrand'],
 				),
-				'postal_regex'   => $this->get_postal_code_regex(),
+				'postal_regex'       => $this->get_postal_code_regex(),
 			)
 		);
+	}
+
+	/**
+	 * @since 3.3.0
+	 */
+	private function get_card_form_options() {
+		$options = array(
+			'style' => $this->get_form_style()
+		);
+
+		return apply_filters( 'wc_stripe_cc_form_options', $options, $this );
+	}
+
+	/**
+	 * @return mixed|void
+	 * @since 3.3.0
+	 */
+	private function get_card_custom_field_options() {
+		$style   = $this->get_form_style();
+		$options = array();
+		foreach ( [ 'cardNumber', 'cardExpiry', 'cardCvc' ] as $key ) {
+			$options[ $key ] = array( 'style' => $style );
+		}
+
+		return apply_filters( 'wc_stripe_get_card_custom_field_options', $options, $this );
 	}
 
 	private function get_form_style() {
@@ -92,7 +118,7 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 			);
 		}
 
-		return apply_filters( 'wc_stripe_cc_element_style', $style );
+		return apply_filters( 'wc_stripe_cc_element_style', $style, $this );
 	}
 
 	private function get_custom_form() {

@@ -47,10 +47,10 @@ class WC_Stripe_Controller_Source extends WC_Stripe_Rest_Controller {
 			// fetch the source and check client token and status
 			$source = $payment_method->payment_object->get_gateway()->sources->retrieve( $request['source_id'] );
 
+			if ( is_wp_error( $source ) ) {
+				throw new Exception( __( 'Error updating source.', 'woo-stripe-payment' ) );
+			}
 			if ( $source->status !== 'chargeable' ) {
-				if ( is_wp_error( $source ) ) {
-					throw new Exception( __( 'Error updating source.', 'woo-stripe-payment' ) );
-				}
 				if ( ! hash_equals( $source->client_secret, $request['client_secret'] ) ) {
 					throw new Exception( __( 'You do not have permission to update this source.', 'woo-stripe-payment' ) );
 				}

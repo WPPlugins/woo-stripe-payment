@@ -110,8 +110,8 @@
     };
 
     wc_stripe.BaseGateway.prototype.get_error_message = function (message) {
-        if (typeof message == 'object' && message.code) {
-            if (wc_stripe_messages[message.code]) {
+        if (typeof message == 'object') {
+            if (message.code && wc_stripe_messages[message.code]) {
                 message = wc_stripe_messages[message.code];
             } else {
                 message = message.message;
@@ -1951,12 +1951,14 @@
     wc_stripe.CheckoutFields.prototype.name = function () {
         return {
             set: function set(v, prefix) {
+                this.fields.set(prefix + '_full_name', v);
                 var name = v.split(" ");
-                if (name.length > 0) {
-                    this.fields.set(prefix + '_first_name', name[0]);
-                }
                 if (name.length > 1) {
-                    this.fields.set(prefix + '_last_name', name[1]);
+                    var last_name = name.pop();
+                    this.fields.set(prefix + '_first_name', name.join(' '));
+                    this.fields.set(prefix + '_last_name', last_name);
+                } else if (name.length == 1) {
+                    this.fields.set(prefix + '_first_name', name[0]);
                 }
             },
             get: function get(prefix) {

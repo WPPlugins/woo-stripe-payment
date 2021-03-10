@@ -1669,7 +1669,12 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 			} );
 		}
 
-		return $methods;
+		/**
+		 * @param array $methods
+		 *
+		 * @since 3.3.0
+		 */
+		return apply_filters( 'wc_stripe_get_formatted_shipping_methods', $methods, $this );
 	}
 
 	/**
@@ -1772,6 +1777,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		$token = $this->get_token( $this->payment_method_token, $subscription->get_user_id() );
 		// update the meta data needed by the gateway to process a subscription payment.
 		$subscription->update_meta_data( WC_Stripe_Constants::PAYMENT_METHOD_TOKEN, $this->payment_method_token );
+		$subscription->update_meta_data( WC_Stripe_Constants::CUSTOMER_ID, $token->get_customer_id() );
 		if ( $token ) {
 			$subscription->set_payment_method_title( $token->get_payment_method_title() );
 		}

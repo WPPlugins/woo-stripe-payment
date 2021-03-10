@@ -12,7 +12,7 @@ class WC_Stripe_Admin_Menus {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'admin_menu' ), 10 );
 		add_action( 'admin_menu', array( __CLASS__, 'sub_menu' ), 20 );
-		add_action( 'admin_head', array( __CLASS__, 'remove_submenu' ) );
+		add_action( 'admin_menu', array( __CLASS__, 'remove_submenu' ), 30 );
 	}
 
 	public static function admin_menu() {
@@ -36,4 +36,5 @@ class WC_Stripe_Admin_Menus {
 		include 'views/html-data-migration.php';
 	}
 }
+
 WC_Stripe_Admin_Menus::init();

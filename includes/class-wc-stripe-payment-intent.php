@@ -307,6 +307,9 @@ class WC_Stripe_Payment_Intent extends WC_Stripe_Payment {
 			if ( $intent['confirmation_method'] != $this->payment_method->get_confirmation_method( $order ) ) {
 				return false;
 			}
+			if ( ! empty( $intent['payment_method_types'] ) && ! in_array( $this->payment_method->get_payment_method_type(), $intent['payment_method_types'] ) ) {
+				return false;
+			}
 
 			// compare the active environment to the order's environment
 			if ( wc_stripe_order_mode( $order ) != wc_stripe_mode() ) {

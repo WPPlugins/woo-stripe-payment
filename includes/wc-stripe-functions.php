@@ -173,10 +173,8 @@ function wc_stripe_save_customer( $customer_id, $user_id, $mode = '' ) {
  * @since 3.2.13
  */
 function wc_stripe_delete_customer( $user_id, $mode = '', $global = false ) {
-	global $wpdb;
 	$mode = empty( $mode ) ? wc_stripe_mode() : $mode;
-	$key  = $key = "wc_stripe_customer_{$mode}";
-	delete_user_option( $user_id, $key, $global );
+	delete_user_option( $user_id, "wc_stripe_customer_{$mode}", $global );
 }
 
 /**

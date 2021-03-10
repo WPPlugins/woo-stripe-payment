@@ -44,20 +44,14 @@
      */
     CC.prototype.setup_card = function () {
         if (this.is_custom_form()) {
+            var options = $.extend(true, {
+                classes: elementClasses
+            }, this.params.cardOptions);
             // create individual card sections
-            this.cardNumber = this.elements.create('cardNumber', {
-                style: this.params.style,
-                classes: elementClasses
-            });
+            ['cardNumber', 'cardExpiry', 'cardCvc'].forEach(function (type) {
+                this[type] = this.elements.create(type, $.extend(true, {}, options, this.params.customFieldOptions[type]));
+            }.bind(this));
             this.cardNumber.on('change', this.card_number_change.bind(this));
-            this.cardExpiry = this.elements.create('cardExpiry', {
-                style: this.params.style,
-                classes: elementClasses
-            });
-            this.cardCvc = this.elements.create('cardCvc', {
-                style: this.params.style,
-                classes: elementClasses
-            });
             this.cardNumber.on('change', this.on_input_change.bind(this));
             this.cardExpiry.on('change', this.on_input_change.bind(this));
             this.cardCvc.on('change', this.on_input_change.bind(this));
@@ -72,14 +66,13 @@
                 $('#stripe-postal-code').val(val).trigger('keyup');
             }.bind(this));
         } else {
-            this.card = this.elements.create('card', {
+            this.card = this.elements.create('card', $.extend(true, {}, {
                 value: {
                     postalCode: this.fields.get('billing_postcode', '')
                 },
                 hidePostalCode: this.fields.required('billing_postcode'),
-                style: this.params.style,
                 iconStyle: 'default'
-            });
+            }, this.params.cardOptions));
             $(document.body).on('change', '#billing_postcode', function (e) {
                 if (this.card) {
                     this.card.update({value: $('#billing_postcode').val()});
@@ -208,8 +201,7 @@
                             billing_details: this.get_billing_details()
                         }).then(function (result) {
                             if (result.error) {
-                                this.submit_error(result.error);
-                                return;
+                                return this.submit_error(result.error);
                             }
                             this.on_token_received(result.paymentMethod);
                         }.bind(this))

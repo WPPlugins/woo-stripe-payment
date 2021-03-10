@@ -18,27 +18,27 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 	public function __construct() {
 		$this->local_payment_type = 'klarna';
 		$this->currencies         = array( 'EUR', 'SEK', 'NOK', 'DKK', 'GBP', 'USD' );
-		$this->countries          = $this->limited_countries = array( 'US', 'AT', 'FI', 'DE', 'NL', 'DK', 'NO', 'SE', 'GB' );
+		$this->countries          = $this->limited_countries = array( 'US', 'AT', 'FI', 'DE', 'NL', 'DK', 'NO', 'SE', 'GB', 'BE', 'ES', 'IT' );
 		$this->id                 = 'stripe_klarna';
 		$this->tab_title          = __( 'Klarna', 'woo-stripe-payment' );
 		$this->template_name      = 'local-payment.php';
 		$this->token_type         = 'Stripe_Local';
 		$this->method_title       = __( 'Klarna', 'woo-stripe-payment' );
 		$this->method_description = __( 'Klarna gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
-		$this->icon               = stripe_wc()->assets_url( 'img/klarna.svg' );
 		parent::__construct();
+		$this->icon          = stripe_wc()->assets_url( 'img/' . $this->get_option( 'icon' ) . '.svg' );
 		$this->template_name = 'klarna.php';
 	}
 
 	public function get_required_parameters() {
-		return array(
+		return apply_filters( 'wc_stripe_klarna_get_required_parameters', array(
 			'USD' => array( 'US' ),
-			'EUR' => array( 'AT', 'FI', 'DE', 'NL' ),
+			'EUR' => array( 'AT', 'FI', 'DE', 'NL', 'BE', 'ES', 'IT' ),
 			'DKK' => array( 'DK' ),
 			'NOK' => array( 'NO' ),
 			'SEK' => array( 'SE' ),
 			'GBP' => array( 'GB' ),
-		);
+		), $this );
 	}
 
 	/**
@@ -83,6 +83,17 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 					),
 					'desc_tip'    => true,
 					'description' => __( 'This option determines whether the customer\'s funds are captured immediately or authorized and can be captured at a later date.', 'woo-stripe-payment' ),
+				),
+				'icon'               => array(
+					'title'       => __( 'Icon', 'woo-stripe-payment' ),
+					'type'        => 'select',
+					'options'     => array(
+						'klarna'      => __( 'Black text', 'woo-stripe-payment' ),
+						'klarna_pink' => __( 'Pink background black text', 'woo-stripe-payment' )
+					),
+					'default'     => 'klarna_pink',
+					'desc_tip'    => true,
+					'description' => __( 'This is the icon style that appears next to the gateway on the checkout page. Google\'s API team typically requires the With Outline option on the checkout page for branding purposes.', 'woo-stripe-payment' ),
 				),
 				'payment_categories' => array(
 					'title'       => __( 'Payment Categories', 'woo-stripe-payment' ),
@@ -153,7 +164,7 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 		$args['source_order'] = array();
 
 		if ( ( $locale = get_locale() ) ) {
-			$args['klarna']['locale'] = str_replace( '_', '-', $locale );
+			$args['klarna']['locale'] = str_replace( '_', '-', substr( $locale, 0, 5 ) );
 		}
 
 		if ( $cart->needs_shipping() ) {

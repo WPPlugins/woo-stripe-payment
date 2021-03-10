@@ -270,7 +270,7 @@
         LocalPayment.call(this, params);
         $(document.body).on('change', '.wc-stripe-klarna-category', this.category_change.bind(this));
         window.addEventListener('hashchange', this.hashchange.bind(this));
-        $('form.checkout').on('change', '.form-row:not(.address-field) .input-text, .form-row:not(.address-field) select', this.input_change.bind(this));
+        $('form.checkout').on('change', '.form-row:not(.address-field):not(#account_password_field) .input-text, .form-row:not(.address-field) select', this.input_change.bind(this));
     }
 
     function FPX(params) {
@@ -326,6 +326,7 @@
     Klarna.prototype.hashchange = function () {
         if (this.is_gateway_selected()) {
             history.pushState({}, '', window.location.pathname);
+            this.get_form().removeClass('processing');
             this.get_form().submit();
         }
     }

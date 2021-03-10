@@ -2,9 +2,9 @@
 Contributors: mr.clayton
 Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofort
 Requires at least: 3.0.1
-Tested up to: 5.6
+Tested up to: 5.7
 Requires PHP: 5.6
-Stable tag: 3.2.13
+Stable tag: 3.2.14
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -58,6 +58,13 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 8. Edit payment gateways on the product page
 
 == Changelog ==
+= 3.2.14 =
+* Added - Klarna pink background image
+* Added - Klarna locale prevent unsupported formats. Example: convert de-DE-formal to de-DE
+* Added - Klarna support for Spain, Belgium, and Italy
+* Added - Filter wc_stripe_klarna_get_required_parameters so available country and currencies can be  customized
+* Added - Filter wc_stripe_get_card_custom_field_options so attributes like placeholder can be added to custom forms
+* Fixed - Payment Wallets: split full name by spaces and pass last value as last name. Prevents issue where some users have name entered as Mr. John Smith and order name comes out as Mr John.
 = 3.2.13 =
 * Added - Save new payment method to subscription when failed renewal order is paid for.
 * Added - Permission check "manage_woocommerce" added to Edit Product page for rendering Stripe settings
@@ -67,6 +74,7 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 * Updated - Fix change_payment_method request logic so it's processed in the process_payment function
 * Updated - Adjust cart page buttons so last button doesn't have bottom margin
 * Updated - Performance improvement on checkout page when saving a payment method and processing order
+* Updated - Don't show payment method buttons on external products
 = 3.2.12 =
 * Added - billing_details property to local payment methods
 * Added - Improved support for multisite. Replaced use of get_user_meta with get_user_option
