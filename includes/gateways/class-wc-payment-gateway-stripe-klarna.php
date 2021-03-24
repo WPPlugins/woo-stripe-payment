@@ -131,34 +131,43 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 	 * @since 3.2.8
 	 */
 	public function get_klarna_args() {
-		$customer = WC()->customer;
-		$cart     = WC()->cart;
-		$currency = get_woocommerce_currency();
-		$args     = array(
+		global $wp;
+		if ( ! empty( $wp->query_vars['order-pay'] ) ) {
+			$details        = wc_get_order( absint( $wp->query_vars['order-pay'] ) );
+			$currency       = $details->get_currency();
+			$total          = $details->get_total();
+			$needs_shipping = $details->needs_shipping_address();
+		} else {
+			$details        = WC()->customer;
+			$currency       = get_woocommerce_currency();
+			$total          = WC()->cart->total;
+			$needs_shipping = WC()->cart->needs_shipping();
+		}
+		$args = array(
 			'type'     => $this->local_payment_type,
-			'amount'   => wc_stripe_add_number_precision( $cart->total, $currency ),
+			'amount'   => wc_stripe_add_number_precision( $total, $currency ),
 			'currency' => $currency,
 			//'statement_descriptor' => sprintf( __( 'Order %s', 'woo-stripe-payment' ), $order->get_order_number() ),
 			'owner'    => array(
-				'name'    => sprintf( '%s %s', $customer->get_billing_first_name(), $customer->get_billing_last_name() ),
-				'email'   => $customer->get_billing_email(),
+				'name'    => sprintf( '%s %s', $details->get_billing_first_name(), $details->get_billing_last_name() ),
+				'email'   => $details->get_billing_email(),
 				'address' => array(
-					'city'        => $customer->get_billing_city(),
-					'country'     => $customer->get_billing_country(),
-					'line1'       => $customer->get_billing_address_1(),
-					'line2'       => $customer->get_billing_address_2(),
-					'postal_code' => $customer->get_billing_postcode(),
-					'state'       => $customer->get_billing_state(),
+					'city'        => $details->get_billing_city(),
+					'country'     => $details->get_billing_country(),
+					'line1'       => $details->get_billing_address_1(),
+					'line2'       => $details->get_billing_address_2(),
+					'postal_code' => $details->get_billing_postcode(),
+					'state'       => $details->get_billing_state(),
 				)
 			),
 			'klarna'   => array(
 				'product'          => 'payment',
-				'purchase_country' => $customer->get_billing_country(),
-				'first_name'       => $customer->get_billing_first_name(),
-				'last_name'        => $customer->get_billing_last_name(),
+				'purchase_country' => $details->get_billing_country(),
+				'first_name'       => $details->get_billing_first_name(),
+				'last_name'        => $details->get_billing_last_name(),
 			),
 		);
-		if ( 'US' === $customer->get_billing_country() ) {
+		if ( 'US' === $details->get_billing_country() ) {
 			$args['klarna']['custom_payment_methods'] = 'payin4,installments';
 		}
 		$args['source_order'] = array();
@@ -167,19 +176,36 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 			$args['klarna']['locale'] = str_replace( '_', '-', substr( $locale, 0, 5 ) );
 		}
 
-		if ( $cart->needs_shipping() ) {
-			$args['klarna']['shipping_first_name']       = $customer->get_shipping_first_name();
-			$args['klarna']['shipping_last_name']        = $customer->get_shipping_last_name();
+		if ( $needs_shipping ) {
+			$args['klarna']['shipping_first_name']       = $details->get_shipping_first_name();
+			$args['klarna']['shipping_last_name']        = $details->get_shipping_last_name();
 			$args['source_order']['shipping']['address'] = array(
-				'city'        => $customer->get_shipping_city(),
-				'country'     => $customer->get_shipping_country(),
-				'line1'       => $customer->get_shipping_address_1(),
-				'line2'       => $customer->get_shipping_address_2(),
-				'postal_code' => $customer->get_shipping_postcode(),
-				'state'       => $customer->get_shipping_state(),
+				'city'        => $details->get_shipping_city(),
+				'country'     => $details->get_shipping_country(),
+				'line1'       => $details->get_shipping_address_1(),
+				'line2'       => $details->get_shipping_address_2(),
+				'postal_code' => $details->get_shipping_postcode(),
+				'state'       => $details->get_shipping_state(),
 			);
 		}
 
+		if ( $details instanceof WC_Order ) {
+			$this->add_klarna_line_items_from_order( $args, $details, $currency );
+		} else {
+			$this->add_klarna_line_items_from_cart( $args, WC()->cart, $currency );
+		}
+
+		return $args;
+	}
+
+	/**
+	 * @param array $args
+	 * @param WC_Cart $cart
+	 * @param string $currency
+	 *
+	 * @since 3.2.15
+	 */
+	private function add_klarna_line_items_from_cart( &$args, $cart, $currency ) {
 		foreach ( $cart->get_cart_contents() as $item ) {
 			/**
 			 *
@@ -233,9 +259,71 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 				'currency'    => $currency,
 			);
 		}
+	}
 
-		return $args;
-
+	/**
+	 * @param array $args
+	 * @param WC_Order $order
+	 * @param string $currency
+	 */
+	private function add_klarna_line_items_from_order( &$args, $order, $currency ) {
+		foreach ( $order->get_items( 'line_item' ) as $item ) {
+			/**
+			 *
+			 * @var WC_Order_Item_Product $item
+			 */
+			$args['source_order']['items'][] = array(
+				'type'        => 'sku',
+				'amount'      => wc_stripe_add_number_precision( $item->get_subtotal(), $currency ),
+				'currency'    => $order->get_currency(),
+				'quantity'    => $item->get_quantity(),
+				'description' => $item->get_name(),
+			);
+		}
+		// shipping
+		if ( 0 < $order->get_shipping_total() ) {
+			$args['source_order']['items'][] = array(
+				'type'        => 'shipping',
+				'amount'      => wc_stripe_add_number_precision( $order->get_shipping_total(), $currency ),
+				'currency'    => $order->get_currency(),
+				'quantity'    => 1,
+				'description' => __( 'Shipping', 'woo-stripe-payment' ),
+			);
+		}
+		// discount
+		if ( 0 < $order->get_discount_total() ) {
+			$args['source_order']['items'][] = array(
+				'type'        => 'discount',
+				'amount'      => - 1 * wc_stripe_add_number_precision( $order->get_discount_total(), $currency ),
+				'currency'    => $order->get_currency(),
+				'quantity'    => 1,
+				'description' => __( 'Discount', 'woo-stripe-payment' ),
+			);
+		}
+		// fees
+		if ( $order->get_fees() ) {
+			$fee_total = 0;
+			foreach ( $order->get_fees() as $fee ) {
+				$fee_total += wc_stripe_add_number_precision( $fee->get_total(), $currency );
+			}
+			$args['source_order']['items'][] = array(
+				'type'        => 'sku',
+				'amount'      => $fee_total,
+				'currency'    => $order->get_currency(),
+				'quantity'    => 1,
+				'description' => __( 'Fee', 'woo-stripe-payment' ),
+			);
+		}
+		// tax
+		if ( 0 < $order->get_total_tax() ) {
+			$args['source_order']['items'][] = array(
+				'type'        => 'tax',
+				'amount'      => wc_stripe_add_number_precision( $order->get_total_tax() ),
+				'description' => __( 'Tax', 'woo-stripe-payment' ),
+				'quantity'    => 1,
+				'currency'    => $order->get_currency(),
+			);
+		}
 	}
 
 	/**

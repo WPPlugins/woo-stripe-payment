@@ -92,7 +92,7 @@ jQuery(function ($) {
             url: this.params.routes.apple_domain,
             dataType: 'json',
             method: 'POST',
-            data: {_wpnonce: this.params.rest_nonce}
+            data: {_wpnonce: this.params.rest_nonce, hostname: window.location.hostname}
         }).done(function (response) {
             this.unblock();
             if (response.code) {

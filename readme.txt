@@ -4,7 +4,7 @@ Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofo
 Requires at least: 3.0.1
 Tested up to: 5.7
 Requires PHP: 5.6
-Stable tag: 3.2.14
+Stable tag: 3.2.15
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -58,6 +58,10 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 8. Edit payment gateways on the product page
 
 == Changelog ==
+= 3.2.15 =
+* Fixed - Setup intent confirmation error if order contains subscription trail period and checkout fields fail validation.
+* Fixed - CheckoutWC plugin compatibility on checkout page load.
+* Added - Shortcode [wc_stripe_payment_buttons] for payment buttons so they can be rendered anywhere on product or cart pages.
 = 3.2.14 =
 * Added - Klarna pink background image
 * Added - Klarna locale prevent unsupported formats. Example: convert de-DE-formal to de-DE

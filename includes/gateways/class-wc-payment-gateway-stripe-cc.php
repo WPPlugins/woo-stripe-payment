@@ -25,13 +25,19 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 	}
 
 	public function get_icon() {
+		$cards = $this->get_option( 'cards' );
+		$icons = array();
+		foreach ( $cards as $card ) {
+			$icons[ $card ] = stripe_wc()->assets_url( "img/cards/{$card}.svg" );
+		}
+
 		return wc_stripe_get_template_html(
 			'card-icons.php',
-			array(
-				'cards'      => $this->get_option( 'cards' ),
-				'style'      => $this->get_option( 'icon_style' ),
+			apply_filters( 'wc_stripe_cc_icon_template_args', array(
+				'cards'      => $cards,
+				'icons'      => $icons,
 				'assets_url' => stripe_wc()->assets_url()
-			)
+			), $this )
 		);
 	}
 

@@ -10,6 +10,7 @@
         wc_stripe.CheckoutGateway.call(this);
         window.addEventListener('hashchange', this.hashchange.bind(this));
         wc_stripe.credit_card = this;
+        this.confirmedSetupIntent = false;
         this.has3DSecureParams();
     }
 
@@ -172,8 +173,11 @@
 
     CC.prototype.place_order = function (e) {
         if (this.is_gateway_selected()) {
-            if (this.can_create_setup_intent() && !this.is_saved_method_selected()) {
+            if (this.can_create_setup_intent() && !this.is_saved_method_selected() && this.checkout_fields_valid()) {
                 e.preventDefault();
+                if (this.confirmedSetupIntent) {
+                    return this.on_setup_intent_received(this.confirmedSetupIntent.payment_method);
+                }
                 this.stripe.confirmCardSetup(this.client_secret, {
                     payment_method: {
                         card: this.is_custom_form() ? this.cardNumber : this.card,
@@ -189,6 +193,7 @@
                         this.submit_error(result.error);
                         return;
                     }
+                    this.confirmedSetupIntent = result.setupIntent;
                     this.on_setup_intent_received(result.setupIntent.payment_method);
                 }.bind(this))
             } else {

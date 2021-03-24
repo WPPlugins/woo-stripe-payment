@@ -1473,8 +1473,9 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		 *
 		 * @since 3.1.8
 		 */
-		$data = apply_filters( 'wc_stripe_output_display_items', $data, $page, $this );
-		printf( '<input type="hidden" class="%1$s" data-gateway="%2$s"/>', "woocommerce_{$this->id}_gateway_data {$page}-page", htmlspecialchars( wp_json_encode( $data ) ) );
+		$data = wp_json_encode( apply_filters( 'wc_stripe_output_display_items', $data, $page, $this ) );
+		$data = function_exists( 'wc_esc_json' ) ? wc_esc_json( $data ) : _wp_specialchars( $data, ENT_QUOTES, 'UTF-8', true );
+		printf( '<input type="hidden" class="%1$s" data-gateway="%2$s"/>', "woocommerce_{$this->id}_gateway_data {$page}-page", $data );
 	}
 
 	/**

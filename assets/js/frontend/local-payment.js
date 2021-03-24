@@ -475,7 +475,8 @@
     }
 
     Klarna.prototype.updated_checkout = function () {
-        if (this.source) {
+        LocalPayment.prototype.updated_checkout.apply(this, arguments);
+        if (this.source && this.is_active()) {
             // update the source
             this.update_source();
 
@@ -484,7 +485,6 @@
                 this.createSource();
             }
         }
-        LocalPayment.prototype.updated_checkout.apply(this, arguments);
     }
 
     Klarna.prototype.update_source = function () {

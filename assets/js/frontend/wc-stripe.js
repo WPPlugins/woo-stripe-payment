@@ -883,7 +883,6 @@
         $(document.body).on('update_checkout', this.update_checkout.bind(this));
         $(document.body).on('updated_checkout', this.updated_checkout.bind(this));
         $(document.body).on('updated_checkout', this.container_styles.bind(this));
-        $(document.body).on('cfw_updated_checkout', this.updated_checkout.bind(this));
         $(document.body).on('checkout_error', this.checkout_error.bind(this));
         $(this.token_selector).closest('form').on('checkout_place_order_' + this.gateway_id, this.checkout_place_order.bind(this)); // events for showing gateway payment buttons
 
@@ -1755,6 +1754,7 @@
         }.bind(this)));
 
         if ('checkout' === page || ('cart' === page && $(document.body).is('.woocommerce-checkout'))) {
+            $(document.body).on('updated_checkout', this.updated_checkout.bind(this));
             $('form.checkout').on('change', '.input-text, select', this.onChange.bind(this));
             $('form.checkout').on('change', '[name="ship_to_different_address"]', this.on_ship_to_address_change.bind(this));
             this.init_i18n();
@@ -1782,6 +1782,21 @@
             this.locales = null;
         }
     };
+
+    /**
+     * Triggered when the WC checkout.js updated_checkout event is fired.
+     */
+    wc_stripe.CheckoutFields.prototype.updated_checkout = function () {
+        this.syncCheckoutFieldsWithDOM();
+    }
+
+    wc_stripe.CheckoutFields.prototype.syncCheckoutFieldsWithDOM = function () {
+        for (var k in this.params) {
+            if ($('#' + k).length) {
+                this.fields.set(k, $('#' + k).val());
+            }
+        }
+    }
 
     wc_stripe.CheckoutFields.prototype.onChange = function (e) {
         try {

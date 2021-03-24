@@ -162,6 +162,18 @@ class WC_Stripe_Rest_API {
 	 * @since 3.2.7
 	 */
 	public static function get_endpoint( $path ) {
-		return add_query_arg( 'path', '/' . trim( $path, '/' ), WC_AJAX::get_endpoint( 'wc_stripe_frontend_request' ) );
+		if ( version_compare( WC()->version, '3.2.0', '<' ) ) {
+			$endpoint = esc_url_raw( apply_filters( 'woocommerce_ajax_get_endpoint', add_query_arg( 'wc-ajax', 'wc_stripe_frontend_request', remove_query_arg( array(
+				'remove_item',
+				'add-to-cart',
+				'added-to-cart',
+				'order_again',
+				'_wpnonce'
+			), home_url( '/', 'relative' ) ) ), 'wc_stripe_frontend_request' ) );
+		} else {
+			$endpoint = WC_AJAX::get_endpoint( 'wc_stripe_frontend_request' );
+		}
+
+		return add_query_arg( 'path', '/' . trim( $path, '/' ), $endpoint );
 	}
 }

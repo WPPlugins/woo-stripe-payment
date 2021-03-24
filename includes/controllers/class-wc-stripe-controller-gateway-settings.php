@@ -69,7 +69,8 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 				}
 			}
 		}
-		$server_name = $_SERVER['SERVER_NAME'];
+		$server_name = ! empty( $request['hostname'] ) ? $request['hostname'] : $_SERVER['SERVER_NAME'];
+
 		if ( strstr( $server_name, 'www.' ) ) {
 			$server_name_2 = str_replace( 'www.', '', $server_name );
 		} else {
@@ -198,6 +199,9 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 		$mode     = $request->get_param( 'mode' );
 		$settings = stripe_wc()->api_settings;
 		$api_keys = null;
+
+		// capture all output to prevent JSON parse output errors.
+		ob_start();
 		try {
 			if ( $mode === 'test' ) {
 				// if test mode and keys not empty, save them so connect test uses most recently entered keys.
@@ -236,6 +240,7 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 			if ( $api_keys ) {
 				update_option( $settings->get_option_key(), $settings->settings, 'yes' );
 			}
+			ob_get_clean();
 		} catch ( Exception $e ) {
 			return new WP_Error( 'connection-failure', $e->getMessage(), array( 'status' => 200 ) );
 		}
