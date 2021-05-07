@@ -3,7 +3,7 @@ import {getSetting} from '@woocommerce/settings'
 import apiFetch from "@wordpress/api-fetch";
 import {getCurrency, formatPrice as wcFormatPrice} from '@woocommerce/price-format';
 
-const {publishableKey, stripeParams} = getSetting('stripeGeneralData');
+const {publishableKey, account} = getSetting('stripeGeneralData');
 const messages = getSetting('stripeErrorMessages');
 const countryLocale = getSetting('countryLocale', {});
 
@@ -42,7 +42,6 @@ const PAYMENT_REQUEST_ADDRESS_MAPPINGS = {
     line2: 'address_2',
     city: 'city',
     region: 'state',
-    state: 'state',
     postalCode: 'postcode',
     postal_code: 'postcode',
     payerEmail: 'email',
@@ -50,7 +49,7 @@ const PAYMENT_REQUEST_ADDRESS_MAPPINGS = {
 }
 
 export const initStripe = new Promise((resolve, reject) => {
-    loadStripe(publishableKey, stripeParams).then(stripe => {
+    loadStripe(publishableKey, (() => account ? {stripeAccount: account} : {})()).then(stripe => {
         resolve(stripe);
     }).catch(err => {
         resolve({error: err});
@@ -62,7 +61,7 @@ export const registerCreditCardForm = ({id, ...props}) => {
 }
 
 export const getCreditCardForm = (id) => {
-    return creditCardForms.hasOwnProperty(id) ? creditCardForms[id] : {};
+    return creditCardForms[id];
 }
 
 export const getRoute = (route) => {
@@ -79,8 +78,8 @@ export const ensureSuccessResponse = (responseTypes, data = {}) => {
  * @param error
  * @returns {{type: *, message: *}}
  */
-export const ensureErrorResponse = (responseTypes, error, options = {}) => {
-    return {type: responseTypes.ERROR, message: getErrorMessage(error), ...options}
+export const ensureErrorResponse = (responseTypes, error) => {
+    return {type: responseTypes.ERROR, message: getErrorMessage(error)}
 };
 
 /**
@@ -108,12 +107,12 @@ export const getBillingDetailsFromAddress = (billingAddress) => {
     let billing_details = {
         name: `${billingAddress.first_name} ${billingAddress.last_name}`,
         address: {
-            city: billingAddress.city || null,
-            country: billingAddress.country || null,
-            line1: billingAddress.address_1 || null,
-            line2: billingAddress.address_2 || null,
-            postal_code: billingAddress.postcode || null,
-            state: billingAddress.state || null
+            city: billingAddress.city || '',
+            country: billingAddress.country || '',
+            line1: billingAddress.address_1 || '',
+            line2: billingAddress.address_2 || '',
+            postal_code: billingAddress.postcode || '',
+            state: billingAddress.state || ''
         }
     }
     if (billingAddress?.phone) {
@@ -188,7 +187,7 @@ export const getLocaleFields = (country) => {
             locale[key] = {...locale[key], ...value}
             return locale;
         }, localeFields);
-        ['phone', 'shipping-phone', 'email'].forEach(key => {
+        ['phone', 'email'].forEach(key => {
             let node = document.getElementById(key);
             if (node) {
                 localeFields[key] = {required: node.required};
@@ -249,21 +248,21 @@ export const handleCardAction = async (
     {
         redirectUrl,
         responseTypes,
-        name,
-        method = 'handleCardAction',
+        stripe,
+        getData,
         savePaymentMethod = false
     }) => {
     try {
         let match = redirectUrl.match(/#response=(.+)/)
         if (match) {
             let {client_secret, order_id, order_key} = JSON.parse(window.atob(decodeURIComponent(match[1])));
-            const stripe = await initStripe;
-            let result = await stripe[method](client_secret);
+            let result = await stripe.handleCardAction(client_secret);
             if (result.error) {
+                syncPaymentIntentWithOrder(order_id, client_secret);
                 return ensureErrorResponse(responseTypes, result.error);
             }
             // success so finish processing order then redirect to thank you page
-            let data = {order_id, order_key, [`${name}_save_source_key`]: savePaymentMethod};
+            let data = {order_id, order_key, [`${getData('name')}_save_source_key`]: savePaymentMethod};
             let response = await apiFetch({
                 url: getRoute('process/payment'),
                 method: 'POST',
@@ -341,23 +340,18 @@ export const formatPrice = (price, currencyCode) => {
     let fractional = '';
     const index = price.indexOf(decimalSeparator);
     if (index < 0) {
-        if (minorUnit > 0) {
-            price += `${decimalSeparator}${new Array(minorUnit + 1).join('0')}`;
-        }
+        price += `${decimalSeparator}${new Array(minorUnit + 1).join('0')}`;
     } else {
-        fractional = price.substr(index + 1);
+        const fractional = price.substr(index + 1);
         if (fractional.length < minorUnit) {
             price += new Array(minorUnit - fractional.length + 1).join('0');
         }
     }
 
     // separate out price and decimals so thousands separator can be added.
-    const match = price.match(new RegExp(`(\\d+)\\${decimalSeparator}(\\d+)`));
-    if (match) {
-        ({1: price, 2: fractional} = match);
-    }
+    ({1: price, 2: fractional} = price.match(new RegExp(`(\\d+)\\${decimalSeparator}(\\d+)`)));
     price = price.replace(new RegExp(`\\B(?=(\\d{3})+(?!\\d))`, 'g'), `${thousandSeparator}`);
-    price = fractional?.length > 0 ? price + decimalSeparator + fractional : price;
+    price = price + decimalSeparator + fractional;
     price = prefix + price + suffix;
     return price;
 }
@@ -389,9 +383,8 @@ export const getShippingOptionId = (packageId, rateId) => `${packageId}:${rateId
 
 export const getDisplayItems = (cartItems, {minorUnit}) => {
     let items = [];
-    const keys = ['total_tax', 'total_shipping'];
     cartItems.forEach(item => {
-        if (0 < item.value || (item.key && keys.includes(item.key))) {
+        if (0 < item.value) {
             items.push({
                 label: item.label,
                 pending: false,
@@ -407,9 +400,6 @@ const canPay = {};
 export const canMakePayment = ({country, currency, total}, callback) => {
     return new Promise((resolve, reject) => {
         const key = [country, currency, total.amount].reduce((key, value) => `${key}-${value}`);
-        if (!currency) {
-            return resolve(false);
-        }
         if (key in canPay) {
             return resolve(canPay[key]);
         }
@@ -495,31 +485,6 @@ export const deleteFromCache = (key) => {
     }
 }
 
-export const versionCompare = (ver1, ver2, compare) => {
-    switch (compare) {
-        case '<':
-            return ver1 < ver2;
-        case '>':
-            return ver1 > ver2;
-        case '<=':
-            return ver1 <= ver2;
-        case '>=':
-            return ver1 >= ver2;
-        case '=':
-            return ver1 == ver2;
-    }
-    return false;
-}
-
 export const isCartPage = () => getSetting('stripeGeneralData').page === 'cart';
 
 export const isCheckoutPage = () => getSetting('stripeGeneralData').page === 'checkout';
-
-export const isNextActionRequired = (url) => {
-    let match = url.match(/#response=(.+)/);
-    let args = null;
-    if (match) {
-        args = JSON.parse(window.atob(decodeURIComponent(match[1])));
-    }
-    return args;
-}

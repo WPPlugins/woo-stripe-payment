@@ -1,17 +1,14 @@
 <?php
-
 defined( 'ABSPATH' ) || exit();
 
 /**
  *
- * @since   3.2.4
+ * @since 3.2.4
  * @package Stripe/Tokens
- * @author  PaymentPlugins
+ * @author PaymentPlugins
  *
  */
 class WC_Payment_Token_Stripe_Sepa extends WC_Payment_Token_Stripe_Local {
-
-	use WC_Payment_Token_Payment_Method_Trait;
 
 	protected $type = 'Stripe_Sepa';
 
@@ -59,17 +56,15 @@ class WC_Payment_Token_Stripe_Sepa extends WC_Payment_Token_Stripe_Local {
 
 	public function get_formats() {
 		return wp_parse_args( array(
-			'type_ending_last4' => array(
+			'sepa_last4' => array(
 				'label'   => __( 'Gateway Title', 'woo-stripe-payment' ),
 				'example' => 'Sepa ending in 0005',
-				'format'  => __( '{brand} ending in {last4}', 'woo-stripe-payment' ),
-			),
-			'type_last4'        => array(
-				'label'   => __( 'Type Last 4', 'woo-stripe-payment' ),
-				'example' => 'Sepa 0005',
-				'format'  => '{brand} {last4}',
-			),
+				'format'  => '{gateway_title} ending in {last4}',
+			)
 		), parent::get_formats() );
 	}
 
+	public function get_payment_method_title( $format = '' ) {
+		return parent::get_payment_method_title( 'sepa_last4' );
+	}
 }

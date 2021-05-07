@@ -1,7 +1,8 @@
 import {registerPaymentMethod} from '@woocommerce/blocks-registry';
 import {getSettings} from "../util";
-import {canMakePayment, LocalPaymentIntentContent} from './local-payment-method';
+import {LocalPaymentSourceContent} from './local-payment-method';
 import {PaymentMethodLabel} from "../../components/checkout/payment-method-label";
+import {canMakePayment} from "./local-payment-method";
 import {PaymentMethod} from "../../components/checkout";
 
 const getData = getSettings('stripe_alipay_data');
@@ -17,11 +18,10 @@ if (getData()) {
         placeOrderButtonLabel: getData('placeOrderButtonLabel'),
         canMakePayment: canMakePayment(getData),
         content: <PaymentMethod
-            content={LocalPaymentIntentContent}
-            confirmationMethod={'confirmAlipayPayment'}
+            content={LocalPaymentSourceContent}
             getData={getData}/>,
         edit: <PaymentMethod
-            content={LocalPaymentIntentContent}
+            content={LocalPaymentSourceContent}
             getData={getData}/>,
         supports: {
             showSavedCards: false,

@@ -9,7 +9,7 @@ export const useAfterProcessingPayment = (
         eventRegistration,
         responseTypes,
         activePaymentMethod,
-        shouldSavePayment = false,
+        savePaymentMethod = false,
         messageContext = null
     }) => {
     const stripe = useStripe();
@@ -26,8 +26,9 @@ export const useAfterProcessingPayment = (
                 return await handleCardAction({
                     redirectUrl,
                     responseTypes,
-                    name: activePaymentMethod,
-                    savePaymentMethod: shouldSavePayment
+                    stripe,
+                    getData,
+                    savePaymentMethod
                 });
             }
             return null;
@@ -38,6 +39,6 @@ export const useAfterProcessingPayment = (
         responseTypes,
         onCheckoutAfterProcessingWithSuccess,
         activePaymentMethod,
-        shouldSavePayment
+        savePaymentMethod
     ]);
 }

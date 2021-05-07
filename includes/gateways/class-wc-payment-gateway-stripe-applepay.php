@@ -87,9 +87,8 @@ class WC_Payment_Gateway_Stripe_ApplePay extends WC_Payment_Gateway_Stripe {
 				'button'   => wc_stripe_get_template_html(
 					'applepay-button.php',
 					array(
-						'style'       => $this->get_option( 'button_style' ),
-						'type'        => $this->get_button_type(),
-						'button_type' => $this->get_applepay_button_style_type()
+						'style' => $this->get_option( 'button_style' ),
+						'type'  => $this->get_button_type(),
 					)
 				),
 			)
@@ -115,17 +114,5 @@ class WC_Payment_Gateway_Stripe_ApplePay extends WC_Payment_Gateway_Stripe {
 
 	public function has_enqueued_scripts( $scripts ) {
 		return wp_script_is( $scripts->get_handle( 'applepay-checkout' ) );
-	}
-
-	private function get_applepay_button_style_type() {
-		$style = $this->get_option( 'button_style' );
-		switch ( $style ) {
-			case 'apple-pay-button-white':
-				return 'white';
-			case 'apple-pay-button-white-with-line':
-				return 'white-outline';
-			default:
-				return 'black';
-		}
 	}
 }

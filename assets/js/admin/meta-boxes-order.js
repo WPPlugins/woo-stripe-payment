@@ -12,34 +12,11 @@
     }
 
     MetaBox.prototype.initialize = function () {
-        $(document.body).on('click', '.do-stripe-transaction-view', this.render_charge_view.bind(this))
-            .on('click', '.do-api-capture', this.do_api_capture.bind(this))
-            .on('click', '.do-api-cancel', this.do_api_cancel.bind(this))
-            .on('click', '.wc-stripe-pay-order', this.open_pay_order_modal.bind(this))
-            .on('change', '#customer_user', this.fetch_payment_methods.bind(this))
-            .on('order-totals-recalculate-success', this.clear_transaction_data.bind(this))
-            .on('keyup', '[name="capture_amount"]', this.validate_capture_amount.bind(this))
-            .on('items_saved', this.clear_transaction_data.bind(this))
-    }
-
-    MetaBox.prototype.clear_transaction_data = function () {
-        $('.do-stripe-transaction-view').data('charge', null);
-    }
-
-    MetaBox.prototype.validate_capture_amount = function (e) {
-        var value = $(e.currentTarget).val();
-        value = parseFloat(value);
-        if (!Number.isNaN(value)) {
-            var data = $('.do-stripe-transaction-view').data('charge');
-            if (data && value < parseFloat(data.order_total)) {
-                if (typeof woocommerce_admin !== 'undefined') {
-                    woocommerce_admin.capture_notice = this.params.messages.capture_amount;
-                    $(document.body).triggerHandler('wc_add_error_tip', [$(e.currentTarget), 'capture_notice']);
-                }
-            } else {
-                $(document.body).triggerHandler('wc_remove_error_tip', [$(e.currentTarget), 'capture_notice']);
-            }
-        }
+        $(document.body).on('click', '.do-transaction-view',
+            this.render_charge_view.bind(this)).on('click',
+            '.do-api-capture', this.do_api_capture.bind(this)).on('click',
+            '.do-api-cancel', this.do_api_cancel.bind(this)).on('click', '.wc-stripe-pay-order', this.open_pay_order_modal.bind(this)).on(
+            'change', '#customer_user', this.fetch_payment_methods.bind(this));
     }
 
     /**
@@ -47,9 +24,9 @@
      */
     MetaBox.prototype.render_charge_view = function (e) {
         e.preventDefault();
-        var $icon = $(e.currentTarget);
+        var $icon = $(e.target);
+        $icon.addClass('disabled');
         if (!$icon.data('charge')) {
-            $icon.addClass('disabled');
             $.when($.ajax({
                 method: 'GET',
                 dataType: 'json',
@@ -94,7 +71,7 @@
             url: this.params.routes.capture,
             data: {
                 _wpnonce: this.params._wpnonce,
-                order_id: woocommerce_admin_meta_boxes.post_id,
+                order_id: $('#post_ID').val(),
                 amount: $('[name="capture_amount"]').val()
             },
         }).done(function (response) {
@@ -123,7 +100,7 @@
             url: this.params.routes.void,
             data: {
                 _wpnonce: this.params._wpnonce,
-                order_id: woocommerce_admin_meta_boxes.post_id
+                order_id: $('#post_ID').val()
             },
         }).done(function (response) {
             if (!response.code) {
@@ -140,6 +117,9 @@
 
     MetaBox.prototype.open_pay_order_modal = function (e) {
         e.preventDefault();
+        if (wc_stripe_order_pay_params.order_status !== 'pending') {
+            return window.alert(wc_stripe_order_pay_params.messages.order_status);
+        }
         $(e.target).WCStripePayOrderBackboneModal({
             template: 'wc-stripe-modal-pay-order',
             params: {

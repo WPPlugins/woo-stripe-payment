@@ -20,7 +20,7 @@ export const useProcessPaymentIntent = (
         paymentType = 'card',
         setupIntent = null,
         removeSetupIntent = null,
-        shouldSavePayment = false,
+        savePaymentMethod = false,
         exportedValues = {},
         getPaymentMethodArgs = () => ({})
     }) => {
@@ -30,14 +30,10 @@ export const useProcessPaymentIntent = (
     const [paymentMethod, setPaymentMethod] = useState(null);
     const stripe = useStripe();
     const currentPaymentMethodArgs = useRef(getPaymentMethodArgs);
-    const paymentMethodData = useRef({});
+
     useEffect(() => {
         currentPaymentMethodArgs.current = getPaymentMethodArgs;
     }, [getPaymentMethodArgs]);
-
-    const addPaymentMethodData = useCallback((data) => {
-        paymentMethodData.current = {...paymentMethodData.current, ...data};
-    }, []);
 
     const getCreatePaymentMethodArgs = useCallback(() => {
         const args = {
@@ -47,19 +43,17 @@ export const useProcessPaymentIntent = (
         return {...args, ...currentPaymentMethodArgs.current()};
     }, [billingData, paymentType, getPaymentMethodArgs]);
 
-    const getSuccessResponse = useCallback((paymentMethodId, shouldSavePayment) => {
+    const getSuccessResponse = useCallback((paymentMethodId, savePaymentMethod) => {
         const response = {
             meta: {
                 paymentMethodData: {
                     [`${getData('name')}_token_key`]: paymentMethodId,
-                    [`${getData('name')}_save_source_key`]: shouldSavePayment,
-                    ...paymentMethodData.current
+                    [`${getData('name')}_save_source_key`]: savePaymentMethod
                 }
             }
         }
         if (exportedValues?.billingData) {
             response.meta.billingData = exportedValues.billingData;
-            response.meta.billingAddress = exportedValues.billingData;
         }
         if (exportedValues?.shippingAddress) {
             response.meta.shippingData = {address: exportedValues.shippingAddress};
@@ -71,7 +65,7 @@ export const useProcessPaymentIntent = (
         if (paymentMethod && typeof paymentMethod === 'string') {
             onSubmit();
         }
-    }, [paymentMethod, onSubmit]);
+    }, [paymentMethod]);
 
     useEffect(() => {
         const unsubscribeProcessingPayment = onPaymentProcessing(async () => {
@@ -105,7 +99,7 @@ export const useProcessPaymentIntent = (
                         paymentMethodId = result.paymentMethod.id;
                     }
                 }
-                return ensureSuccessResponse(responseTypes, getSuccessResponse(paymentMethodId, shouldSavePayment));
+                return ensureSuccessResponse(responseTypes, getSuccessResponse(paymentMethodId, savePaymentMethod));
             } catch (e) {
                 console.log(e);
                 setPaymentMethod(null);
@@ -121,11 +115,7 @@ export const useProcessPaymentIntent = (
         stripe,
         setupIntent,
         activePaymentMethod,
-        shouldSavePayment
+        savePaymentMethod
     ]);
-    return {
-        setPaymentMethod,
-        getCreatePaymentMethodArgs,
-        addPaymentMethodData
-    };
+    return {setPaymentMethod};
 }

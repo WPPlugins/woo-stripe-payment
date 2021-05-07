@@ -41,10 +41,10 @@ export const canMakePayment = (settings, callback = false) => ({billingData, car
     return canMakePayment;
 }
 
-export const LocalPaymentIntentContent = ({getData, ...props}) => {
+export const LocalPaymentIntentContent = (props) => {
     return (
-        <Elements stripe={loadStripe} options={getData('elementOptions')}>
-            <LocalPaymentIntentMethod {...{...props, getData}}/>
+        <Elements stripe={loadStripe}>
+            <LocalPaymentIntentMethod {...props}/>
         </Elements>
     )
 }
@@ -87,7 +87,7 @@ const LocalPaymentSourceMethod = (
         return (
             <LocalPaymentElementContainer
                 name={getData('name')}
-                options={getData('paymentElementOptions')}
+                options={getData('elementOptions')}
                 onChange={onChange}
                 element={element}/>
         )
@@ -103,26 +103,20 @@ const LocalPaymentIntentMethod = (
         eventRegistration,
         activePaymentMethod,
         confirmationMethod = null,
-        component = null,
-        callback = null
+        component = null
     }) => {
     const elements = useElements();
     const {billingData} = billing;
     const {onPaymentProcessing, onCheckoutAfterProcessingWithError} = eventRegistration;
     const {responseTypes, noticeContexts} = emitResponse;
-    const getPaymentMethodArgs = useCallback((billingData) => {
+    const getPaymentMethodArgs = useCallback(() => {
         if (component) {
             return {
                 [getData('paymentType')]: elements.getElement(component)
             }
-        } else if (callback) {
-            return callback(billingData);
         }
         return {};
-    }, [
-        elements,
-        callback
-    ]);
+    }, [elements]);
     const {setIsValid} = useValidateCheckout({
             subscriber: onPaymentProcessing,
             responseTypes,
@@ -149,20 +143,19 @@ const LocalPaymentIntentMethod = (
         return (
             <LocalPaymentElementContainer
                 name={getData('name')}
-                options={getData('paymentElementOptions')}
+                options={getData('elementOptions')}
                 onChange={onChange}
-                element={component}
-                callback={callback}/>
+                element={component}/>
         )
     }
     return null;
 }
 
-const LocalPaymentElementContainer = ({name, onChange, element, options, ...props}) => {
+const LocalPaymentElementContainer = ({name, onChange, element, options}) => {
     const Tag = element;
     return (
         <div className={`wc-stripe-local-payment-container ${name} ${Tag.displayName}`}>
-            <Tag options={options} onChange={onChange} {...props}/>
+            <Tag options={options} onChange={onChange}/>
         </div>
     )
 }

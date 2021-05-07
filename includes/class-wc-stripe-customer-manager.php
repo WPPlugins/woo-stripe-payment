@@ -1,13 +1,12 @@
 <?php
-
 defined( 'ABSPATH' ) || exit();
 
 /**
  * Class that manages customer creation and custom updates.
  *
- * @since   3.0.0
+ * @since 3.0.0
  * @package Stripe/Classes
- * @author  PaymentPlugins
+ * @author PaymentPlugins
  *
  */
 class WC_Stripe_Customer_Manager {
@@ -30,16 +29,14 @@ class WC_Stripe_Customer_Manager {
 	/**
 	 *
 	 * @param WC_Customer $customer
-	 * @param array       $data
+	 * @param array $data
 	 */
 	public function checkout_update_customer( $customer, $data ) {
 		if ( $this->user_has_id( $customer ) ) {
 			if ( $this->should_update_customer( $customer ) ) {
 				$result = $this->update_customer( $customer );
 				if ( is_wp_error( $result ) ) {
-					// add info to log. This error isn't added to wc_add_notice because we don't want a user update to
-					// interfere with payment being processed.
-					wc_stripe_log_error( sprintf( __( 'Error saving customer. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message() ) );
+					wc_add_notice( __( 'Error saving customer. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message() );
 				}
 			}
 		} else {
@@ -48,7 +45,7 @@ class WC_Stripe_Customer_Manager {
 			if ( ! is_wp_error( $response ) ) {
 				wc_stripe_save_customer( $response->id, $customer->get_id() );
 			} else {
-				wc_add_notice( sprintf( __( 'Error saving customer. Reason: %s', 'woo-stripe-payment' ), $response->get_error_message() ), 'error' );
+				wc_add_notice( __( 'Error saving customer. Reason: %s', 'woo-stripe-payment' ), $response->get_error_message() );
 			}
 		}
 	}
@@ -100,7 +97,7 @@ class WC_Stripe_Customer_Manager {
 
 		// this customer may have an ID from another plugin. Check that too.
 		if ( empty( $id ) ) {
-			$id = get_user_option( WC_Stripe_Constants::STRIPE_CUSTOMER_ID, $customer->get_id() );
+			$id = get_user_option( '_stripe_customer_id', $customer->get_id() );
 			if ( ! empty( $id ) ) {
 				// validate that this customer exists in the Stripe gateway
 				$response = WC_Stripe_Gateway::load()->customers->retrieve( $id );
@@ -123,7 +120,7 @@ class WC_Stripe_Customer_Manager {
 	 * Syncs the WC database payment methods with the payment methods stored in Stripe.
 	 *
 	 * @param string $customer_id
-	 * @param int    $user_id
+	 * @param int $user_id
 	 *
 	 * @since 3.1.0
 	 */
@@ -132,32 +129,24 @@ class WC_Stripe_Customer_Manager {
 			'customer' => $customer_id,
 			'type'     => 'card',
 		) );
+
 		if ( ! is_wp_error( $payment_methods ) ) {
 			foreach ( $payment_methods->data as $payment_method ) {
-				/**
-				 * @var \Stripe\PaymentMethod $payment_method
-				 */
 				if ( ! WC_Payment_Token_Stripe::token_exists( $payment_method->id, $user_id ) ) {
 					$payment_gateways = WC()->payment_gateways()->payment_gateways();
 					$gateway_id       = null;
-					$gateway_id       = 'stripe_cc';
-					if ( isset( $payment_method->card->wallet->type ) ) {
-						switch ( $payment_method->card->wallet->type ) {
-							case 'google_pay':
-								$gateway_id = 'stripe_googlepay';
-								break;
-							case 'apple_pay':
-								$gateway_id = 'stripe_applepay';
-								break;
-						}
+
+					if ( strstr( $payment_method->id, 'pm_' ) || strstr( $payment_method->id, 'src_' ) ) {
+						$gateway_id = 'stripe_cc';
+					} elseif ( strstr( $payment_method->id, 'card_' ) ) {
+						$gateway_id = 'stripe_googlepay';
 					}
 					/**
 					 *
 					 * @var WC_Payment_Gateway_Stripe_CC $payment_gateway
-					 */ {
-						$payment_gateway = $payment_gateways[ $gateway_id ];
-					}
-					$token = $payment_gateway->get_payment_token( $payment_method->id, $payment_method );
+					 */
+					$payment_gateway = $payment_gateways[ $gateway_id ];
+					$token           = $payment_gateway->get_payment_token( $payment_method->id, $payment_method );
 					$token->set_environment( $payment_method->livemode ? 'live' : 'test' );
 					$token->set_user_id( $user_id );
 					$token->set_customer_id( $customer_id );
@@ -207,10 +196,10 @@ class WC_Stripe_Customer_Manager {
 	 * Return an array of args used to create or update a customer.
 	 *
 	 * @param WC_Customer $customer
-	 * @param string      $context
+	 * @param string $context
 	 *
-	 * @since 3.2.12
 	 * @return array
+	 * @since 3.2.12
 	 */
 	private function get_customer_args( $customer, $context = 'create' ) {
 		$args = array(
@@ -236,7 +225,6 @@ class WC_Stripe_Customer_Manager {
 
 		return $args;
 	}
-
 }
 
 WC_Stripe_Customer_Manager::instance();

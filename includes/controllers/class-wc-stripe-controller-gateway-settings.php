@@ -1,11 +1,10 @@
 <?php
-
 defined( 'ABSPATH' ) || exit();
 
 /**
  *
  * @package Stripe/Controllers
- * @author  PaymentPlugins
+ * @author PaymentPlugins
  *
  */
 class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
@@ -14,35 +13,29 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 
 	public function register_routes() {
 		register_rest_route(
-			$this->rest_uri(), 'apple-domain', array(
+			$this->rest_uri(),
+			'apple-domain',
+			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'register_apple_domain' ),
 				'permission_callback' => array( $this, 'shop_manager_permission_check' )
 			)
 		);
-		register_rest_route( $this->rest_uri(), 'create-webhook',
+		register_rest_route(
+			$this->rest_uri(),
+			'create-webhook',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'create_webhook' ),
 				'permission_callback' => array( $this, 'shop_manager_permission_check' )
 			)
 		);
-		register_rest_route( $this->rest_uri(), 'delete-webhook', array(
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => array( $this, 'delete_webhook' ),
-			'permission_callback' => array( $this, 'shop_manager_permission_check' )
-		) );
-		register_rest_route( $this->rest_uri(), 'connection-test',
+		register_rest_route(
+			$this->rest_uri(),
+			'connection-test',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'connection_test' ),
-				'permission_callback' => array( $this, 'shop_manager_permission_check' )
-			)
-		);
-		register_rest_route( $this->rest_uri(), 'delete-connection',
-			array(
-				'methods'             => WP_REST_Server::CREATABLE,
-				'callback'            => array( $this, 'delete_connection' ),
 				'permission_callback' => array( $this, 'shop_manager_permission_check' )
 			)
 		);
@@ -77,10 +70,7 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 			}
 		}
 		$server_name = ! empty( $request['hostname'] ) ? $request['hostname'] : $_SERVER['SERVER_NAME'];
-		/**
-		 * @since 3.3.9
-		 */
-		$server_name = apply_filters( 'wc_stripe_apple_pay_domain', $server_name );
+
 		if ( strstr( $server_name, 'www.' ) ) {
 			$server_name_2 = str_replace( 'www.', '', $server_name );
 		} else {
@@ -90,8 +80,7 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 		try {
 			$api_key = wc_stripe_get_secret_key( 'live' );
 			if ( empty( $api_key ) ) {
-				throw new Exception( __( 'You cannot register your domain until you have completed the Connect process on the API Settings page. A registered domain is not required when test mode is enabled.',
-					'woo-stripe-payment' ) );
+				throw new Exception( __( 'You cannot register your domain until you have completed the Connect process on the API Settings page. A registered domain is not required when test mode is enabled.', 'woo-stripe-payment' ) );
 			}
 			// fetch the Apple domains
 			$registered_domains = $gateway->applePayDomains->mode( 'live' )->all( array( 'limit' => 50 ) );
@@ -138,12 +127,13 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 		$url          = stripe_wc()->rest_api->webhook->rest_url( 'webhook' );
 		$api_settings = stripe_wc()->api_settings;
 		$env          = $request->get_param( 'environment' );
-		$gateway      = WC_Stripe_Gateway::load( $env );
-		$events       = array();
+		$gateway      = new WC_Stripe_Gateway( $env );
 		// first fetch all webhooks
-		$secret_key = wc_stripe_get_secret_key( $env );
-		if ( empty( $secret_key ) ) {
-			return new WP_Error( 'webhook-error', __( 'You must configure your secret key before creating webhooks.', 'woo-stripe-payment' ),
+		$private_key = wc_stripe_get_secret_key( $env );
+		if ( empty( $private_key ) ) {
+			return new WP_Error(
+				'webhook-error',
+				__( 'You must configure your secret key before creating webhooks.', 'woo-stripe-payment' ),
 				array(
 					'status' => 200,
 				)
@@ -153,37 +143,44 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 		if ( ! is_wp_error( $webhooks ) ) {
 			// validate that the webhook hasn't already been created.
 			foreach ( $webhooks->data as $webhook ) {
-				/**
-				 * @var \Stripe\WebhookEndpoint $webhook
-				 */
-				if ( $webhook->url === $url ) {
-					if ( ! $api_settings->get_option( "webhook_secret_{$env}", null ) ) {
-						// get all of the events for this endpoint so they can be merged with the
-						// new webhook that's created.
-						$events = $webhook->enabled_events;
-						$gateway->webhookEndpoints->delete( $webhook->id );
-						$api_settings->delete_webhook_settings( $env );
-					} else {
-						return new WP_Error( 'webhook-error',
-							__( 'There is already a webhook configured for this site. If you want to delete the webhook, login to your Stripe Dashboard.', 'woo-stripe-payment' ),
-							array(
-								'status' => 200,
-							)
-						);
-					}
+				if ( $webhook['url'] === $url ) {
+					return new WP_Error(
+						'webhook-error',
+						__( 'There is already a webhook configured for this site. If you want to delete the webhook, login to your Stripe Dashboard.', 'woo-stripe-payment' ),
+						array(
+							'status' => 200,
+						)
+					);
 				}
 			}
 		}
 
-		$webhook = $api_settings->create_webhook( $env, $events );
+		// create the webhooks and save it to the api settings.
+		$webhook = $gateway->webhookEndpoints->create(
+			array(
+				'url'            => $url,
+				'enabled_events' => apply_filters(
+					'wc_stripe_webhook_events',
+					array(
+						'charge.failed',
+						'charge.succeeded',
+						'source.chargeable',
+						'payment_intent.succeeded',
+					)
+				),
+			)
+		);
 		if ( is_wp_error( $webhook ) ) {
 			return new WP_Error( $webhook->get_error_code(), $webhook->get_error_message(), array( 'status' => 200 ) );
 		} else {
+			$api_settings->update_option( "webhook_url_{$env}", $webhook['url'] );
+			$api_settings->update_option( "webhook_secret_{$env}", $webhook['secret'] );
+			$api_settings->update_option( "webhook_id_{$env}", $webhook['id'] );
+
 			return rest_ensure_response(
 				array(
 					'message' => sprintf(
-						__( 'Webhook created in Stripe for %s environment. You can test your webhook by logging in to the Stripe dashboard',
-							'woo-stripe-payment' ),
+						__( 'Webhook created in Stripe for %s environment. You can test your webhook by logging in to the Stripe dashboard', 'woo-stripe-payment' ),
 						'live' ==
 						$env ? __( 'Live', 'woo-stripe-payment' ) : __( 'Test', 'woo-stripe-payment' )
 					),
@@ -191,25 +188,6 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 				)
 			);
 		}
-	}
-
-	/**
-	 * @param \WP_REST_Request $request
-	 */
-	public function delete_webhook( $request ) {
-		$api_settings = stripe_wc()->api_settings;
-		$mode         = $request['mode'];
-		$webhook_id   = $api_settings->get_webhook_id( $mode );
-		if ( $webhook_id ) {
-			$client = WC_Stripe_Gateway::load( $mode );
-			$result = $client->webhookEndpoints->delete( $webhook_id );
-			$api_settings->delete_webhook_settings( $mode );
-			if ( is_wp_error( $result ) ) {
-				return new WP_Error( $result->get_error_code(), $result->get_error_message(), array( 'status' => 200 ) );
-			}
-		}
-
-		return rest_ensure_response( array( 'success' => true ) );
 	}
 
 	/**
@@ -230,13 +208,10 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 				$api_keys = array( $request->get_param( 'secret_key' ), $request->get_param( 'publishable_key' ) );
 
 				if ( in_array( null, $api_keys ) ) {
-					throw new Exception( sprintf( __( 'You must enter your API keys or connect the plugin before performing a connection test.',
-						'woo-stripe-payment' ) ) );
+					throw new Exception( sprintf( __( 'You must enter your API keys or connect the plugin before performing a connection test.', 'woo-stripe-payment' ) ) );
 				}
-				$settings->settings['publishable_key_test'] = $settings->validate_text_field( 'publishable_key_test',
-					$request->get_param( 'publishable_key' ) );
-				$settings->settings['secret_key_test']      = $settings->validate_password_field( 'secret_key_test',
-					$request->get_param( 'secret_key' ) );
+				$settings->settings['publishable_key_test'] = $settings->validate_text_field( 'publishable_key_test', $request->get_param( 'publishable_key' ) );
+				$settings->settings['secret_key_test']      = $settings->validate_password_field( 'secret_key_test', $request->get_param( 'secret_key' ) );
 			}
 
 			// test the secret key
@@ -251,19 +226,7 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 				'https://api.stripe.com/v1/payment_methods',
 				array(
 					'headers' => array( 'Content-Type' => 'application/x-www-form-urlencoded' ),
-					'body'    => array(
-						'key'      => wc_stripe_get_publishable_key( $mode ),
-						'type'     => 'card',
-						'card'     => array(
-							'number'    => '4242424242424242',
-							'exp_month' => 12,
-							'exp_year'  => 2030,
-							'cvc'       => 314
-						),
-						'metadata' => array(
-							'origin' => 'API Settings connection test'
-						)
-					),
+					'body'    => array( 'key' => wc_stripe_get_publishable_key( $mode ) ),
 				)
 			);
 			if ( is_wp_error( $response ) ) {
@@ -276,26 +239,13 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 			// if test mode and keys are good, save them
 			if ( $api_keys ) {
 				update_option( $settings->get_option_key(), $settings->settings, 'yes' );
-				do_action( 'wc_stripe_api_connection_test_success', $mode );
 			}
 			ob_get_clean();
 		} catch ( Exception $e ) {
 			return new WP_Error( 'connection-failure', $e->getMessage(), array( 'status' => 200 ) );
 		}
 
-		return rest_ensure_response( array(
-			'message' => sprintf( __( 'Connection test to Stripe was successful. Mode: %s.', 'woo-stripe-payment' ), $mode )
-		) );
-	}
-
-	/**
-	 * @param \WP_REST_Request $request
-	 */
-	public function delete_connection( $request ) {
-		stripe_wc()->api_settings->delete_account_settings();
-		stripe_wc()->account_settings->delete_account_settings();
-
-		return rest_ensure_response( array( 'success', true ) );
+		return rest_ensure_response( array( 'message' => sprintf( __( 'Connection test to Stripe was successful. Mode: %s.', 'woo-stripe-payment' ), $mode ) ) );
 	}
 
 	public function shop_manager_permission_check() {
@@ -303,8 +253,6 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 			return true;
 		}
 
-		return new WP_Error( 'permission-error', __( 'You do not have permissions to access this resource.', 'woo-stripe-payment' ),
-			array( 'status' => 403 ) );
+		return new WP_Error( 'permission-error', __( 'You do not have permissions to access this resource.', 'woo-stripe-payment' ), array( 'status' => 403 ) );
 	}
-
 }

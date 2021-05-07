@@ -27,13 +27,13 @@ update_option( 'wc_stripe_connect_notice', 'yes' );
 ob_start();
 WC_Emails::instance()->email_header( __( 'Stripe For WooCommerce Update', 'woo-stripe-payment' ) );
 ?>
-    <p><?php esc_html_e( 'Greetings from Payment Plugins,', 'woo-stripe-payment' ); ?></p>
-    <p><?php esc_html_e( 'At Stripe\'s request, we have updated Stripe for WooCommerce to use the new Stripe Connect integration. This new integration offers even more security. Stripe is requesting that all merchants switch.', 'woo-stripe-payment' ); ?></p>
+    <p><?php _e( 'Greetings from Payment Plugins,', 'woo-stripe-payment' ); ?></p>
+    <p><?php _e( 'At Stripe\'s request, we have updated Stripe for WooCommerce to use the new Stripe Connect integration. This new integration offers even more security. Stripe is requesting that all merchants switch.', 'woo-stripe-payment' ); ?></p>
     <p><?php printf( __( 'Click %1$shere%2$s to be redirected to your Stripe API settings page then click the <strong>Click to Connect</strong> button.', 'woo-stripe-payment' ), '<a href="' . admin_url( 'admin.php?page=wc-settings&tab=checkout&section=stripe_api' ) . '" target="_blank">', '</a>' ); ?>
 
 
-    <p><?php esc_html_e( 'Kind Regards,', 'woo-stripe-payment' ); ?></p>
-    <p><?php esc_html_e( 'Payment Plugins' ); ?></p>
+    <p><?php _e( 'Kind Regards,', 'woo-stripe-payment' ); ?></p>
+    <p><?php _e( 'Payment Plugins' ); ?></p>
 <?php
 WC_Emails::instance()->email_footer();
 $content           = ob_get_clean();

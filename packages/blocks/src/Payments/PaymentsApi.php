@@ -10,9 +10,6 @@ use Automattic\WooCommerce\Blocks\Registry\Container as Container;
 use Automattic\WooCommerce\Blocks\Payments\PaymentMethodRegistry;
 use \PaymentPlugins\Blocks\Stripe\Assets\Api as AssetsApi;
 use PaymentPlugins\Blocks\Stripe\Config;
-use PaymentPlugins\Stripe\Controllers\PaymentIntent;
-use PaymentPlugins\Stripe\Installments\InstallmentController;
-use PaymentPlugins\Stripe\Link\LinkIntegration;
 
 class PaymentsApi {
 
@@ -32,17 +29,15 @@ class PaymentsApi {
 	 */
 	protected $payment_result;
 
-	private $payment_methods = [];
-
 	public function __construct( Container $container, Config $config, AssetDataRegistry $assets_registry ) {
 		$this->container       = $container;
 		$this->config          = $config;
 		$this->assets_registry = $assets_registry;
 		$this->add_payment_methods();
-		$this->initialize();
+		$this->init();
 	}
 
-	private function initialize() {
+	private function init() {
 		add_action( 'woocommerce_blocks_payment_method_type_registration', array( $this, 'register_payment_methods' ) );
 		add_action( 'woocommerce_blocks_checkout_enqueue_data', array( $this, 'enqueue_checkout_data' ) );
 		add_action( 'woocommerce_blocks_cart_enqueue_data', array( $this, 'enqueue_cart_data' ) );
@@ -51,131 +46,92 @@ class PaymentsApi {
 	}
 
 	private function add_payment_methods() {
-		$this->container->register( Gateways\CreditCardPayment::class, function ( Container $container ) {
-			$instance = new Gateways\CreditCardPayment( $container->get( AssetsApi::class ) );
-			$instance->set_installments( InstallmentController::instance() );
-			$instance->set_payment_intent_controller( PaymentIntent::instance() );
-
-			return $instance;
+		$this->container->register( CreditCardPayment::class, function ( Container $container ) {
+			return new CreditCardPayment( $container->get( AssetsApi::class ) );
 		} );
-		$this->container->register( Gateways\GooglePayPayment::class, function ( Container $container ) {
-			return new Gateways\GooglePayPayment( $container->get( AssetsApi::class ) );
+		$this->container->register( GooglePayPayment::class, function ( Container $container ) {
+			return new GooglePayPayment( $container->get( AssetsApi::class ) );
 		} );
-		$this->container->register( Gateways\ApplePayPayment::class, function ( Container $container ) {
-			return new Gateways\ApplePayPayment( $container->get( AssetsApi::class ) );
+		$this->container->register( ApplePayPayment::class, function ( Container $container ) {
+			return new ApplePayPayment( $container->get( AssetsApi::class ) );
 		} );
-		$this->container->register( Gateways\PaymentRequest::class, function ( Container $container ) {
-			return new Gateways\PaymentRequest( $container->get( AssetsApi::class ) );
+		$this->container->register( PaymentRequest::class, function ( Container $container ) {
+			return new PaymentRequest( $container->get( AssetsApi::class ) );
 		} );
-		$this->container->register( Gateways\IdealPayment::class, function ( Container $container ) {
-			return new Gateways\IdealPayment( $container->get( AssetsApi::class ) );
+		$this->container->register( IdealPayment::class, function ( Container $container ) {
+			return new IdealPayment( $container->get( AssetsApi::class ) );
 		} );
-		$this->container->register( Gateways\P24Payment::class, function ( Container $container ) {
-			return new Gateways\P24Payment( $container->get( AssetsApi::class ) );
+		$this->container->register( P24Payment::class, function ( Container $container ) {
+			return new P24Payment( $container->get( AssetsApi::class ) );
 		} );
-		$this->container->register( Gateways\BancontactPayment::class, function ( Container $container ) {
-			return new Gateways\BancontactPayment( $container->get( AssetsApi::class ) );
+		$this->container->register( BancontactPayment::class, function ( Container $container ) {
+			return new BancontactPayment( $container->get( AssetsApi::class ) );
 		} );
-		$this->container->register( Gateways\GiropayPayment::class, function ( Container $container ) {
-			return new Gateways\GiropayPayment( $container->get( AssetsApi::class ) );
+		$this->container->register( GiropayPayment::class, function ( Container $container ) {
+			return new GiropayPayment( $container->get( AssetsApi::class ) );
 		} );
-		$this->container->register( Gateways\EPSPayment::class, function ( Container $container ) {
-			return new Gateways\EPSPayment( $container->get( AssetsApi::class ) );
+		$this->container->register( EPSPayment::class, function ( Container $container ) {
+			return new EPSPayment( $container->get( AssetsApi::class ) );
 		} );
-		$this->container->register( Gateways\MultibancoPayment::class, function ( Container $container ) {
-			return new Gateways\MultibancoPayment( $container->get( AssetsApi::class ) );
+		$this->container->register( MultibancoPayment::class, function ( Container $container ) {
+			return new MultibancoPayment( $container->get( AssetsApi::class ) );
 		} );
-		$this->container->register( Gateways\SepaPayment::class, function ( Container $container ) {
-			return new Gateways\SepaPayment( $container->get( AssetsApi::class ) );
+		$this->container->register( SepaPayment::class, function ( Container $container ) {
+			return new SepaPayment( $container->get( AssetsApi::class ) );
 		} );
-		$this->container->register( Gateways\SofortPayment::class, function ( Container $container ) {
-			return new Gateways\SofortPayment( $container->get( AssetsApi::class ) );
+		$this->container->register( SofortPayment::class, function ( Container $container ) {
+			return new SofortPayment( $container->get( AssetsApi::class ) );
 		} );
-		$this->container->register( Gateways\WeChatPayment::class, function ( Container $container ) {
-			return new Gateways\WeChatPayment( $container->get( AssetsApi::class ) );
+		$this->container->register( WeChatPayment::class, function ( Container $container ) {
+			return new WeChatPayment( $container->get( AssetsApi::class ) );
 		} );
-		$this->container->register( Gateways\FPXPayment::class, function ( Container $container ) {
-			return new Gateways\FPXPayment( $container->get( AssetsApi::class ) );
+		$this->container->register( FPXPayment::class, function ( Container $container ) {
+			return new FPXPayment( $container->get( AssetsApi::class ) );
 		} );
-		$this->container->register( Gateways\BECSPayment::class, function ( Container $container ) {
-			return new Gateways\BECSPayment( $container->get( AssetsApi::class ) );
+		$this->container->register( BECSPayment::class, function ( Container $container ) {
+			return new BECSPayment( $container->get( AssetsApi::class ) );
 		} );
-		$this->container->register( Gateways\GrabPayPayment::class, function ( Container $container ) {
-			return new Gateways\GrabPayPayment( $container->get( AssetsApi::class ) );
+		$this->container->register( GrabPayPayment::class, function ( Container $container ) {
+			return new GrabPayPayment( $container->get( AssetsApi::class ) );
 		} );
-		$this->container->register( Gateways\AlipayPayment::class, function ( Container $container ) {
-			return new Gateways\AlipayPayment( $container->get( AssetsApi::class ) );
+		$this->container->register( AlipayPayment::class, function ( Container $container ) {
+			return new AlipayPayment( $container->get( AssetsApi::class ) );
 		} );
-		$this->container->register( Gateways\KlarnaPayment::class, function ( Container $container ) {
-			return new Gateways\KlarnaPayment( $container->get( AssetsApi::class ) );
+		$this->container->register( KlarnaPayment::class, function ( Container $container ) {
+			return new KlarnaPayment( $container->get( AssetsApi::class ) );
 		} );
-		$this->container->register( Gateways\ACHPayment::class, function ( Container $container ) {
-			return new Gateways\ACHPayment( $container->get( AssetsApi::class ) );
-		} );
-		$this->container->register( Gateways\AfterpayPayment::class, function ( Container $container ) {
-			return new Gateways\AfterpayPayment( $container->get( AssetsApi::class ) );
-		} );
-		$this->container->register( Gateways\BoletoPayment::class, function ( Container $container ) {
-			return new Gateways\BoletoPayment( $container->get( AssetsApi::class ) );
-		} );
-		$this->container->register( Gateways\OXXOPayment::class, function ( Container $container ) {
-			return new Gateways\OXXOPayment( $container->get( AssetsApi::class ) );
-		} );
-		$this->container->register( Gateways\LinkPayment::class, function ( $container ) {
-			$instance = new Gateways\LinkPayment( LinkIntegration::get_instance(), $container->get( AssetsApi::class ) );
-			$instance->set_payment_intent_controller( PaymentIntent::instance() );
-
-			return $instance;
+		$this->container->register( ACHPayment::class, function ( Container $container ) {
+			return new ACHPayment( $container->get( AssetsApi::class ) );
 		} );
 	}
 
 	/**
 	 * Register all payment methods used by the plugin.
 	 *
-	 * @param PaymentMethodRegistry $registry
+	 * @param PaymentMethodRegistry $container
 	 */
 	public function register_payment_methods( PaymentMethodRegistry $registry ) {
-		//$payment_gateways              = WC()->payment_gateways()->payment_gateways();
+		WC()->payment_gateways();
 		$this->payment_method_registry = $registry;
-		$payment_methods               = array(
-			Gateways\CreditCardPayment::class,
-			Gateways\GooglePayPayment::class,
-			Gateways\ApplePayPayment::class,
-			Gateways\PaymentRequest::class,
-			Gateways\IdealPayment::class,
-			Gateways\P24Payment::class,
-			Gateways\BancontactPayment::class,
-			Gateways\GiropayPayment::class,
-			Gateways\EPSPayment::class,
-			Gateways\MultibancoPayment::class,
-			Gateways\SepaPayment::class,
-			Gateways\SofortPayment::class,
-			Gateways\WeChatPayment::class,
-			Gateways\FPXPayment::class,
-			Gateways\BECSPayment::class,
-			Gateways\GrabPayPayment::class,
-			Gateways\AlipayPayment::class,
-			Gateways\KlarnaPayment::class,
-			Gateways\ACHPayment::class,
-			Gateways\AfterpayPayment::class,
-			Gateways\BoletoPayment::class,
-			Gateways\OXXOPayment::class,
-			Gateways\LinkPayment::class
-		);
-
-		foreach ( $payment_methods as $clazz ) {
-			$this->add_payment_method_to_registry( $clazz, $registry );
-		}
-	}
-
-	/**
-	 * @param                       $clazz
-	 * @param PaymentMethodRegistry $registry
-	 */
-	private function add_payment_method_to_registry( $clazz, $registry ) {
-		$instance = $this->container->get( $clazz );
-		$registry->register( $instance );
-		$this->payment_methods[] = $instance;
+		$registry->register( $this->container->get( CreditCardPayment::class ) );
+		$registry->register( $this->container->get( GooglePayPayment::class ) );
+		$registry->register( $this->container->get( ApplePayPayment::class ) );
+		$registry->register( $this->container->get( PaymentRequest::class ) );
+		$registry->register( $this->container->get( IdealPayment::class ) );
+		$registry->register( $this->container->get( P24Payment::class ) );
+		$registry->register( $this->container->get( BancontactPayment::class ) );
+		$registry->register( $this->container->get( GiropayPayment::class ) );
+		$registry->register( $this->container->get( EPSPayment::class ) );
+		$registry->register( $this->container->get( MultibancoPayment::class ) );
+		$registry->register( $this->container->get( SepaPayment::class ) );
+		$registry->register( $this->container->get( SofortPayment::class ) );
+		$registry->register( $this->container->get( WeChatPayment::class ) );
+		$registry->register( $this->container->get( FPXPayment::class ) );
+		$registry->register( $this->container->get( BECSPayment::class ) );
+		$registry->register( $this->container->get( GrabPayPayment::class ) );
+		$registry->register( $this->container->get( AlipayPayment::class ) );
+		$registry->register( $this->container->get( KlarnaPayment::class ) );
+		$registry->register( $this->container->get( ACHPayment::class ) );
 	}
 
 	/**
@@ -199,26 +155,21 @@ class PaymentsApi {
 
 	private function enqueue_data( $page ) {
 		if ( ! $this->assets_registry->exists( 'stripeGeneralData' ) ) {
-			$this->assets_registry->add( 'stripeGeneralData', apply_filters( 'wc_stripe_blocks_general_data', array(
+			$this->assets_registry->add( 'stripeGeneralData', array(
 				'page'           => $page,
 				'mode'           => wc_stripe_mode(),
 				'publishableKey' => wc_stripe_get_publishable_key(),
-				'stripeParams'   => [
-					'stripeAccount' => wc_stripe_get_account_id(),
-					'apiVersion'    => '2020-08-27',
-					'betas'         => []
-				],
+				'account'        => wc_stripe_get_account_id(),
 				'version'        => $this->config->get_version(),
-				'blocksVersion'  => \Automattic\WooCommerce\Blocks\Package::get_version(),
+				'mode'           => wc_stripe_mode(),
 				'routes'         => array(
-					'process/payment'       => \WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->checkout->rest_uri( 'checkout/payment' ) ),
-					'create/setup_intent'   => \WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->payment_intent->rest_uri( 'setup-intent' ) ),
-					'create/payment_intent' => \WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->payment_intent->rest_uri( 'payment-intent' ) ),
-					'sync/intent'           => \WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->payment_intent->rest_uri( 'sync-payment-intent' ) ),
-					'update/source'         => \WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->source->rest_uri( 'update' ) ),
-					'payment/data'          => \WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->googlepay->rest_uri( 'shipping-data' ) )
+					'process/payment'     => \WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->checkout->rest_uri( 'checkout/payment' ) ),
+					'create/setup_intent' => \WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->payment_intent->rest_uri( 'setup-intent' ) ),
+					'sync/intent'         => \WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->payment_intent->rest_uri( 'sync-payment-intent' ) ),
+					'update/source'       => \WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->source->rest_uri( 'update' ) ),
+					'create/linkToken'    => \WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->plaid->rest_uri( 'link-token' ) )
 				)
-			) ) );
+			) );
 		}
 		if ( ! $this->assets_registry->exists( 'stripeErrorMessages' ) ) {
 			$this->assets_registry->add( 'stripeErrorMessages', wc_stripe_get_error_messages() );
@@ -251,13 +202,6 @@ class PaymentsApi {
 				'stripeErrorMessage' => $error->get_error_message()
 			) );
 		}
-	}
-
-	/**
-	 * @return \PaymentPlugins\Blocks\Stripe\Payments\AbstractStripePayment[]
-	 */
-	public function get_payment_methods() {
-		return $this->payment_methods;
 	}
 
 }

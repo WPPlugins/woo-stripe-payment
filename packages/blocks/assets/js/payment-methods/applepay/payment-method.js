@@ -45,7 +45,7 @@ const ApplePayButton = (
     const [error] = useStripeError();
     const canPay = (result) => result != null && result.applePay;
     const exportedValues = useExportedValues();
-    useExpressBreakpointWidth({payment_method: getData('name'), width: 375});
+    useExpressBreakpointWidth({payment_method: getData('name'), width: 300});
     const {setPaymentMethod} = useProcessPaymentIntent({
         getData,
         billing,
@@ -76,13 +76,12 @@ const ApplePayButton = (
         canPay
     });
 
-    const handleClick = useCallback((e) => {
+    const handleClick = useCallback(() => {
         if (paymentRequest) {
-            e.preventDefault();
             onClick();
             paymentRequest.show();
         }
-    }, [paymentRequest, onClick]);
+    }, [paymentRequest]);
 
     if (paymentRequest) {
         return (

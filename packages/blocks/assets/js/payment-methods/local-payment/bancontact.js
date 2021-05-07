@@ -1,6 +1,6 @@
 import {registerPaymentMethod} from '@woocommerce/blocks-registry';
 import {getSettings} from "../util";
-import {LocalPaymentIntentContent} from './local-payment-method';
+import {LocalPaymentSourceContent} from './local-payment-method';
 import {PaymentMethodLabel, PaymentMethod} from "../../components/checkout";
 import {canMakePayment} from "./local-payment-method";
 
@@ -17,11 +17,10 @@ if (getData()) {
         placeOrderButtonLabel: getData('placeOrderButtonLabel'),
         canMakePayment: canMakePayment(getData),
         content: <PaymentMethod
-            content={LocalPaymentIntentContent}
-            confirmationMethod={'confirmBancontactPayment'}
+            content={LocalPaymentSourceContent}
             getData={getData}/>,
         edit: <PaymentMethod
-            content={LocalPaymentIntentContent}
+            content={LocalPaymentSourceContent}
             getData={getData}/>,
         supports: {
             showSavedCards: false,

@@ -17,11 +17,9 @@ jQuery(function ($) {
 
         $('.api-register-domain').on('click', this.register_domain.bind(this));
 
-        $('.wc-stripe-create-webhook').on('click', this.manage_webhook.bind(this));
+        $('.wc-stripe-create-webhook').on('click', this.create_webhook.bind(this));
 
         $('.wc-stripe-connection-test').on('click', this.do_connection_test.bind(this));
-
-        $('.stripe-delete-connection').on('click', this.do_delete_connection.bind(this));
 
         if (typeof (wc_stripe_admin_notices) != 'undefined') {
             this.display_notices();
@@ -108,16 +106,8 @@ jQuery(function ($) {
         }.bind(this))
     }
 
-    Settings.prototype.manage_webhook = function (e) {
+    Settings.prototype.create_webhook = function (e) {
         e.preventDefault();
-        if ($(e.currentTarget).is('.wc-stripe-delete-webhook')) {
-            this.delete_webhook();
-        } else {
-            this.create_webhook();
-        }
-    }
-
-    Settings.prototype.create_webhook = function () {
         this.block();
         var env = $('#woocommerce_stripe_api_mode').val();
         $.ajax({
@@ -132,29 +122,6 @@ jQuery(function ($) {
             } else {
                 $('#woocommerce_stripe_api_webhook_secret_' + env).val(response.secret);
                 window.alert(response.message);
-                window.location.reload();
-            }
-        }.bind(this)).fail(function (xhr, textStatus, errorThrown) {
-            this.unblock();
-            window.alert(errorThrown);
-        }.bind(this))
-    }
-
-    Settings.prototype.delete_webhook = function () {
-        this.block();
-        var mode = $('#woocommerce_stripe_api_mode').val();
-        $.ajax({
-            url: this.params.routes.delete_webhook,
-            dataType: 'json',
-            method: 'POST',
-            data: {_wpnonce: this.params.rest_nonce, mode: mode}
-        }).done(function (response) {
-            this.unblock();
-            if (response.code) {
-                window.alert(response.message);
-            } else {
-                $('#woocommerce_stripe_api_webhook_secret_' + mode).val('');
-                window.location.reload();
             }
         }.bind(this)).fail(function (xhr, textStatus, errorThrown) {
             this.unblock();
@@ -222,28 +189,6 @@ jQuery(function ($) {
      */
     Settings.prototype.unblock = function () {
         $('.wc-stripe-settings-container').unblock();
-    }
-
-    Settings.prototype.do_delete_connection = function (e) {
-        e.preventDefault();
-        if (confirm(this.params.messages.delete_connection)) {
-            this.block();
-            $.ajax({
-                method: 'POST',
-                url: this.params.routes.delete_connection,
-                dataType: 'json',
-                data: {_wpnonce: this.params.rest_nonce}
-            }).done(function (response) {
-                this.unblock();
-                if (!response.code) {
-                    window.location.reload();
-                } else {
-                    window.alert(response.message);
-                }
-            }.bind(this)).fail(function () {
-                this.unblock();
-            }.bind(this));
-        }
     }
 
     new Settings();

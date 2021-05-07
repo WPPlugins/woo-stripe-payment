@@ -1,5 +1,4 @@
 <?php
-
 defined( 'ABSPATH' ) || exit();
 
 require_once( WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-api-operation.php' );
@@ -7,64 +6,64 @@ require_once( WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-api-operati
 /**
  * Gateway class that abstracts all API calls to Stripe.
  *
- * @author  Payment Plugins
+ * @author Payment Plugins
  * @package Stripe/Classes
  *
- * @property \Stripe\Service\AccountLinkService                        $accountLinks
- * @property \Stripe\Service\AccountService                            $accounts
- * @property \Stripe\Service\ApplePayDomainService                     $applePayDomains
- * @property \Stripe\Service\ApplicationFeeService                     $applicationFees
- * @property \Stripe\Service\BalanceService                            $balance
- * @property \Stripe\Service\BalanceTransactionService                 $balanceTransactions
+ * @property \Stripe\Service\AccountLinkService $accountLinks
+ * @property \Stripe\Service\AccountService $accounts
+ * @property \Stripe\Service\ApplePayDomainService $applePayDomains
+ * @property \Stripe\Service\ApplicationFeeService $applicationFees
+ * @property \Stripe\Service\BalanceService $balance
+ * @property \Stripe\Service\BalanceTransactionService $balanceTransactions
  * @property \Stripe\Service\BillingPortal\BillingPortalServiceFactory $billingPortal
- * @property \Stripe\Service\ChargeService                             $charges
- * @property \Stripe\Service\Checkout\CheckoutServiceFactory           $checkout
- * @property \Stripe\Service\CountrySpecService                        $countrySpecs
- * @property \Stripe\Service\CouponService                             $coupons
- * @property \Stripe\Service\CreditNoteService                         $creditNotes
- * @property \Stripe\Service\CustomerService                           $customers
- * @property \Stripe\Service\DisputeService                            $disputes
- * @property \Stripe\Service\EphemeralKeyService                       $ephemeralKeys
- * @property \Stripe\Service\EventService                              $events
- * @property \Stripe\Service\ExchangeRateService                       $exchangeRates
- * @property \Stripe\Service\FileLinkService                           $fileLinks
- * @property \Stripe\Service\FileService                               $files
- * @property \Stripe\Service\InvoiceItemService                        $invoiceItems
- * @property \Stripe\Service\InvoiceService                            $invoices
- * @property \Stripe\Service\Issuing\IssuingServiceFactory             $issuing
- * @property \Stripe\Service\MandateService                            $mandates
- * @property \Stripe\Service\OrderReturnService                        $orderReturns
- * @property \Stripe\Service\OrderService                              $orders
- * @property \Stripe\Service\PaymentIntentService                      $paymentIntents
- * @property \Stripe\Service\PaymentMethodService                      $paymentMethods
- * @property \Stripe\Service\PayoutService                             $payouts
- * @property \Stripe\Service\PlanService                               $plans
- * @property \Stripe\Service\PriceService                              $prices
- * @property \Stripe\Service\ProductService                            $products
- * @property \Stripe\Service\Radar\RadarServiceFactory                 $radar
- * @property \Stripe\Service\RefundService                             $refunds
- * @property \Stripe\Service\Reporting\ReportingServiceFactory         $reporting
- * @property \Stripe\Service\ReviewService                             $reviews
- * @property \Stripe\Service\SetupIntentService                        $setupIntents
- * @property \Stripe\Service\Sigma\SigmaServiceFactory                 $sigma
- * @property \Stripe\Service\SkuService                                $skus
- * @property \Stripe\Service\SourceService                             $sources
- * @property \Stripe\Service\SubscriptionItemService                   $subscriptionItems
- * @property \Stripe\Service\SubscriptionScheduleService               $subscriptionSchedules
- * @property \Stripe\Service\SubscriptionService                       $subscriptions
- * @property \Stripe\Service\TaxRateService                            $taxRates
- * @property \Stripe\Service\Terminal\TerminalServiceFactory           $terminal
- * @property \Stripe\Service\TokenService                              $tokens
- * @property \Stripe\Service\TopupService                              $topups
- * @property \Stripe\Service\TransferService                           $transfers
- * @property \Stripe\Service\WebhookEndpointService                    $webhookEndpoints
+ * @property \Stripe\Service\ChargeService $charges
+ * @property \Stripe\Service\Checkout\CheckoutServiceFactory $checkout
+ * @property \Stripe\Service\CountrySpecService $countrySpecs
+ * @property \Stripe\Service\CouponService $coupons
+ * @property \Stripe\Service\CreditNoteService $creditNotes
+ * @property \Stripe\Service\CustomerService $customers
+ * @property \Stripe\Service\DisputeService $disputes
+ * @property \Stripe\Service\EphemeralKeyService $ephemeralKeys
+ * @property \Stripe\Service\EventService $events
+ * @property \Stripe\Service\ExchangeRateService $exchangeRates
+ * @property \Stripe\Service\FileLinkService $fileLinks
+ * @property \Stripe\Service\FileService $files
+ * @property \Stripe\Service\InvoiceItemService $invoiceItems
+ * @property \Stripe\Service\InvoiceService $invoices
+ * @property \Stripe\Service\Issuing\IssuingServiceFactory $issuing
+ * @property \Stripe\Service\MandateService $mandates
+ * @property \Stripe\Service\OrderReturnService $orderReturns
+ * @property \Stripe\Service\OrderService $orders
+ * @property \Stripe\Service\PaymentIntentService $paymentIntents
+ * @property \Stripe\Service\PaymentMethodService $paymentMethods
+ * @property \Stripe\Service\PayoutService $payouts
+ * @property \Stripe\Service\PlanService $plans
+ * @property \Stripe\Service\PriceService $prices
+ * @property \Stripe\Service\ProductService $products
+ * @property \Stripe\Service\Radar\RadarServiceFactory $radar
+ * @property \Stripe\Service\RefundService $refunds
+ * @property \Stripe\Service\Reporting\ReportingServiceFactory $reporting
+ * @property \Stripe\Service\ReviewService $reviews
+ * @property \Stripe\Service\SetupIntentService $setupIntents
+ * @property \Stripe\Service\Sigma\SigmaServiceFactory $sigma
+ * @property \Stripe\Service\SkuService $skus
+ * @property \Stripe\Service\SourceService $sources
+ * @property \Stripe\Service\SubscriptionItemService $subscriptionItems
+ * @property \Stripe\Service\SubscriptionScheduleService $subscriptionSchedules
+ * @property \Stripe\Service\SubscriptionService $subscriptions
+ * @property \Stripe\Service\TaxRateService $taxRates
+ * @property \Stripe\Service\Terminal\TerminalServiceFactory $terminal
+ * @property \Stripe\Service\TokenService $tokens
+ * @property \Stripe\Service\TopupService $topups
+ * @property \Stripe\Service\TransferService $transfers
+ * @property \Stripe\Service\WebhookEndpointService $webhookEndpoints
  */
 class WC_Stripe_Gateway {
 
 	/**
 	 *
-	 * @var Stripe mode (test, live)
 	 * @since 3.0.5
+	 * @var Stripe mode (test, live)
 	 */
 	private $mode = null;
 
@@ -72,8 +71,8 @@ class WC_Stripe_Gateway {
 
 	/**
 	 *
-	 * @var string
 	 * @since 3.0.8
+	 * @var string
 	 */
 	private $secret_key = null;
 
@@ -83,19 +82,14 @@ class WC_Stripe_Gateway {
 	 */
 	private $client = null;
 
-	public function __construct( $mode = null, $secret_key = null, $config = array() ) {
+	public function __construct( $mode = null, $secret_key = null ) {
 		if ( null != $mode ) {
 			$this->mode = $mode;
 		}
 		if ( null != $secret_key ) {
 			$this->secret_key = $secret_key;
 		}
-		$this->client = new \Stripe\StripeClient( array_merge( $this->get_client_config(), $config ) );
-		self::init();
-	}
-
-	protected function get_client_config() {
-		return apply_filters( 'wc_stripe_client_config_params', array( 'stripe_version' => '2022-08-01' ), $this );
+		$this->client = new \Stripe\StripeClient( array( 'stripe_version' => '2020-08-27' ) );
 	}
 
 	public static function init() {
@@ -111,13 +105,13 @@ class WC_Stripe_Gateway {
 	 * @param string $mode
 	 * @param string $secret_key
 	 *
-	 * @since 3.1.0
 	 * @return WC_Stripe_Gateway
+	 * @since 3.1.0
 	 */
-	public static function load( $mode = null, $secret_key = null, $config = array() ) {
+	public static function load( $mode = null, $secret_key = null ) {
 		$class = apply_filters( 'wc_stripe_gateway_class', 'WC_Stripe_Gateway' );
 
-		return new $class( $mode, $secret_key, $config );
+		return new $class( $mode, $secret_key );
 	}
 
 	/**
@@ -139,6 +133,7 @@ class WC_Stripe_Gateway {
 	 */
 	public function create_customer( $args, $mode = '' ) {
 		return $this->customers->create( apply_filters( 'wc_stripe_create_customer_args', $args ), $this->get_api_options( $mode ) );
+
 	}
 
 	public function update_customer( $id, $args, $mode = '' ) {
@@ -151,7 +146,7 @@ class WC_Stripe_Gateway {
 
 	/**
 	 *
-	 * @param array  $args
+	 * @param array $args
 	 * @param string $mode
 	 *
 	 * @return WP_Error|\Stripe\PaymentIntent
@@ -167,8 +162,8 @@ class WC_Stripe_Gateway {
 	/**
 	 *
 	 * @param \Stripe\PaymentIntent $intent
-	 * @param array                 $args
-	 * @param string                $mode
+	 * @param array $args
+	 * @param string $mode
 	 */
 	public function update_payment_intent( $id, $args, $mode = '' ) {
 		return $this->paymentIntents->update( $id, $args, $this->get_api_options( $mode ) );
@@ -177,8 +172,8 @@ class WC_Stripe_Gateway {
 	/**
 	 *
 	 * @param \Stripe\PaymentIntent $intent
-	 * @param array                 $args
-	 * @param string                $mode
+	 * @param array $args
+	 * @param string $mode
 	 */
 	public function confirm_payment_intent( $id, $args = array(), $mode = '' ) {
 		return $this->paymentIntents->confirm( $id, $args, $this->get_api_options( $mode ) );
@@ -202,7 +197,7 @@ class WC_Stripe_Gateway {
 	/**
 	 *
 	 * @param \Stripe\PaymentIntent|string $id
-	 * @param string                       $mode
+	 * @param string $mode
 	 */
 	public function cancel_payment_intent( $id, $mode = '' ) {
 		return $this->paymentIntents->cancel( $id, array(), $this->get_api_options( $mode ) );
@@ -245,8 +240,8 @@ class WC_Stripe_Gateway {
 	/**
 	 *
 	 * @param \Stripe\PaymentMethod $payment_method
-	 * @param array                 $args
-	 * @param string                $mode
+	 * @param array $args
+	 * @param string $mode
 	 */
 	public function attach_payment_method( $id, $args = array(), $mode = '' ) {
 		return $this->paymentMethods->attach( $id, $args, $this->get_api_options( $mode ) );
@@ -259,7 +254,7 @@ class WC_Stripe_Gateway {
 	/**
 	 *
 	 * @param \Stripe\PaymentMethod $payment_method
-	 * @param string                $mode
+	 * @param string $mode
 	 */
 	public function delete_payment_method( $id, $mode = '' ) {
 		return $this->paymentMethods->detach( $id, array(), $this->get_api_options( $mode ) );
@@ -277,7 +272,7 @@ class WC_Stripe_Gateway {
 
 	/**
 	 *
-	 * @param array  $args
+	 * @param array $args
 	 * @param string $mode
 	 *
 	 * @return WP_Error|\Stripe\PaymentMethod
@@ -312,7 +307,7 @@ class WC_Stripe_Gateway {
 
 	/**
 	 *
-	 * @param array  $args
+	 * @param array $args
 	 * @param string $mode
 	 *
 	 * @return WP_Error|\Stripe\Source
@@ -324,7 +319,7 @@ class WC_Stripe_Gateway {
 	/**
 	 *
 	 * @param string $source_id
-	 * @param array  $args
+	 * @param array $args
 	 * @param string $mode
 	 *
 	 * @since 3.0.2
@@ -368,7 +363,7 @@ class WC_Stripe_Gateway {
 	/**
 	 *
 	 * @param \Stripe\ApplePayDomain $domain
-	 * @param string                 $mode
+	 * @param string $mode
 	 *
 	 * @since 3.1.6
 	 */
@@ -400,8 +395,7 @@ class WC_Stripe_Gateway {
 
 	public function get_api_options( $mode = '' ) {
 		if ( empty( $mode ) && $this->mode != null ) {
-			$mode             = $this->mode;
-			$this->secret_key = wc_stripe_get_secret_key( $mode );
+			$mode = $this->mode;
 		}
 		$args = array( 'api_key' => $this->secret_key ? $this->secret_key : wc_stripe_get_secret_key( $mode ) );
 
@@ -411,55 +405,34 @@ class WC_Stripe_Gateway {
 	/**
 	 *
 	 * @param mixed $err
-	 *
-	 * @return string
 	 */
 	private function get_error_message( $err ) {
-		$message = '';
 		if ( is_a( $err, '\Stripe\Exception\ApiErrorException' ) ) {
 			$err = $err->getError();
 		}
 		if ( is_array( $err ) || $err instanceof \Stripe\ErrorObject ) {
 			$this->messages = ! $this->messages ? wc_stripe_get_error_messages() : $this->messages;
-			$keys           = array();
-			if ( isset( $err['code'] ) ) {
-				$keys[] = $err['code'];
-				if ( $err['code'] === 'card_declined' ) {
-					if ( isset( $err['decline_code'] ) ) {
-						$keys[] = $err['decline_code'];
-					}
-				}
+			if ( isset( $err['decline_code'] ) && isset( $this->messages[ $err['decline_code'] ] ) ) {
+				return $this->messages[ $err['decline_code'] ];
 			}
-			while ( ! empty( $keys ) ) {
-				$key = array_pop( $keys );
-				if ( isset( $this->messages[ $key ] ) ) {
-					$message = $this->messages[ $key ];
-					break;
-				}
+			if ( isset( $err['code'] ) && isset( $this->messages[ $err['code'] ] ) ) {
+				return $this->messages[ $err['code'] ];
 			}
-			if ( empty( $message ) && isset( $err['message'] ) ) {
-				$message = $err['message'];
+			if ( isset( $err['message'] ) ) {
+				return $err['message'];
 			}
 		}
 		if ( is_string( $err ) ) {
-			$message = $err;
+			return $err;
 		}
-
-		/**
-		 * @param string $message
-		 * @param mixed  $err
-		 *
-		 * @since 3.3.11
-		 */
-		return apply_filters( 'wc_stripe_api_request_error_message', $message, $err );
 	}
 
 	/**
 	 *
 	 * @param \Stripe\Exception\ApiErrorException $e
-	 * @param string                              $code
 	 *
 	 * @since 3.1.1
+	 * @todo use in future version to replace manual returns of WP_Error in each method
 	 */
 	public function get_wp_error( $e, $code = 'stripe-error' ) {
 		if ( ( $json_body = $e->getJsonBody() ) ) {
@@ -468,23 +441,8 @@ class WC_Stripe_Gateway {
 			$err = '';
 		}
 
-		return apply_filters( 'wc_stripe_api_get_wp_error', new WP_Error( $code, $this->get_error_message( $err ), $err ), $e, $code );
+		return new WP_Error( $code, $this->get_error_message( $err ), $err );
 	}
-
-	/**
-	 * @param string|WC_Order $mode
-	 *
-	 * @since 3.3.13
-	 * @return $this
-	 */
-	public function mode( $mode ) {
-		if ( $mode instanceof WC_Order ) {
-			$this->mode = wc_stripe_order_mode( $mode );
-		} else {
-			$this->mode = $mode;
-		}
-
-		return $this;
-	}
-
 }
+
+WC_Stripe_Gateway::init();

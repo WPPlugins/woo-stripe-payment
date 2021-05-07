@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit8dff8be76da399e845ffbeeee3ec1397
+class ComposerStaticInit5768cfd8cdeac9b8b5d68cdcb14472ce
 {
     public static $prefixLengthsPsr4 = array (
         'S' => 
@@ -13,13 +13,6 @@ class ComposerStaticInit8dff8be76da399e845ffbeeee3ec1397
         ),
         'P' => 
         array (
-            'PaymentPlugins\\WooFunnels\\Stripe\\' => 33,
-            'PaymentPlugins\\Stripe\\WooCommerceSubscriptions\\' => 47,
-            'PaymentPlugins\\Stripe\\WooCommercePreOrders\\' => 43,
-            'PaymentPlugins\\Stripe\\GermanMarket\\' => 35,
-            'PaymentPlugins\\Stripe\\' => 22,
-            'PaymentPlugins\\CheckoutWC\\Stripe\\' => 33,
-            'PaymentPlugins\\CartFlows\\Stripe\\' => 32,
             'PaymentPlugins\\Blocks\\Stripe\\' => 29,
         ),
     );
@@ -29,50 +22,17 @@ class ComposerStaticInit8dff8be76da399e845ffbeeee3ec1397
         array (
             0 => __DIR__ . '/..' . '/stripe/stripe-php/lib',
         ),
-        'PaymentPlugins\\WooFunnels\\Stripe\\' => 
-        array (
-            0 => __DIR__ . '/../..' . '/packages/woofunnels/src',
-        ),
-        'PaymentPlugins\\Stripe\\WooCommerceSubscriptions\\' => 
-        array (
-            0 => __DIR__ . '/../..' . '/packages/subscriptions/src',
-        ),
-        'PaymentPlugins\\Stripe\\WooCommercePreOrders\\' => 
-        array (
-            0 => __DIR__ . '/../..' . '/packages/preorders/src',
-        ),
-        'PaymentPlugins\\Stripe\\GermanMarket\\' => 
-        array (
-            0 => __DIR__ . '/../..' . '/packages/germanmarket/src',
-        ),
-        'PaymentPlugins\\Stripe\\' => 
-        array (
-            0 => __DIR__ . '/../..' . '/src',
-        ),
-        'PaymentPlugins\\CheckoutWC\\Stripe\\' => 
-        array (
-            0 => __DIR__ . '/../..' . '/packages/checkoutwc/src',
-        ),
-        'PaymentPlugins\\CartFlows\\Stripe\\' => 
-        array (
-            0 => __DIR__ . '/../..' . '/packages/cartflows/src',
-        ),
         'PaymentPlugins\\Blocks\\Stripe\\' => 
         array (
             0 => __DIR__ . '/../..' . '/packages/blocks/src',
         ),
     );
 
-    public static $classMap = array (
-        'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
-    );
-
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit8dff8be76da399e845ffbeeee3ec1397::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit8dff8be76da399e845ffbeeee3ec1397::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit8dff8be76da399e845ffbeeee3ec1397::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit5768cfd8cdeac9b8b5d68cdcb14472ce::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit5768cfd8cdeac9b8b5d68cdcb14472ce::$prefixDirsPsr4;
 
         }, null, ClassLoader::class);
     }

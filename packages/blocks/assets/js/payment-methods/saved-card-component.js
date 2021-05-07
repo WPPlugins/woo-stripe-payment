@@ -1,29 +1,25 @@
 import {useEffect, useCallback} from '@wordpress/element';
-import {handleCardAction} from '@paymentplugins/stripe/util';
-import {useProcessCheckoutError} from './hooks';
+import {initStripe as loadStripe, getSettings, handleCardAction} from '@paymentplugins/stripe/util';
 
 const SavedCardComponent = (
     {
         eventRegistration,
         emitResponse,
-        getData,
-        method = 'handleCardAction'
+        getData
     }) => {
-    const {onCheckoutAfterProcessingWithSuccess, onCheckoutAfterProcessingWithError} = eventRegistration;
+    const {onCheckoutAfterProcessingWithSuccess} = eventRegistration;
     const {responseTypes} = emitResponse;
-    useProcessCheckoutError({
-        responseTypes,
-        subscriber: onCheckoutAfterProcessingWithError,
-        messageContext: emitResponse.noticeContexts.PAYMENTS
-    })
     const handleSuccessResult = useCallback(async ({redirectUrl}) => {
-        return await handleCardAction({redirectUrl, getData, responseTypes, method});
-    }, []);
+        const stripe = await loadStripe;
+        return await handleCardAction({redirectUrl, getData, stripe, responseTypes});
+    }, [onCheckoutAfterProcessingWithSuccess]);
 
     useEffect(() => {
-        const unsubscribe = onCheckoutAfterProcessingWithSuccess(handleSuccessResult);
-        return () => unsubscribe();
-    }, [onCheckoutAfterProcessingWithSuccess, handleSuccessResult]);
+        const unsubscribeOnCheckoutAfterProcessingWithSuccess = onCheckoutAfterProcessingWithSuccess(handleSuccessResult);
+        return () => unsubscribeOnCheckoutAfterProcessingWithSuccess();
+    }, [
+        onCheckoutAfterProcessingWithSuccess
+    ]);
     return null;
 }
 

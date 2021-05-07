@@ -1,4 +1,4 @@
-import {useEffect, useRef} from '@wordpress/element';
+import {useState, useEffect, useRef} from '@wordpress/element';
 
 export const PaymentMethod = ({getData, content, ...props}) => {
     const Content = content;
@@ -21,7 +21,7 @@ export const PaymentMethod = ({getData, content, ...props}) => {
 const Description = ({desc, payment_method}) => {
     return (
         <div className={`wc-stripe-blocks-payment-method__desc ${payment_method}`}>
-            <p>{desc}</p>
+            <span>{desc}</span>
         </div>
     )
 }

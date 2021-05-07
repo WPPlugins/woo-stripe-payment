@@ -1,7 +1,7 @@
 $medium-width: 475px;
 
 .wc-stripe-bootstrap-form {
-  background: transparent;
+  background: #fff !important;
   margin-top: 10px;
 
   .StripeElement {
@@ -155,7 +155,6 @@ $medium-width: 475px;
     -ms-flex: 0 0 100%;
     flex: 0 0 100%;
     max-width: 100%;
-    box-sizing: border-box;
   }
 
   .wc-stripe-card {
@@ -208,14 +207,6 @@ $medium-width: 475px;
       -ms-flex: 0 0 100%;
       flex: 0 0 100%;
       max-width: 100%;
-    }
-  }
-}
-
-.wc-stripe-blocks-payment-method__desc {
-  &.stripe_cc {
-    p {
-      margin-bottom: 1em;
     }
   }
 }

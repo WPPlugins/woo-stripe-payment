@@ -1,12 +1,11 @@
 <?php
-
 defined( 'ABSPATH' ) || exit();
 
 /**
  * Singleton class that handles plugin functionality like class loading.
  *
- * @since   3.0.0
- * @author  PaymentPlugins
+ * @since 3.0.0
+ * @author PaymentPlugins
  * @package Stripe/Classes
  *
  */
@@ -26,7 +25,7 @@ class WC_Stripe_Manager {
 	 *
 	 * @var string
 	 */
-	public $version = '3.3.29';
+	public $version = '3.3.0';
 
 	/**
 	 *
@@ -35,16 +34,10 @@ class WC_Stripe_Manager {
 	public $api_settings;
 
 	/**
-	 * @var \WC_Stripe_Account_Settings
+	 * @var WC_Stripe_Settings_API
 	 * @since 3.1.7
 	 */
 	public $account_settings;
-
-	/**
-	 * @var \WC_Stripe_Advanced_Settings
-	 * @since 3.3.13
-	 */
-	public $advanced_settings;
 
 	/**
 	 *
@@ -79,6 +72,7 @@ class WC_Stripe_Manager {
 
 	public function __construct() {
 		add_action( 'plugins_loaded', array( $this, 'plugins_loaded' ), 10 );
+		add_action( 'init', array( $this, 'init' ) );
 		add_action( 'admin_init', array( $this, 'admin_init' ) );
 		add_action( 'woocommerce_init', array( $this, 'woocommerce_dependencies' ) );
 		add_action( 'woocommerce_blocks_loaded', array( '\PaymentPlugins\Blocks\Stripe\Package', 'init' ) );
@@ -125,18 +119,14 @@ class WC_Stripe_Manager {
 		 * is installed to prevent conflicts.
 		 */
 		if ( ! function_exists( 'wc_stripe' ) ) {
-			if ( ( defined( 'WC_STRIPE_VERSION' ) && version_compare( WC_STRIPE_VERSION, '4.5.4', '<' ) )
-			     || ! in_array( 'woocommerce-gateway-stripe/woocommerce-gateway-stripe.php',
-					(array) get_option( 'active_plugins', array() ),
-					true )
-			        && ! ( is_admin() && ! isset( $_GET['activate'], $_GET['plugin'] ) )
-			) {
+			if ( ( defined( 'WC_STRIPE_VERSION' ) && version_compare( WC_STRIPE_VERSION, '4.5.4', '<' ) ) || ! in_array( 'woocommerce-gateway-stripe/woocommerce-gateway-stripe.php', (array) get_option( 'active_plugins', array() ), true ) && ! ( is_admin() && ! isset( $_GET['activate'], $_GET['plugin'] ) ) ) {
+
 				/**
 				 * Returns the global instance of the WC_Stripe_Manager.
 				 *
 				 * @return WC_Stripe_Manager
+				 * @package Stripe/Functions
 				 * @deprecated 3.2.8
-				 * @package    Stripe/Functions
 				 */
 				function wc_stripe() {
 					if ( function_exists( 'wc_deprecated_function' ) ) {
@@ -147,22 +137,6 @@ class WC_Stripe_Manager {
 				}
 			}
 		}
-
-		\PaymentPlugins\CartFlows\Stripe\Main::init();
-		\PaymentPlugins\WooFunnels\Stripe\Main::init();
-		\PaymentPlugins\CheckoutWC\Stripe\Main::init();
-		\PaymentPlugins\Stripe\WooCommerceSubscriptions\Package::init();
-		\PaymentPlugins\Stripe\WooCommercePreOrders\Package::init();
-		\PaymentPlugins\Stripe\GermanMarket\Package::init();
-
-		if ( class_exists( '\Automattic\WooCommerce\Utilities\FeaturesUtil' ) ) {
-			add_action( 'before_woocommerce_init', function () {
-				try {
-					\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', $this->plugin_path() . 'stripe-payments.php', true );
-				} catch ( \Exception $e ) {
-				}
-			} );
-		}
 	}
 
 	/**
@@ -172,18 +146,12 @@ class WC_Stripe_Manager {
 	}
 
 	public function includes() {
-		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-constants.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-install.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-update.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-rest-api.php';
-		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-gateway.php';
-		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-payment-balance.php';
-		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-utils.php';
 
 		if ( is_admin() ) {
 			include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/class-wc-stripe-admin-menus.php';
-			include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/class-wc-stripe-admin-welcome.php';
-			include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/class-wc-stripe-admin-support.php';
 			include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/class-wc-stripe-admin-assets.php';
 			include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/class-wc-stripe-admin-settings.php';
 			include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/meta-boxes/class-wc-stripe-admin-order-metaboxes.php';
@@ -202,6 +170,9 @@ class WC_Stripe_Manager {
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/wc-stripe-functions.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/wc-stripe-webhook-functions.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/wc-stripe-hooks.php';
+
+		// constants
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-constants.php';
 
 		// traits
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/traits/wc-stripe-settings-trait.php';
@@ -232,9 +203,6 @@ class WC_Stripe_Manager {
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-alipay.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-becs.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-grabpay.php';
-		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-afterpay.php';
-		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-boleto.php';
-		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-oxxo.php';
 
 		// tokens
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/abstract/abstract-wc-payment-token-stripe.php';
@@ -244,12 +212,12 @@ class WC_Stripe_Manager {
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/tokens/class-wc-payment-token-stripe-local-payment.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/tokens/class-wc-payment-token-stripe-ach.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/tokens/class-wc-payment-token-stripe-sepa.php';
-		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/tokens/class-wc-payment-token-stripe-becs.php';
 
 		// main classes
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-frontend-scripts.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-field-manager.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-rest-api.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-gateway.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-customer-manager.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-gateway-conversions.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-redirect-handler.php';
@@ -258,10 +226,7 @@ class WC_Stripe_Manager {
 		// settings
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/abstract/abstract-wc-stripe-settings.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/settings/class-wc-stripe-api-settings.php';
-		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/settings/class-wc-stripe-advanced-settings.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/admin/settings/class-wc-stripe-account-settings.php';
-
-		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-api-request-filter.php';
 
 		// shortcodes
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/class-wc-stripe-shortcodes.php';
@@ -278,7 +243,6 @@ class WC_Stripe_Manager {
 				'WC_Payment_Gateway_Stripe_ApplePay',
 				'WC_Payment_Gateway_Stripe_GooglePay',
 				'WC_Payment_Gateway_Stripe_Payment_Request',
-				'WC_Payment_Gateway_Stripe_Afterpay',
 				'WC_Payment_Gateway_Stripe_ACH',
 				'WC_Payment_Gateway_Stripe_Ideal',
 				'WC_Payment_Gateway_Stripe_P24',
@@ -293,36 +257,27 @@ class WC_Stripe_Manager {
 				'WC_Payment_Gateway_Stripe_FPX',
 				'WC_Payment_Gateway_Stripe_BECS',
 				'WC_Payment_Gateway_Stripe_Alipay',
-				'WC_Payment_Gateway_Stripe_GrabPay',
-				'WC_Payment_Gateway_Stripe_Boleto',
-				'WC_Payment_Gateway_Stripe_OXXO'
+				'WC_Payment_Gateway_Stripe_GrabPay'
 			)
 		);
 
 		$api_class      = apply_filters( 'wc_stripe_rest_api_class', 'WC_Stripe_Rest_API' );
 		$this->rest_api = new $api_class();
 
-		if ( $this->is_request( 'frontend' ) && class_exists( 'WC_Stripe_Frontend_Scripts' ) ) {
-			$this->scripts();
+		if ( $this->is_request( 'frontend' ) ) {
+			$this->scripts = new WC_Stripe_Frontend_Scripts();
 		}
 
 		// allow other plugins to provide their own settings classes.
 		$setting_classes = apply_filters( 'wc_stripe_setting_classes', array(
-			'api_settings'      => 'WC_Stripe_API_Settings',
-			'account_settings'  => 'WC_Stripe_Account_Settings',
-			'advanced_settings' => 'WC_Stripe_Advanced_Settings'
+			'api_settings'     => 'WC_Stripe_API_Settings',
+			'account_settings' => 'WC_Stripe_Account_Settings'
 		) );
 		foreach ( $setting_classes as $id => $class_name ) {
 			if ( class_exists( $class_name ) ) {
 				$this->{$id} = new $class_name();
 			}
 		}
-
-		new WC_Stripe_API_Request_Filter( $this->advanced_settings );
-
-		new \PaymentPlugins\Stripe\Link\LinkIntegration( $this->advanced_settings, $this->account_settings, $this->assets(), $this->data_api() );
-		new \PaymentPlugins\Stripe\Controllers\PaymentIntent( WC_Stripe_Gateway::load(), [ 'stripe_cc' ] );
-		new \PaymentPlugins\Stripe\Messages\MessageController();
 	}
 
 	/**
@@ -361,32 +316,10 @@ class WC_Stripe_Manager {
 	 */
 	public function scripts() {
 		if ( is_null( $this->scripts ) ) {
-			$this->scripts = new WC_Stripe_Frontend_Scripts( $this->assets() );
+			$this->scripts = new WC_Stripe_Frontend_Scripts();
 		}
 
 		return $this->scripts;
-	}
-
-	public function assets() {
-		static $assets;
-		if ( is_null( $assets ) ) {
-			$assets = new \PaymentPlugins\Stripe\Assets\AssetsApi(
-				WC_STRIPE_PLUGIN_FILE_PATH,
-				trailingslashit( plugins_url( dirname( WC_STRIPE_PLUGIN_NAME ) ) ),
-				$this->version()
-			);
-		}
-
-		return $assets;
-	}
-
-	public function data_api() {
-		static $data_api;
-		if ( is_null( $data_api ) ) {
-			$data_api = new \PaymentPlugins\Stripe\Assets\AssetDataApi();
-		}
-
-		return $data_api;
 	}
 
 	public function payment_gateways() {
@@ -395,7 +328,6 @@ class WC_Stripe_Manager {
 
 	/**
 	 * Schedule actions required by the plugin
-	 *
 	 * @since 3.1.6
 	 */
 	public function scheduled_actions() {
@@ -409,8 +341,8 @@ class WC_Stripe_Manager {
 	/**
 	 * @param string $type
 	 *
-	 * @since 3.1.9
 	 * @return bool
+	 * @since 3.1.9
 	 */
 	public function is_request( $type ) {
 		if ( ! did_action( 'before_woocommerce_init' ) ) {
@@ -423,16 +355,15 @@ class WC_Stripe_Manager {
 				return true;
 		}
 	}
-
 }
 
 /**
  * Returns the global instance of the WC_Stripe_Manager. This function replaces
  * the wc_stripe function as of version 3.2.8
  *
- * @since   3.2.8
  * @return WC_Stripe_Manager
  * @package Stripe/Functions
+ * @since 3.2.8
  */
 function stripe_wc() {
 	return WC_Stripe_Manager::instance();

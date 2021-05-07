@@ -1,8 +1,5 @@
 import {getShippingOptionId, removeNumberPrecision, toCartAddress as mapAddressToCartAddress} from "../util";
 import {formatPrice} from '../util';
-import {getSetting} from '@woocommerce/settings'
-
-const generalData = getSetting('stripeGeneralData');
 
 const ADDRESS_MAPPINGS = {
     name: (address, name) => {
@@ -54,9 +51,8 @@ export const getPaymentRequestUpdate = ({billing, shippingData, processingCountr
  */
 const getDisplayItems = (cartTotalItems, unit = 2) => {
     let items = [];
-    const keys = ['total_tax', 'total_shipping'];
     cartTotalItems.forEach(item => {
-        if (0 < item.value || (item.key && keys.includes(item.key))) {
+        if (0 < item.value) {
             items.push({
                 label: item.label,
                 type: 'LINE_ITEM',

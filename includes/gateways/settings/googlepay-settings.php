@@ -1,21 +1,18 @@
 <?php
-
 return array(
 	'desc1'            => array(
 		'type'        => 'description',
 		'description' => '<p><a target="_blank" href="https://pay.google.com/business/console">' . __( 'GPay Business Console', 'woo-stripe-payment' ) .
 		                 '</a></p>' .
 		                 '<p><a target="_blank" href="https://docs.paymentplugins.com/wc-stripe/config/#/stripe_googlepay?id=testing">Testing GPay</a></p>' .
-		                 __( 'When test mode is enabled, Google Pay will work without a merchant ID, allowing you to capture the necessary screenshots the Google API team needs to approve your integration request.',
-			                 'woo-stripe-payment' ),
+		                 __( 'When test mode is enabled, Google Pay will work without a merchant ID, allowing you to capture the necessary screenshots the Google API team needs to approve your integration request.', 'woo-stripe-payment' ),
 	),
 	'desc2'            => array(
 		'type'        => 'description',
 		'description' => sprintf(
 			'<p>%s</p>',
 			sprintf(
-				__( 'If you don\'t want to request a Google Merchant ID, you can use the %1$sPayment Request Gateway%2$s which has a Google Pay integration through Stripe via the Chrome browser.',
-					'woo-stripe-payment' ),
+				__( 'If you don\'t want to request a Google Merchant ID, you can use the %1$sPayment Request Gateway%2$s which has a Google Pay integration through Stripe via the Chrome browser.', 'woo-stripe-payment' ),
 				'<a target="_blank" href="' .
 				admin_url( 'admin.php?page=wc-settings&tab=checkout&section=stripe_payment_request' ) . '">',
 				'</a>'
@@ -38,8 +35,7 @@ return array(
 		'type'        => 'text',
 		'title'       => __( 'Merchant ID', 'woo-stripe-payment' ),
 		'default'     => '',
-		'description' => __( 'Your Google Merchant ID is given to you by the Google API team once you register for Google Pay. While testing in TEST mode you can leave this value blank and Google Pay will work.',
-			'woo-stripe-payment' ),
+		'description' => __( 'Your Google Merchant ID is given to you by the Google API team once you register for Google Pay. While testing in TEST mode you can leave this value blank and Google Pay will work.', 'woo-stripe-payment' ),
 	),
 	'title_text'       => array(
 		'type'        => 'text',
@@ -59,7 +55,7 @@ return array(
 		'title'       => __( 'Credit Card Display', 'woo-stripe-payment' ),
 		'type'        => 'select',
 		'class'       => 'wc-enhanced-select',
-		'options'     => wp_list_pluck( $this->get_payment_method_formats(), 'example' ),
+		'options'     => wp_list_pluck( $this->get_method_formats(), 'example' ),
 		'value'       => '',
 		'default'     => 'gpay_name',
 		'desc_tip'    => true,
@@ -97,8 +93,7 @@ return array(
 		'class'       => 'wc-enhanced-select',
 		'options'     => array_merge( array( 'default' => __( 'Default', 'woo-stripe-payment' ) ), wc_get_order_statuses() ),
 		'tool_tip'    => true,
-		'description' => __( 'This is the status of the order once payment is complete. If <b>Default</b> is selected, then WooCommerce will set the order status automatically based on internal logic which states if a product is virtual and downloadable then status is set to complete. Products that require shipping are set to Processing. Default is the recommended setting as it allows standard WooCommerce code to process the order status.',
-			'woo-stripe-payment' ),
+		'description' => __( 'This is the status of the order once payment is complete. If <b>Default</b> is selected, then WooCommerce will set the order status automatically based on internal logic which states if a product is virtual and downloadable then status is set to complete. Products that require shipping are set to Processing. Default is the recommended setting as it allows standard WooCommerce code to process the order status.', 'woo-stripe-payment' ),
 	),
 	'merchant_name'    => array(
 		'type'        => 'text',
@@ -117,8 +112,7 @@ return array(
 		),
 		'default'     => 'googlepay_round_outline',
 		'desc_tip'    => true,
-		'description' => __( 'This is the icon style that appears next to the gateway on the checkout page. Google\'s API team typically requires the With Outline option on the checkout page for branding purposes.',
-			'woo-stripe-payment' ),
+		'description' => __( 'This is the icon style that appears next to the gateway on the checkout page. Google\'s API team typically requires the With Outline option on the checkout page for branding purposes.', 'woo-stripe-payment' ),
 	),
 	'button_section'   => array(
 		'type'  => 'title',
@@ -140,14 +134,10 @@ return array(
 		'type'        => 'select',
 		'class'       => 'gpay-button-option button-style',
 		'options'     => array(
-			'buy'       => __( 'Buy', 'woo-stripe-payment' ),
-			'plain'     => __( 'Plain', 'woo-stripe-payment' ),
-			'checkout'  => __( 'Checkout', 'woo-stripe-payment' ),
-			'order'     => __( 'Order', 'woo-stripe-payment' ),
-			'pay'       => __( 'Pay', 'woo-stripe-payment' ),
-			'subscribe' => __( 'subscribe', 'woo-stripe-payment' )
+			'long'  => __( 'Long', 'woo-stripe-payment' ),
+			'short' => __( 'Short', 'woo-stripe-payment' ),
 		),
-		'default'     => 'buy',
+		'default'     => 'long',
 		'description' => __( 'The button style of the GPay button.', 'woo-stripe-payment' ),
 	),
 	'button_render'    => array(

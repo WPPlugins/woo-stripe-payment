@@ -1,12 +1,11 @@
 <?php
-
 defined( 'ABSPATH' ) || exit();
 
 /**
  *
- * @since   3.0.0
+ * @since 3.0.0
  * @package Stripe/Classes
- * @author  Payment Plugins
+ * @author Payment Plugins
  *
  */
 class WC_Stripe_Field_Manager {
@@ -55,7 +54,7 @@ class WC_Stripe_Field_Manager {
 
 	public static function before_add_to_cart() {
 		global $product;
-		self::$_product_button_position = $product ? $product->get_meta( WC_Stripe_Constants::BUTTON_POSITION ) : null;
+		self::$_product_button_position = $product->get_meta( WC_Stripe_Constants::BUTTON_POSITION );
 		if ( empty( self::$_product_button_position ) ) {
 			self::$_product_button_position = 'bottom';
 		}
@@ -70,11 +69,9 @@ class WC_Stripe_Field_Manager {
 
 	public static function output_product_checkout_fields() {
 		global $product;
-		$gateways        = array();
-		$ordering        = $product->get_meta( WC_Stripe_Constants::PRODUCT_GATEWAY_ORDER );
-		$ordering        = ! $ordering ? array() : $ordering;
-		$is_subscription = wcs_stripe_active() && WC_Subscriptions_Product::is_subscription( $product );
-		$is_preorder     = wc_stripe_pre_orders_active() && WC_Pre_Orders_Product::product_is_charged_upon_release( $product );
+		$gateways = array();
+		$ordering = $product->get_meta( WC_Stripe_Constants::PRODUCT_GATEWAY_ORDER );
+		$ordering = ! $ordering ? array() : $ordering;
 
 		foreach ( WC()->payment_gateways()->get_available_payment_gateways() as $id => $gateway ) {
 			/**
@@ -82,9 +79,6 @@ class WC_Stripe_Field_Manager {
 			 * @var WC_Payment_Gateway_Stripe $gateway
 			 */
 			if ( $gateway->supports( 'wc_stripe_product_checkout' ) && ! $product->is_type( 'external' ) ) {
-				if ( ( $is_subscription && ! $gateway->supports( 'subscriptions' ) ) || ( $is_preorder && ! $gateway->supports( 'pre-orders' ) ) ) {
-					continue;
-				}
 				$option = new WC_Stripe_Product_Gateway_Option( $product, $gateway );
 				if ( $option->enabled() ) {
 					if ( isset( $ordering[ $gateway->id ] ) ) {
@@ -97,7 +91,7 @@ class WC_Stripe_Field_Manager {
 		}
 		ksort( $gateways );
 
-		if ( count( apply_filters( 'wc_stripe_product_payment_methods', $gateways, $product ) ) > 0 ) {
+		if ( count( apply_filters( 'wc_stripe_product_payment_methods', $gateways ) ) > 0 ) {
 			wc_stripe_get_template(
 				'product/payment-methods.php',
 				array(
@@ -143,6 +137,7 @@ class WC_Stripe_Field_Manager {
 			}
 		}
 		if ( count( apply_filters( 'wc_stripe_mini_cart_payment_methods', $gateways ) ) > 0 ) {
+
 			wc_stripe_get_template(
 				'mini-cart/payment-methods.php',
 				array(
@@ -156,6 +151,7 @@ class WC_Stripe_Field_Manager {
 	 * @deprecated 3.1.8
 	 */
 	public static function change_payment_request() {
+
 	}
 
 	public static function add_payment_method_fields() {
@@ -173,11 +169,12 @@ class WC_Stripe_Field_Manager {
 	}
 
 	/**
-	 * @param string   $page
+	 * @param string $page
 	 * @param WC_Order $order
 	 */
 	public static function output_required_fields( $page, $order = null ) {
 		if ( in_array( $page, array( 'cart', 'checkout' ) ) ) {
+
 			if ( 'cart' === $page ) {
 				self::output_fields( 'billing' );
 
@@ -185,6 +182,7 @@ class WC_Stripe_Field_Manager {
 					self::output_fields( 'shipping' );
 				}
 			}
+
 		} elseif ( 'product' === $page ) {
 			global $product;
 
@@ -209,8 +207,8 @@ class WC_Stripe_Field_Manager {
 	 * @deprecated
 	 */
 	public static function output_needs_shipping( $needs_shipping ) {
-	}
 
+	}
 }
 
 if ( ! is_admin() ) {

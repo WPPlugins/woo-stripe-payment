@@ -1,5 +1,4 @@
 <?php
-
 defined( 'ABSPATH' ) || exit();
 
 /**
@@ -7,9 +6,9 @@ defined( 'ABSPATH' ) || exit();
  * Allows method chaining so things like mode can
  * be set intuitively.
  *
- * @since 3.1.6
- * @author PaymentPlugins
  * @package Stripe/Classes
+ * @author PaymentPlugins
+ * @since 3.1.6
  */
 class WC_Stripe_API_Operation {
 
@@ -45,9 +44,9 @@ class WC_Stripe_API_Operation {
 
 	/**
 	 *
-	 * @param WC_Stripe_Gateway    $gateway
+	 * @param WC_Stripe_Gateway $gateway
 	 * @param \Stripe\StripeClient $client
-	 * @param string               $property
+	 * @param string $property
 	 *
 	 * @throws InvalidArgumentException
 	 */
@@ -70,7 +69,7 @@ class WC_Stripe_API_Operation {
 	 * This way, all exceptions can be caught gracefully.
 	 *
 	 * @param string $method
-	 * @param array  $args
+	 * @param array $args
 	 *
 	 * @throws InvalidArgumentException
 	 */
@@ -83,7 +82,7 @@ class WC_Stripe_API_Operation {
 			/**
 			 * Filters arguments before they are sent to the service for an API request.
 			 *
-			 * @param array  $args The array of arguments that will be passed to the service method.
+			 * @param array $args The array of arguments that will be passed to the service method.
 			 * @param string $property The name of the service being called.
 			 * @param string $method The method of the service. Ex: create, delete, retrieve
 			 *
@@ -92,14 +91,11 @@ class WC_Stripe_API_Operation {
 			$args = apply_filters( 'wc_stripe_api_request_args', $args, $this->property, $method );
 
 			return $this->service->{$method}( ...$args );
-		}
-		catch ( \Stripe\Exception\ApiErrorException $e ) {
+		} catch ( \Stripe\Exception\ApiErrorException $e ) {
 			return $this->gateway->get_wp_error( $e, $this->property . '-error' );
-		}
-		catch ( \Stripe\Exception\UnexpectedValueException $e ) {
+		} catch ( \Stripe\Exception\UnexpectedValueException $e ) {
 			return new WP_Error( 'stripe-error', $e->getMessage(), $e );
-		}
-		catch ( \Stripe\Exception\InvalidArgumentException $e ) {
+		} catch ( \Stripe\Exception\InvalidArgumentException $e ) {
 			return new WP_Error( 'stripe-error', $e->getMessage(), $e );
 		}
 	}
@@ -119,7 +115,7 @@ class WC_Stripe_API_Operation {
 	/**
 	 * Given an array of arguments, add method defaults to the array of args based on their existance.
 	 *
-	 * @param array  $args
+	 * @param array $args
 	 * @param string $method
 	 */
 	private function parse_args( $args, $method ) {
@@ -137,5 +133,4 @@ class WC_Stripe_API_Operation {
 
 		return $args;
 	}
-
 }

@@ -5,7 +5,6 @@ namespace PaymentPlugins\Blocks\Stripe\Payments;
 
 /**
  * Class AbstractLocalStripePayment
- *
  * @package PaymentPlugins\Blocks\Stripe\Payments
  */
 abstract class AbstractStripeLocalPayment extends AbstractStripePayment {
@@ -31,8 +30,7 @@ abstract class AbstractStripeLocalPayment extends AbstractStripePayment {
 			'specificCountries'     => $this->payment_method->get_option( 'specific_countries', array() ),
 			'countries'             => $this->payment_method->limited_countries,
 			'currencies'            => $this->payment_method->currencies,
-			'paymentElementOptions' => $this->payment_method->get_element_params(),
-			'elementOptions'        => $this->payment_method->get_element_options(),
+			'elementOptions'        => $this->payment_method->get_element_params(),
 			'isAdmin'               => is_admin(),
 			'returnUrl'             => $this->get_source_return_url(),
 			'paymentType'           => $this->payment_method->local_payment_type,

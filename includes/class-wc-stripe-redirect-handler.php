@@ -1,10 +1,9 @@
 <?php
-
 defined( 'ABSPATH' ) || exit();
 
 /**
  *
- * @author  PaymentPlugins
+ * @author PaymentPlugins
  * @package Stripe/Classes
  *
  */
@@ -21,8 +20,6 @@ class WC_Stripe_Redirect_Handler {
 	public static function local_payment_redirect() {
 		if ( isset( $_GET['_stripe_local_payment'] ) ) {
 			self::process_redirect();
-		} elseif ( isset( $_GET[ WC_Stripe_Constants::VOUCHER_PAYMENT ], $_GET['order-id'] ) ) {
-			self::process_voucher_redirect();
 		}
 	}
 
@@ -50,23 +47,20 @@ class WC_Stripe_Redirect_Handler {
 			 * @var WC_Payment_Gateway_Stripe_Local_Payment $payment_method
 			 */
 			$payment_method = WC()->payment_gateways()->payment_gateways()[ $order->get_payment_method() ];
-			$redirect       = $payment_method->get_return_url( $order );
+			$redirect       = $order->get_checkout_order_received_url();
 
 			if ( in_array( $result->status, array( 'requires_action', 'pending' ) ) ) {
-				if ( $result->status === 'pending' ) {
-					$order->update_status( 'on-hold' );
-				} else {
-					return;
-				}
+				wc_add_notice( __( 'Payment for order was not completed.', 'woo-stripe-payment' ), 'error' );
+
+				return;
 			} elseif ( in_array( $result->status, array( 'requires_payment_method', 'failed' ) ) ) {
 				wc_add_notice( __( 'Payment authorization failed. Please select another payment method.', 'woo-stripe-payment' ), 'error' );
-				wc_stripe_log_info( sprintf( 'User cancelled their payment and has been redirected to the checkout page. Payment Method: %s. Order ID: %s', $payment_method->id, $order->get_id() ) );
 				if ( $result instanceof \Stripe\PaymentIntent ) {
-					$order->update_meta_data( WC_Stripe_Constants::PAYMENT_INTENT, WC_Stripe_Utils::sanitize_intent( $result->toArray() ) );
+					$order->update_meta_data( WC_Stripe_Constants::PAYMENT_INTENT, $result->jsonSerialize() );
 				} else {
 					$order->delete_meta_data( WC_Stripe_Constants::SOURCE_ID );
 				}
-				$order->update_status( 'pending' );
+				$order->update_status( 'failed', __( 'Payment authorization failed.', 'woo-stripe-payment' ) );
 
 				return;
 			} elseif ( 'chargeable' === $result->status ) {
@@ -79,21 +73,13 @@ class WC_Stripe_Redirect_Handler {
 						$redirect = $result['redirect'];
 					}
 				}
-			} elseif ( in_array( $result->status, array( 'succeeded', 'requires_capture' ) ) ) {
+			} elseif ( 'succeeded' == $result->status ) {
 				if ( ! $payment_method->has_order_lock( $order ) ) {
 					$payment_method->set_order_lock( $order );
 					$result = $payment_method->process_payment( $order_id );
 					if ( $result['result'] === 'success' ) {
 						$redirect = $result['redirect'];
 					}
-				}
-			} elseif ( $result->status === 'processing' && isset( $result->charges->data ) ) {
-				$payment_method->save_order_meta( $order, $result->charges->data[0] );
-				$order->update_status( 'on-hold' );
-				WC_Stripe_Utils::delete_payment_intent_to_session();
-				// if this isn't the checkout page, then skip redirect
-				if ( ! is_checkout() ) {
-					return;
 				}
 			}
 			wp_safe_redirect( $redirect );
@@ -107,25 +93,6 @@ class WC_Stripe_Redirect_Handler {
 			add_action( 'woocommerce_cart_emptied', 'wc_stripe_restore_cart_after_product_checkout' );
 		}
 	}
-
-	private static function process_voucher_redirect() {
-		$payment_method = wc_clean( $_GET['_stripe_voucher_payment'] );
-		/**
-		 * @var \WC_Payment_Gateway_Stripe $payment_method
-		 */
-		$payment_methods = WC()->payment_gateways()->payment_gateways();
-		$payment_method  = $payment_methods[ $payment_method ];
-		$order           = wc_get_order( absint( wc_clean( $_GET['order-id'] ) ) );
-		$order_key       = isset( $_GET['order-key'] ) ? wc_clean( wp_unslash( $_GET['order-key'] ) ) : '';
-		if ( $order && hash_equals( $order->get_order_key(), $order_key ) ) {
-			if ( method_exists( $payment_method, 'process_voucher_order_status' ) ) {
-				$payment_method->process_voucher_order_status( $order );
-				wp_safe_redirect( $payment_method->get_return_url( $order ) );
-				exit();
-			}
-		}
-	}
-
 }
 
 WC_Stripe_Redirect_Handler::init();

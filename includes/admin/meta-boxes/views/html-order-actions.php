@@ -1,12 +1,12 @@
 <p>
-	<b><?php esc_html_e( 'Charge Status', 'woo-stripe-payment' ); ?>:</b>&nbsp;<?php echo ucfirst( str_replace( '_', ' ', $status ) ); ?></p>
+	<b><?php _e( 'Charge Status', 'woo-stripe-payment' ); ?>:</b>&nbsp;<?php echo ucfirst( str_replace( '_', ' ', $status ) ); ?></p>
 <?php
 
 if ( $status === 'pending' && $order->get_meta( '_authorization_exp_at' ) ) :
 	$date = new DateTime( '@' . $order->get_meta( '_authorization_exp_at' ) );
 	?>
 <p>
-	<b><?php esc_html_e( 'Authorization Expires', 'woo-stripe-payment' ); ?>:</b>&nbsp;<?php echo date_format( $date, 'M d Y, h:i A e' ); ?>
+	<b><?php _e( 'Authorization Expires', 'woo-stripe-payment' ); ?>:</b>&nbsp;<?php echo date_format( $date, 'M d Y, h:i A e' ); ?>
 <?php endif; ?>
 <?php
 
@@ -15,7 +15,7 @@ switch ( $status ) {
 	case 'faied':
 		?>
 		
-<p><?php esc_html_e( 'There are no actions available at this time.', 'woo-stripe-payment' ); ?></p>
+<p><?php _e( 'There are no actions available at this time.', 'woo-stripe-payment' ); ?></p>
 		<?php
 		return;
 }

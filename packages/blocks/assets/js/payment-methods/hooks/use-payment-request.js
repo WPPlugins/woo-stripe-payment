@@ -29,7 +29,7 @@ export const usePaymentRequest = (
         shippingData,
         eventRegistration
     });
-    const {shippingAddress, needsShipping, shippingRates} = shippingData;
+    const {needsShipping, shippingRates} = shippingData;
     const {billingData, cartTotalItems, currency, cartTotal} = billing;
     const [paymentRequest, setPaymentRequest] = useState(null);
     const paymentRequestOptions = useRef({});
@@ -53,7 +53,7 @@ export const usePaymentRequest = (
                 },
                 requestPayerName: true,
                 requestPayerEmail: isFieldRequired('email', billingData.country),
-                requestPayerPhone: isFieldRequired(needsShipping ? 'shipping-phone' : 'phone', billingData.country),
+                requestPayerPhone: isFieldRequired('phone', billingData.country),
                 requestShipping: needsShipping,
                 displayItems: getDisplayItems(cartTotalItems, currency)
             }
@@ -70,14 +70,7 @@ export const usePaymentRequest = (
                 }
             });
         }
-    }, [
-        stripe,
-        cartTotal.value,
-        billingData.country,
-        shippingRates,
-        cartTotalItems,
-        currency.code
-    ]);
+    }, [stripe, billingData, shippingRates, needsShipping]);
 
     useEffect(() => {
         if (paymentRequest) {
@@ -88,12 +81,7 @@ export const usePaymentRequest = (
             paymentRequest.on('cancel', onClose);
             paymentRequest.on('paymentmethod', onPaymentMethodReceived);
         }
-    }, [
-        paymentRequest,
-        onShippingAddressChange,
-        onClose,
-        onPaymentMethodReceived
-    ]);
+    }, [paymentRequest]);
 
     const updatePaymentEvent = useCallback((event) => (success, {billing, shipping}) => {
         const {cartTotal, cartTotalItems, currency} = billing;
@@ -140,13 +128,13 @@ export const usePaymentRequest = (
         exportedValues.billingData = billingData;
 
         if (paymentResponse.shippingAddress) {
-            exportedValues.shippingAddress = toCartAddress(paymentResponse.shippingAddress, {payerPhone});
+            exportedValues.shippingAddress = toCartAddress(paymentResponse.shippingAddress);
         }
 
         // set payment method
         setPaymentMethod(paymentMethod.id);
         paymentResponse.complete("success");
-    }, []);
+    }, [setPaymentMethod]);
 
     return {paymentRequest};
 }
