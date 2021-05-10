@@ -25,7 +25,7 @@ class WC_Stripe_Manager {
 	 *
 	 * @var string
 	 */
-	public $version = '3.3.0';
+	public $version = '3.3.1';
 
 	/**
 	 *
@@ -203,6 +203,7 @@ class WC_Stripe_Manager {
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-alipay.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-becs.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-grabpay.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-afterpay.php';
 
 		// tokens
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/abstract/abstract-wc-payment-token-stripe.php';
@@ -243,6 +244,7 @@ class WC_Stripe_Manager {
 				'WC_Payment_Gateway_Stripe_ApplePay',
 				'WC_Payment_Gateway_Stripe_GooglePay',
 				'WC_Payment_Gateway_Stripe_Payment_Request',
+				'WC_Payment_Gateway_Stripe_Afterpay',
 				'WC_Payment_Gateway_Stripe_ACH',
 				'WC_Payment_Gateway_Stripe_Ideal',
 				'WC_Payment_Gateway_Stripe_P24',
@@ -264,7 +266,7 @@ class WC_Stripe_Manager {
 		$api_class      = apply_filters( 'wc_stripe_rest_api_class', 'WC_Stripe_Rest_API' );
 		$this->rest_api = new $api_class();
 
-		if ( $this->is_request( 'frontend' ) ) {
+		if ( $this->is_request( 'frontend' ) && class_exists( 'WC_Stripe_Frontend_Scripts' ) ) {
 			$this->scripts = new WC_Stripe_Frontend_Scripts();
 		}
 

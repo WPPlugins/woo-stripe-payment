@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the Stripe For WooCommerce plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Stripe For WooCommerce 3.3.0\n"
+"Project-Id-Version: Stripe For WooCommerce 3.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-stripe-payment\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2021-05-05T19:17:21+00:00\n"
+"POT-Creation-Date: 2021-05-10T08:42:31+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.4.0\n"
 "X-Domain: woo-stripe-payment\n"
@@ -23,7 +23,7 @@ msgid "https://docs.paymentplugins.com/wc-stripe/config/"
 msgstr ""
 
 #. Description of the plugin
-msgid "Accept credit cards, Google Pay, Apple Pay, ACH, Klarna and more using Stripe."
+msgid "Accept Credit Cards, Google Pay, Apple Pay, ACH, Klarna and more using Stripe."
 msgstr ""
 
 #. Author of the plugin
@@ -103,16 +103,16 @@ msgstr ""
 msgid "Order %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:374
+#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:376
 msgid "Gateway will appear when store currency is <strong>%s</strong>"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:377
+#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:379
 msgid " & billing country is not <strong>%s</strong>"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:379
-#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:382
+#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:381
+#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:384
 msgid " & billing country is <strong>%s</strong>"
 msgstr ""
 
@@ -231,8 +231,8 @@ msgstr ""
 
 #: includes/abstract/abstract-wc-payment-gateway-stripe.php:1553
 #: includes/abstract/abstract-wc-payment-gateway-stripe.php:1584
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:229
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:290
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:230
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:291
 #: includes/wc-stripe-functions.php:424
 #: includes/wc-stripe-functions.php:489
 msgid "Shipping"
@@ -240,16 +240,16 @@ msgstr ""
 
 #: includes/abstract/abstract-wc-payment-gateway-stripe.php:1561
 #: includes/abstract/abstract-wc-payment-gateway-stripe.php:1587
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:239
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:300
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:240
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:301
 #: includes/wc-stripe-functions.php:441
 #: includes/wc-stripe-functions.php:497
 msgid "Discount"
 msgstr ""
 
 #: includes/abstract/abstract-wc-payment-gateway-stripe.php:1564
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:257
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:322
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:258
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:323
 #: includes/wc-stripe-functions.php:449
 msgid "Tax"
 msgstr ""
@@ -357,8 +357,9 @@ msgstr ""
 #: includes/admin/meta-boxes/views/html-charge-data-subview.php:14
 #: includes/admin/meta-boxes/views/html-order-actions.php:48
 #: includes/admin/meta-boxes/views/html-order-pay.php:23
-#: includes/admin/meta-boxes/views/html-product-data.php:47
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:81
+#: includes/admin/meta-boxes/views/html-product-data.php:46
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:52
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:82
 #: includes/gateways/settings/applepay-settings.php:52
 #: includes/gateways/settings/cc-settings.php:49
 #: includes/gateways/settings/googlepay-settings.php:70
@@ -485,7 +486,8 @@ msgstr ""
 
 #: includes/admin/meta-boxes/views/html-order-pay.php:21
 #: includes/admin/meta-boxes/views/html-product-data.php:15
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:77
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:48
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:78
 #: includes/gateways/settings/applepay-settings.php:48
 #: includes/gateways/settings/cc-settings.php:45
 #: includes/gateways/settings/googlepay-settings.php:66
@@ -494,8 +496,9 @@ msgid "Charge Type"
 msgstr ""
 
 #: includes/admin/meta-boxes/views/html-order-pay.php:24
-#: includes/admin/meta-boxes/views/html-product-data.php:49
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:82
+#: includes/admin/meta-boxes/views/html-product-data.php:48
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:53
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:83
 #: includes/gateways/settings/applepay-settings.php:53
 #: includes/gateways/settings/cc-settings.php:50
 #: includes/gateways/settings/googlepay-settings.php:71
@@ -872,6 +875,161 @@ msgstr ""
 msgid "You must set the API mode to live in order to enable the Plaid development environment."
 msgstr ""
 
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:25
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:26
+msgid "Afterpay"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:27
+msgid "Afterpay gateway that integrates with your Stripe account."
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:41
+msgid "Complete Order"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:56
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:86
+#: includes/gateways/settings/applepay-settings.php:56
+#: includes/gateways/settings/cc-settings.php:53
+#: includes/gateways/settings/payment-request-settings.php:57
+msgid "This option determines whether the customer's funds are captured immediately or authorized and can be captured at a later date."
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:60
+#: includes/gateways/settings/applepay-settings.php:60
+#: includes/gateways/settings/googlepay-settings.php:78
+#: includes/gateways/settings/payment-request-settings.php:61
+msgid "Payment Sections"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:63
+#: includes/gateways/settings/applepay-settings.php:63
+#: includes/gateways/settings/googlepay-settings.php:81
+#: includes/gateways/settings/payment-request-settings.php:64
+msgid "Product Page"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:64
+#: includes/gateways/settings/applepay-settings.php:64
+#: includes/gateways/settings/googlepay-settings.php:82
+#: includes/gateways/settings/payment-request-settings.php:65
+msgid "Cart Page"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:68
+msgid "These are the additional sections where the Afterpay messaging will be enabled. You can control individual products via the Edit product page."
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:75
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:134
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:193
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:89
+#: includes/gateways/settings/googlepay-settings.php:106
+msgid "Icon"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:79
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:138
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:197
+msgid "Black on mint"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:80
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:139
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:198
+msgid "Black on white"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:81
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:140
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:199
+msgid "Mint on black"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:82
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:141
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:200
+msgid "White on black"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:85
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:144
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:203
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:97
+msgid "This is the icon style that appears next to the gateway on the checkout page."
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:88
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:147
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:206
+msgid "Intro text"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:99
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:111
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:158
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:170
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:217
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:229
+msgid "Modal link style"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:103
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:162
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:221
+msgid "More info text"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:104
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:163
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:222
+msgid "Circled info icon"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:105
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:164
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:223
+msgid "Learn more text"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:107
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:166
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:225
+msgid "This is the style of the Afterpay info link."
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:115
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:174
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:233
+msgid "Mint"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:116
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:175
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:234
+#: includes/gateways/settings/googlepay-settings.php:127
+msgid "White"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:118
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:177
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:236
+msgid "This is the theme color for the Afterpay info modal."
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:123
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:182
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:241
+msgid "Show interest free"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:126
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:185
+#: includes/gateways/class-wc-payment-gateway-stripe-afterpay.php:244
+msgid "If enabled, the Afterpay message will contain the interest free text."
+msgstr ""
+
 #: includes/gateways/class-wc-payment-gateway-stripe-alipay.php:22
 #: includes/gateways/class-wc-payment-gateway-stripe-alipay.php:25
 msgid "Alipay"
@@ -1030,72 +1188,55 @@ msgstr ""
 msgid "Klarna gateway that integrates with your Stripe account."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:85
-#: includes/gateways/settings/applepay-settings.php:56
-#: includes/gateways/settings/cc-settings.php:53
-#: includes/gateways/settings/payment-request-settings.php:57
-msgid "This option determines whether the customer's funds are captured immediately or authorized and can be captured at a later date."
-msgstr ""
-
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:88
-#: includes/gateways/settings/googlepay-settings.php:106
-msgid "Icon"
-msgstr ""
-
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:91
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:92
 msgid "Black text"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:92
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:93
 msgid "Pink background black text"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:96
-#: includes/gateways/settings/googlepay-settings.php:115
-msgid "This is the icon style that appears next to the gateway on the checkout page. Google's API team typically requires the With Outline option on the checkout page for branding purposes."
-msgstr ""
-
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:99
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:100
 msgid "Payment Categories"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:105
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:106
 msgid "These are the payment categories that will be displayed on the checkout page if they are supported. Note, depending on the customer's billing country, not all enabled options may show."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:111
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:112
 msgid "Use Stripe translation"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:115
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:116
 msgid "If enabled, the payment option labels will use the Stripe translated text."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:249
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:250
 msgid "Fee total"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:314
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:315
 msgid "Fee"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:352
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:353
 msgid "Pay Now"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:353
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:354
 msgid "Pay Later"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:354
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:355
 msgid "Pay Over Time"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:367
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:368
 msgid "Click %1$shere%2$s for Klarna test payment methods."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:373
+#: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:374
 msgid "Your purchase is not approved."
 msgstr ""
 
@@ -1108,12 +1249,12 @@ msgstr ""
 msgid "Multibanco gateway that integrates with your Stripe account."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:23
-#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:26
+#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:25
+#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:28
 msgid "Przelewy24"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:27
+#: includes/gateways/class-wc-payment-gateway-stripe-p24.php:29
 msgid "P24 gateway that integrates with your Stripe account."
 msgstr ""
 
@@ -1320,24 +1461,6 @@ msgstr ""
 #: includes/gateways/settings/googlepay-settings.php:55
 #: includes/gateways/settings/payment-request-settings.php:38
 msgid "Credit Card Display"
-msgstr ""
-
-#: includes/gateways/settings/applepay-settings.php:60
-#: includes/gateways/settings/googlepay-settings.php:78
-#: includes/gateways/settings/payment-request-settings.php:61
-msgid "Payment Sections"
-msgstr ""
-
-#: includes/gateways/settings/applepay-settings.php:63
-#: includes/gateways/settings/googlepay-settings.php:81
-#: includes/gateways/settings/payment-request-settings.php:64
-msgid "Product Page"
-msgstr ""
-
-#: includes/gateways/settings/applepay-settings.php:64
-#: includes/gateways/settings/googlepay-settings.php:82
-#: includes/gateways/settings/payment-request-settings.php:65
-msgid "Cart Page"
 msgstr ""
 
 #: includes/gateways/settings/applepay-settings.php:65
@@ -1585,6 +1708,10 @@ msgstr ""
 msgid "Standard"
 msgstr ""
 
+#: includes/gateways/settings/googlepay-settings.php:115
+msgid "This is the icon style that appears next to the gateway on the checkout page. Google's API team typically requires the With Outline option on the checkout page for branding purposes."
+msgstr ""
+
 #: includes/gateways/settings/googlepay-settings.php:119
 msgid "Button Options"
 msgstr ""
@@ -1595,10 +1722,6 @@ msgstr ""
 
 #: includes/gateways/settings/googlepay-settings.php:126
 msgid "Black"
-msgstr ""
-
-#: includes/gateways/settings/googlepay-settings.php:127
-msgid "White"
 msgstr ""
 
 #: includes/gateways/settings/googlepay-settings.php:130
@@ -2055,6 +2178,10 @@ msgstr ""
 
 #: templates/checkout/ach.php:13
 msgid "when required"
+msgstr ""
+
+#: templates/checkout/afterpay.php:11
+msgid "After clicking \"%s\", you will be redirected to Afterpay to complete your purchase securely."
 msgstr ""
 
 #: templates/checkout/checkout-banner.php:9

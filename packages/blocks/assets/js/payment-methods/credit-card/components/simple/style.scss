@@ -170,3 +170,11 @@ $min-width: 475px;
 
   }
 }
+
+.wc-stripe-blocks-payment-method__desc {
+  &.stripe_cc {
+    p {
+      margin: 0;
+    }
+  }
+}

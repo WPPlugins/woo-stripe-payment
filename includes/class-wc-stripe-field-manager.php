@@ -69,9 +69,11 @@ class WC_Stripe_Field_Manager {
 
 	public static function output_product_checkout_fields() {
 		global $product;
-		$gateways = array();
-		$ordering = $product->get_meta( WC_Stripe_Constants::PRODUCT_GATEWAY_ORDER );
-		$ordering = ! $ordering ? array() : $ordering;
+		$gateways        = array();
+		$ordering        = $product->get_meta( WC_Stripe_Constants::PRODUCT_GATEWAY_ORDER );
+		$ordering        = ! $ordering ? array() : $ordering;
+		$is_subscription = wcs_stripe_active() && WC_Subscriptions_Product::is_subscription( $product );
+		$is_preorder     = wc_stripe_pre_orders_active() && WC_Pre_Orders_Product::product_is_charged_upon_release( $product );
 
 		foreach ( WC()->payment_gateways()->get_available_payment_gateways() as $id => $gateway ) {
 			/**
@@ -79,6 +81,9 @@ class WC_Stripe_Field_Manager {
 			 * @var WC_Payment_Gateway_Stripe $gateway
 			 */
 			if ( $gateway->supports( 'wc_stripe_product_checkout' ) && ! $product->is_type( 'external' ) ) {
+				if ( ( $is_subscription && ! $gateway->supports( 'subscriptions' ) ) || ( $is_preorder && ! $gateway->supports( 'pre-orders' ) ) ) {
+					continue;
+				}
 				$option = new WC_Stripe_Product_Gateway_Option( $product, $gateway );
 				if ( $option->enabled() ) {
 					if ( isset( $ordering[ $gateway->id ] ) ) {
@@ -91,7 +96,7 @@ class WC_Stripe_Field_Manager {
 		}
 		ksort( $gateways );
 
-		if ( count( apply_filters( 'wc_stripe_product_payment_methods', $gateways ) ) > 0 ) {
+		if ( count( apply_filters( 'wc_stripe_product_payment_methods', $gateways, $product ) ) > 0 ) {
 			wc_stripe_get_template(
 				'product/payment-methods.php',
 				array(

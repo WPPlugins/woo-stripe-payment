@@ -262,6 +262,14 @@
         window.addEventListener('hashchange', this.hashChange.bind(this));
     }
 
+    /*********** P24 ***********/
+    function P24(params) {
+        this.elementType = 'p24Bank';
+        this.confirmation_method = 'confirmP24Payment';
+        LocalPayment.call(this, params);
+        window.addEventListener('hashchange', this.hashChange.bind(this));
+    }
+
     /******* Sepa *******/
     function Sepa(params) {
         this.elementType = 'iban';
@@ -300,6 +308,20 @@
         window.addEventListener('hashchange', this.hashChange.bind(this));
     }
 
+    function Afterpay(params) {
+        this.confirmation_method = 'confirmAfterpayClearpayPayment';
+        LocalPayment.call(this, params);
+        window.addEventListener('hashchange', this.hashChange.bind(this));
+    }
+
+    Klarna.prototype.disable_place_order = function () {
+        $('#place_order').prop('disabled', true);
+    }
+
+    Klarna.prototype.enable_place_order = function () {
+        $('#place_order').prop('disabled', false);
+    }
+
     Klarna.prototype.category_change = function (e) {
         var change_category = function () {
             $('[id^="klarna-instance-"]').slideUp();
@@ -322,7 +344,9 @@
 
         }.bind(this));
         this.payment_categories = source.klarna.payment_method_categories.split(",");
-        this.render_ui(true);
+        this.render_ui(true).then(function () {
+            this.enable_place_order();
+        }.bind(this));
     }
 
     Klarna.prototype.hashchange = function () {
@@ -334,37 +358,49 @@
     }
 
     Klarna.prototype.render_ui = function (trigger_change) {
-        this.show_form_false = 0;
-        if (this.payment_categories.length > 0) {
-            $('#wc_stripe_local_payment_stripe_klarna').show();
-            for (var i = 0; i < this.payment_categories.length; i++) {
-                var container = '#klarna-instance-' + this.payment_categories[i];
-                $(container).empty();
-                if ($('#klarna-category-' + this.payment_categories[i]).length) {
-                    if (this.params.translate) {
-                        var text = this.source.klarna[this.payment_categories[i] + '_name'];
-                        $('label[for="klarna_' + this.payment_categories[i] + '"').text(text);
-                    }
-                    $('#klarna-category-' + this.payment_categories[i]).show();
-                    try {
-                        window.Klarna.Payments.load({
-                            container: container,
-                            payment_method_category: this.payment_categories[i],
-                            instance_id: 'klarna-instance-' + this.payment_categories[i]
-                        }, function (response) {
-                            if (!response.show_form) {
-                                this.source = null;
-                            }
-                        }.bind(this));
-                    } catch (e) {
-                        window.alert(e);
+        return new Promise(function (resolve) {
+            if (this.payment_categories.length > 0) {
+                $('#place_order').prop('disabled', true);
+                var promises = [];
+                $('#wc_stripe_local_payment_stripe_klarna').show();
+                for (var i = 0; i < this.payment_categories.length; i++) {
+                    var container = '#klarna-instance-' + this.payment_categories[i];
+                    $(container).empty();
+                    if ($('#klarna-category-' + this.payment_categories[i]).length) {
+                        if (this.params.translate) {
+                            var text = this.source.klarna[this.payment_categories[i] + '_name'];
+                            $('label[for="klarna_' + this.payment_categories[i] + '"').text(text);
+                        }
+                        $('#klarna-category-' + this.payment_categories[i]).show();
+                        try {
+                            promises.push(new Promise(function (resolve) {
+                                window.Klarna.Payments.load({
+                                    container: container,
+                                    payment_method_category: this.payment_categories[i],
+                                    instance_id: 'klarna-instance-' + this.payment_categories[i]
+                                }, function (response) {
+                                    if (!response.show_form) {
+                                        this.source = null;
+                                    }
+                                    resolve();
+                                }.bind(this));
+                            }.bind(this)));
+                        } catch (e) {
+                            window.alert(e);
+                            resolve();
+                        }
                     }
                 }
+                Promise.all(promises).then(function () {
+                    resolve();
+                });
+                if (trigger_change) {
+                    $('[id^="klarna-category-"]:visible [name="klarna_category"]').first().prop('checked', true).trigger('change');
+                }
+            } else {
+                resolve();
             }
-            if (trigger_change) {
-                $('[id^="klarna-category-"]:visible [name="klarna_category"]').first().prop('checked', true).trigger('change');
-            }
-        }
+        }.bind(this));
     }
 
     Klarna.prototype.place_order = function (e) {
@@ -417,6 +453,7 @@
         clearTimeout(this.createSourceTimer);
         this.createSourceTimer = setTimeout(function () {
             this.show_loader();
+            this.disable_place_order();
             this.stripe.createSource(this.getSourceArgs()).then(function (response) {
                 // create payment sections
                 this.hide_loader();
@@ -428,6 +465,7 @@
                 this.filter_payment_method_categories();
                 this.processConfirmation(this.source);
             }.bind(this)).catch(function (err) {
+                this.enable_place_order();
                 this.hide_loader();
                 this.submit_error(err.message);
             }.bind(this));
@@ -492,12 +530,13 @@
     Klarna.prototype.update_source = function () {
         var args = this.get_source_update_args(this.getSourceArgs());
         this.show_loader();
+        this.disable_place_order();
         LocalPayment.prototype.update_source.call(this, args).then(function (source) {
             this.source = source;
             this.filter_payment_method_categories();
             this.hide_loader();
-            this.render_ui();
-        }.bind(this));
+            this.render_ui().then(this.enable_place_order.bind(this));
+        }.bind(this)).catch(this.enable_place_order.bind(this));
     }
 
     Klarna.prototype.checkout_error = function () {
@@ -605,12 +644,6 @@
         }
     }
 
-    BECS.prototype.get_confirmation_args = function (obj) {
-        var args = LocalPayment.prototype.get_confirmation_args.apply(this, arguments);
-        args.payment_method.billing_details.email = this.fields.get('billing_email');
-        return args;
-    }
-
     Sepa.prototype.getSourceArgs = function () {
         var args = $.extend({}, LocalPayment.prototype.getSourceArgs.apply(this, arguments), {
             mandate: {
@@ -624,7 +657,51 @@
         return args;
     }
 
+    Afterpay.prototype.add_eligibility = function () {
+        if ($(this.container).length && !this.params.msg_options.isEligible) {
+            $('#wc_stripe_local_payment_stripe_afterpay').addClass('ineligible');
+        }
+    }
+
+    Afterpay.prototype.updated_checkout = function () {
+        this.maybe_hide_gateway();
+        this.add_eligibility();
+        // re-insert the messaging
+        if (this.msgElement && $(this.container).length) {
+            this.mount_message(true);
+        }
+    }
+
+    Afterpay.prototype.initialize = function () {
+        this.add_eligibility();
+        this.initialize_messaging();
+    }
+
+    Afterpay.prototype.initialize_messaging = function () {
+        this.msgElement = this.elements.create('afterpayClearpayMessage', $.extend({}, this.params.msg_options, {
+            amount: this.get_total_price_cents(),
+            currency: this.get_currency()
+        }));
+        this.mount_message();
+    }
+
+    Afterpay.prototype.mount_message = function (update) {
+        if (update) {
+            this.msgElement.update({
+                amount: this.get_total_price_cents(),
+                currency: this.get_currency()
+            });
+        }
+        var $el = $('label[for="payment_method_stripe_afterpay"]').find('#wc-stripe-afterpay-msg');
+        if (!$el.length) {
+            $('label[for="payment_method_stripe_afterpay"]').append('<div id="wc-stripe-afterpay-msg"></div>');
+        }
+        this.msgElement.mount('#wc-stripe-afterpay-msg');
+    }
+
     IDEAL.prototype = $.extend({}, LocalPayment.prototype, IDEAL.prototype);
+
+    P24.prototype = $.extend({}, LocalPayment.prototype, P24.prototype);
 
     Sepa.prototype = $.extend({}, LocalPayment.prototype, Sepa.prototype);
 
@@ -638,18 +715,22 @@
 
     GrabPay.prototype = $.extend({}, LocalPayment.prototype, GrabPay.prototype);
 
+    Afterpay.prototype = $.extend({}, LocalPayment.prototype, Afterpay.prototype);
+
     /**
      * Local payment types that require JS integration
      * @type {Object}
      */
     var types = {
         'ideal': IDEAL,
+        'p24': P24,
         'sepa_debit': Sepa,
         'klarna': Klarna,
         'fpx': FPX,
         'wechat': WeChat,
         'au_becs_debit': BECS,
-        'grabpay': GrabPay
+        'grabpay': GrabPay,
+        'afterpay_clearpay': Afterpay
     }
 
     for (var i in wc_stripe_local_payment_params.gateways) {

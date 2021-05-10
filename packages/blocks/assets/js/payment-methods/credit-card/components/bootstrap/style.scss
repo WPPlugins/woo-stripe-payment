@@ -210,3 +210,11 @@ $medium-width: 475px;
     }
   }
 }
+
+.wc-stripe-blocks-payment-method__desc {
+  &.stripe_cc {
+    p {
+      margin-bottom: 1em;
+    }
+  }
+}

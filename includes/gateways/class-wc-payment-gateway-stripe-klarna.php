@@ -44,10 +44,11 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 	/**
 	 * @param string $currency
 	 * @param string $billing_country
+	 * @param float $total
 	 *
 	 * @return bool
 	 */
-	public function validate_local_payment_available( $currency, $billing_country ) {
+	public function validate_local_payment_available( $currency, $billing_country, $total ) {
 		if ( $billing_country ) {
 			$params = $this->get_required_parameters();
 
@@ -93,7 +94,7 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 					),
 					'default'     => 'klarna_pink',
 					'desc_tip'    => true,
-					'description' => __( 'This is the icon style that appears next to the gateway on the checkout page. Google\'s API team typically requires the With Outline option on the checkout page for branding purposes.', 'woo-stripe-payment' ),
+					'description' => __( 'This is the icon style that appears next to the gateway on the checkout page.', 'woo-stripe-payment' ),
 				),
 				'payment_categories' => array(
 					'title'       => __( 'Payment Categories', 'woo-stripe-payment' ),

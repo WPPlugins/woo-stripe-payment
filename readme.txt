@@ -4,13 +4,13 @@ Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofo
 Requires at least: 3.0.1
 Tested up to: 5.7
 Requires PHP: 5.6
-Stable tag: 3.3.0
+Stable tag: 3.3.1
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
 == Description ==
-Accept Credit Cards, Google Pay, ApplePay, ACH, P24, Klarna, iDEAL and more all in one plugin for free!
+Accept Credit Cards, Google Pay, ApplePay, Afterpay, ACH, Klarna, iDEAL and more all in one plugin for free!
 
 = Official Stripe Partner = 
 Payment Plugins is an official partner of Stripe. 
@@ -28,6 +28,7 @@ To see Apple Pay, visit the site using an iOS device. Google Pay will display fo
 - Credit Cards
 - Google Pay
 - Apple Pay
+- Afterpay
 - ACH Payments
 - 3DS 2.0
 - Local Payment Methods
@@ -59,7 +60,13 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 8. Edit payment gateways on the product page
 
 == Changelog ==
-= 3.3.0 = 
+= 3.3.1 =
+* Added - Afterpay payment integration. Afterpay messaging can be added to the product pages, cart page, and checkout page
+* Fixed - Compatibility between new WooCommerce Blocks integration, Elementor, & Divi.
+* Updated - Converted P24 to use Payment Intents. Previously the integration used Sources. Stripe's API now requires that P24 use email address.
+* Updated - Only load WooCommerce Blocks integration if WooCommerce Blocks is installed as a feature plugin
+* Updated - Klarna disable place order button while payment options load. [Support request](https://wordpress.org/support/topic/klarna-problem-loading-frame/)
+= 3.3.0 =
 * Added - [WooCommerce Blocks](https://wordpress.org/plugins/woo-gutenberg-products-block/) plugin support. All Stripe plugin payment methods are supported.
 = 3.2.15 =
 * Fixed - Setup intent confirmation error if order contains subscription trail period and checkout fields fail validation.

@@ -52,6 +52,11 @@ export const getPaymentRequestUpdate = ({billing, shippingData, processingCountr
 const getDisplayItems = (cartTotalItems, unit = 2) => {
     let items = [];
     cartTotalItems.forEach(item => {
+        /**
+         * @todo when blocks provides the line item type, we can show
+         * shipping when it's a $0. We currently filter because there's no
+         * reason to show things like fees if they're $0 to keep the wallet clean.
+         */
         if (0 < item.value) {
             items.push({
                 label: item.label,

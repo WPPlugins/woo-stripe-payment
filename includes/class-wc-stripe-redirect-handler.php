@@ -73,7 +73,7 @@ class WC_Stripe_Redirect_Handler {
 						$redirect = $result['redirect'];
 					}
 				}
-			} elseif ( 'succeeded' == $result->status ) {
+			} elseif ( in_array( $result->status, array( 'succeeded', 'requires_capture' ) ) ) {
 				if ( ! $payment_method->has_order_lock( $order ) ) {
 					$payment_method->set_order_lock( $order );
 					$result = $payment_method->process_payment( $order_id );

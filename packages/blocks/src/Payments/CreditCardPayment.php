@@ -56,6 +56,7 @@ class CreditCardPayment extends AbstractStripePayment {
 		if ( $this->payment_method->is_custom_form_active() ) {
 			$form = $this->payment_method->get_option( 'custom_form' );
 			wp_enqueue_style( 'wc-stripe-credit-card-style', $style_api->get_asset_url( "build/credit-card/{$form}.css" ) );
+			wp_style_add_data( 'wc-stripe-credit-card-style', 'rtl', 'replace' );
 		}
 	}
 }

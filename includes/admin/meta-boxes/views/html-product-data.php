@@ -13,8 +13,6 @@
                 <th><?php _e( 'Method', 'woo-stripe-payment' ); ?></th>
                 <th><?php _e( 'Enabled', 'woo-stripe-payment' ); ?></th>
                 <th><?php _e( 'Charge Type', 'woo-stripe-payment' ); ?>
-
-
             </thead>
             <tbody class="ui-sortable">
 			<?php foreach ( self::get_payment_gateways() as $gateway ) : ?>
@@ -41,13 +39,15 @@
                             <span class="woocommerce-input-toggle woocommerce-input-toggle--<?php if ( ! self::get_product_option( $gateway->id )->enabled() ) { ?>disabled<?php } else { ?>enabled<?php } ?>"></span>
                         </a>
                     </td>
-                    <td><select name="stripe_capture_type[]" class="wc-enhanced-select"
+                    <td class="capture-type">
+                        <select name="stripe_capture_type[]" class="wc-enhanced-select"
                                 style="width: 100px">
                             <option value="capture"
 								<?php selected( 'capture', self::get_product_option( $gateway->id )->get_option( 'charge_type' ) ); ?>><?php _e( 'Capture', 'woo-stripe-payment' ); ?></option>
                             <option value="authorize"
 								<?php selected( 'authorize', self::get_product_option( $gateway->id )->get_option( 'charge_type' ) ); ?>><?php _e( 'Authorize', 'woo-stripe-payment' ); ?></option>
-                        </select></td>
+                        </select>
+                    </td>
                 </tr>
 			<?php endforeach; ?>
             </tbody>

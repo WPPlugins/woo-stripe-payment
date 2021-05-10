@@ -103,35 +103,72 @@ class PaymentsApi {
 		$this->container->register( ACHPayment::class, function ( Container $container ) {
 			return new ACHPayment( $container->get( AssetsApi::class ) );
 		} );
+		$this->container->register( AfterpayPayment::class, function ( Container $container ) {
+			return new AfterpayPayment( $container->get( AssetsApi::class ) );
+		} );
+	}
+
+	private function get_registration_callback( $callback, $clazz ) {
+		return function ( $container ) use ( $callback, $clazz ) {
+			$gateways         = WC()->payment_gateways()->payment_gateways();
+			$reflection_class = new \ReflectionClass( $clazz );
+			$name             = $reflection_class->getDefaultProperties()['name'];
+			$callback( $container, $gateways[ $name ] );
+		};
 	}
 
 	/**
 	 * Register all payment methods used by the plugin.
 	 *
-	 * @param PaymentMethodRegistry $container
+	 * @param PaymentMethodRegistry $registry
 	 */
 	public function register_payment_methods( PaymentMethodRegistry $registry ) {
-		WC()->payment_gateways();
+		$payment_gateways              = WC()->payment_gateways()->payment_gateways();
 		$this->payment_method_registry = $registry;
-		$registry->register( $this->container->get( CreditCardPayment::class ) );
-		$registry->register( $this->container->get( GooglePayPayment::class ) );
-		$registry->register( $this->container->get( ApplePayPayment::class ) );
-		$registry->register( $this->container->get( PaymentRequest::class ) );
-		$registry->register( $this->container->get( IdealPayment::class ) );
-		$registry->register( $this->container->get( P24Payment::class ) );
-		$registry->register( $this->container->get( BancontactPayment::class ) );
-		$registry->register( $this->container->get( GiropayPayment::class ) );
-		$registry->register( $this->container->get( EPSPayment::class ) );
-		$registry->register( $this->container->get( MultibancoPayment::class ) );
-		$registry->register( $this->container->get( SepaPayment::class ) );
-		$registry->register( $this->container->get( SofortPayment::class ) );
-		$registry->register( $this->container->get( WeChatPayment::class ) );
-		$registry->register( $this->container->get( FPXPayment::class ) );
-		$registry->register( $this->container->get( BECSPayment::class ) );
-		$registry->register( $this->container->get( GrabPayPayment::class ) );
-		$registry->register( $this->container->get( AlipayPayment::class ) );
-		$registry->register( $this->container->get( KlarnaPayment::class ) );
-		$registry->register( $this->container->get( ACHPayment::class ) );
+		$payment_methods               = array(
+			CreditCardPayment::class,
+			GooglePayPayment::class,
+			ApplePayPayment::class,
+			PaymentRequest::class,
+			IdealPayment::class,
+			P24Payment::class,
+			BancontactPayment::class,
+			GiropayPayment::class,
+			EPSPayment::class,
+			MultibancoPayment::class,
+			SepaPayment::class,
+			SofortPayment::class,
+			WeChatPayment::class,
+			FPXPayment::class,
+			BECSPayment::class,
+			GrabPayPayment::class,
+			AlipayPayment::class,
+			KlarnaPayment::class,
+			ACHPayment::class,
+			AfterpayPayment::class
+		);
+		foreach ( $payment_methods as $clazz ) {
+			$this->maybe_add_payment_method_to_registry( $clazz, $registry, $payment_gateways );
+		}
+	}
+
+	/**
+	 * @param $clazz
+	 * @param PaymentMethodRegistry $registry
+	 * @param array $payment_gateways
+	 */
+	private function maybe_add_payment_method_to_registry( $clazz, $registry, $payment_gateways ) {
+		if ( class_exists( $clazz ) ) {
+			try {
+				$reflection_class = new \ReflectionClass( $clazz );
+				$name             = $reflection_class->getDefaultProperties()['name'];
+				if ( isset( $payment_gateways[ $name ] ) ) {
+					$registry->register( $this->container->get( $clazz ) );
+				}
+			} catch ( \ReflectionException $e ) {
+				// fail silently
+			}
+		}
 	}
 
 	/**

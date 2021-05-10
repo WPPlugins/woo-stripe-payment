@@ -1,9 +1,15 @@
 import {useEffect, useState, useCallback, useMemo} from '@wordpress/element';
 import {registerPaymentMethod} from '@woocommerce/blocks-registry';
-import {initStripe as loadStripe, getSettings, isFieldRequired, isUserLoggedIn} from '../util';
+import {
+    initStripe as loadStripe,
+    getSettings,
+    isUserLoggedIn,
+    cartContainsSubscription,
+    cartContainsPreOrder
+} from '../util';
 import {Elements, CardElement, useStripe, useElements, CardNumberElement} from '@stripe/react-stripe-js';
 import {PaymentMethodLabel, PaymentMethod, SavePaymentMethod} from '../../components/checkout';
-import SavedCardComponent from '@paymentplugins/stripe/saved-card-component';
+import SavedCardComponent from '../saved-card-component';
 import CustomCardForm from './components/custom-card-form';
 import StripeCardForm from "./components/stripe-card-form";
 import {
@@ -14,6 +20,11 @@ import {
 } from "../hooks";
 
 const getData = getSettings('stripe_cc_data');
+
+const displaySaveCard = (customerId) => {
+    return isUserLoggedIn(customerId) && getData('saveCardEnabled') &&
+        !cartContainsSubscription() && !cartContainsPreOrder()
+}
 
 const CreditCardContent = (props) => {
     const [error, setError] = useState(false);
@@ -90,7 +101,7 @@ const CreditCardElement = (
     return (
         <div className='wc-stripe-card-container'>
             <Tag {...{getData, billing, onChange}}/>
-            {isUserLoggedIn(billing.customerId) && getData('saveCardEnabled') &&
+            {displaySaveCard(billing.customerId) &&
             <SavePaymentMethod label={getData('savePaymentMethodLabel')}
                                onChange={onSavePaymentMethod}
                                checked={savePaymentMethod}/>}

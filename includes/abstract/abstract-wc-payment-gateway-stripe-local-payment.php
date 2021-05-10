@@ -281,10 +281,10 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 			)
 		);
 		if ( ( $email = $order->get_billing_email() ) ) {
-			$args['owner']['email'] = $email;
+			$owner['email'] = $email;
 		}
 		if ( ( $phone = $order->get_billing_phone() ) ) {
-			$args['owner']['phone'] = $phone;
+			$owner['phone'] = $phone;
 		}
 
 		return $owner;
@@ -321,10 +321,12 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 			$order           = wc_get_order( absint( $wp->query_vars['order-pay'] ) );
 			$currency        = $order->get_currency();
 			$billing_country = $order->get_billing_country();
+			$total           = $order->get_total();
 		} else {
 			$currency        = get_woocommerce_currency();
 			$customer        = WC()->customer;
 			$billing_country = $customer ? $customer->get_billing_country() : null;
+			$total           = WC()->cart ? WC()->cart->total : 0;
 			if ( ! $billing_country ) {
 				$billing_country = WC()->countries->get_base_country();
 			}
@@ -340,7 +342,7 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 			}
 		}
 		if ( $_available && method_exists( $this, 'validate_local_payment_available' ) ) {
-			$_available = $this->validate_local_payment_available( $currency, $billing_country );
+			$_available = $this->validate_local_payment_available( $currency, $billing_country, $total );
 		}
 
 		/**
