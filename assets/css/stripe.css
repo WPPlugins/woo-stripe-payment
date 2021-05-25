@@ -1231,6 +1231,11 @@ li.payment_method_stripe_payment_request {
 .wc_stripe_cart_payment_methods .gpay-card-info-container {
     width: 100% !important;
     margin: 0;
+    min-width: 100%;
+}
+
+.woocommerce-checkout-payment .gpay-card-info-container{
+    max-width: 240px;
 }
 
 .wc_stripe_product_payment_methods .disabled {
@@ -1802,9 +1807,8 @@ li[class*="payment_method_stripe_"] style {
     display: none;
 }
 
-ul.payment_methods li[class*=payment_method] > input[name=payment_method] + label[for=payment_method_stripe_afterpay] {
-    display: flex;
-    align-items: center;
+label[for=payment_method_stripe_afterpay] > #wc-stripe-afterpay-msg {
+    display: inline-block;
 }
 
 .payment_method_stripe_afterpay #wc-stripe-afterpay-msg .__PrivateStripeElement p,

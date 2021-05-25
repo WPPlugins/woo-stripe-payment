@@ -310,8 +310,12 @@ class WC_Payment_Gateway_Stripe_Afterpay extends WC_Payment_Gateway_Stripe_Local
 	}
 
 	public function get_localized_params( $context = 'checkout' ) {
-		$params                = parent::get_localized_params();
-		$params['msg_options'] = $this->get_afterpay_message_options( $context );
+		$params                      = parent::get_localized_params();
+		$params['msg_options']       = $this->get_afterpay_message_options( $context );
+		$params['supported_locales'] = array( 'en-US', 'en-CA', 'en-AU', 'en-NZ', 'en-GB', 'fr-FR', 'it-IT', 'es-ES' );
+
+		$locale           = get_locale();
+		$params['locale'] = $locale ? str_replace( '_', '-', substr( $locale, 0, 5 ) ) : 'auto';
 
 		return $params;
 	}

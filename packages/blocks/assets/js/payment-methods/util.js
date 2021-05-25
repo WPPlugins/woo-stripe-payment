@@ -400,6 +400,9 @@ const canPay = {};
 export const canMakePayment = ({country, currency, total}, callback) => {
     return new Promise((resolve, reject) => {
         const key = [country, currency, total.amount].reduce((key, value) => `${key}-${value}`);
+        if (!currency) {
+            return resolve(false);
+        }
         if (key in canPay) {
             return resolve(canPay[key]);
         }

@@ -4,7 +4,7 @@ Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofo
 Requires at least: 3.0.1
 Tested up to: 5.7
 Requires PHP: 5.6
-Stable tag: 3.3.1
+Stable tag: 3.3.2
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -60,6 +60,10 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 8. Edit payment gateways on the product page
 
 == Changelog ==
+= 3.3.2 =
+* Added - Render Clearpay logo when billing country is GB or currency is GBP
+* Updated - GPay buttonSizeMode set to fill
+* Fixed - Notice "handleCardAction: The PaymentIntent supplied is not in the requires_action state" if payment method uses 3DS and there are insufficient funds
 = 3.3.1 =
 * Added - Afterpay payment integration. Afterpay messaging can be added to the product pages, cart page, and checkout page
 * Fixed - Compatibility between new WooCommerce Blocks integration, Elementor, & Divi.

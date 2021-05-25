@@ -103,6 +103,7 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 				'processing_country' => WC()->countries ? WC()->countries->get_base_country() : wc_get_base_location()['country'],
 				'button_color'       => $this->get_option( 'button_color' ),
 				'button_style'       => $this->get_option( 'button_style' ),
+				'button_size_mode'   => 'fill',
 				'total_price_label'  => __( 'Total', 'woo-stripe-payment' ),
 				'routes'             => array( 'payment_data' => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->googlepay->rest_uri( 'shipping-data' ) ) ),
 				'messages'           => array( 'invalid_amount' => __( 'Please update you product quantity before using Google Pay.', 'woo-stripe-payment' ) )

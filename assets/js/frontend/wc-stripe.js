@@ -19,10 +19,10 @@
         this.saved_method_selector = this.params.saved_method_selector;
         this.payment_token_received = false;
         this.stripe = stripe;
+        this.fields = checkoutFields;
         this.elements = stripe.elements($.extend({}, {
             locale: 'auto'
         }, this.get_element_options()));
-        this.fields = checkoutFields;
         this.initialize();
     };
 
@@ -679,6 +679,7 @@
                     return window.location.reload();
                 }
                 if (result.messages) {
+                    this.payment_token_received = false;
                     this.submit_error(result.messages);
                 } else {
                     this.submit_error(wc_checkout_params.i18n_checkout_error);

@@ -37,8 +37,7 @@ class WeChatPayment extends AbstractStripeLocalPayment {
 	 * @throws \Stripe\Exception\ApiErrorException
 	 */
 	public function update_redirect_url( PaymentContext $context, PaymentResult $result ) {
-		$order = $context->order;
-		if ( wc_stripe_order_mode( $order ) === 'live' ) {
+		if ( $context->order->get_payment_method() === $this->name && wc_stripe_mode() === 'live' ) {
 			/**
 			 * @var \WC_Payment_Gateway_Stripe $payment_method
 			 */

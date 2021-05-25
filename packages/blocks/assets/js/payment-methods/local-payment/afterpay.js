@@ -15,17 +15,25 @@ const setVariablesHandler = (handler) => {
 const PaymentMethodLabel = ({getData}) => {
     const [variables, setVariables] = useState({
         amount: getData('cartTotal'),
-        currency: getData('currency')
+        currency: getData('currency'),
+        isEligible: getData('msgOptions').isEligible
     });
+    const options = {
+        locale: 'auto'
+    }
+    if (variables.currency === 'GBP' && !['fr-FR', 'it-IT', 'es-ES'].includes(getData('locale'))) {
+        options.locale = 'en-GB';
+    }
     setVariablesHandler(setVariables);
     return (
-        <Elements stripe={initStripe}>
+        <Elements stripe={initStripe} options={options}>
             <div className='wc-stripe-blocks-afterpay__label'>
                 <AfterpayClearpayMessageElement options={{
                     ...getData('msgOptions'),
                     ...{
                         amount: variables.amount,
                         currency: variables.currency,
+                        isEligible: variables.isEligible
                     }
                 }}/>
             </div>
@@ -33,12 +41,12 @@ const PaymentMethodLabel = ({getData}) => {
     );
 }
 
-const PaymentMethodTest = ({content, billing, shippingData, ...props}) => {
+const AfterpayPaymentMethod = ({content, billing, shippingData, ...props}) => {
     const Content = content;
     const {cartTotal, currency} = billing;
     const {needsShipping} = shippingData
     useEffect(() => {
-        setVariablesHandler({
+        variablesHandler({
             amount: cartTotal.value,
             currency: currency.code,
             isEligible: needsShipping
@@ -69,16 +77,23 @@ if (getData()) {
         name: getData('name'),
         label: <PaymentMethodLabel
             getData={getData}/>,
-        ariaLabel: 'Ideal',
+        ariaLabel: __('Afterpay', 'woo-stripe-payment'),
         placeOrderButtonLabel: getData('placeOrderButtonLabel'),
-        canMakePayment: canMakePayment(getData, ({settings, billingData, cartTotals}) => {
+        canMakePayment: canMakePayment(getData, ({settings, billingData, cartTotals, cartNeedsShipping}) => {
             const {country} = billingData;
             const {currency_code: currency} = cartTotals;
             const requiredParams = settings('requiredParams');
             const [countryCode] = requiredParams[currency];
+            if (variablesHandler) {
+                variablesHandler({
+                    amount: parseInt(cartTotals.total_price),
+                    currency,
+                    isEligible: cartNeedsShipping
+                });
+            }
             return country == countryCode;
         }),
-        content: <PaymentMethodTest
+        content: <AfterpayPaymentMethod
             content={LocalPaymentIntentContent}
             getData={getData}
             confirmationMethod={'confirmAfterpayClearpayPayment'}/>,

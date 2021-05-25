@@ -13,6 +13,18 @@
         }
     }
 
+    Utils.prototype.get_element_options = function () {
+        var locale = this.params.locale;
+        if (this.get_currency() === 'GBP' && ['fr-FR', 'it-IT', 'es-ES'].indexOf(locale) < 0) {
+            locale = 'en-GB';
+        } else if (this.params.supported_locales.indexOf(this.params.locale) < 0) {
+            locale = 'auto';
+        }
+        return {
+            'locale': locale
+        }
+    }
+
     /**
      * Product page integration
      * @constructor

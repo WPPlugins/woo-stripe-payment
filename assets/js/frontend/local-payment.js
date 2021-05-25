@@ -91,8 +91,13 @@
             var data = this.get_form().serializeArray();
             data.push({name: '_wpnonce', value: this.params.rest_nonce});
             data.push({name: 'order_id', value: this.params.order_id});
+            var search = window.location.search;
+            var match = this.params.routes.order_pay.match(/\?/);
+            if (match) {
+                search = '&' + search.substr(1);
+            }
             $.ajax({
-                url: this.params.routes.order_pay + window.location.search,
+                url: this.params.routes.order_pay + search,
                 method: 'POST',
                 dataType: 'json',
                 data: $.param(data)
@@ -668,7 +673,9 @@
         this.add_eligibility();
         // re-insert the messaging
         if (this.msgElement && $(this.container).length) {
-            this.mount_message(true);
+            // create new elements object since country code could have changed
+            this.elements = this.stripe.elements(this.get_element_options());
+            this.initialize_messaging();
         }
     }
 
@@ -697,6 +704,18 @@
             $('label[for="payment_method_stripe_afterpay"]').append('<div id="wc-stripe-afterpay-msg"></div>');
         }
         this.msgElement.mount('#wc-stripe-afterpay-msg');
+    }
+
+    Afterpay.prototype.get_element_options = function () {
+        var locale = this.params.locale;
+        if (this.fields.get('billing_country') == 'GB' && ['fr-FR', 'it-IT', 'es-ES'].indexOf(locale) < 0) {
+            locale = 'en-GB';
+        } else if (this.params.supported_locales.indexOf(this.params.locale) < 0) {
+            locale = 'auto';
+        }
+        return {
+            'locale': locale
+        }
     }
 
     IDEAL.prototype = $.extend({}, LocalPayment.prototype, IDEAL.prototype);
