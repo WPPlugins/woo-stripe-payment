@@ -121,7 +121,7 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 	}
 
 	public function get_update_source_args( $order ) {
-		$args = $this->get_source_args( $order, true );
+		$args = array_merge( parent::get_update_source_args( $order ), $this->get_source_args( $order ) );
 		unset( $args['type'], $args['currency'], $args['statement_descriptor'], $args['redirect'], $args['klarna']['product'], $args['klarna']['locale'], $args['klarna']['custom_payment_methods'] );
 
 		return $args;
@@ -334,12 +334,9 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 	 * @see WC_Payment_Gateway_Stripe_Local_Payment::get_source_redirect_url()
 	 */
 	public function get_source_redirect_url( $source, $order ) {
-		$klarna_categories                             = explode( ',', $source['klarna']['payment_method_categories'] );
-		$klarna_categories                             = array_intersect( $klarna_categories, $this->get_option( 'payment_categories' ) );
-		$source['klarna']['payment_method_categories'] = implode( $klarna_categories, ',' );
-		$source['redirect']                            = add_query_arg( 'source', $order->get_meta( WC_Stripe_Constants::SOURCE_ID ), $this->get_local_payment_return_url( $order ) );
+		$order->update_status( 'on-hold' );
 
-		return '#response=' . base64_encode( wp_json_encode( $source ) );
+		return $order->get_checkout_order_received_url();
 	}
 
 	/**

@@ -4,7 +4,7 @@ Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofo
 Requires at least: 3.0.1
 Tested up to: 5.7
 Requires PHP: 5.6
-Stable tag: 3.3.2
+Stable tag: 3.3.3
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -60,6 +60,10 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 8. Edit payment gateways on the product page
 
 == Changelog ==
+= 3.3.3 =
+* Added - [Cartflows](https://wordpress.org/plugins/cartflows/) support added for Credit Cards, Apple Pay, and Google Pay
+* Fixed - Klarna order status remaining as pending in some scenarios and checkout page would not redirect to thank you page
+* Fixed - Klarna [WooCommerce Blocks](https://wordpress.org/plugins/woo-gutenberg-products-block/) object comparison error
 = 3.3.2 =
 * Added - Render Clearpay logo when billing country is GB or currency is GBP
 * Updated - GPay buttonSizeMode set to fill

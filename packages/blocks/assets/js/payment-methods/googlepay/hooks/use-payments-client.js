@@ -51,7 +51,7 @@ export const usePaymentsClient = (
             if (isAddressValid(currentBilling.current.billingData, ['phone', 'email']) && isEmpty(currentBilling.current.billingData?.phone)) {
                 billingAddress = {phoneNumber: billingAddress.phoneNumber};
             }
-            exportedValues.billingData = toCartAddress(billingAddress, {email: paymentData.email});
+            exportedValues.billingData = currentBilling.current.billingData = toCartAddress(billingAddress, {email: paymentData.email});
         }
         if (paymentData?.shippingAddress) {
             exportedValues.shippingAddress = toCartAddress(paymentData.shippingAddress);
@@ -67,7 +67,6 @@ export const usePaymentsClient = (
         onClick();
         try {
             let paymentData = await paymentsClient.loadPaymentData(paymentRequest);
-            const {billingData} = currentBilling.current;
 
             // set the address data so it can be used during the checkout process
             setAddressData(paymentData);
@@ -77,7 +76,7 @@ export const usePaymentsClient = (
             let result = await stripe.createPaymentMethod({
                 type: 'card',
                 card: {token: data.id},
-                billing_details: getBillingDetailsFromAddress(billingData)
+                billing_details: getBillingDetailsFromAddress(currentBilling.current.billingData)
             });
 
             if (result.error) {

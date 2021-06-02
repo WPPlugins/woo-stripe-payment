@@ -46,11 +46,13 @@ class WC_Stripe_Controller_Webhook extends WC_Stripe_Rest_Controller {
 			do_action( 'wc_stripe_webhook_' . $type, $event->data->object, $request, $event );
 
 			return rest_ensure_response( apply_filters( 'wc_stripe_webhook_response', array(), $event, $request ) );
-		} catch ( \Stripe\Error\SignatureVerification $e ) {
+		} catch ( \Stripe\Exception\SignatureVerificationException $e ) {
 			wc_stripe_log_info( __( 'Invalid signature received. Verify that your webhook secret is correct.', 'woo-stripe-payment' ) );
 
 			return $this->send_error_response( __( 'Invalid signature received. Verify that your webhook secret is correct.', 'woo-stripe-payment' ), 401 );
 		} catch ( Exception $e ) {
+			wc_stripe_log_info( sprintf( __( 'Error processing webhook. Message: %s Exception: %s', 'woo-stripe-payment' ), $e->getMessage(), get_class( $e ) ) );
+
 			return $this->send_error_response( $e->getMessage() );
 		}
 	}

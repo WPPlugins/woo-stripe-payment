@@ -198,7 +198,7 @@ class PaymentsApi {
 				'publishableKey' => wc_stripe_get_publishable_key(),
 				'account'        => wc_stripe_get_account_id(),
 				'version'        => $this->config->get_version(),
-				'mode'           => wc_stripe_mode(),
+				'blocksVersion'  => \Automattic\WooCommerce\Blocks\Package::get_version(),
 				'routes'         => array(
 					'process/payment'     => \WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->checkout->rest_uri( 'checkout/payment' ) ),
 					'create/setup_intent' => \WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->payment_intent->rest_uri( 'setup-intent' ) ),

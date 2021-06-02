@@ -48,4 +48,17 @@ class WC_Stripe_Constants {
 	 * @since 3.2.11
 	 */
 	const PROCESSING_PAYMENT = 'processing_payment';
+
+	/**
+	 * @since 3.3.3
+	 */
+	const REQUIRES_CONFIRMATION = 'requires_confirmation';
+
+	const REQUIRES_ACTION = 'requires_action';
+
+	const SUCCEEDED = 'succeeded';
+
+	const REQUIRES_CAPTURE = 'requires_capture';
+
+	const REQUIRES_PAYMENT_METHOD = 'requires_payment_method';
 }

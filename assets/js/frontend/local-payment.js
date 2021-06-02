@@ -454,27 +454,29 @@
 
     Klarna.prototype.createSource = function () {
         // prevents multiple calls to the createSource function
-        // from intering with eachother
-        clearTimeout(this.createSourceTimer);
-        this.createSourceTimer = setTimeout(function () {
-            this.show_loader();
-            this.disable_place_order();
-            this.stripe.createSource(this.getSourceArgs()).then(function (response) {
-                // create payment sections
-                this.hide_loader();
-                if (response.error) {
-                    return this.submit_error(response.error.message);
-                }
-                this.source = response.source;
-                this.set_nonce(this.source.id);
-                this.filter_payment_method_categories();
-                this.processConfirmation(this.source);
-            }.bind(this)).catch(function (err) {
-                this.enable_place_order();
-                this.hide_loader();
-                this.submit_error(err.message);
-            }.bind(this));
-        }.bind(this), 100);
+        // from interfering with eachother
+        if (this.sourceCreated) {
+            return;
+        }
+        this.sourceCreated = true;
+        this.show_loader();
+        this.disable_place_order();
+        this.stripe.createSource(this.getSourceArgs()).then(function (response) {
+            // create payment sections
+            this.hide_loader();
+            if (response.error) {
+                return this.submit_error(response.error.message);
+            }
+            this.source = response.source;
+            this.set_nonce(this.source.id);
+            this.filter_payment_method_categories();
+            this.processConfirmation(this.source);
+        }.bind(this)).catch(function (err) {
+            this.sourceCreated = false;
+            this.enable_place_order();
+            this.hide_loader();
+            this.submit_error(err.message);
+        }.bind(this));
     }
 
     Klarna.prototype.getSourceArgs = function () {

@@ -35,6 +35,7 @@ const KlarnaPaymentMethod = (
     const {responseTypes} = emitResponse;
     const {onPaymentProcessing, onCheckoutAfterProcessingWithError} = eventRegistration;
     const [selected, setSelected] = useState('');
+    const [klarnaInitialized, setKlarnaInitialized] = useState(false);
     const getCategoriesFromSource = (source) => {
         const paymentMethodCategories = source.klarna.payment_method_categories.split(',');
         const categories = [];
@@ -72,13 +73,20 @@ const KlarnaPaymentMethod = (
         }
     }, [source]);
 
-    if (source) {
-        Klarna.Payments.init({
-            client_token: source.klarna.client_token
-        });
+    useEffect(() => {
+        if (source) {
+            Klarna.Payments.init({
+                client_token: source.klarna.client_token
+            });
+            setKlarnaInitialized(true);
+        }
+    }, [source?.id]);
+
+    if (source && klarnaInitialized) {
         const categories = getCategoriesFromSource(source);
         return (
             <KlarnaPaymentCategories
+                source={source}
                 categories={categories}
                 selected={!selected && categories.length > 0 ? categories[0].type : selected}
                 onChange={setSelected}/>

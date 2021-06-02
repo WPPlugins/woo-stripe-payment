@@ -381,7 +381,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 
 			return array(
 				'result'   => 'success',
-				'redirect' => $order->get_checkout_order_received_url(),
+				'redirect' => $this->get_return_url( $order ),
 			);
 		} else {
 			return array(

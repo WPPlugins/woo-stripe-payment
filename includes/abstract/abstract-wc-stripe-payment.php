@@ -301,4 +301,13 @@ abstract class WC_Stripe_Payment {
 		$note = apply_filters( 'wc_stripe_order_failed_note', $note, $error, $this->payment_method );
 		$order->update_status( 'failed', $note );
 	}
+
+	/**
+	 * @param $payment_method
+	 *
+	 * @since 3.3.3
+	 */
+	public function set_payment_method( $payment_method ) {
+		$this->payment_method = $payment_method;
+	}
 }

@@ -67,7 +67,7 @@ class WC_Stripe_Frontend_Scripts {
 					script.setAttribute(\'src\', \'' . $this->assets_url( 'js/frontend/promise-polyfill.min.js' ) . '\');
 					document.head.appendChild(script);
 				}
-			}())' );
+			}());' );
 		}
 	}
 

@@ -1023,7 +1023,7 @@ function wc_stripe_pre_orders_active() {
  */
 function wc_stripe_get_order_from_source_id( $source_id ) {
 	global $wpdb;
-	$order_id = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} AS posts LEFT JOIN {$wpdb->postmeta} AS meta ON posts.ID = meta.post_id WHERE meta.meta_key = %s AND meta.meta_value = %s LIMIT 1", '_stripe_source_id', $source_id ) );
+	$order_id = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} AS posts LEFT JOIN {$wpdb->postmeta} AS meta ON posts.ID = meta.post_id WHERE meta.meta_key = %s AND meta.meta_value = %s LIMIT 1", WC_Stripe_Constants::SOURCE_ID, $source_id ) );
 
 	return wc_get_order( $order_id );
 }

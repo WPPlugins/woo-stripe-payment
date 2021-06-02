@@ -5,7 +5,7 @@ import {getTransactionInfo, getShippingOptionParameters} from "../util";
 
 export const usePaymentRequest = ({getData, publishableKey, merchantInfo, billing, shippingData}) => {
     const {billingData} = billing;
-    const {shippingRates, shippingAddress} = shippingData;
+    const {shippingRates} = shippingData;
     const {processingCountry, totalPriceLabel} = getData();
 
     const paymentRequest = useMemo(() => {

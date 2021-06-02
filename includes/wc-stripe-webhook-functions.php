@@ -11,17 +11,26 @@ defined( 'ABSPATH' ) || exit();
  * @package Stripe/Functions
  */
 function wc_stripe_process_source_chargeable( $source, $request ) {
-	/*
-	 *  There is no order ID in the metadata which means this source was created
-	 *  client side using stripe.createsource()
-	 *  It will be processed via the checkout page.
-	 */
-	if ( $source->flow === 'none' && ! $source->metadata['order_id'] ) {
-		return;
+
+	if ( isset( $source->metadata['order_id'] ) ) {
+		$order = wc_get_order( wc_stripe_filter_order_id( $source->metadata['order_id'], $source ) );
+	} else {
+		// try finding order using source.
+		$order = wc_stripe_get_order_from_source_id( $source->id );
 	}
-	$order = wc_get_order( wc_stripe_filter_order_id( $source->metadata['order_id'], $source ) );
 	if ( ! $order ) {
-		wc_stripe_log_error( sprintf( 'Could not create a charge for source %s. No order ID was found in your WordPress database.', $source->id ) );
+		/**
+		 * If the order ID metadata is empty, it's possible the source became chargeable before
+		 * the plugin had a chance to update the order ID. Schedule a cron job to execute in 60 seconds
+		 * so the plugin can update the order ID and the charge can be processed.
+		 */
+		if ( empty( $source->metadata['order_id'] ) ) {
+			if ( method_exists( WC(), 'queue' ) && ! doing_action( 'wc_stripe_retry_source_chargeable' ) ) {
+				WC()->queue()->schedule_single( time() + MINUTE_IN_SECONDS, 'wc_stripe_retry_source_chargeable', array( $source->id ) );
+			}
+		} else {
+			wc_stripe_log_error( sprintf( 'Could not create a charge for source %s. No order ID was found in your WordPress database.', $source->id ) );
+		}
 
 		return;
 	}
@@ -228,5 +237,18 @@ function wc_stripe_process_create_refund( $charge ) {
 		}
 	} catch ( Exception $e ) {
 		wc_stripe_log_error( sprintf( 'Error processing refund webhook. Error: %s', $e->getMessage() ) );
+	}
+}
+
+/**
+ * @param $source_id
+ *
+ * @throws \Stripe\Exception\ApiErrorException
+ */
+function wc_stripe_retry_source_chargeable( $source_id ) {
+	$source = WC_Stripe_Gateway::load()->sources->retrieve( $source_id );
+	if ( ! is_wp_error( $source ) ) {
+		wc_stripe_log_info( sprintf( 'Processing source.chargeable via scheduled action. Source ID %s', $source_id ) );
+		wc_stripe_process_source_chargeable( $source, null );
 	}
 }

@@ -24,7 +24,7 @@ class WC_Stripe_Payment_Charge_Local extends WC_Stripe_Payment_Charge {
 				if ( ( $source_id = $this->payment_method->get_new_source_token() ) ) {
 					// source was created client side.
 					$source = $this->gateway->sources->mode( wc_stripe_order_mode( $order ) )->retrieve( $source_id );
-
+					$this->save_order_data( $source_id, $order );
 					if ( is_wp_error( $source ) ) {
 						return $source;
 					}
@@ -48,13 +48,19 @@ class WC_Stripe_Payment_Charge_Local extends WC_Stripe_Payment_Charge {
 				}
 
 				if ( is_wp_error( $source ) ) {
+					// if the error was caused by attempting to update a chargeable source, this means the
+					// source status changed in Stripe while plugin code was processing. Redirect to thank you page
+					// and let webhook process the order.
+					if ( false !== strpos( strtolower( $source->get_error_message() ), 'update of a chargeable source for single use not allowed' ) ) {
+
+						return (object) array(
+							'complete_payment' => false,
+							'redirect'         => $this->payment_method->get_return_url( $order )
+						);
+					}
 					throw new Exception( $source->get_error_message() );
 				}
-
-				$order->update_meta_data( WC_Stripe_Constants::SOURCE_ID, $source->id );
-				$order->update_meta_data( WC_Stripe_Constants::MODE, wc_stripe_mode() );
-
-				$order->save();
+				$this->save_order_data( $source->id, $order );
 
 				/**
 				 * If source is chargeable, then proceed with processing it.
@@ -79,5 +85,15 @@ class WC_Stripe_Payment_Charge_Local extends WC_Stripe_Payment_Charge {
 			 */
 			return parent::process_payment( $order );
 		}
+	}
+
+	/**
+	 * @param string $source_id
+	 * @param WC_Order $order
+	 */
+	private function save_order_data( $source_id, $order ) {
+		$order->update_meta_data( WC_Stripe_Constants::MODE, wc_stripe_mode() );
+		$order->update_meta_data( WC_Stripe_Constants::SOURCE_ID, $source_id );
+		$order->save();
 	}
 }

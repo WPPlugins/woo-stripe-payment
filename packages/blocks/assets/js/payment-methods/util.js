@@ -107,12 +107,12 @@ export const getBillingDetailsFromAddress = (billingAddress) => {
     let billing_details = {
         name: `${billingAddress.first_name} ${billingAddress.last_name}`,
         address: {
-            city: billingAddress.city || '',
-            country: billingAddress.country || '',
-            line1: billingAddress.address_1 || '',
-            line2: billingAddress.address_2 || '',
-            postal_code: billingAddress.postcode || '',
-            state: billingAddress.state || ''
+            city: billingAddress.city || null,
+            country: billingAddress.country || null,
+            line1: billingAddress.address_1 || null,
+            line2: billingAddress.address_2 || null,
+            postal_code: billingAddress.postcode || null,
+            state: billingAddress.state || null
         }
     }
     if (billingAddress?.phone) {
@@ -383,8 +383,9 @@ export const getShippingOptionId = (packageId, rateId) => `${packageId}:${rateId
 
 export const getDisplayItems = (cartItems, {minorUnit}) => {
     let items = [];
+    const keys = ['total_tax', 'total_shipping'];
     cartItems.forEach(item => {
-        if (0 < item.value) {
+        if (0 < item.value || (item.key && keys.includes(item.key))) {
             items.push({
                 label: item.label,
                 pending: false,
@@ -486,6 +487,22 @@ export const deleteFromCache = (key) => {
     if ('sessionStorage' in window) {
         sessionStorage.removeItem(getCacheKey(key));
     }
+}
+
+export const versionCompare = (ver1, ver2, compare) => {
+    switch (compare) {
+        case '<':
+            return ver1 < ver2;
+        case '>':
+            return ver1 > ver2;
+        case '<=':
+            return ver1 <= ver2;
+        case '>=':
+            return ver1 >= ver2;
+        case '=':
+            return ver1 == ver2;
+    }
+    return false;
 }
 
 export const isCartPage = () => getSetting('stripeGeneralData').page === 'cart';

@@ -4,8 +4,6 @@ import {useStripeError} from "../../../hooks";
 import {getDefaultSourceArgs, getRoute, isAddressValid, StripeError, storeInCache, getFromCache} from "../../../util";
 import apiFetch from "@wordpress/api-fetch";
 
-let klarnaSource = {};
-
 export const useCreateSource = (
     {
         getData,
@@ -96,7 +94,7 @@ export const useCreateSource = (
         return ['type', 'currency', 'statement_descriptor', 'redirect', 'klarna.product', 'klarna.locale', 'klarna.custom_payment_methods'].reduce((obj, k) => {
             if (k.indexOf('.') > -1) {
                 let keys = k.split('.');
-                let obj2 = keys.slice(0, keys.length - 1).reduce(function (obj, k) {
+                let obj2 = keys.slice(0, keys.length - 1).reduce((obj, k) => {
                     return obj[k];
                 }, obj);
                 k = keys[keys.length - 1];
@@ -109,15 +107,20 @@ export const useCreateSource = (
     }
 
     const compareSourceArgs = useCallback((args, args2) => {
-        const getArgs = (args1, args2) => {
-            const newArgs = {};
-            for (let key of Object.keys(args1)) {
-                if (typeof args1[key] === 'object' && !Array.isArray(args1[key])) {
-                    newArgs[key] = getArgs(args1[key], args2[key]);
-                } else {
-                    newArgs[key] = args2[key];
+        const getArgs = (args1, args2, key = false) => {
+            let newArgs = {};
+            if (args1 && typeof args1 === 'object' && !Array.isArray(args1)) {
+                for (let key of Object.keys(args1)) {
+                    if (typeof args1[key] === 'object' && !Array.isArray(args1[key])) {
+                        newArgs[key] = getArgs(args1[key], args2[key]);
+                    } else {
+                        newArgs[key] = args2[key];
+                    }
                 }
+            } else {
+                newArgs = args1;
             }
+
             return newArgs;
         }
         const newArgs = getArgs(args, args2);
@@ -154,7 +157,7 @@ export const useCreateSource = (
         setSource
     ]);
 
-    const updateSource = useCallback(async ({source, updates}) => {
+    const updateSource = useCallback(async ({source, updates, currency}) => {
 
         const data = {
             updates,
@@ -172,8 +175,8 @@ export const useCreateSource = (
                 signal: abortController.current.signal
             });
             if (result.source) {
-                storeInCache('klarna:source', {source, args: currentSourceArgs.current});
-                setSource(source);
+                storeInCache('klarna:source', {[currency]: {source, args: currentSourceArgs.current}});
+                setSource(result.source);
             }
         } catch (err) {
             console.log('update aborted');
@@ -224,7 +227,7 @@ export const useCreateSource = (
                 shippingData
             }));
             if (!compareSourceArgs(updates, oldSourceArgs.current)) {
-                updateSource({source, updates});
+                updateSource({source, updates, currency: currency.code});
             }
         }
     }, [

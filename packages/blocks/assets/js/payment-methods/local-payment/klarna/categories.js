@@ -1,12 +1,13 @@
 import {useEffect} from '@wordpress/element';
 import RadioControlAccordion from "../../../components/checkout/radio-control-accordion";
 
-export const KlarnaPaymentCategories = ({categories, onChange, selected}) => {
+export const KlarnaPaymentCategories = ({source, categories, onChange, selected}) => {
     return (
         <div className={'wc-stripe-blocks-klarna-container'}>
             <ul>
                 {categories.map(category => {
                     return <KlarnaPaymentCategory
+                        source={source}
                         key={category.type}
                         category={category}
                         onChange={onChange}
@@ -17,15 +18,14 @@ export const KlarnaPaymentCategories = ({categories, onChange, selected}) => {
     );
 }
 
-const KlarnaPaymentCategory = ({category, selected, onChange}) => {
+const KlarnaPaymentCategory = ({source, category, selected, onChange}) => {
     const checked = category.type === selected;
     useEffect(() => {
         Klarna.Payments.load({
             container: `#klarna-category-${category.type}`,
-            payment_method_category: category.type,
-            //instance_id: `klarna-instance-${category.type}`
+            payment_method_category: category.type
         });
-    }, []);
+    }, [source]);
     const option = {
         label: category.label,
         value: category.type,

@@ -90,6 +90,7 @@ class WC_Stripe_Gateway {
 			$this->secret_key = $secret_key;
 		}
 		$this->client = new \Stripe\StripeClient( array( 'stripe_version' => '2020-08-27' ) );
+		self::init();
 	}
 
 	public static function init() {
@@ -430,6 +431,7 @@ class WC_Stripe_Gateway {
 	/**
 	 *
 	 * @param \Stripe\Exception\ApiErrorException $e
+	 * @param string $code
 	 *
 	 * @since 3.1.1
 	 * @todo use in future version to replace manual returns of WP_Error in each method
@@ -444,5 +446,3 @@ class WC_Stripe_Gateway {
 		return new WP_Error( $code, $this->get_error_message( $err ), $err );
 	}
 }
-
-WC_Stripe_Gateway::init();

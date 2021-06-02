@@ -50,9 +50,7 @@ class WC_Stripe_Redirect_Handler {
 			$redirect       = $order->get_checkout_order_received_url();
 
 			if ( in_array( $result->status, array( 'requires_action', 'pending' ) ) ) {
-				wc_add_notice( __( 'Payment for order was not completed.', 'woo-stripe-payment' ), 'error' );
-
-				return;
+				$order->update_status( 'on-hold' );
 			} elseif ( in_array( $result->status, array( 'requires_payment_method', 'failed' ) ) ) {
 				wc_add_notice( __( 'Payment authorization failed. Please select another payment method.', 'woo-stripe-payment' ), 'error' );
 				if ( $result instanceof \Stripe\PaymentIntent ) {
