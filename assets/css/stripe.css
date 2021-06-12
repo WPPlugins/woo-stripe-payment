@@ -1234,7 +1234,7 @@ li.payment_method_stripe_payment_request {
     min-width: 100%;
 }
 
-.woocommerce-checkout-payment .gpay-card-info-container{
+.woocommerce-checkout-payment .gpay-card-info-container {
     max-width: 240px;
 }
 
@@ -1872,4 +1872,13 @@ label[for=payment_method_stripe_afterpay] > #wc-stripe-afterpay-msg {
 #wc-stripe-afterpay-product-msg .AfterpayMessage-logoSvg {
     max-width: 80px;
     min-width: 64px;
+}
+
+.wc-stripe-afterpay-minicart-msg {
+    font-size: 0.8em;
+}
+
+.payment_method_stripe_afterpay.afterpay-ineligible,
+.afterpay-ineligible {
+    display: none;
 }

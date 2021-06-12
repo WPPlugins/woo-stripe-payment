@@ -20,7 +20,7 @@ class WC_Payment_Gateway_Stripe_Afterpay extends WC_Payment_Gateway_Stripe_Local
 	public function __construct() {
 		$this->local_payment_type = 'afterpay_clearpay';
 		$this->currencies         = array( 'AUD', 'CAD', 'NZD', 'GBP', 'USD' );
-		$this->countries          = $this->limited_countries = array( 'AU', 'CA', 'NZ', 'GB', 'US' );
+		$this->countries          = array( 'AU', 'CA', 'NZ', 'GB', 'US' );
 		$this->id                 = 'stripe_afterpay';
 		$this->tab_title          = __( 'Afterpay', 'woo-stripe-payment' );
 		$this->method_title       = __( 'Afterpay', 'woo-stripe-payment' );
@@ -34,7 +34,7 @@ class WC_Payment_Gateway_Stripe_Afterpay extends WC_Payment_Gateway_Stripe_Local
 		parent::init_supports();
 		$this->supports[] = 'wc_stripe_cart_checkout';
 		$this->supports[] = 'wc_stripe_product_checkout';
-		//$this->supports[] = 'wc_stripe_mini_cart_checkout';
+		$this->supports[] = 'wc_stripe_mini_cart_checkout';
 	}
 
 	public function get_order_button_text( $text ) {
@@ -60,12 +60,20 @@ class WC_Payment_Gateway_Stripe_Afterpay extends WC_Payment_Gateway_Stripe_Local
 				'title'       => __( 'Payment Sections', 'woo-stripe-payment' ),
 				'class'       => 'wc-enhanced-select',
 				'options'     => array(
-					'product' => __( 'Product Page', 'woo-stripe-payment' ),
-					'cart'    => __( 'Cart Page', 'woo-stripe-payment' ),
-					//'mini_cart' => __( 'Mini Cart', 'woo-stripe-payment' ),
+					'product'   => __( 'Product Page', 'woo-stripe-payment' ),
+					'cart'      => __( 'Cart Page', 'woo-stripe-payment' ),
+					'mini_cart' => __( 'Mini Cart', 'woo-stripe-payment' ),
 				),
 				'default'     => array( 'product', 'cart' ),
 				'description' => __( 'These are the additional sections where the Afterpay messaging will be enabled. You can control individual products via the Edit product page.', 'woo-stripe-payment' ),
+			),
+			'hide_ineligible'             => array(
+				'title'       => __( 'Hide If Ineligible', 'woo-stripe-payment' ),
+				'type'        => 'checkbox',
+				'value'       => 'yes',
+				'default'     => 'no',
+				'desc_tip'    => true,
+				'description' => __( 'If enabled, Afterpay won\'t show when the products in the cart are not eligible.', 'woo-stripe-payment' )
 			),
 			'checkout_styling'            => array(
 				'type'  => 'title',
@@ -271,6 +279,10 @@ class WC_Payment_Gateway_Stripe_Afterpay extends WC_Payment_Gateway_Stripe_Local
 		$this->output_display_items( 'cart' );
 	}
 
+	public function mini_cart_fields() {
+		$this->output_display_items( 'cart' );
+	}
+
 	public function get_required_parameters() {
 		return apply_filters( 'wc_stripe_afterpay_get_required_parameters', array(
 			'AUD' => array( 'AU', 1, 2000 ),
@@ -289,17 +301,14 @@ class WC_Payment_Gateway_Stripe_Afterpay extends WC_Payment_Gateway_Stripe_Local
 	 * @return bool
 	 */
 	public function validate_local_payment_available( $currency, $billing_country, $total ) {
-		$_available = false;
-		if ( $billing_country ) {
-			$params = $this->get_required_parameters();
-
-			$_available = isset( $params[ $currency ] );
-
-			// validate the amount is within the limits
-			if ( $_available ) {
-				list( $country, $min_amount, $max_amount ) = $params[ $currency ];
-				$_available = $billing_country == $country && $min_amount <= $total && $total <= $max_amount;
-			}
+		$_available      = false;
+		$account_country = stripe_wc()->account_settings->get_option( 'country' );
+		$params          = $this->get_required_parameters();
+		$filtered_params = isset( $params[ $currency ] ) ? $params[ $currency ] : false;
+		if ( $filtered_params ) {
+			list( $country, $min_amount, $max_amount ) = $filtered_params;
+			// country associated with currency must match the Stripe account's registered country
+			$_available = $account_country === $country && $min_amount <= $total && $total <= $max_amount;
 		}
 
 		return $_available;
@@ -313,9 +322,10 @@ class WC_Payment_Gateway_Stripe_Afterpay extends WC_Payment_Gateway_Stripe_Local
 		$params                      = parent::get_localized_params();
 		$params['msg_options']       = $this->get_afterpay_message_options( $context );
 		$params['supported_locales'] = array( 'en-US', 'en-CA', 'en-AU', 'en-NZ', 'en-GB', 'fr-FR', 'it-IT', 'es-ES' );
-
-		$locale           = get_locale();
-		$params['locale'] = $locale ? str_replace( '_', '-', substr( $locale, 0, 5 ) ) : 'auto';
+		$params['requirements']      = $this->get_required_parameters();
+		$params['hide_ineligible']   = $this->is_active( 'hide_ineligible' ) ? 'yes' : 'no';
+		$locale                      = get_locale();
+		$params['locale']            = $locale ? str_replace( '_', '-', substr( $locale, 0, 5 ) ) : 'auto';
 
 		return $params;
 	}
@@ -350,5 +360,28 @@ class WC_Payment_Gateway_Stripe_Afterpay extends WC_Payment_Gateway_Stripe_Local
 		}
 
 		return parent::get_title();
+	}
+
+	protected function get_payment_description() {
+		$desc = parent::get_payment_description();
+		if ( ( $country = stripe_wc()->account_settings->get_option( 'country' ) ) ) {
+			$params = $this->get_required_parameters();
+			// get currency for country
+			foreach ( $params as $currency => $param ) {
+				if ( $param[0] === $country ) {
+					$desc = sprintf( __( 'Store currency must be %s for Afterpay to show because your Stripe account is registered in %s. This is a requirement of Afterpay.', 'woo-stripe-payment' ), $currency, $country );
+					break;
+				}
+			}
+		}
+
+		return $desc;
+	}
+
+	public function enqueue_mini_cart_scripts( $scripts ) {
+		if ( ! wp_script_is( $scripts->get_handle( 'mini-cart' ) ) ) {
+			$scripts->enqueue_script( 'mini-cart', $scripts->assets_url( 'js/frontend/mini-cart.js' ), apply_filters( 'wc_stripe_mini_cart_dependencies', array( $scripts->get_handle( 'wc-stripe' ) ), $scripts ) );
+		}
+		$scripts->localize_script( 'mini-cart', $this->get_localized_params( 'cart' ), 'wc_' . $this->id . '_mini_cart_params' );
 	}
 }

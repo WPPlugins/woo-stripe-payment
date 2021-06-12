@@ -26,12 +26,19 @@ class BasePaymentGateway {
 	 */
 	protected $payment_method;
 
-	public function __construct() {
+	private $logger;
 
+	public function __construct( \Cartflows_Logger $logger ) {
+		$this->logger = $logger;
 	}
 
 	public static function get_instance() {
-		return new static();
+		static $instance;
+		if ( ! $instance ) {
+			$instance = new static( wcf()->logger() );
+		}
+
+		return $instance;
 	}
 
 	public function is_api_refund() {
@@ -55,6 +62,17 @@ class BasePaymentGateway {
 		if ( ( $payment_intent = $order->get_meta( Constants::CARTFLOWS_PAYMENT_INTENT_ID . $product['step_id'] ) ) ) {
 			$intent = $this->payment_client->get_gateway()->paymentIntents->retrieve( $payment_intent );
 		} else {
+			// If customer doesn't exist on order, create a customer ID and attach payment method.
+			$customer_id = $order->get_meta( \WC_Stripe_Constants::CUSTOMER_ID );
+			if ( ! $customer_id && ! is_user_logged_in() ) {
+				$result = $this->create_customer( $order );
+				if ( is_wp_error( $result ) ) {
+					$this->logger->log( sprintf( 'Error processing cartflows payment. Reason: %s', $result->get_error_message() ) );
+
+					return false;
+				}
+			}
+
 			$intent = $this->create_payment_intent( $order, $product );
 		}
 
@@ -95,7 +113,8 @@ class BasePaymentGateway {
 	 * @param array $product_data
 	 */
 	private function create_payment_intent( $order, $product_data ) {
-		$args = array(
+		$customer_id = $order->get_customer_id();
+		$args        = array(
 			'amount'               => wc_stripe_add_number_precision( $product_data['price'], $order->get_currency() ),
 			'currency'             => $order->get_currency(),
 			'description'          => sprintf( __( '%1$s - Order %2$s - One Time offer', 'cartflows-pro' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), $order->get_order_number() ),
@@ -104,7 +123,7 @@ class BasePaymentGateway {
 			'capture_method'       => $this->payment_method->get_option( 'charge_type' ) === 'capture' ? 'automatic' : 'manual',
 			'confirm'              => false,
 			'payment_method_types' => array( $this->payment_method->get_payment_method_type() ),
-			'customer'             => wc_stripe_get_customer_id( $order->get_customer_id() )
+			'customer'             => $customer_id ? wc_stripe_get_customer_id( $customer_id ) : $order->get_meta( \WC_Stripe_Constants::CUSTOMER_ID )
 		);
 		$this->payment_client->add_order_shipping_address( $args, $order );
 		$this->payment_client->add_order_metadata( $args, $order );
@@ -134,5 +153,21 @@ class BasePaymentGateway {
 		}
 
 		return $refund->id;
+	}
+
+	/**
+	 * @param \WC_Order $order
+	 */
+	private function create_customer( \WC_Order $order ) {
+		$result = \WC_Stripe_Customer_Manager::instance()->create_customer( WC()->customer );
+		if ( ! is_wp_error( $result ) ) {
+			$order->update_meta_data( \WC_Stripe_Constants::CUSTOMER_ID, $result->id );
+			$order->save();
+
+			// save the payment method.
+			$result = $this->payment_method->create_payment_method( $order->get_meta( \WC_Stripe_Constants::PAYMENT_METHOD_TOKEN ), $result->id );
+		}
+
+		return $result;
 	}
 }

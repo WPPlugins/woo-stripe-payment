@@ -8,12 +8,11 @@ class PaymentsApi {
 
 	public function __construct() {
 		add_filter( 'cartflows_offer_supported_payment_gateways', array( $this, 'add_payment_gateways' ) );
-		add_filter( 'cartflows_offer_supported_payment_gateway_slugs', array( $this, 'add_payment_gateway_slugs' ) );
 		add_filter( 'wc_stripe_force_save_payment_method', array( $this, 'maybe_force_save_payment_method' ), 10, 3 );
 		add_filter( 'cartflows_offer_js_localize', array( $this, 'enqueue_scripts' ) );
 	}
 
-	public static function add_payment_gateways( $supported_gateways ) {
+	public function add_payment_gateways( $supported_gateways ) {
 		$ids = array( 'stripe_cc', 'stripe_googlepay', 'stripe_applepay', 'stripe_payment_request' );
 		foreach ( $ids as $id ) {
 			$supported_gateways[ $id ] = array(
@@ -23,18 +22,6 @@ class PaymentsApi {
 		}
 
 		return $supported_gateways;
-	}
-
-	public function add_payment_gateway_slugs( $gateways ) {
-		// check if scripts are being enqueued because for some reason the cartflows code
-		// also uses filter cartflows_offer_supported_payment_gateway_slugs to determine if
-		// the offer should be skipped
-		if ( doing_action( 'wp_enqueue_scripts' ) ) {
-			return $gateways;
-		}
-		$gateways[] = 'stripe_cc';
-
-		return $gateways;
 	}
 
 	/**
@@ -52,7 +39,8 @@ class PaymentsApi {
 			$wcf_step_obj      = wcf_pro_get_step( $checkout_id );
 			$next_step_id      = $wcf_step_obj->get_next_step_id();
 			$wcf_next_step_obj = wcf_pro_get_step( $next_step_id );
-			if ( $next_step_id && $wcf_next_step_obj->is_offer_page() && ! $payment_method->use_saved_source() ) {
+			// todo eventually remove check for WC_Stripe_Payment_Intent so sources can be supported.
+			if ( $next_step_id && $wcf_next_step_obj->is_offer_page() && ! $payment_method->use_saved_source() && $payment_method->payment_object instanceof \WC_Stripe_Payment_Intent ) {
 				$bool = true;
 			}
 		}
@@ -64,17 +52,14 @@ class PaymentsApi {
 	 * @param array $localize
 	 */
 	public function enqueue_scripts( $localize ) {
-		if ( $localize['payment_method'] === 'stripe_cc' ) {
+		if ( in_array( $localize['payment_method'], $this->get_payment_method_ids() ) ) {
 			$localize['stripeData'] = array(
 				'key'       => wc_stripe_get_publishable_key(),
 				'accountId' => wc_stripe_get_account_id(),
 				'version'   => stripe_wc()->version(),
 				'mode'      => wc_stripe_mode(),
 				'msg'       => __( 'Processing Order...', 'cartflows-pro' ),
-				'timeout'   => 3000,
-				'routes'    => array(
-					'syncPaymentIntent' => \WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->payment_intent->rest_uri( 'sync-payment-intent' ) )
-				)
+				'timeout'   => 3000
 			);
 			// enqueue cartflows script
 			$assets_url = plugin_dir_url( __DIR__ ) . 'build/';
@@ -83,5 +68,17 @@ class PaymentsApi {
 		}
 
 		return $localize;
+	}
+
+	private function get_payment_method_ids() {
+		/**
+		 * @since 3.3.4
+		 */
+		return apply_filters( 'wc_stripe_cartflows_get_payment_method_ids', array(
+			'stripe_cc',
+			'stripe_applepay',
+			'stripe_googlepay',
+			'stripe_payment_request'
+		) );
 	}
 }

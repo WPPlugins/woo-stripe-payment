@@ -25,7 +25,7 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 	}
 
 	public function get_icon() {
-		$cards = $this->get_option( 'cards' );
+		$cards = $this->get_option( 'cards', array() );
 		$icons = array();
 		foreach ( $cards as $card ) {
 			$icons[ $card ] = stripe_wc()->assets_url( "img/cards/{$card}.svg" );

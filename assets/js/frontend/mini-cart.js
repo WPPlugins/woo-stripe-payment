@@ -90,6 +90,41 @@
         this.paymentRequestButton.mount($(this.container).find('.wc-stripe-payment-request-mini-cart').first()[0]);
     }
 
+    function Afterpay(params) {
+        MiniCart.apply(this, arguments);
+    }
+
+    Afterpay.prototype = Object.assign({}, wc_stripe.BaseGateway.prototype, MiniCart.prototype, wc_stripe.Afterpay.prototype);
+
+    Afterpay.prototype.initialize = function () {
+        if ($(this.container).length) {
+            this.create_element();
+            this.mount_message();
+        }
+    }
+
+    Afterpay.prototype.create_element = function () {
+        return this.elements.create('afterpayClearpayMessage', $.extend({}, this.params.msg_options, {
+            amount: this.get_total_price_cents(),
+            currency: this.get_currency(),
+            isEligible: this.is_eligible(parseFloat(this.get_total_price()))
+        }));
+    }
+
+    Afterpay.prototype.mount_message = function () {
+        var $el = $('.wc-stripe-afterpay-minicart-msg');
+        if (!$el.length) {
+            $('.woocommerce-mini-cart__total').after('<p class="wc-stripe-afterpay-minicart-msg buttons"></p>');
+        }
+        var elements = document.querySelectorAll('.wc-stripe-afterpay-minicart-msg');
+        if (elements) {
+            elements.forEach(function (el) {
+                this.create_element().mount(el);
+                this.add_eligibility(el, parseFloat(this.get_total_price()));
+            }.bind(this));
+        }
+    }
+
     /*-------------------------------------------------------------------------*/
 
     var gateways = [], container = null;
@@ -102,6 +137,9 @@
     }
     if (typeof wc_stripe_payment_request_mini_cart_params !== 'undefined') {
         gateways.push([PaymentRequest, wc_stripe_payment_request_mini_cart_params]);
+    }
+    if (typeof wc_stripe_afterpay_mini_cart_params !== 'undefined') {
+        gateways.push([Afterpay, wc_stripe_afterpay_mini_cart_params]);
     }
 
     function load_mini_cart() {

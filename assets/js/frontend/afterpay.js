@@ -3,16 +3,6 @@
     function Utils() {
     }
 
-    Utils.prototype.add_eligibility = function (selector) {
-        if ($(selector).length) {
-            if (this.needs_shipping()) {
-                $(selector).removeClass('ineligible');
-            } else {
-                $(selector).addClass('ineligible');
-            }
-        }
-    }
-
     Utils.prototype.get_element_options = function () {
         var locale = this.params.locale;
         if (this.get_currency() === 'GBP' && ['fr-FR', 'it-IT', 'es-ES'].indexOf(locale) < 0) {
@@ -35,27 +25,30 @@
         $(document.body).on('change', '[name="quantity"]', this.mount_message.bind(this, true));
     }
 
-    AfterpayProduct.prototype = $.extend({}, wc_stripe.BaseGateway.prototype, wc_stripe.ProductGateway.prototype, Utils.prototype);
+    AfterpayProduct.prototype = $.extend({}, wc_stripe.BaseGateway.prototype, wc_stripe.ProductGateway.prototype, Utils.prototype, wc_stripe.Afterpay.prototype);
 
     AfterpayProduct.prototype.initialize = function () {
         if (!this.msgElement) {
             this.create_element();
             this.mount_message();
-            this.add_eligibility('#wc-stripe-afterpay-product-msg');
+            this.add_eligibility('#wc-stripe-afterpay-product-msg', this.get_product_price());
         }
     }
 
-    AfterpayProduct.prototype.get_product_price = function () {
+    AfterpayProduct.prototype.get_product_price = function (cents) {
         var qty = $('[name="quantity"]').val();
         if (!qty) {
             qty = 0;
         }
-        return (this.get_product_data().price * Math.pow(10, 2)) * parseInt(qty);
+        if (cents) {
+            return (this.get_product_data().price * Math.pow(10, 2)) * parseInt(qty);
+        }
+        return this.get_product_data().price * parseInt(qty);
     }
 
     AfterpayProduct.prototype.create_element = function () {
         this.msgElement = this.elements.create('afterpayClearpayMessage', $.extend({}, this.params.msg_options, {
-            amount: this.get_product_price(),
+            amount: this.get_product_price(true),
             currency: this.get_currency()
         }));
     }
@@ -63,9 +56,9 @@
     AfterpayProduct.prototype.mount_message = function (update) {
         if (update && this.msgElement) {
             this.msgElement.update({
-                amount: this.get_product_price(),
+                amount: this.get_product_price(true),
                 currency: this.get_currency(),
-                isEligible: this.needs_shipping()
+                isEligible: this.is_eligible(this.get_product_price())
             })
         }
         var $el = $('#wc-stripe-afterpay-product-msg');
@@ -84,13 +77,13 @@
         wc_stripe.CartGateway.call(this);
     }
 
-    AfterpayCart.prototype = $.extend({}, wc_stripe.BaseGateway.prototype, wc_stripe.CartGateway.prototype, Utils.prototype);
+    AfterpayCart.prototype = $.extend({}, wc_stripe.BaseGateway.prototype, wc_stripe.CartGateway.prototype, Utils.prototype, wc_stripe.Afterpay.prototype);
 
     AfterpayCart.prototype.initialize = function () {
         if (!this.msgElement && $(this.container).length) {
             this.create_element();
             this.mount_message();
-            this.add_eligibility('#wc-stripe-afterpay-cart-container');
+            this.add_eligibility('#wc-stripe-afterpay-cart-container', this.get_total_price());
         }
     }
 
@@ -106,12 +99,12 @@
             this.msgElement.update({
                 amount: this.get_total_price_cents(),
                 currency: this.get_currency(),
-                isEligible: this.needs_shipping()
+                isEligible: this.is_eligible(parseFloat(this.get_total_price()))
             })
         }
         var $el = $('#wc-stripe-afterpay-cart-container');
         if (!$el.length) {
-            $('.cart_totals table.shop_table tbody').append('<tr id="wc-stripe-afterpay-cart-container"><td colspan="2"><div id="wc-stripe-afterpay-cart-msg"></div></td></tr>');
+            $('.cart_totals table.shop_table > tbody').append('<tr id="wc-stripe-afterpay-cart-container"><td colspan="2"><div id="wc-stripe-afterpay-cart-msg"></div></td></tr>');
         }
         this.msgElement.mount('#wc-stripe-afterpay-cart-msg');
     }
@@ -121,7 +114,7 @@
             return;
         }
         this.mount_message(true);
-        this.add_eligibility('#wc-stripe-afterpay-cart-container');
+        this.add_eligibility('#wc-stripe-afterpay-cart-container', this.get_total_price());
     }
 
     if (typeof wc_stripe_afterpay_product_params !== 'undefined') {

@@ -14,6 +14,6 @@ class Main {
 	}
 
 	public static function cartflows_enabled() {
-		return defined( 'CARTFLOWS_FILE' );
+		return defined( 'CARTFLOWS_PRO_FILE' );
 	}
 }

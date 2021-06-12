@@ -664,15 +664,9 @@
         return args;
     }
 
-    Afterpay.prototype.add_eligibility = function () {
-        if ($(this.container).length && !this.params.msg_options.isEligible) {
-            $('#wc_stripe_local_payment_stripe_afterpay').addClass('ineligible');
-        }
-    }
-
     Afterpay.prototype.updated_checkout = function () {
         this.maybe_hide_gateway();
-        this.add_eligibility();
+        this.add_eligibility(this.container, parseFloat(this.get_total_price()));
         // re-insert the messaging
         if (this.msgElement && $(this.container).length) {
             // create new elements object since country code could have changed
@@ -682,7 +676,7 @@
     }
 
     Afterpay.prototype.initialize = function () {
-        this.add_eligibility();
+        this.add_eligibility(this.container, parseFloat(this.get_total_price()));
         this.initialize_messaging();
     }
 
@@ -720,6 +714,13 @@
         }
     }
 
+    Afterpay.prototype.add_eligibility = function (selector, price) {
+        wc_stripe.Afterpay.prototype.add_eligibility.apply(this, arguments);
+        if (!this.is_eligible(price)) {
+            $(this.container).find('.wc-stripe-afterpay__offsite').addClass('afterpay-ineligible');
+        }
+    }
+
     IDEAL.prototype = $.extend({}, LocalPayment.prototype, IDEAL.prototype);
 
     P24.prototype = $.extend({}, LocalPayment.prototype, P24.prototype);
@@ -736,7 +737,7 @@
 
     GrabPay.prototype = $.extend({}, LocalPayment.prototype, GrabPay.prototype);
 
-    Afterpay.prototype = $.extend({}, LocalPayment.prototype, Afterpay.prototype);
+    Afterpay.prototype = $.extend({}, LocalPayment.prototype, wc_stripe.Afterpay.prototype, Afterpay.prototype);
 
     /**
      * Local payment types that require JS integration

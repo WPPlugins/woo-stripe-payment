@@ -79,11 +79,11 @@ if (getData()) {
             getData={getData}/>,
         ariaLabel: __('Afterpay', 'woo-stripe-payment'),
         placeOrderButtonLabel: getData('placeOrderButtonLabel'),
-        canMakePayment: canMakePayment(getData, ({settings, billingData, cartTotals, cartNeedsShipping}) => {
-            const {country} = billingData;
-            const {currency_code: currency} = cartTotals;
+        canMakePayment: canMakePayment(getData, ({settings, cartTotals, cartNeedsShipping}) => {
+            const {currency_code: currency, currency_minor_unit, total_price} = cartTotals;
             const requiredParams = settings('requiredParams');
-            const [countryCode] = requiredParams[currency];
+            const accountCountry = settings('accountCountry');
+            const requiredParamObj = requiredParams[currency] ? requiredParams[currency] : false;
             if (variablesHandler) {
                 variablesHandler({
                     amount: parseInt(cartTotals.total_price),
@@ -91,7 +91,12 @@ if (getData()) {
                     isEligible: cartNeedsShipping
                 });
             }
-            return country == countryCode;
+            const total = parseInt(total_price) / 10 ** currency_minor_unit;
+            const available = accountCountry === requiredParamObj?.[0] && cartNeedsShipping && (total > requiredParamObj?.[1] && total < requiredParamObj?.[2]);
+            if (!available && !settings('hideIneligible')) {
+                return true;
+            }
+            return available;
         }),
         content: <AfterpayPaymentMethod
             content={LocalPaymentIntentContent}

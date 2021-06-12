@@ -84,12 +84,11 @@ function wc_stripe_process_charge_succeeded( $charge, $request ) {
 	 */
 	$payment_method = WC()->payment_gateways()->payment_gateways()[ $order->get_payment_method() ];
 	/**
-	 * Only process for local payment methods. We make sure the payment method is asynchronous
-	 * because synchronous payments are handled via the source.chargeable event which processes the payment.
+	 * Make sure the payment method is asynchronous because synchronous payments are handled via the source.chargeable event which processes the payment.
 	 * This event is relevant for payment methods that receive a charge.succeeded event at some arbitrary amount of time
 	 * after the source is chargeable.
 	 */
-	if ( $payment_method instanceof WC_Payment_Gateway_Stripe_Local_Payment && ! $payment_method->synchronous ) {
+	if ( $payment_method instanceof WC_Payment_Gateway_Stripe && ! $payment_method->synchronous ) {
 
 		// If the order's charge status is not equal to charge status from Stripe, then complete_payment.
 		if ( $order->get_meta( WC_Stripe_Constants::CHARGE_STATUS ) != $charge->status ) {

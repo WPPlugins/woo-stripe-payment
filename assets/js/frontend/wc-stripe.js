@@ -1746,6 +1746,41 @@
         this.paymentRequestButton.mount('#wc-stripe-payment-request-container');
     };
 
+    wc_stripe.Afterpay = function () {
+    };
+
+    wc_stripe.Afterpay.prototype.is_eligible = function (price) {
+        return this.needs_shipping() && (price > this.get_min() && price < this.get_max());
+    }
+
+    wc_stripe.Afterpay.prototype.get_min = function () {
+        var currency = this.get_currency();
+        var params = this.params.requirements[currency];
+        return params ? params[1] : 0;
+    }
+
+    wc_stripe.Afterpay.prototype.get_max = function () {
+        var currency = this.get_currency();
+        var params = this.params.requirements[currency];
+        return params ? params[2] : 0;
+    }
+
+    wc_stripe.Afterpay.prototype.add_eligibility = function (selector, price) {
+        if ($(selector).length) {
+            if (this.is_eligible(price)) {
+                $(selector).removeClass('afterpay-ineligible');
+            } else {
+                if (this.hide_ineligible_active()) {
+                    $(selector).addClass('afterpay-ineligible');
+                }
+            }
+        }
+    }
+
+    wc_stripe.Afterpay.prototype.hide_ineligible_active = function () {
+        return this.params.hide_ineligible === 'yes';
+    }
+
     wc_stripe.CheckoutFields = function (params, page) {
         this.params = params;
         this.page = page;
