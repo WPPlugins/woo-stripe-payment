@@ -100,10 +100,11 @@ trait WC_Stripe_Local_Payment_Intent_Trait {
 			rawurlencode( base64_encode(
 				wp_json_encode(
 					array(
-						'client_secret' => $intent->client_secret,
-						'gateway_id'    => $this->id,
-						'return_url'    => $this->get_local_payment_return_url( $order ),
-						'entropy'       => rand(
+						'client_secret'      => $intent->client_secret,
+						'gateway_id'         => $this->id,
+						'return_url'         => $this->get_local_payment_return_url( $order ),
+						'order_received_url' => $this->get_return_url( $order ),
+						'entropy'            => rand(
 							0,
 							999999
 						),

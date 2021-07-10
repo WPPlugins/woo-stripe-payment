@@ -4,7 +4,7 @@ Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofo
 Requires at least: 3.0.1
 Tested up to: 5.7
 Requires PHP: 5.6
-Stable tag: 3.3.4
+Stable tag: 3.3.5
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -60,6 +60,14 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 8. Edit payment gateways on the product page
 
 == Changelog ==
+= 3.3.5 =
+* Fixed - BECS not always redirecting to the order received thank you page
+* Fixed - Mini-cart issue where GPay button wasn't rendering due to styling change
+* Fixed - Apple Pay all white button which was rendering as a black button
+* Fixed - FPX "return_url" required when confirming payment intent error that could occasionally occur in test mode.
+* Fixed - Invalid argument supplied for foreach() notice if no credit card icons selected for the Credit Card Gateway
+* Fixed - If a saved SEPA payment method exists on checkout page, it was being selected instead of a new account.
+* Fixed - Credit card icons not rendering in IE11 browser.
 = 3.3.4 =
 * Fixed - Plaid charge.succeeded webhook
 * Fixed - Warning message when all credit card icons are disabled on checkout page

@@ -1882,3 +1882,11 @@ label[for=payment_method_stripe_afterpay] > #wc-stripe-afterpay-msg {
 .afterpay-ineligible {
     display: none;
 }
+
+.woocommerce-mini-cart__buttons .gpay-card-info-container {
+    min-width: 100%;
+}
+
+.woocommerce-mini-cart__buttons .gpay-card-info-container {
+    margin: 0;
+}

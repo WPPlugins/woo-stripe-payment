@@ -13,10 +13,8 @@ const classes = {
 const CustomCardForm = (
     {
         getData,
-        onChange: eventChange,
-        ValidationInputError
+        onChange: eventChange
     }) => {
-    const [windowSize, setWindowSize] = useState(window.innerWidth);
     const [cardType, setCardType] = useState('');
     const elementOrder = useRef([]);
     const [container, setContainer] = useState(null);
@@ -61,9 +59,9 @@ const CustomCardForm = (
     useBreakpointWidth({name: 'creditCardForm', width: breakpoint, node: container, className: 'small-form'});
 
     const getCardIconSrc = useCallback((type) => {
-        for (let icon of getData('icons')) {
-            if (icon.id === type) {
-                return icon.src;
+        for (let id of Object.keys(getData('cards'))) {
+            if (id === type) {
+                return getData('cards')[id];
             }
         }
         return '';

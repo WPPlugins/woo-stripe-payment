@@ -44,7 +44,6 @@
      */
     GPay.prototype.create_button = function () {
         wc_stripe.GooglePay.prototype.create_button.apply(this, arguments);
-        this.$button = this.$button.find('.gpay-button');
         this.append_button();
     }
 
@@ -143,14 +142,14 @@
     }
 
     function load_mini_cart() {
-        $('.widget_shopping_cart_content').not(':empty').each(function (idx, el) {
+        $('.widget_shopping_cart_content').each(function (idx, el) {
             if ($(el).find('.wc_stripe_mini_cart_payment_methods').length) {
                 var $parent = $(el).parent();
                 if ($parent.length) {
                     var class_name = 'wc-stripe-mini-cart-idx-' + idx;
                     $parent.addClass(class_name);
                     $parent.find('.widget_shopping_cart_content').prepend('<div class="wc-stripe-overlay"></div>');
-                    container = '.' + class_name + ' .widget_shopping_cart_content p.buttons';
+                    container = '.' + class_name + ' .widget_shopping_cart_content p.woocommerce-mini-cart__buttons';
                     gateways.forEach(function (gateway) {
                         new gateway[0](gateway[1]);
                     })

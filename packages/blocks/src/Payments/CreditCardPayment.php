@@ -13,6 +13,8 @@ class CreditCardPayment extends AbstractStripePayment {
 	}
 
 	public function get_payment_method_data() {
+		$assets_url = $this->assets_api->get_asset_url( '../../assets/img/cards/' );
+
 		return wp_parse_args( array(
 			'cardOptions'            => $this->payment_method->get_card_form_options(),
 			'customFieldOptions'     => $this->payment_method->get_card_custom_field_options(),
@@ -24,13 +26,14 @@ class CreditCardPayment extends AbstractStripePayment {
 			'saveCardEnabled'        => $this->payment_method->is_active( 'save_card_enabled' ),
 			'savePaymentMethodLabel' => __( 'Save Card', 'woo-stripe-payment' ),
 			'cards'                  => array(
-				'visa'       => stripe_wc()->assets_url( 'img/cards/visa.svg' ),
-				'amex'       => stripe_wc()->assets_url( 'img/cards/amex.svg' ),
-				'mastercard' => stripe_wc()->assets_url( 'img/cards/mastercard.svg' ),
-				'discover'   => stripe_wc()->assets_url( 'img/cards/discover.svg' ),
-				'diners'     => stripe_wc()->assets_url( 'img/cards/diners.svg' ),
-				'jcb'        => stripe_wc()->assets_url( 'img/cards/jcb.svg' ),
-				'unionpay'   => stripe_wc()->assets_url( 'img/cards/china_union_pay.svg' ),
+				'visa'       => $assets_url . 'visa.svg',
+				'amex'       => $assets_url . 'amex.svg',
+				'mastercard' => $assets_url . 'mastercard.svg',
+				'discover'   => $assets_url . 'discover.svg',
+				'diners'     => $assets_url . 'diners.svg',
+				'jcb'        => $assets_url . 'jcb.svg',
+				'maestro'    => $assets_url . 'maestro.svg',
+				'unionpay'   => $assets_url . 'china_union_pay.svg',
 				'unknown'    => $this->payment_method->get_custom_form()['cardBrand'],
 			)
 		), parent::get_payment_method_data() );
@@ -38,7 +41,7 @@ class CreditCardPayment extends AbstractStripePayment {
 
 	protected function get_payment_method_icon() {
 		$icons = array();
-		foreach ( $this->payment_method->get_option( 'cards' ) as $id ) {
+		foreach ( $this->payment_method->get_option( 'cards', [] ) as $id ) {
 			$icons[] = array(
 				'id'  => $id,
 				'alt' => '',

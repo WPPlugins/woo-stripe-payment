@@ -1267,7 +1267,8 @@
     };
 
     wc_stripe.ProductGateway.prototype.variable_product_selected = function () {
-        return this.get_product_data().variation !== false;
+        var val = $('input[name="variation_id"]').val();
+        return !!val && "0" != val;
     };
 
     wc_stripe.ProductGateway.prototype.get_product_data = function () {

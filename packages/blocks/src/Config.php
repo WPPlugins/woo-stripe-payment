@@ -18,6 +18,8 @@ class Config {
 
 	private $path;
 
+	private $url;
+
 	/**
 	 * Init constructor.
 	 *
@@ -29,12 +31,13 @@ class Config {
 		$this->version   = $version;
 		$this->container = $container;
 		$this->path      = $path;
+		$this->url       = plugin_dir_url( $this->path . DIRECTORY_SEPARATOR . 'src' );
 		$this->dependencies();
 		$this->register_payment_methods();
 	}
 
-	public function get_url( $relative_path ) {
-		return plugin_dir_url( $this->path . DIRECTORY_SEPARATOR . 'src' ) . $relative_path;
+	public function get_url( $relative_path = '' ) {
+		return $this->url . $relative_path;
 	}
 
 	public function get_path( $relative_path ) {

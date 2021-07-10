@@ -36,7 +36,16 @@ class Api {
 	 * @return string
 	 */
 	public function get_asset_url( $relative_path = '' ) {
-		return $this->config->get_url( $relative_path );
+		$url = $this->config->get_url();
+		preg_match( '/^(\.{2}\/)+/', $relative_path, $matches );
+		if ( $matches ) {
+			foreach ( range( 0, substr_count( $matches[0], '../' ) - 1 ) as $idx ) {
+				$url = dirname( $url );
+			}
+			$relative_path = '/' . substr( $relative_path, strlen( $matches[0] ) );
+		}
+
+		return $url . $relative_path;
 	}
 
 	public function get_path( $relative_path = '' ) {

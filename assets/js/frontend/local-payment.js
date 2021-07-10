@@ -55,14 +55,18 @@
             }.bind(this);
             if (this.elementType != null) {
                 if (this.confirmation_method) {
-                    if (this.isValidElement()) {
-                        this.payment_token_received = true;
-                        this.get_form().submit();
+                    if (this.confirmation_obj) {
+                        this.processConfirmation(this.confirmation_obj);
                     } else {
-                        return this.submit_error({
-                            code: 'empty_element_' + this.params.local_payment_type,
-                            message: wc_stripe_messages.empty_element
-                        });
+                        if (this.isValidElement()) {
+                            this.payment_token_received = true;
+                            this.get_form().submit();
+                        } else {
+                            return this.submit_error({
+                                code: 'empty_element_' + this.params.local_payment_type,
+                                message: wc_stripe_messages.empty_element
+                            });
+                        }
                     }
                 } else {
                     this.stripe.createSource(this.element, this.getSourceArgs()).then(handler).catch(function (e) {
@@ -194,9 +198,11 @@
     LocalPayment.prototype.processConfirmation = function (obj) {
         this.stripe[this.confirmation_method](obj.client_secret, this.get_confirmation_args(obj)).then(function (result) {
             if (result.error) {
+                this.confirmation_obj = obj;
+                this.payment_token_received = false;
                 return this.submit_error(result.error.message);
             }
-            this.get_form().submit();
+            window.location.href = decodeURI(obj.order_received_url);
         }.bind(this))
     }
 

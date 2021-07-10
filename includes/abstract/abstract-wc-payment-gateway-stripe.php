@@ -716,8 +716,11 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 
 			return $token->get_token();
 		}
+		if ( ! empty( $_POST[ $this->saved_method_key ] ) && ! empty( $_POST[ $this->payment_type_key ] ) && 'saved' == $_POST[ $this->payment_type_key ] ) {
+			return $_POST[ $this->saved_method_key ];
+		}
 
-		return ! empty( $_POST[ $this->saved_method_key ] ) ? $_POST[ $this->saved_method_key ] : $this->payment_method_token;
+		return $this->payment_method_token;
 	}
 
 	/**
