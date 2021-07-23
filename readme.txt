@@ -2,9 +2,9 @@
 Contributors: mr.clayton
 Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofort
 Requires at least: 3.0.1
-Tested up to: 5.7
+Tested up to: 5.8
 Requires PHP: 5.6
-Stable tag: 3.3.5
+Stable tag: 3.3.6
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -60,6 +60,11 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 8. Edit payment gateways on the product page
 
 == Changelog ==
+= 3.3.6 =
+* Added - WooFunnels integration that supports credit cards, Apple Pay, GPay, and Payment Request gateway
+* Added - Support for "WooCommerce All Products For Subscriptions" plugin
+* Added - Round GPay totals to 2 decimals points since GPay will only accept a maximum of 2 decimals
+* Fixed - Klarna ensure item totals always add up to order total to prevent "Bad Value" error.
 = 3.3.5 =
 * Fixed - BECS not always redirecting to the order received thank you page
 * Fixed - Mini-cart issue where GPay button wasn't rendering due to styling change

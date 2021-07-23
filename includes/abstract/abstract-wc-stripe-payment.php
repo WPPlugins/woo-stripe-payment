@@ -111,6 +111,11 @@ abstract class WC_Stripe_Payment {
 			}
 			$order->add_order_note( sprintf( __( 'Order %1$s successful in Stripe. Charge: %2$s. Payment Method: %3$s', 'woo-stripe-payment' ), $charge->captured ? __( 'charge', 'woo-stripe-payment' ) : __( 'authorization', 'woo-stripe-payment' ), $order->get_transaction_id(), $order->get_payment_method_title() ) );
 		}
+
+		/**
+		 * @since 3.3.6
+		 */
+		do_action( 'wc_stripe_order_payment_complete', $charge, $order );
 	}
 
 	/**
@@ -186,7 +191,7 @@ abstract class WC_Stripe_Payment {
 	 */
 	public function add_order_metadata( &$args, $order ) {
 		$meta_data = array(
-			'gateway_id' => $this->payment_method->id,
+			'gateway_id' => $order->get_payment_method(),
 			'order_id'   => $order->get_id(),
 			'user_id'    => $order->get_user_id(),
 			'ip_address' => $order->get_customer_ip_address(),

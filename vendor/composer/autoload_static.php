@@ -13,6 +13,7 @@ class ComposerStaticInit5768cfd8cdeac9b8b5d68cdcb14472ce
         ),
         'P' => 
         array (
+            'PaymentPlugins\\WooFunnels\\Stripe\\' => 33,
             'PaymentPlugins\\CartFlows\\Stripe\\' => 32,
             'PaymentPlugins\\Blocks\\Stripe\\' => 29,
         ),
@@ -22,6 +23,10 @@ class ComposerStaticInit5768cfd8cdeac9b8b5d68cdcb14472ce
         'Stripe\\' => 
         array (
             0 => __DIR__ . '/..' . '/stripe/stripe-php/lib',
+        ),
+        'PaymentPlugins\\WooFunnels\\Stripe\\' => 
+        array (
+            0 => __DIR__ . '/../..' . '/packages/woofunnels/src',
         ),
         'PaymentPlugins\\CartFlows\\Stripe\\' => 
         array (

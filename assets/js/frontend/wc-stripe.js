@@ -997,7 +997,7 @@
 
 
     wc_stripe.CheckoutGateway.prototype.is_valid_checkout = function () {
-        if ($('[name="terms"]').length) {
+        if ($('[name="terms"]').length && $('[name="terms"]').is(':visible')) {
             if (!$('[name="terms"]').is(':checked')) {
                 return false;
             }
@@ -1281,21 +1281,32 @@
         this.set_gateway_data(data);
     };
 
+    wc_stripe.ProductGateway.prototype.get_form = function () {
+        return $(this.container).closest('form');
+    }
+
     wc_stripe.ProductGateway.prototype.add_to_cart = function () {
         return new Promise(function (resolve, reject) {
             this.block();
+            var data = {
+                product_id: this.get_product_data().id,
+                variation_id: this.is_variable_product() ? $('[name="variation_id"]').val() : 0,
+                qty: $('[name="quantity"]').val(),
+                payment_method: this.gateway_id,
+                currency: this.get_currency(),
+                page_id: this.get_page()
+            };
+            var fields = this.get_form().find(':not([name="add-to-cart"],[name="quantity"],[name^="attribute_"],[name="variation_id"])').serializeArray();
+            if (fields) {
+                for (var i in fields) {
+                    data[fields[i].name] = fields[i].value;
+                }
+            }
             $.ajax({
                 url: this.params.routes.add_to_cart,
                 method: 'POST',
                 dataType: 'json',
-                data: $.extend({}, {
-                    product_id: this.get_product_data().id,
-                    variation_id: this.is_variable_product() ? $('[name="variation_id"]').val() : 0,
-                    qty: $('[name="quantity"]').val(),
-                    payment_method: this.gateway_id,
-                    currency: this.get_currency(),
-                    page_id: this.get_page()
-                }, this.get_product_variations()),
+                data: $.extend({}, data, this.get_product_variations()),
                 beforeSend: this.ajax_before_send.bind(this)
             }).done(function (response) {
                 this.unblock();

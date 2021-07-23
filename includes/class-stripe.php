@@ -25,7 +25,7 @@ class WC_Stripe_Manager {
 	 *
 	 * @var string
 	 */
-	public $version = '3.3.5';
+	public $version = '3.3.6';
 
 	/**
 	 *
@@ -139,6 +139,7 @@ class WC_Stripe_Manager {
 		}
 
 		\PaymentPlugins\CartFlows\Stripe\Main::init();
+		\PaymentPlugins\WooFunnels\Stripe\Main::init();
 	}
 
 	/**

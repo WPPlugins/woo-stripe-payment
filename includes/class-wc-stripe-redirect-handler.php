@@ -47,7 +47,7 @@ class WC_Stripe_Redirect_Handler {
 			 * @var WC_Payment_Gateway_Stripe_Local_Payment $payment_method
 			 */
 			$payment_method = WC()->payment_gateways()->payment_gateways()[ $order->get_payment_method() ];
-			$redirect       = $order->get_checkout_order_received_url();
+			$redirect       = $payment_method->get_return_url( $order );
 
 			if ( in_array( $result->status, array( 'requires_action', 'pending' ) ) ) {
 				$order->update_status( 'on-hold' );

@@ -886,7 +886,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 				return ! WC_Pre_Orders_Product::product_is_charged_upon_release( WC_Pre_Orders_Cart::get_pre_order_product() );
 			}
 
-			return is_user_logged_in() && $this->is_active( 'save_card_enabled' );
+			return apply_filters( 'wc_stripe_cc_show_save_source', is_user_logged_in() && $this->is_active( 'save_card_enabled' ) );
 		} elseif ( in_array( $page, array( 'add_payment_method', 'change_payment_method' ) ) ) {
 			return false;
 		} elseif ( 'order_pay' === $page ) {
@@ -1453,7 +1453,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 		$data  = wp_parse_args( $data, array(
 			'items'            => $this->has_digital_wallet ? $this->get_display_items( $page ) : array(),
 			'shipping_options' => $this->has_digital_wallet ? $this->get_formatted_shipping_methods() : array(),
-			'total'            => WC()->cart->total,
+			'total'            => wc_format_decimal( WC()->cart->total, 2 ),
 			'total_cents'      => wc_stripe_add_number_precision( WC()->cart->total, get_woocommerce_currency() ),
 			'currency'         => get_woocommerce_currency()
 		) );

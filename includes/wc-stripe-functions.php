@@ -392,139 +392,9 @@ function wc_stripe_shipping_address_serviceable( $packages = array() ) {
  * @deprecated
  */
 function wc_stripe_get_display_items( $page = 'cart', $order = null ) {
-	// first argument used to be $encode param so make sure it's a string now
-	$page  = false === $page ? 'cart' : $page;
-	$items = array();
-	if ( in_array( $page, array( 'cart', 'checkout' ) ) ) {
-		$cart     = WC()->cart;
-		$incl_tax = wc_stripe_display_prices_including_tax();
+	wc_deprecated_function( 'wc_stripe_get_display_items', '3.1.0', 'WC_Payment_Gateway_Stripe::get_display_items()' );
 
-		foreach ( $cart->get_cart() as $cart_item ) {
-			/**
-			 *
-			 * @var WC_Product $product
-			 */
-			$product = $cart_item['data'];
-			$qty     = $cart_item['quantity'];
-			$items[] = array(
-				'label'   => $qty > 1 ? sprintf( '%s X %s', $product->get_name(), $qty ) : $product->get_name(),
-				'pending' => false,
-				'amount'  => wc_stripe_add_number_precision(
-					$incl_tax ? wc_get_price_including_tax( $product, array( 'qty' => $qty ) ) : wc_get_price_excluding_tax(
-						$product,
-						array(
-							'qty' => $qty,
-						)
-					)
-				),
-			);
-		}
-		if ( $cart->needs_shipping() ) {
-			$items[] = array(
-				'label'   => __( 'Shipping', 'woo-stripe-payment' ),
-				'pending' => false,
-				'amount'  => wc_stripe_add_number_precision( $incl_tax ? $cart->shipping_total + $cart->shipping_tax_total : $cart->shipping_total ),
-			);
-		}
-
-		// fees
-		foreach ( $cart->get_fees() as $fee ) {
-			$items[] = array(
-				'label'   => $fee->name,
-				'pending' => false,
-				'amount'  => wc_stripe_add_number_precision( $incl_tax ? $fee->total + $fee->tax : $fee->total ),
-			);
-		}
-		// coupons
-		if ( 0 < $cart->discount_cart ) {
-			$items[] = array(
-				'label'   => __( 'Discount', 'woo-stripe-payment' ),
-				'pending' => false,
-				'amount'  => wc_stripe_add_number_precision( - 1 * abs( $incl_tax ? $cart->discount_cart + $cart->discount_cart_tax : $cart->discount_cart ) ),
-			);
-		}
-
-		if ( ! $incl_tax && wc_tax_enabled() ) {
-			$item = array(
-				'label'   => __( 'Tax', 'woo-stripe-payment' ),
-				'pending' => false,
-				'amount'  => wc_stripe_add_number_precision( $cart->get_taxes_total() ),
-			);
-			if ( 'itemized' === get_option( 'woocommerce_tax_total_display' ) ) {
-				if ( 0 < WC()->cart->get_taxes_total() ) {
-					$items[] = $item;
-				}
-			} else {
-				$items[] = $item;
-			}
-		}
-	} elseif ( 'product' === $page ) {
-		global $product;
-		$items[] = array(
-			'amount'  => wc_stripe_add_number_precision( $product->get_price() ),
-			'label'   => esc_attr( $product->get_name() ),
-			'pending' => true,
-		);
-	} elseif ( 'order_pay' === $page ) {
-		global $wp;
-		$order    = ! $order ? wc_get_order( absint( $wp->query_vars['order-pay'] ) ) : $order;
-		$currency = $order->get_currency();
-		// add all order items
-		foreach ( $order->get_items() as $item ) {
-			/**
-			 *
-			 * @var WC_Order_Item_Product $item
-			 */
-			$qty = $item->get_quantity();
-
-			$items[] = array(
-				'label'   => $qty > 1 ? sprintf( '%s X %s', $item->get_name(), $qty ) : $item->get_name(),
-				'pending' => false,
-				'amount'  => wc_stripe_add_number_precision( $item->get_subtotal(), $currency ),
-			);
-		}
-		// shipping total
-		if ( 0 < $order->get_shipping_total() ) {
-			$items[] = array(
-				'label'   => __( 'Shipping', 'woo-stripe-payment' ),
-				'pending' => false,
-				'amount'  => wc_stripe_add_number_precision( $order->get_shipping_total(), $currency ),
-			);
-		}
-		// discount total
-		if ( 0 < $order->get_total_discount() ) {
-			$items[] = array(
-				'label'   => __( 'Discount', 'woo-stripe-payment' ),
-				'pending' => false,
-				'amount'  => wc_stripe_add_number_precision( - 1 * $order->get_total_discount(), $currency ),
-			);
-		}
-		if ( 0 < $order->get_fees() ) {
-			$fee_total = 0;
-			foreach ( $order->get_fees() as $fee ) {
-				$fee_total += $fee->get_total();
-			}
-			$items[] = array(
-				'label'   => __( 'Fees', 'woo-stripe-payment' ),
-				'pending' => false,
-				'amount'  => wc_stripe_add_number_precision( $fee_total, $currency ),
-			);
-		}
-		// tax total
-		if ( 0 < $order->get_total_tax() ) {
-			$items[] = array(
-				'label'   => __( 'Tax', 'woocommerce' ),
-				'pending' => false,
-				'amount'  => wc_stripe_add_number_precision( $order->get_total_tax(), $currency ),
-			);
-		}
-	}
-
-	/**
-	 * @param array $items
-	 * @param WC_Order $order
-	 */
-	return apply_filters( 'wc_stripe_get_display_items', $items, $order );
+	return array();
 }
 
 /**
@@ -801,12 +671,18 @@ function wc_stripe_add_number_precision( $value, $currency = '', $round = true )
 	if ( ! is_numeric( $value ) ) {
 		$value = 0;
 	}
+	/**
+	 * @since 3.3.6 - Get the number of decimals that the amount should be rounded to.
+	 * round before performing precision calculation
+	 */
+	$decimals       = wc_get_price_decimals();
+	$value          = round( $value, $decimals );
 	$currency       = empty( $currency ) ? get_woocommerce_currency() : $currency;
 	$currencies     = wc_stripe_get_currencies();
 	$exp            = isset( $currencies[ $currency ] ) ? $currencies[ $currency ] : 2;
 	$cent_precision = pow( 10, $exp );
 	$value          = $value * $cent_precision;
-	$value          = $round ? round( $value, wc_get_rounding_precision() - wc_get_price_decimals() ) : $value;
+	$value          = $round ? round( $value, wc_get_rounding_precision() - $decimals ) : $value;
 
 	if ( is_numeric( $value ) && floor( $value ) != $value ) {
 		// there are some decimal points that need to be removed.
@@ -1049,6 +925,7 @@ function wc_stripe_get_order_from_transaction( $transaction_id ) {
  * to the cart.
  *
  * @param WC_Cart $cart
+ * @param bool $product_cart
  *
  * @package Stripe/Functions
  * @todo Maybe empty cart silently so actions are not triggered that cause session data to be removed
@@ -1062,6 +939,12 @@ function wc_stripe_stash_cart( $cart, $product_cart = true ) {
 	WC()->session->set( 'wc_stripe_cart', $data );
 	$cart->empty_cart( false );
 	if ( $product_cart && isset( $data['product_cart'] ) ) {
+		// if there are args, map them to the request
+		if ( isset( $data['request_params'] ) ) {
+			foreach ( $data['request_params'] as $key => $value ) {
+				$_REQUEST[ $key ] = $value;
+			}
+		}
 		foreach ( $data['product_cart'] as $cart_item ) {
 			$cart->add_to_cart( $cart_item['product_id'], $cart_item['quantity'], $cart_item['variation_id'], $cart_item['variation'] );
 		}
@@ -1070,16 +953,16 @@ function wc_stripe_stash_cart( $cart, $product_cart = true ) {
 
 /**
  *
- * @param number $product_id
- * @param number $qty
- * @param number $variation_id
+ * @param WC_Cart $cart
+ * @param array $params
  *
  * @package Stripe/Functions
  * @since 3.0.6
  */
-function wc_stripe_stash_product_cart( $cart ) {
-	$data                 = WC()->session->get( 'wc_stripe_cart', array() );
-	$data['product_cart'] = $cart->get_cart_for_session();
+function wc_stripe_stash_product_cart( $cart, $params = array() ) {
+	$data                   = WC()->session->get( 'wc_stripe_cart', array() );
+	$data['product_cart']   = $cart->get_cart_for_session();
+	$data['request_params'] = $params;
 	WC()->session->set( 'wc_stripe_cart', $data );
 	WC()->cart->set_session();
 }
