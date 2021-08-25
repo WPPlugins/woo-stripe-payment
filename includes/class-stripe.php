@@ -25,7 +25,7 @@ class WC_Stripe_Manager {
 	 *
 	 * @var string
 	 */
-	public $version = '3.3.7';
+	public $version = '3.3.8';
 
 	/**
 	 *
@@ -208,6 +208,7 @@ class WC_Stripe_Manager {
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-becs.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-grabpay.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-afterpay.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-boleto.php';
 
 		// tokens
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/abstract/abstract-wc-payment-token-stripe.php';
@@ -262,7 +263,8 @@ class WC_Stripe_Manager {
 				'WC_Payment_Gateway_Stripe_FPX',
 				'WC_Payment_Gateway_Stripe_BECS',
 				'WC_Payment_Gateway_Stripe_Alipay',
-				'WC_Payment_Gateway_Stripe_GrabPay'
+				'WC_Payment_Gateway_Stripe_GrabPay',
+				'WC_Payment_Gateway_Stripe_Boleto'
 			)
 		);
 

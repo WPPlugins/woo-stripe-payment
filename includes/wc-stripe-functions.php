@@ -679,7 +679,7 @@ function wc_stripe_add_number_precision( $value, $currency = '', $round = true )
 	$value          = round( $value, $decimals );
 	$currency       = empty( $currency ) ? get_woocommerce_currency() : $currency;
 	$currencies     = wc_stripe_get_currencies();
-	$exp            = isset( $currencies[ $currency ] ) ? $currencies[ $currency ] : 2;
+	$exp            = isset( $currencies[ $currency ] ) ? $currencies[ $currency ] : $decimals;
 	$cent_precision = pow( 10, $exp );
 	$value          = $value * $cent_precision;
 	$value          = $round ? round( $value, wc_get_rounding_precision() - $decimals ) : $value;
@@ -1116,16 +1116,23 @@ function wc_stripe_get_currencies() {
 	return apply_filters(
 		'wc_stripe_get_currencies',
 		array(
+			'BHD' => 3,
 			'BIF' => 0,
 			'CLP' => 0,
 			'DJF' => 0,
 			'GNF' => 0,
+			'IQD' => 3,
+			'JOD' => 3,
 			'JPY' => 0,
 			'KMF' => 0,
 			'KRW' => 0,
+			'KWD' => 3,
+			'LYD' => 3,
 			'MGA' => 0,
+			'OMR' => 3,
 			'PYG' => 0,
 			'RWF' => 0,
+			'TND' => 3,
 			'UGX' => 0,
 			'VND' => 0,
 			'VUV' => 0,

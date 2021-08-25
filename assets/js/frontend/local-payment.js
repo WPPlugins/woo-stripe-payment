@@ -325,6 +325,12 @@
         window.addEventListener('hashchange', this.hashChange.bind(this));
     }
 
+    function Boleto(params) {
+        this.confirmation_method = 'confirmBoletoPayment';
+        LocalPayment.call(this, params);
+        window.addEventListener('hashchange', this.hashChange.bind(this));
+    }
+
     Klarna.prototype.disable_place_order = function () {
         $('#place_order').prop('disabled', true);
     }
@@ -727,6 +733,14 @@
         }
     }
 
+    Boleto.prototype.get_confirmation_args = function (obj) {
+        var args = LocalPayment.prototype.get_confirmation_args.call(this, obj);
+        args.payment_method.boleto = {
+            tax_id: $('#wc_stripe_boleto_tax_id').val()
+        };
+        return args;
+    }
+
     IDEAL.prototype = $.extend({}, LocalPayment.prototype, IDEAL.prototype);
 
     P24.prototype = $.extend({}, LocalPayment.prototype, P24.prototype);
@@ -745,6 +759,8 @@
 
     Afterpay.prototype = $.extend({}, LocalPayment.prototype, wc_stripe.Afterpay.prototype, Afterpay.prototype);
 
+    Boleto.prototype = $.extend({}, LocalPayment.prototype, Boleto.prototype);
+
     /**
      * Local payment types that require JS integration
      * @type {Object}
@@ -758,7 +774,8 @@
         'wechat': WeChat,
         'au_becs_debit': BECS,
         'grabpay': GrabPay,
-        'afterpay_clearpay': Afterpay
+        'afterpay_clearpay': Afterpay,
+        'boleto': Boleto
     }
 
     for (var i in wc_stripe_local_payment_params.gateways) {

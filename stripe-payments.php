@@ -3,13 +3,13 @@
  * Plugin Name: Stripe For WooCommerce
  * Plugin URI: https://docs.paymentplugins.com/wc-stripe/config/
  * Description: Accept Credit Cards, Google Pay, Apple Pay, ACH, Klarna and more using Stripe.
- * Version: 3.3.7
+ * Version: 3.3.8
  * Author: Payment Plugins, support@paymentplugins.com
  * Text Domain: woo-stripe-payment
  * Domain Path: /i18n/languages/
  * Tested up to: 5.8
  * WC requires at least: 3.0.0
- * WC tested up to: 5.5
+ * WC tested up to: 5.6
  */
 defined( 'ABSPATH' ) || exit ();
 

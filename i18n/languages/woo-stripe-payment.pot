@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the Stripe For WooCommerce plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Stripe For WooCommerce 3.3.7\n"
+"Project-Id-Version: Stripe For WooCommerce 3.3.8\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-stripe-payment\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2021-08-10T00:20:20+00:00\n"
+"POT-Creation-Date: 2021-08-25T17:38:17+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.4.0\n"
 "X-Domain: woo-stripe-payment\n"
@@ -202,60 +202,60 @@ msgid "Recurring payment authorized in Stripe. Payment method: %s"
 msgstr ""
 
 #: includes/abstract/abstract-wc-payment-gateway-stripe.php:1123
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1364
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1355
 msgid "Customer must manually complete payment for payment method %s"
 msgstr ""
 
 #: includes/abstract/abstract-wc-payment-gateway-stripe.php:1157
-#: includes/abstract/abstract-wc-stripe-payment.php:232
+#: includes/abstract/abstract-wc-stripe-payment.php:255
 msgid "Order %1$s from %2$s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1351
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1342
 msgid "Pre-order payment for order failed. Reason: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1359
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1350
 msgid "Pre-order payment captured in Stripe. Payment method: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1361
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1352
 msgid "Pre-order payment authorized in Stripe. Payment method: %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1433
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1424
 msgid "Cannot process payment"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1441
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1432
 msgid "Increase your conversion rate by offering %1$s on your Product and Cart pages, or at the top of the checkout page. <br/><strong>Note:</strong> you can control which products display %s by going to the product edit page."
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1556
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1587
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1547
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1578
 #: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:233
 #: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:294
 msgid "Shipping"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1564
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1590
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1555
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1581
 #: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:243
 #: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:304
 msgid "Discount"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1567
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1558
 #: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:261
 #: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:326
 msgid "Tax"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1597
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1588
 msgid "Fees"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1790
+#: includes/abstract/abstract-wc-payment-gateway-stripe.php:1781
 msgid "Error saving payment method for subscription. Reason: %s"
 msgstr ""
 
@@ -279,7 +279,8 @@ msgstr ""
 msgid "Transaction Id cannot be empty."
 msgstr ""
 
-#: includes/abstract/abstract-wc-stripe-payment.php:299
+#: includes/abstract/abstract-wc-stripe-payment.php:322
+#: includes/class-wc-stripe-payment-intent.php:397
 #: includes/gateways/class-wc-payment-gateway-stripe-ach.php:121
 msgid "Error processing payment. Reason: %s"
 msgstr ""
@@ -845,6 +846,9 @@ msgid "You do not have permission to update this source."
 msgstr ""
 
 #: includes/controllers/class-wc-stripe-controller-webhook.php:50
+msgid "Invalid signature received. Verify that your webhook secret is correct. Error: %s"
+msgstr ""
+
 #: includes/controllers/class-wc-stripe-controller-webhook.php:52
 msgid "Invalid signature received. Verify that your webhook secret is correct."
 msgstr ""
@@ -1118,6 +1122,15 @@ msgid ""
 "\t\tauthorised signatory on the account listed above."
 msgstr ""
 
+#: includes/gateways/class-wc-payment-gateway-stripe-boleto.php:27
+#: includes/gateways/class-wc-payment-gateway-stripe-boleto.php:28
+msgid "Boleto"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-boleto.php:29
+msgid "Boleto gateway that integrates with your Stripe account."
+msgstr ""
+
 #: includes/gateways/class-wc-payment-gateway-stripe-cc.php:19
 #: includes/gateways/settings/cc-settings.php:22
 msgid "Credit Cards"
@@ -1261,7 +1274,7 @@ msgstr ""
 
 #: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:374
 #: packages/blocks/assets/js/payment-methods/local-payment/klarna/hooks/use-process-payment.js:31
-#: packages/blocks/build/commons.js:3985
+#: packages/blocks/build/commons.js:4081
 msgid "Your purchase is not approved."
 msgstr ""
 
@@ -1361,7 +1374,7 @@ msgstr ""
 
 #: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:72
 #: packages/blocks/assets/js/payment-methods/local-payment/wechat.js:129
-#: packages/blocks/build/commons.js:4582
+#: packages/blocks/build/commons.js:4685
 msgid "Scan the QR code using your WeChat app. Once scanned click the Place Order button."
 msgstr ""
 
@@ -2232,6 +2245,34 @@ msgstr ""
 msgid "After clicking \"%s\", you will be redirected to Afterpay to complete your purchase securely."
 msgstr ""
 
+#: templates/checkout/boleto.php:12
+msgid "Enter your CPF/CNPJ"
+msgstr ""
+
+#: templates/checkout/boleto.php:18
+#: packages/blocks/assets/js/payment-methods/local-payment/boleto.js:48
+#: packages/blocks/build/commons.js:3364
+msgid "Test mode values"
+msgstr ""
+
+#: templates/checkout/boleto.php:28
+#: packages/blocks/assets/js/payment-methods/local-payment/boleto.js:58
+#: packages/blocks/build/commons.js:3374
+msgid "Accepted formats"
+msgstr ""
+
+#: templates/checkout/boleto.php:30
+#: packages/blocks/assets/js/payment-methods/local-payment/boleto.js:61
+#: packages/blocks/build/commons.js:3377
+msgid "XXX.XXX.XXX-XX or XXXXXXXXXXX"
+msgstr ""
+
+#: templates/checkout/boleto.php:33
+#: packages/blocks/assets/js/payment-methods/local-payment/boleto.js:65
+#: packages/blocks/build/commons.js:3381
+msgid "XX.XXX.XXX/XXXX-XX or XXXXXXXXXXXXXX"
+msgstr ""
+
 #: templates/checkout/checkout-banner.php:9
 msgid "Express Checkout"
 msgstr ""
@@ -2246,29 +2287,34 @@ msgstr ""
 msgid "%s is not a valid blocks Stripe custom form. Please choose another custom form option in the Credit Card Settings."
 msgstr ""
 
+#: packages/blocks/assets/js/payment-methods/local-payment/boleto.js:27
+#: packages/blocks/build/commons.js:3343
+msgid "Please enter a valid CPF/CNPJ value"
+msgstr ""
+
 #: packages/blocks/assets/js/payment-methods/local-payment/hooks/use-create-source.js:73
 #: packages/blocks/assets/js/payment-methods/local-payment/hooks/use-validate-checkout.js:10
-#: packages/blocks/build/commons.js:3566
-#: packages/blocks/build/commons.js:3603
+#: packages/blocks/build/commons.js:3661
+#: packages/blocks/build/commons.js:3698
 msgid "Please enter your payment info before proceeding."
 msgstr ""
 
 #: packages/blocks/assets/js/payment-methods/local-payment/klarna/index.js:101
-#: packages/blocks/build/commons.js:4098
+#: packages/blocks/build/commons.js:4194
 msgid "Please fill out all required fields before paying with Klarna."
 msgstr ""
 
 #: packages/blocks/assets/js/payment-methods/local-payment/wechat.js:50
-#: packages/blocks/build/commons.js:4503
+#: packages/blocks/build/commons.js:4606
 msgid "Please scan your QR code to continue with payment."
 msgstr ""
 
 #: packages/blocks/assets/js/payment-methods/local-payment/wechat.js:96
-#: packages/blocks/build/commons.js:4549
+#: packages/blocks/build/commons.js:4652
 msgid "Please fill out all the required fields in order to complete the WeChat payment."
 msgstr ""
 
 #: packages/blocks/assets/js/payment-methods/local-payment/wechat.js:126
-#: packages/blocks/build/commons.js:4579
+#: packages/blocks/build/commons.js:4682
 msgid "Test mode: Click the Place Order button to proceed."
 msgstr ""

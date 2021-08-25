@@ -61,4 +61,6 @@ class WC_Stripe_Constants {
 	const REQUIRES_CAPTURE = 'requires_capture';
 
 	const REQUIRES_PAYMENT_METHOD = 'requires_payment_method';
+
+	const SETUP_INTENT_ID = '_setup_intent_id';
 }

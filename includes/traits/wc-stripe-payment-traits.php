@@ -30,11 +30,12 @@ trait WC_Stripe_Payment_Intent_Trait {
 	 * @param \Stripe\PaymentIntent $intent
 	 * @param WC_Order $order
 	 */
-	public function get_payment_intent_checkout_url( $intent, $order ) {
+	public function get_payment_intent_checkout_url( $intent, $order, $type = 'intent' ) {
 		global $wp;
 
 		// rand is used to generate some random entropy so that window hash events are triggered.
 		$args = array(
+			'type'          => $type,
 			'client_secret' => $intent->client_secret,
 			'order_id'      => $order->get_id(),
 			'order_key'     => $order->get_order_key(),
@@ -93,7 +94,7 @@ trait WC_Stripe_Local_Payment_Intent_Trait {
 	 * @param \Stripe\PaymentIntent $secret
 	 * @param WC_Order $order
 	 */
-	public function get_payment_intent_checkout_url( $intent, $order ) {
+	public function get_payment_intent_checkout_url( $intent, $order, $type = 'intent' ) {
 		// rand is used to generate some random entropy so that window hash events are triggered.
 		return sprintf(
 			'#response=%s',

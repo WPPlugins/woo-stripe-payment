@@ -42,6 +42,7 @@ export const useAfterProcessLocalPayment = (
                         if (result.error) {
                             throw new StripeError(result.error);
                         }
+                        window.location = decodeURI(order.order_received_url);
                     }
                 } catch (e) {
                     console.log(e);

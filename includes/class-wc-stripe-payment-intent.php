@@ -68,6 +68,13 @@ class WC_Stripe_Payment_Intent extends WC_Stripe_Payment {
 			);
 		}
 		if ( in_array( $intent->status, array( 'requires_action', 'requires_payment_method', 'requires_source_action', 'requires_source' ), true ) ) {
+			// If the payment method isn't synchronous, set it's status to on-hold so if the customer
+			// skips the redirect and the payment takes 1 or more days, the payment won't be cancelled
+			// due to the WooCommerce pending payment status.
+			if ( ! $this->payment_method->synchronous ) {
+				$order->update_status( 'on-hold' );
+			}
+
 			return (object) array(
 				'complete_payment' => false,
 				'redirect'         => $this->payment_method->get_payment_intent_checkout_url( $intent, $order ),
@@ -330,5 +337,69 @@ class WC_Stripe_Payment_Intent extends WC_Stripe_Payment {
 	 */
 	public function can_void_order( $order ) {
 		return $order->get_meta( WC_Stripe_Constants::PAYMENT_INTENT_ID );
+	}
+
+	/**
+	 * @param WC_Order $order
+	 * @param WC_Payment_Gateway_Stripe $payment_method
+	 * @param false $use_saved_method
+	 *
+	 * @return array|string[]
+	 * @throws \Stripe\Exception\ApiErrorException
+	 */
+	public function process_zero_total_order( $order, $payment_method, $use_saved_method = false ) {
+		if ( $use_saved_method ) {
+			// check if there is any existing setup intent associated with the order
+			try {
+				if ( ( $intent_id = $order->get_meta( WC_Stripe_Constants::SETUP_INTENT_ID ) ) ) {
+					if ( $payment_method->payment_method_token ) {
+						$intent = $this->gateway->setupIntents->update( $intent_id, array(
+							'payment_method' => $payment_method->payment_method_token
+						) );
+					} else {
+						$intent = $this->gateway->setupIntents->retrieve( $intent_id );
+					}
+				} else {
+					// create a setup intent
+					$customer_id = wc_stripe_get_customer_id( $order->get_customer_id() );
+					$params      = array(
+						'confirm'        => true,
+						'customer'       => $customer_id,
+						'payment_method' => $payment_method->payment_method_token,
+						'usage'          => 'on_session',
+					);
+					$payment_method->add_stripe_order_args( $params, $order );
+					$intent = $this->gateway->setupIntents->create( apply_filters( 'wc_stripe_setup_intent_params', $params, $order, $this->payment_method ) );
+				}
+				if ( is_wp_error( $intent ) ) {
+					throw new Exception( $intent->get_error_message() );
+				}
+				$order->update_meta_data( WC_Stripe_Constants::SETUP_INTENT_ID, $intent->id );
+				$order->save();
+
+				if ( in_array( $intent->status, array(
+					'requires_action',
+					'requires_payment_method',
+					'requires_source_action',
+					'requires_source',
+					'requires_confirmation'
+				), true ) ) {
+					return array(
+						'result'   => 'success',
+						'redirect' => $this->payment_method->get_payment_intent_checkout_url( $intent, $order, 'setup_intent' ),
+					);
+				} elseif ( $intent->status === 'succeeded' ) {
+					$payment_method->payment_method_token = $intent->payment_method;
+
+					return parent::process_zero_total_order( $order, $payment_method );
+				}
+			} catch ( Exception $e ) {
+				wc_add_notice( sprintf( __( 'Error processing payment. Reason: %s', 'woo-stripe-payment' ), $e->getMessage() ), 'error' );
+
+				return $this->order_error();
+			}
+		}
+
+		return parent::process_zero_total_order( $order, $payment_method );
 	}
 }

@@ -176,3 +176,16 @@
     font-size: 16px;
   }
 }
+
+.wc-stripe-boleto__description {
+  margin-top: 10px;
+
+  div {
+    display: flex;
+    align-items: center;
+
+    label {
+      margin: 0;
+    }
+  }
+}

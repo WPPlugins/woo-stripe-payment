@@ -385,7 +385,8 @@
         return this.is_add_payment_method_page() || this.is_change_payment_method() ||
             (this.is_current_page('checkout') && this.cart_contains_subscription() && this.get_gateway_data() && this.get_total_price_cents() == 0) ||
             (this.is_current_page('checkout') && typeof wc_stripe_preorder_exists !== 'undefined') ||
-            (this.is_current_page('order_pay') && 'pre_order' in this.get_gateway_data() && this.get_gateway_data().pre_order === true);
+            (this.is_current_page('order_pay') && 'pre_order' in this.get_gateway_data() && this.get_gateway_data().pre_order === true) ||
+            (this.is_current_page('product') && this.get_total_price_cents() == 0);
     }
 
     new CC();

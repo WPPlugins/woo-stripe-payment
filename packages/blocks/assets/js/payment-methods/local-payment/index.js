@@ -13,3 +13,4 @@ import './becs';
 import './grabpay';
 import './alipay'
 import './afterpay';
+import './boleto';

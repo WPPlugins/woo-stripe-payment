@@ -21,7 +21,7 @@
     }
 
     MiniCart.prototype.unblock_cart = function () {
-        $(this.container).closest('.widget_shopping_cart_content').find('.wc-stripe-overlay').addClass('active');
+        $(this.container).closest('.widget_shopping_cart_content').find('.wc-stripe-overlay').removeClass('active');
     }
 
     /*------------------------- GPay -------------------------*/

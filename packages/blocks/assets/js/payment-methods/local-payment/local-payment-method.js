@@ -103,7 +103,8 @@ const LocalPaymentIntentMethod = (
         eventRegistration,
         activePaymentMethod,
         confirmationMethod = null,
-        component = null
+        component = null,
+        callback = null
     }) => {
     const elements = useElements();
     const {billingData} = billing;
@@ -114,9 +115,14 @@ const LocalPaymentIntentMethod = (
             return {
                 [getData('paymentType')]: elements.getElement(component)
             }
+        } else if (callback) {
+            return callback();
         }
         return {};
-    }, [elements]);
+    }, [
+        elements,
+        callback
+    ]);
     const {setIsValid} = useValidateCheckout({
             subscriber: onPaymentProcessing,
             responseTypes,
@@ -145,17 +151,18 @@ const LocalPaymentIntentMethod = (
                 name={getData('name')}
                 options={getData('elementOptions')}
                 onChange={onChange}
-                element={component}/>
+                element={component}
+                callback={callback}/>
         )
     }
     return null;
 }
 
-const LocalPaymentElementContainer = ({name, onChange, element, options}) => {
+const LocalPaymentElementContainer = ({name, onChange, element, options, ...props}) => {
     const Tag = element;
     return (
         <div className={`wc-stripe-local-payment-container ${name} ${Tag.displayName}`}>
-            <Tag options={options} onChange={onChange}/>
+            <Tag options={options} onChange={onChange} {...props}/>
         </div>
     )
 }

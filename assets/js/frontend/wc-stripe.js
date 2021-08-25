@@ -715,6 +715,26 @@
         }
     }
 
+    wc_stripe.BaseGateway.prototype.handle_card_setup = function (obj) {
+        try {
+            this.stripe.confirmCardSetup(obj.client_secret).then(function (result) {
+                if (result.error) {
+                    return this.submit_error(result.error);
+                }
+                if (this.is_current_page('order_pay')) {
+                    this.get_form().submit();
+                } else {
+                    this.process_payment(obj.order_id, obj.order_key);
+                }
+            }.bind(this)).catch(function (error) {
+                this.submit_error(error.message);
+            }.bind(this))
+            return false;
+        } catch (err) {
+
+        }
+    }
+
     wc_stripe.BaseGateway.prototype.hashchange = function (e) {
         var match = e.newURL.match(/response=(.*)/);
         if (match) {
@@ -722,7 +742,11 @@
                 var obj = JSON.parse(window.atob(decodeURIComponent(match[1])));
                 if (obj && obj.hasOwnProperty('client_secret') && obj.gateway_id === this.gateway_id) {
                     history.pushState({}, '', window.location.pathname);
-                    this.handle_card_action(obj);
+                    if (obj.type === 'intent') {
+                        this.handle_card_action(obj);
+                    } else {
+                        this.handle_card_setup(obj);
+                    }
                 }
             } catch (err) {
 
@@ -1163,7 +1187,7 @@
         } else {
             this.hide_payment_button();
 
-            if (payment_method.indexOf('stripe_') < 0) {
+            if (payment_method && payment_method.indexOf('stripe_') < 0) {
                 this.show_place_order();
             }
         }

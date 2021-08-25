@@ -165,7 +165,7 @@ function wc_stripe_process_charge_failed( $charge, $request ) {
 			// and there is no completed date on the order. If there is a complete date it
 			// means payment_complete was called on the order at some point
 			if ( ! $payment_method->synchronous && ! $order->get_date_completed() ) {
-				$order->update_status( 'failed', $charge->failure_message );
+				$order->update_status( apply_filters( 'wc_stripe_charge_failed_status', 'failed' ), $charge->failure_message );
 			}
 		}
 	}

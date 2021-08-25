@@ -99,7 +99,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 *
 	 * @var string
 	 */
-	protected $payment_method_token = null;
+	public $payment_method_token = null;
 
 	/**
 	 *
@@ -1163,7 +1163,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 */
 	public function process_zero_total_order( $order ) {
 		// save payment method if necessary
-		if ( $this->should_save_payment_method( $order ) ) {
+		if ( ! defined( WC_Stripe_Constants::PROCESSING_PAYMENT ) && $this->should_save_payment_method( $order ) ) {
 			$result = $this->save_payment_method( $this->get_new_source_token(), $order );
 			if ( is_wp_error( $result ) ) {
 				wc_add_notice( $result->get_error_message(), 'error' );
@@ -1172,20 +1172,11 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 			}
 		} else {
 			$this->payment_method_token = $this->get_saved_source_id();
-		}
-		$this->save_zero_total_meta( $order );
-		if ( 'capture' === $this->get_option( 'charge_type' ) ) {
-			$order->payment_complete();
-		} else {
-			$order_status = $this->get_option( 'order_status' );
-			$order->update_status( apply_filters( 'wc_stripe_authorized_order_status', 'default' === $order_status ? 'on-hold' : $order_status, $order, $this ) );
-		}
-		WC()->cart->empty_cart();
 
-		return array(
-			'result'   => 'success',
-			'redirect' => $order->get_checkout_order_received_url(),
-		);
+			return $this->payment_object->process_zero_total_order( $order, $this, true );
+		}
+
+		return $this->payment_object->process_zero_total_order( $order, $this );
 	}
 
 	/**
@@ -1221,7 +1212,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 
 		return array(
 			'result'   => 'success',
-			'redirect' => $order->get_checkout_order_received_url(),
+			'redirect' => $this->get_return_url( $order ),
 		);
 	}
 
@@ -1229,7 +1220,7 @@ abstract class WC_Payment_Gateway_Stripe extends WC_Payment_Gateway {
 	 *
 	 * @param WC_Order $order
 	 */
-	protected function save_zero_total_meta( $order, $token = null ) {
+	public function save_zero_total_meta( $order, $token = null ) {
 		$token = ! $token ? $this->get_token( $this->payment_method_token, $order->get_user_id() ) : $token;
 		$order->set_payment_method_title( $token->get_payment_method_title() );
 		$order->update_meta_data( WC_Stripe_Constants::MODE, wc_stripe_mode() );

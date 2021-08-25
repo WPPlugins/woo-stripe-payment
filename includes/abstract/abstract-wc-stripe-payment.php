@@ -160,6 +160,29 @@ abstract class WC_Stripe_Payment {
 	}
 
 	/**
+	 * @param WC_Order $order
+	 * @param WC_Payment_Gateway_Stripe $payment_method
+	 * @param bool $use_saved_method
+	 *
+	 * @since 3.3.8
+	 */
+	public function process_zero_total_order( $order, $payment_method, $use_saved_method = false ) {
+		$payment_method->save_zero_total_meta( $order );
+		if ( 'capture' === $payment_method->get_option( 'charge_type' ) ) {
+			$order->payment_complete();
+		} else {
+			$order_status = $payment_method->get_option( 'order_status' );
+			$order->update_status( apply_filters( 'wc_stripe_authorized_order_status', 'default' === $order_status ? 'on-hold' : $order_status, $order, $payment_method ) );
+		}
+		WC()->cart->empty_cart();
+
+		return array(
+			'result'   => 'success',
+			'redirect' => $payment_method->get_return_url( $order ),
+		);
+	}
+
+	/**
 	 * Return a failed order response.
 	 *
 	 * @return array

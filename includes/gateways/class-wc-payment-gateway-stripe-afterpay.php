@@ -77,7 +77,7 @@ class WC_Payment_Gateway_Stripe_Afterpay extends WC_Payment_Gateway_Stripe_Local
 			),
 			'checkout_styling'            => array(
 				'type'  => 'title',
-				'title' => __( 'Checkout Page Styling' )
+				'title' => __( 'Checkout Page Styling', 'woo-stripe-payments' )
 			),
 			'icon_checkout'               => array(
 				'title'       => __( 'Icon', 'woo-stripe-payment' ),

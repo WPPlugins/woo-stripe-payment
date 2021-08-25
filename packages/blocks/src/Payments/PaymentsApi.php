@@ -106,15 +106,9 @@ class PaymentsApi {
 		$this->container->register( AfterpayPayment::class, function ( Container $container ) {
 			return new AfterpayPayment( $container->get( AssetsApi::class ) );
 		} );
-	}
-
-	private function get_registration_callback( $callback, $clazz ) {
-		return function ( $container ) use ( $callback, $clazz ) {
-			$gateways         = WC()->payment_gateways()->payment_gateways();
-			$reflection_class = new \ReflectionClass( $clazz );
-			$name             = $reflection_class->getDefaultProperties()['name'];
-			$callback( $container, $gateways[ $name ] );
-		};
+		$this->container->register( BoletoPayment::class, function ( Container $container ) {
+			return new BoletoPayment( $container->get( AssetsApi::class ) );
+		} );
 	}
 
 	/**
@@ -145,7 +139,8 @@ class PaymentsApi {
 			AlipayPayment::class,
 			KlarnaPayment::class,
 			ACHPayment::class,
-			AfterpayPayment::class
+			AfterpayPayment::class,
+			BoletoPayment::class
 		);
 		foreach ( $payment_methods as $clazz ) {
 			$this->maybe_add_payment_method_to_registry( $clazz, $registry, $payment_gateways );
