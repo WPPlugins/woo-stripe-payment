@@ -1526,6 +1526,12 @@ ul.payment_methods li.payment_method_stripe_boleto img {
     max-height: 28px;
 }
 
+ul.payment_methods li.payment_method_stripe_oxxo img {
+    max-width: 52px;
+    width: 52px;
+    max-height: 24px;
+}
+
 #wc-stripe-card-element {
     width: 100%;
 }
@@ -1897,14 +1903,15 @@ label[for=payment_method_stripe_afterpay] > #wc-stripe-afterpay-msg {
     margin: 0;
 }
 
-.wc-stripe-boleto__description{
+.wc-stripe-boleto__description {
     margin-top: 10px;
 }
-.wc-stripe-boleto__description div{
+
+.wc-stripe-boleto__description div {
     display: flex;
     align-items: center;
 }
 
-.wc-stripe-boleto__description div label{
+.wc-stripe-boleto__description div label {
     margin: 0;
 }

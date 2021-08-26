@@ -265,6 +265,13 @@
         }.bind(this));
     }
 
+    LocalPayment.prototype.get_element_options = function () {
+        if (this.params.element_options) {
+            return this.params.element_options;
+        }
+        return {};
+    }
+
     /*********** iDEAL ***********/
     function IDEAL(params) {
         this.elementType = 'idealBank';
@@ -327,6 +334,12 @@
 
     function Boleto(params) {
         this.confirmation_method = 'confirmBoletoPayment';
+        LocalPayment.call(this, params);
+        window.addEventListener('hashchange', this.hashChange.bind(this));
+    }
+
+    function OXXO(params) {
+        this.confirmation_method = 'confirmOxxoPayment';
         LocalPayment.call(this, params);
         window.addEventListener('hashchange', this.hashChange.bind(this));
     }
@@ -736,9 +749,23 @@
     Boleto.prototype.get_confirmation_args = function (obj) {
         var args = LocalPayment.prototype.get_confirmation_args.call(this, obj);
         args.payment_method.boleto = {
-            tax_id: $('#wc_stripe_boleto_tax_id').val()
+            tax_id: this.get_tax_id()
         };
         return args;
+    }
+
+    Boleto.prototype.createSource = function () {
+        var tax_id = this.get_tax_id();
+        if (!tax_id) {
+            return this.submit_error({code: 'incomplete_boleto_tax_id'});
+        } else {
+            this.payment_token_received = true;
+            this.get_form().submit();
+        }
+    }
+
+    Boleto.prototype.get_tax_id = function () {
+        return $('#wc_stripe_boleto_tax_id').val();
     }
 
     IDEAL.prototype = $.extend({}, LocalPayment.prototype, IDEAL.prototype);
@@ -761,6 +788,8 @@
 
     Boleto.prototype = $.extend({}, LocalPayment.prototype, Boleto.prototype);
 
+    OXXO.prototype = $.extend({}, LocalPayment.prototype, OXXO.prototype);
+
     /**
      * Local payment types that require JS integration
      * @type {Object}
@@ -775,7 +804,8 @@
         'au_becs_debit': BECS,
         'grabpay': GrabPay,
         'afterpay_clearpay': Afterpay,
-        'boleto': Boleto
+        'boleto': Boleto,
+        'oxxo': OXXO
     }
 
     for (var i in wc_stripe_local_payment_params.gateways) {

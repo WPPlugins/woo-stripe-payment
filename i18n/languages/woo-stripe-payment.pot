@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the Stripe For WooCommerce plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Stripe For WooCommerce 3.3.8\n"
+"Project-Id-Version: Stripe For WooCommerce 3.3.9\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-stripe-payment\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2021-08-25T17:38:17+00:00\n"
+"POT-Creation-Date: 2021-08-26T08:10:22+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.4.0\n"
 "X-Domain: woo-stripe-payment\n"
@@ -99,20 +99,20 @@ msgstr ""
 msgid "When the billing country matches one of these values, the payment method will be shown on the checkout page."
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:237
+#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:238
 msgid "Order %s"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:376
+#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:377
 msgid "Gateway will appear when store currency is <strong>%s</strong>"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:379
+#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:380
 msgid " & billing country is not <strong>%s</strong>"
 msgstr ""
 
-#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:381
-#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:384
+#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:382
+#: includes/abstract/abstract-wc-payment-gateway-stripe-local-payment.php:385
 msgid " & billing country is <strong>%s</strong>"
 msgstr ""
 
@@ -286,7 +286,7 @@ msgid "Error processing payment. Reason: %s"
 msgstr ""
 
 #: includes/abstract/abstract-wc-stripe-rest-controller.php:58
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:256
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:259
 #: includes/controllers/class-wc-stripe-controller-order-actions.php:325
 msgid "You do not have permissions to access this resource."
 msgstr ""
@@ -379,7 +379,7 @@ msgstr ""
 
 #: includes/admin/meta-boxes/views/html-charge-data-subview.php:25
 #: includes/admin/settings/class-wc-stripe-api-settings.php:42
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:185
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:188
 msgid "Live"
 msgstr ""
 
@@ -547,7 +547,7 @@ msgid "When test mode is enabled you can manually enter your API keys or go thro
 msgstr ""
 
 #: includes/admin/settings/class-wc-stripe-api-settings.php:41
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:185
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:188
 msgid "Test"
 msgstr ""
 
@@ -762,40 +762,40 @@ msgstr ""
 msgid "Please review your order details then click Place Order."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:83
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:86
 msgid "You cannot register your domain until you have completed the Connect process on the API Settings page. A registered domain is not required when test mode is enabled."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:112
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:115
 msgid "Domain registered successfully. You can confirm in your Stripe Dashboard at https://dashboard.stripe.com/account/apple_pay."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:136
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:139
 msgid "You must configure your secret key before creating webhooks."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:149
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:152
 msgid "There is already a webhook configured for this site. If you want to delete the webhook, login to your Stripe Dashboard."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:183
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:186
 msgid "Webhook created in Stripe for %s environment. You can test your webhook by logging in to the Stripe dashboard"
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:211
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:214
 msgid "You must enter your API keys or connect the plugin before performing a connection test."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:221
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:224
 msgid "Mode: %s. Invalid secret key. Please check your entry."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:233
 #: includes/controllers/class-wc-stripe-controller-gateway-settings.php:236
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:239
 msgid "Mode: %s. Invalid publishable key. Please check your entry."
 msgstr ""
 
-#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:248
+#: includes/controllers/class-wc-stripe-controller-gateway-settings.php:251
 msgid "Connection test to Stripe was successful. Mode: %s."
 msgstr ""
 
@@ -1274,7 +1274,7 @@ msgstr ""
 
 #: includes/gateways/class-wc-payment-gateway-stripe-klarna.php:374
 #: packages/blocks/assets/js/payment-methods/local-payment/klarna/hooks/use-process-payment.js:31
-#: packages/blocks/build/commons.js:4081
+#: packages/blocks/build/commons.js:4082
 msgid "Your purchase is not approved."
 msgstr ""
 
@@ -1285,6 +1285,15 @@ msgstr ""
 
 #: includes/gateways/class-wc-payment-gateway-stripe-multibanco.php:27
 msgid "Multibanco gateway that integrates with your Stripe account."
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-oxxo.php:27
+#: includes/gateways/class-wc-payment-gateway-stripe-oxxo.php:28
+msgid "OXXO"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-oxxo.php:29
+msgid "OXXO gateway that integrates with your Stripe account."
 msgstr ""
 
 #: includes/gateways/class-wc-payment-gateway-stripe-p24.php:25
@@ -1374,7 +1383,7 @@ msgstr ""
 
 #: includes/gateways/class-wc-payment-gateway-stripe-wechat.php:72
 #: packages/blocks/assets/js/payment-methods/local-payment/wechat.js:129
-#: packages/blocks/build/commons.js:4685
+#: packages/blocks/build/commons.js:4717
 msgid "Scan the QR code using your WeChat app. Once scanned click the Place Order button."
 msgstr ""
 
@@ -2145,6 +2154,10 @@ msgstr ""
 msgid "The IBAN you entered is incomplete."
 msgstr ""
 
+#: includes/wc-stripe-functions.php:1103
+msgid "Please enter a valid CPF / CNPJ"
+msgstr ""
+
 #: includes/wc-stripe-webhook-functions.php:100
 msgid "Charge.succeeded webhook received. Payment has been completed."
 msgstr ""
@@ -2249,25 +2262,25 @@ msgstr ""
 msgid "Enter your CPF/CNPJ"
 msgstr ""
 
-#: templates/checkout/boleto.php:18
+#: templates/checkout/boleto.php:17
 #: packages/blocks/assets/js/payment-methods/local-payment/boleto.js:48
 #: packages/blocks/build/commons.js:3364
 msgid "Test mode values"
 msgstr ""
 
-#: templates/checkout/boleto.php:28
+#: templates/checkout/boleto.php:27
 #: packages/blocks/assets/js/payment-methods/local-payment/boleto.js:58
 #: packages/blocks/build/commons.js:3374
 msgid "Accepted formats"
 msgstr ""
 
-#: templates/checkout/boleto.php:30
+#: templates/checkout/boleto.php:29
 #: packages/blocks/assets/js/payment-methods/local-payment/boleto.js:61
 #: packages/blocks/build/commons.js:3377
 msgid "XXX.XXX.XXX-XX or XXXXXXXXXXX"
 msgstr ""
 
-#: templates/checkout/boleto.php:33
+#: templates/checkout/boleto.php:32
 #: packages/blocks/assets/js/payment-methods/local-payment/boleto.js:65
 #: packages/blocks/build/commons.js:3381
 msgid "XX.XXX.XXX/XXXX-XX or XXXXXXXXXXXXXX"
@@ -2300,21 +2313,21 @@ msgid "Please enter your payment info before proceeding."
 msgstr ""
 
 #: packages/blocks/assets/js/payment-methods/local-payment/klarna/index.js:101
-#: packages/blocks/build/commons.js:4194
+#: packages/blocks/build/commons.js:4195
 msgid "Please fill out all required fields before paying with Klarna."
 msgstr ""
 
 #: packages/blocks/assets/js/payment-methods/local-payment/wechat.js:50
-#: packages/blocks/build/commons.js:4606
+#: packages/blocks/build/commons.js:4638
 msgid "Please scan your QR code to continue with payment."
 msgstr ""
 
 #: packages/blocks/assets/js/payment-methods/local-payment/wechat.js:96
-#: packages/blocks/build/commons.js:4652
+#: packages/blocks/build/commons.js:4684
 msgid "Please fill out all the required fields in order to complete the WeChat payment."
 msgstr ""
 
 #: packages/blocks/assets/js/payment-methods/local-payment/wechat.js:126
-#: packages/blocks/build/commons.js:4682
+#: packages/blocks/build/commons.js:4714
 msgid "Test mode: Click the Place Order button to proceed."
 msgstr ""

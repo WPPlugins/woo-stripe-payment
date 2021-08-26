@@ -70,7 +70,10 @@ class WC_Stripe_Controller_Gateway_Settings extends WC_Stripe_Rest_Controller {
 			}
 		}
 		$server_name = ! empty( $request['hostname'] ) ? $request['hostname'] : $_SERVER['SERVER_NAME'];
-
+		/**
+		 * @since 3.3.9
+		 */
+		$server_name = apply_filters( 'wc_stripe_apple_pay_domain', $server_name );
 		if ( strstr( $server_name, 'www.' ) ) {
 			$server_name_2 = str_replace( 'www.', '', $server_name );
 		} else {

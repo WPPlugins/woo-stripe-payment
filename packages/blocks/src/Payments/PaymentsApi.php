@@ -109,6 +109,9 @@ class PaymentsApi {
 		$this->container->register( BoletoPayment::class, function ( Container $container ) {
 			return new BoletoPayment( $container->get( AssetsApi::class ) );
 		} );
+		$this->container->register( OXXOPayment::class, function ( Container $container ) {
+			return new OXXOPayment( $container->get( AssetsApi::class ) );
+		} );
 	}
 
 	/**
@@ -140,7 +143,8 @@ class PaymentsApi {
 			KlarnaPayment::class,
 			ACHPayment::class,
 			AfterpayPayment::class,
-			BoletoPayment::class
+			BoletoPayment::class,
+			OXXOPayment::class
 		);
 		foreach ( $payment_methods as $clazz ) {
 			$this->maybe_add_payment_method_to_registry( $clazz, $registry, $payment_gateways );

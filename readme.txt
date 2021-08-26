@@ -4,7 +4,7 @@ Tags: stripe, ach, klarna, credit card, apple pay, google pay, ideal, sepa, sofo
 Requires at least: 3.0.1
 Tested up to: 5.8
 Requires PHP: 5.6
-Stable tag: 3.3.8
+Stable tag: 3.3.9
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -60,6 +60,12 @@ If you're site is not loading over https, then Stripe won't render the Payment R
 8. Edit payment gateways on the product page
 
 == Changelog ==
+= 3.3.9 =
+* Added - OXXO payment method support for standard checkout and [WooCommerce Blocks](https://wordpress.org/plugins/woo-gutenberg-products-block/)
+* Added - WeChat support for currencies CNY, DKK, NOK, SEC, CHF
+* Added - Validate that Boleto CPF / CNPJ field has been populated before placing order
+* Added - Filter "wc_stripe_local_element_options" which can be used to customize the locale of the local payment method
+* Updated - Don't rely on WooCommerce Setting "Number of decimals" when converting amount to cents.
 = 3.3.8 =
 * Added - Boleto payment method support for standard checkout and [WooCommerce Blocks](https://wordpress.org/plugins/woo-gutenberg-products-block/)
 * Added - Better support for WooCommerce One Page Checkout plugin. 3DS is now requested for cards when required on product page.

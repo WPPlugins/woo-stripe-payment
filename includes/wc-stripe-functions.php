@@ -679,7 +679,7 @@ function wc_stripe_add_number_precision( $value, $currency = '', $round = true )
 	$value          = round( $value, $decimals );
 	$currency       = empty( $currency ) ? get_woocommerce_currency() : $currency;
 	$currencies     = wc_stripe_get_currencies();
-	$exp            = isset( $currencies[ $currency ] ) ? $currencies[ $currency ] : $decimals;
+	$exp            = isset( $currencies[ $currency ] ) ? $currencies[ $currency ] : 2;
 	$cent_precision = pow( 10, $exp );
 	$value          = $value * $cent_precision;
 	$value          = $round ? round( $value, wc_get_rounding_precision() - $decimals ) : $value;
@@ -1099,7 +1099,8 @@ function wc_stripe_get_error_messages() {
 			'empty_element'                    => __( 'Please select a payment method before proceeding.', 'woo-stripe-payment' ),
 			'empty_element_sepa_debit'         => __( 'Please enter your IBAN before proceeding.', 'woo-stripe-payment' ),
 			'empty_element_ideal'              => __( 'Please select a bank before proceeding', 'woo-stripe-payment' ),
-			'incomplete_iban'                  => __( 'The IBAN you entered is incomplete.', 'woo-stripe-payment' )
+			'incomplete_iban'                  => __( 'The IBAN you entered is incomplete.', 'woo-stripe-payment' ),
+			'incomplete_boleto_tax_id'         => __( 'Please enter a valid CPF / CNPJ', 'woo-stripe-payment' )
 		)
 	);
 }

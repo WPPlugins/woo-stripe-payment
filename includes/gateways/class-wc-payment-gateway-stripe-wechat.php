@@ -17,7 +17,7 @@ class WC_Payment_Gateway_Stripe_WeChat extends WC_Payment_Gateway_Stripe_Local_P
 
 	public function __construct() {
 		$this->local_payment_type = 'wechat';
-		$this->currencies         = array( 'AUD', 'CAD', 'EUR', 'GBP', 'HKD', 'JPY', 'SGD', 'USD' );
+		$this->currencies         = array( 'AUD', 'CAD', 'CHF', 'CNY', 'DKK', 'EUR', 'GBP', 'HKD', 'JPY', 'NOK', 'SEK', 'SGD', 'USD' );
 		$this->id                 = 'stripe_wechat';
 		$this->tab_title          = __( 'WeChat', 'woo-stripe-payment' );
 		$this->template_name      = 'local-payment.php';
