@@ -28,7 +28,7 @@
                 $button.addClass('banner-checkout');
                 $button.on('click', this.start.bind(this));
                 $(this.banner_container).empty().append($button);
-                $(this.banner_container).show().parent().parent().addClass('active');
+                $(this.banner_container).show().addClass('active').closest('.wc-stripe-banner-checkout').addClass('active');
             }
         }.bind(this))
     }
@@ -37,7 +37,7 @@
      * @return {[type]}
      */
     ApplePay.prototype.append_button = function () {
-        $('#place_order').parent().append(this.$button);
+        $('#place_order').after(this.$button);
         this.trigger_payment_method_selected();
     }
 
@@ -55,6 +55,7 @@
         if ($(e.target).is('.banner-checkout')) {
             this.set_payment_method(this.gateway_id);
             this.set_use_new_option(true);
+            $('[name="terms"]').prop('checked', true);
         }
         wc_stripe.ApplePay.prototype.start.apply(this, arguments);
     }
@@ -66,7 +67,7 @@
         }
         this.fields.toFormFields({update_shipping_method: false});
         if (this.checkout_fields_valid()) {
-            this.get_form().submit();
+            this.get_form().trigger('submit');
         }
     }
 

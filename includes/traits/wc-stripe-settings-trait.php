@@ -1,11 +1,12 @@
 <?php
+
 defined( 'ABSPATH' ) || exit();
 
 /**
  *
- * @author Payment Plugins
  * @since 3.1.0
  *
+ * @author Payment Plugins
  */
 trait WC_Stripe_Settings_Trait {
 
@@ -20,7 +21,7 @@ trait WC_Stripe_Settings_Trait {
 	}
 
 	public function is_active( $key ) {
-		return $this->get_option( $key ) === 'yes';
+		return wc_string_to_bool( $this->get_option( $key ) );
 	}
 
 	public function admin_options() {
@@ -198,7 +199,8 @@ trait WC_Stripe_Settings_Trait {
 			if ( ! in_array( $this->get_field_type( $field ), $skip_types ) && ! $skip ) {
 				try {
 					$this->settings[ $key ] = $this->get_field_value( $key, $field, $post_data );
-				} catch ( Exception $e ) {
+				}
+				catch ( Exception $e ) {
 					$this->add_error( $e->getMessage() );
 				}
 			}
@@ -214,4 +216,5 @@ trait WC_Stripe_Settings_Trait {
 	public function validate_multi_select_countries_field( $key, $value ) {
 		return is_array( $value ) ? array_map( 'wc_clean', array_map( 'stripslashes', $value ) ) : '';
 	}
+
 }

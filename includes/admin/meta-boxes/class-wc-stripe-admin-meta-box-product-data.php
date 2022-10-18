@@ -57,6 +57,7 @@ class WC_Stripe_Admin_Meta_Box_Product_Data {
 	}
 
 	private static function get_payment_gateways() {
+		$gateways = array();
 		foreach ( self::$_gateways as $gateway ) {
 			$gateways[ $gateway->id ] = $gateway;
 		}
@@ -82,7 +83,7 @@ class WC_Stripe_Admin_Meta_Box_Product_Data {
 			foreach ( $_POST['stripe_gateway_order'] as $i => $gateway ) {
 				$order[ $gateway ] = $loop;
 				if ( isset( $_POST['stripe_capture_type'] ) ) {
-					self::get_product_option( $gateway )->set_option( 'charge_type', $_POST['stripe_capture_type'][ $i ] );
+					self::get_product_option( $gateway )->set_option( 'charge_type', wc_clean( $_POST['stripe_capture_type'][ $i ] ) );
 					self::get_product_option( $gateway )->save();
 				}
 				$loop ++;
@@ -93,6 +94,7 @@ class WC_Stripe_Admin_Meta_Box_Product_Data {
 		}
 		$product->update_meta_data( \WC_Stripe_Constants::PRODUCT_GATEWAY_ORDER, $order );
 	}
+
 }
 
 \PaymentPlugins\WC_Stripe_Admin_Meta_Box_Product_Data::init();

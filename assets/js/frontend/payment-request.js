@@ -51,14 +51,13 @@
             this.disable_payment_button();
             this.old_qty = this.get_quantity();
             var variation = this.get_product_data().variation;
-            if (!this.is_variable_product() || this.variable_product_selected()) {
+            if (!this.processing_calculation && (!this.is_variable_product() || this.variable_product_selected())) {
                 this.cart_calculation(variation.variation_id).then(function () {
-                    if (this.is_variable_product() && $(this.container).is('.processingFoundVariation')) {
+                    if (this.is_variable_product()) {
                         this.createPaymentRequest();
                         this.createPaymentRequestButton();
                         wc_stripe.PaymentRequest.prototype.canMakePayment.apply(this, arguments).then(function () {
                             this.enable_payment_button();
-                            $(this.container).removeClass('processingFoundVariation');
                         }.bind(this));
                     } else {
                         this.enable_payment_button();
@@ -95,8 +94,10 @@
         }
 
         PaymentRequest.prototype.found_variation = function () {
-            $(this.container).addClass('processingFoundVariation');
             wc_stripe.ProductGateway.prototype.found_variation.apply(this, arguments);
+            if (this.can_pay) {
+                this.add_to_cart();
+            }
         }
 
         /**
@@ -194,9 +195,10 @@
          */
         PaymentRequest.prototype.canMakePayment = function () {
             wc_stripe.PaymentRequest.prototype.canMakePayment.apply(this, arguments).then(function () {
+                this.show_icons();
                 if (this.banner_enabled()) {
                     $(this.banner_container).empty().show().append('<div id="wc-stripe-payment-request-banner"></div>');
-                    $(this.banner_container).show().parent().parent().addClass('active');
+                    $(this.banner_container).show().addClass('active').closest('.wc-stripe-banner-checkout').addClass('active');
                     var elements = this.stripe.elements();
                     var button = elements.create("paymentRequestButton", {
                         paymentRequest: this.paymentRequest,
@@ -219,12 +221,11 @@
          * @return {[type]} [description]
          */
         PaymentRequest.prototype.create_button = function () {
-            var $parent = $('#place_order').parent();
             if (this.$button) {
                 this.$button.remove();
             }
             this.$button = $('<div id="wc-stripe-payment-request-container"></div>');
-            $parent.append(this.$button);
+            $('#place_order').after(this.$button);
             wc_stripe.PaymentRequest.prototype.create_button.call(this);
             this.trigger_payment_method_selected();
         }
@@ -247,6 +248,7 @@
         PaymentRequest.prototype.banner_checkout = function (e) {
             this.set_payment_method(this.gateway_id);
             this.set_use_new_option(true);
+            $('[name="terms"]').prop('checked', true);
         }
 
         PaymentRequest.prototype.on_token_received = function () {
@@ -256,13 +258,19 @@
                 this.maybe_set_ship_to_different();
             }
             if (this.checkout_fields_valid()) {
-                this.get_form().submit();
+                this.get_form().trigger('submit');
             }
         }
 
         PaymentRequest.prototype.update_payment_request = function () {
             if ($(this.container).length) {
                 wc_stripe.PaymentRequest.prototype.initialize.call(this);
+            }
+        }
+
+        PaymentRequest.prototype.show_icons = function () {
+            if ($(this.container).length) {
+                $(this.container).find('.wc-stripe-paymentRequest-icon.gpay').show();
             }
         }
     }

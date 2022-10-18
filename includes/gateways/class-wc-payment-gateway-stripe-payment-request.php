@@ -38,7 +38,7 @@ class WC_Payment_Gateway_Stripe_Payment_Request extends WC_Payment_Gateway_Strip
 	}
 
 	public function get_icon() {
-		return wc_stripe_get_template( 'payment-request-icons.php' );
+		return wc_stripe_get_template_html( 'payment-request-icons.php' );
 	}
 
 	public function enqueue_product_scripts( $scripts ) {
@@ -83,17 +83,11 @@ class WC_Payment_Gateway_Stripe_Payment_Request extends WC_Payment_Gateway_Strip
 		);
 	}
 
-	private function get_button_height() {
+	public function get_button_height() {
 		$value = $this->get_option( 'button_height' );
 		$value .= strpos( $value, 'px' ) === false ? 'px' : '';
 
 		return $value;
-	}
-
-	private function get_icon_for_payment_request() {
-		$user_agent = isset( $_SERVER['HTTP_USER_AGENT'] ) ? $_SERVER['HTTP_USER_AGENT'] : '';
-		if ( ! empty( $user_agent ) ) {
-		}
 	}
 
 	public function has_enqueued_scripts( $scripts ) {

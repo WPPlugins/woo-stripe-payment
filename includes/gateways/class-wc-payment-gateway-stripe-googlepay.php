@@ -1,4 +1,5 @@
 <?php
+
 defined( 'ABSPATH' ) || exit();
 
 if ( ! class_exists( 'WC_Payment_Gateway_Stripe' ) ) {
@@ -7,8 +8,8 @@ if ( ! class_exists( 'WC_Payment_Gateway_Stripe' ) ) {
 
 /**
  *
- * @author PaymentPlugins
  * @since 3.0.0
+ * @author PaymentPlugins
  * @package Stripe/Gateways
  */
 class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
@@ -103,6 +104,8 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 				'processing_country' => WC()->countries ? WC()->countries->get_base_country() : wc_get_base_location()['country'],
 				'button_color'       => $this->get_option( 'button_color' ),
 				'button_style'       => $this->get_option( 'button_style' ),
+				'button_size_mode'   => 'fill',
+				'button_locale'      => $this->get_payment_button_locale(),
 				'total_price_label'  => __( 'Total', 'woo-stripe-payment' ),
 				'routes'             => array( 'payment_data' => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->googlepay->rest_uri( 'shipping-data' ) ) ),
 				'messages'           => array( 'invalid_amount' => __( 'Please update you product quantity before using Google Pay.', 'woo-stripe-payment' ) )
@@ -125,7 +128,7 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 		return array(
 			'label' => $label,
 			'type'  => $type,
-			'price' => strval( round( $price, 2 ) )
+			'price' => wc_format_decimal( $price, 2 )
 		);
 	}
 
@@ -133,7 +136,7 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 		return array(
 			'label' => esc_attr( $product->get_name() ),
 			'type'  => 'SUBTOTAL',
-			'price' => strval( round( $product->get_price(), 2 ) )
+			'price' => wc_format_decimal( $product->get_price(), 2 )
 		);
 	}
 
@@ -150,7 +153,7 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 		return array(
 			'label' => $label,
 			'type'  => $type,
-			'price' => strval( round( $price, 2 ) )
+			'price' => wc_format_decimal( $price, 2 )
 		);
 	}
 
@@ -177,9 +180,9 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 	}
 
 	/**
-	 * @param float $price
+	 * @param float            $price
 	 * @param WC_Shipping_Rate $rate
-	 * @param bool $incl_tax
+	 * @param bool             $incl_tax
 	 *
 	 * @return string|void
 	 */
@@ -215,15 +218,9 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 		return $this->get_formatted_shipping_label( $price, $rate, $incl_tax );
 	}
 
-	public function add_to_cart_response( $data ) {
-		$data['googlepay']['displayItems'] = $this->get_display_items();
-
-		return $data;
-	}
-
 	/**
 	 * @param array $deps
-	 * @param $scripts
+	 * @param       $scripts
 	 *
 	 * @return array
 	 */
@@ -238,4 +235,34 @@ class WC_Payment_Gateway_Stripe_GooglePay extends WC_Payment_Gateway_Stripe {
 	public function has_enqueued_scripts( $scripts ) {
 		return wp_script_is( $scripts->get_handle( 'googlepay-checkout' ) );
 	}
+
+	/**
+	 * @since 3.3.14
+	 * @return mixed|void
+	 */
+	public function get_payment_button_locale() {
+		$locale        = wc_stripe_get_site_locale();
+		$button_locale = null;
+		if ( 'auto' !== $locale ) {
+			$button_locale = substr( $locale, 0, 2 );
+			if ( ! in_array( $button_locale, $this->get_supported_button_locales() ) ) {
+				$button_locale = null;
+			}
+		}
+
+		return apply_filters( 'wc_stripe_googlepay_get_button_locale', $button_locale, $this );
+	}
+
+	/**
+	 * @since 3.3.14
+	 * @return mixed|void
+	 */
+	public function get_supported_button_locales() {
+		return apply_filters( 'wc_stripe_googlepay_supported_button_locales',
+			array( 'en', 'ar', 'bg', 'ca', 'cs', 'da', 'de', 'el', 'es', 'et', 'fi', 'fr', 'hr',
+			       'id', 'it', 'ja', 'ko', 'ms', 'nl', 'no', 'pl', 'pt', 'ru', 'sk', 'sl', 'sr', 'sv', 'th', 'tr', 'uk', 'zh'
+			)
+		);
+	}
+
 }

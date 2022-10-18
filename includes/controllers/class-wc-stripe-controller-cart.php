@@ -233,9 +233,9 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 		 *
 		 * @var WC_Payment_Gateway_Stripe $gateway
 		 */
-		$gateway = WC()->payment_gateways()->payment_gateways()[ $payment_method ];
-
-		list( $product_id, $qty, $variation_id, $variation ) = $this->get_add_to_cart_args( $request );
+		$gateway   = WC()->payment_gateways()->payment_gateways()[ $payment_method ];
+		$cart_args = $this->get_add_to_cart_args( $request );
+		list( $product_id, $qty, $variation_id, $variation ) = array_values( $cart_args );
 
 		// stash cart so clean calculation can be performed.
 		wc_stripe_stash_cart( WC()->cart, false );
@@ -249,8 +249,8 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 					array(
 						'data' => $gateway->add_to_cart_response(
 							array(
-								'total'           => round( WC()->cart->total, 2 ),
-								'subtotal'        => round( WC()->cart->subtotal, 2 ),
+								'total'           => wc_format_decimal( WC()->cart->total, 2 ),
+								'subtotal'        => wc_format_decimal( WC()->cart->subtotal, 2 ),
 								'totalCents'      => wc_stripe_add_number_precision( WC()->cart->total ),
 								'displayItems'    => $gateway->get_display_items( 'cart' ),
 								'shippingOptions' => $gateway->get_formatted_shipping_methods(),
@@ -262,7 +262,7 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 				)
 			);
 			// save the product cart so it can be used for shipping calculations etc.
-			wc_stripe_stash_product_cart( WC()->cart );
+			wc_stripe_stash_product_cart( WC()->cart, $this->filtered_body_params( $request->get_body_params(), array_keys( $cart_args ) ) );
 			// put cart contents back to how they were before.
 			wc_stripe_restore_cart( WC()->cart );
 
@@ -278,9 +278,10 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 	public function cart_calculation( $request ) {
 		wc_maybe_define_constant( 'WOOCOMMERCE_CART', true );
 
-		list( $product_id, $qty, $variation_id, $variation ) = $this->get_add_to_cart_args( $request );
+		$cart_args = $this->get_add_to_cart_args( $request );
+		list( $product_id, $qty, $variation_id, $variation ) = array_values( $cart_args );
 
-		wc_stripe_stash_cart( WC()->cart, false );
+		wc_stripe_stash_cart( WC()->cart, false, $this->filtered_body_params( $request->get_body_params(), array_keys( $cart_args ) ) );
 
 		if ( WC()->cart->add_to_cart( $product_id, $qty, $variation_id, $variation ) ) {
 			$payment_method = $request->get_param( 'payment_method' );
@@ -310,7 +311,7 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 		} else {
 			$response = new WP_Error( 'cart-error', $this->get_error_messages(), array( 'status' => 200 ) );
 		}
-		wc_stripe_stash_product_cart( WC()->cart );
+		wc_stripe_stash_product_cart( WC()->cart, $this->filtered_body_params( $request->get_body_params(), array_keys( $cart_args ) ) );
 		wc_stripe_restore_cart( WC()->cart );
 		wc_clear_notices();
 
@@ -370,9 +371,9 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 	 */
 	private function get_add_to_cart_args( $request ) {
 		$args      = array(
-			$request->get_param( 'product_id' ),
-			$request->get_param( 'qty' ),
-			$request->get_param( 'variation_id' )
+			'product_id'   => $request->get_param( 'product_id' ),
+			'qty'          => $request->get_param( 'qty' ),
+			'variation_id' => $request->get_param( 'variation_id' )
 		);
 		$variation = array();
 		if ( $request->get_param( 'variation_id' ) ) {
@@ -385,5 +386,13 @@ class WC_Stripe_Controller_Cart extends WC_Stripe_Rest_Controller {
 		$args[] = $variation;
 
 		return $args;
+	}
+
+	private function filtered_body_params( $params, $filter_keys ) {
+		$filter_keys = array_merge( array_filter( $filter_keys ), array( 'payment_method', 'currency', 'page_id' ) );
+
+		return array_filter( $params, function ( $key ) use ( $filter_keys ) {
+			return ! in_array( $key, $filter_keys, true );
+		}, ARRAY_FILTER_USE_KEY );
 	}
 }

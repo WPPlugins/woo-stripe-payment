@@ -1,11 +1,12 @@
 <?php
+
 defined( 'ABSPATH' ) || exit();
 
 /**
  *
- * @since 3.0.0
+ * @since   3.0.0
  * @package Stripe/Gateways
- * @author User
+ * @author  User
  *
  */
 class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
@@ -14,18 +15,21 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 
 	protected $payment_method_type = 'card';
 
+	public $installments;
+
 	public function __construct() {
 		$this->id                 = 'stripe_cc';
-		$this->tab_title          = __( 'Credit Cards', 'woo-stripe-payment' );
+		$this->tab_title          = __( 'Credit/Debit Cards', 'woo-stripe-payment' );
 		$this->template_name      = 'credit-card.php';
 		$this->token_type         = 'Stripe_CC';
 		$this->method_title       = __( 'Stripe Credit Cards', 'woo-stripe-payment' );
 		$this->method_description = __( 'Credit card gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
 		parent::__construct();
+		$this->installments = \PaymentPlugins\Stripe\Installments\InstallmentController::instance();
 	}
 
 	public function get_icon() {
-		$cards = $this->get_option( 'cards' );
+		$cards = $this->get_option( 'cards', array() );
 		$icons = array();
 		foreach ( $cards as $card ) {
 			$icons[ $card ] = stripe_wc()->assets_url( "img/cards/{$card}.svg" );
@@ -61,8 +65,9 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 			array(
 				'cardOptions'        => $this->get_card_form_options(),
 				'customFieldOptions' => $this->get_card_custom_field_options(),
-				'elementOptions'     => $this->get_element_options(),
+				'cardFormType'       => $this->get_active_card_form_type(),
 				'custom_form'        => $this->is_custom_form_active(),
+				'custom_form_name'   => $this->get_option( 'custom_form' ),
 				'html'               => array( 'card_brand' => sprintf( '<img id="wc-stripe-card" src="%s" />', $this->get_custom_form()['cardBrand'] ) ),
 				'cards'              => array(
 					'visa'       => stripe_wc()->assets_url( 'img/cards/visa.svg' ),
@@ -75,6 +80,11 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 					'unknown'    => $this->get_custom_form()['cardBrand'],
 				),
 				'postal_regex'       => $this->get_postal_code_regex(),
+				'notice_location'    => $this->get_option( 'notice_location' ),
+				'notice_selector'    => $this->get_notice_css_selector(),
+				'installments'       => array(
+					'loading' => __( 'Loading installments...', 'woo-stripe-payment' )
+				)
 			)
 		);
 	}
@@ -82,7 +92,7 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 	/**
 	 * @since 3.3.0
 	 */
-	private function get_card_form_options() {
+	public function get_card_form_options() {
 		$options = array(
 			'style' => $this->get_form_style()
 		);
@@ -91,10 +101,10 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 	}
 
 	/**
-	 * @return mixed|void
 	 * @since 3.3.0
+	 * @return mixed|void
 	 */
-	private function get_card_custom_field_options() {
+	public function get_card_custom_field_options() {
 		$style   = $this->get_form_style();
 		$options = array();
 		foreach ( [ 'cardNumber', 'cardExpiry', 'cardCvc' ] as $key ) {
@@ -104,7 +114,7 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 		return apply_filters( 'wc_stripe_get_card_custom_field_options', $options, $this );
 	}
 
-	private function get_form_style() {
+	public function get_form_style() {
 		if ( $this->is_custom_form_active() ) {
 			$style = $this->get_custom_form()['elementStyles'];
 		} else {
@@ -127,12 +137,21 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 		return apply_filters( 'wc_stripe_cc_element_style', $style, $this );
 	}
 
-	private function get_custom_form() {
+	public function get_custom_form() {
 		return wc_stripe_get_custom_forms()[ $this->get_option( 'custom_form' ) ];
 	}
 
-	private function get_element_options() {
-		return $this->get_custom_form()['elementOptions'];
+	public function get_element_options( $options = array() ) {
+		if ( $this->is_custom_form_active() ) {
+			return parent::get_element_options( $this->get_custom_form()['elementOptions'] );
+		} elseif ( $this->is_payment_element_active() ) {
+			$payment_intent = \WC_Stripe_Utils::get_payment_intent_from_session();
+			if ( $payment_intent ) {
+				return parent::get_element_options( array( 'clientSecret' => $payment_intent->client_secret ) );
+			}
+		}
+
+		return parent::get_element_options();
 	}
 
 	/**
@@ -142,6 +161,10 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 	 */
 	public function is_custom_form_active() {
 		return $this->get_option( 'form_type' ) === 'custom';
+	}
+
+	public function is_payment_element_active() {
+		return $this->get_option( 'form_type' ) === 'payment';
 	}
 
 	public function get_custom_form_template() {
@@ -210,4 +233,115 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 	public function has_enqueued_scripts( $scripts ) {
 		return wp_script_is( $scripts->get_handle( 'credit-card' ) );
 	}
+
+	/**
+	 * Returns true if the save payment method checkbox can be displayed.
+	 *
+	 * @return boolean
+	 */
+	public function show_save_source() {
+		$page = wc_stripe_get_current_page();
+
+		if ( 'checkout' === $page ) {
+			if ( wcs_stripe_active() ) {
+				if ( WC_Subscriptions_Cart::cart_contains_subscription() ) {
+					return false;
+				}
+				if ( wcs_cart_contains_renewal() ) {
+					return false;
+				}
+			}
+			// @since 3.1.5
+			if ( wc_stripe_pre_orders_active() && WC_Pre_Orders_Cart::cart_contains_pre_order() ) {
+				return ! WC_Pre_Orders_Product::product_is_charged_upon_release( WC_Pre_Orders_Cart::get_pre_order_product() );
+			}
+
+			return apply_filters( 'wc_stripe_cc_show_save_source', $this->is_active( 'save_card_enabled' ) );
+		} elseif ( in_array( $page, array( 'add_payment_method', 'change_payment_method' ) ) ) {
+			return false;
+		} elseif ( 'order_pay' === $page ) {
+			return is_user_logged_in() && $this->is_active( 'save_card_enabled' );
+		}
+	}
+
+	/**
+	 * @since 3.3.32
+	 * @return mixed|void
+	 */
+	private function get_notice_css_selector() {
+		$location = $this->get_option( 'notice_location' );
+		$selector = '';
+		switch ( $location ) {
+			case 'acf':
+				$selector = 'div.payment_method_stripe_cc';
+				break;
+			case 'bcf':
+				$selector = '.wc-stripe-card-notice';
+				break;
+			case 'toc':
+				$selector = 'form.checkout';
+				break;
+			case 'custom':
+				$selector = $this->get_option( 'notice_selector', 'div.payment_method_stripe_cc' );
+				break;
+		}
+
+		return $selector;
+	}
+
+	public function is_installment_available() {
+		$order_id = null;
+		if ( is_checkout_pay_page() ) {
+			global $wp;
+			$order_id = absint( $wp->query_vars['order-pay'] );
+		}
+
+		return $this->installments->is_available( $order_id );
+	}
+
+	public function get_confirmation_method( $order = null ) {
+		return $this->is_payment_element_active() ? 'automatic' : 'manual';
+	}
+
+	/**
+	 * @return string Serves as a wrapper for the form_type option with some validations to ensure
+	 *                a payment intent exists in the session.
+	 */
+	protected function get_active_card_form_type() {
+		$type = $this->get_option( 'form_type' );
+		if ( $this->is_payment_element_active() ) {
+			$payment_intent = WC_Stripe_Utils::get_payment_intent_from_session();
+			if ( ! $payment_intent ) {
+				$type = 'inline';
+			}
+		}
+
+		return $type;
+	}
+
+	public function validate_form_type_field( $key, $value ) {
+		if ( $value !== 'payment' && stripe_wc()->advanced_settings->is_active( 'link_enabled' ) ) {
+			$value = 'payment';
+			WC_Admin_Settings::add_error( __( 'Only the Stripe payment form can be used while Link is enabled.', 'woo-stripe-payment' ) );
+		} elseif ( $value === 'payment' && wc_stripe_test_mode() ) {
+			$key = wc_stripe_get_publishable_key( 'live' );
+			if ( ! $key ) {
+				$value = 'inline';
+				WC_Admin_Settings::add_error( __( 'The Payment Element card form design is only available to connected accounts at this time because it\'s a Stripe beta feature. To use the Payment Element in test mode, use the connect option on the API Settings page.', 'woo-stripe-payment' ) );
+			}
+		}
+
+		return $value;
+	}
+
+	public function get_form_fields() {
+		$fields = parent::get_form_fields();
+		if ( wc_stripe_test_mode() ) {
+			// until server side updates for the payment element are released fully, show a notice
+			$fields['form_type']['options']['payment'] = __( 'Stripe payment form (beta feature)', 'woo-stripe-payment' );
+		}
+
+		return $fields;
+	}
+
 }

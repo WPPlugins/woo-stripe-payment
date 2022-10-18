@@ -1,9 +1,10 @@
 <?php
+
 defined( 'ABSPATH' ) || exit();
 
 /**
  *
- * @author PaymentPlugins
+ * @author  PaymentPlugins
  * @package Stripe/Controllers
  *
  */
@@ -110,7 +111,7 @@ class WC_Stripe_Controller_Order_Actions extends WC_Stripe_Rest_Controller {
 	 * @param int $order_id
 	 */
 	public function validate_order_id( $order_id ) {
-		return null !== get_post( $order_id );
+		return null !== wc_get_order( $order_id );
 	}
 
 	/**
@@ -191,7 +192,9 @@ class WC_Stripe_Controller_Order_Actions extends WC_Stripe_Rest_Controller {
 			}
 
 			if ( $order->get_transaction_id() ) {
-				throw new Exception( sprintf( __( 'This order has already been processed. Transaction ID: %1$s. Payment method: %2$s', 'woo-stripe-payment' ), $order->get_transaction_id(), $order->get_payment_method_title() ) );
+				throw new Exception( sprintf( __( 'This order has already been processed. Transaction ID: %1$s. Payment method: %2$s', 'woo-stripe-payment' ),
+					$order->get_transaction_id(),
+					$order->get_payment_method_title() ) );
 			}
 			if ( ! $use_token ) {
 				// only credit card payments are allowed for one off payments as an admin.
@@ -222,8 +225,12 @@ class WC_Stripe_Controller_Order_Actions extends WC_Stripe_Rest_Controller {
 
 			// set intent attribute off_session. Stripe requires confirm to be true to use off session.
 			add_filter( 'wc_stripe_payment_intent_args', function ( $args ) {
-				$args['confirm']     = true;
-				$args['off_session'] = true;
+				if ( isset( $args['setup_future_usage'] ) && $args['setup_future_usage'] === 'off_session' ) {
+					$args['off_session'] = false;
+				} else {
+					$args['off_session'] = true;
+				}
+				$args['confirm'] = true;
 
 				return $args;
 			} );
@@ -305,6 +312,7 @@ class WC_Stripe_Controller_Order_Actions extends WC_Stripe_Rest_Controller {
 					'data' => array(
 						'order_id'     => $order->get_id(),
 						'order_number' => $order->get_order_number(),
+						'order_total'  => $order->get_total(),
 						'charge'       => $charge->jsonSerialize(),
 						'html'         => $html,
 					),
@@ -331,4 +339,5 @@ class WC_Stripe_Controller_Order_Actions extends WC_Stripe_Rest_Controller {
 
 		return true;
 	}
+
 }

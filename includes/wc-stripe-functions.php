@@ -1,12 +1,13 @@
 <?php
+
 defined( 'ABSPATH' ) || exit();
 
 /**
  *
  * @param string $template_name
- * @param array $args
+ * @param array  $args
  *
- * @since 3.0.0
+ * @since   3.0.0
  * @package Stripe/Functions
  *          Wrapper for wc_get_template that returns Stripe specfic templates.
  */
@@ -20,10 +21,10 @@ function wc_stripe_get_template( $template_name, $args = array() ) {
  * Wrapper for wc_get_template_html that returns Stripe specififc templates in an html string.
  *
  * @param string $template_name
- * @param array $args
+ * @param array  $args
  *
+ * @since   3.0.0
  * @return string
- * @since 3.0.0
  * @package Stripe/Functions
  */
 function wc_stripe_get_template_html( $template_name, $args = array() ) {
@@ -69,7 +70,7 @@ function wc_stripe_payment_intent_field( $gateway ) {
  * @package Stripe/Functions
  */
 function wc_stripe_hidden_field( $id, $class = '', $value = '' ) {
-	printf( '<input type="hidden" class="%1$s" id="%2$s" name="%2$s" value="%3$s"/>', $class, $id, $value );
+	printf( '<input type="hidden" class="%1$s" id="%2$s" name="%2$s" value="%3$s"/>', $class, esc_attr( $id ), esc_attr( $value ) );
 }
 
 /**
@@ -82,13 +83,17 @@ function wc_stripe_mode() {
 	return apply_filters( 'wc_stripe_mode', stripe_wc()->api_settings->get_option( 'mode' ) );
 }
 
+function wc_stripe_test_mode() {
+	return wc_stripe_mode() === 'test';
+}
+
 /**
  * Return the secret key for the provided mode.
  * If no mode given, the key for the active mode is returned.
  *
  * @param string $mode
  *
- * @since 3.0.0
+ * @since   3.0.0
  * @package Stripe/Functions
  */
 function wc_stripe_get_secret_key( $mode = '' ) {
@@ -103,7 +108,7 @@ function wc_stripe_get_secret_key( $mode = '' ) {
  *
  * @param string $mode
  *
- * @since 3.0.0
+ * @since   3.0.0
  * @package Stripe/Functions
  */
 function wc_stripe_get_publishable_key( $mode = '' ) {
@@ -115,22 +120,22 @@ function wc_stripe_get_publishable_key( $mode = '' ) {
 /**
  * Return the merchant's Stripe account.
  *
+ * @since   3.1.4
  * @return string
- * @since 3.1.4
  * @package Stripe/Functions
  */
 function wc_stripe_get_account_id() {
-	return apply_filters( 'wc_stripe_get_account_id', stripe_wc()->api_settings->get_option( 'account_id' ) );
+	return apply_filters( 'wc_stripe_get_account_id', stripe_wc()->api_settings->get_account_id() );
 }
 
 /**
  * Return the stripe customer ID
  *
- * @param int $user_id
+ * @param int    $user_id
  * @param string $mode
  *
+ * @since   3.0.0
  * @package Stripe/Functions
- * @since 3.0.0
  */
 function wc_stripe_get_customer_id( $user_id = '', $mode = '' ) {
 	$mode = empty( $mode ) ? wc_stripe_mode() : $mode;
@@ -143,7 +148,7 @@ function wc_stripe_get_customer_id( $user_id = '', $mode = '' ) {
 
 	/**
 	 * @param string
-	 * @param int $user_id
+	 * @param int    $user_id
 	 * @param string $mode
 	 *
 	 * @since 3.2.12
@@ -154,7 +159,7 @@ function wc_stripe_get_customer_id( $user_id = '', $mode = '' ) {
 /**
  *
  * @param string $customer_id
- * @param int $user_id
+ * @param int    $user_id
  * @param string $mode
  *
  * @package Stripe/Functions
@@ -166,9 +171,9 @@ function wc_stripe_save_customer( $customer_id, $user_id, $mode = '' ) {
 }
 
 /**
- * @param int $user_id
+ * @param int    $user_id
  * @param string $mode
- * @param bool $global
+ * @param bool   $global
  *
  * @since 3.2.13
  */
@@ -179,26 +184,31 @@ function wc_stripe_delete_customer( $user_id, $mode = '', $global = false ) {
 
 /**
  *
- * @param int $token_id
+ * @param int              $token_id
  * @param WC_Payment_Token $token
  *
- * @since 3.0.0
+ * @since   3.0.0
  * @package Stripe/Functions
  */
 function wc_stripe_woocommerce_payment_token_deleted( $token_id, $token ) {
 	if ( ! did_action( 'woocommerce_payment_gateways' ) ) {
 		WC_Payment_Gateways::instance();
 	}
-	do_action( 'wc_stripe_payment_token_deleted_' . $token->get_gateway_id(), $token_id, $token );
+	/**
+	 * @since 3.3.22 - only trigger this action if the delete request is coming from the my account page.
+	 */
+	if ( is_account_page() ) {
+		do_action( 'wc_stripe_payment_token_deleted_' . $token->get_gateway_id(), $token_id, $token );
+	}
 }
 
 /**
  * Log the provided message in the WC logs directory.
  *
- * @param int $level
+ * @param int    $level
  * @param string $message
  *
- * @since 3.0.0
+ * @since   3.0.0
  * @package Stripe/Functions
  */
 function wc_stripe_log( $level, $message ) {
@@ -212,8 +222,8 @@ function wc_stripe_log( $level, $message ) {
  *
  * @param string $message
  *
+ * @since   3.0.0
  * @package Stripe/Functions
- * @since 3.0.0
  */
 function wc_stripe_log_error( $message ) {
 	wc_stripe_log( WC_Log_Levels::ERROR, $message );
@@ -223,8 +233,8 @@ function wc_stripe_log_error( $message ) {
  *
  * @param string $message
  *
+ * @since   3.0.0
  * @package Stripe/Functions
- * @since 3.0.0
  */
 function wc_stripe_log_info( $message ) {
 	wc_stripe_log( WC_Log_Levels::INFO, $message );
@@ -236,23 +246,23 @@ function wc_stripe_log_info( $message ) {
  *
  * @param WC_Order|int $order
  *
+ * @since   3.0.0
  * @package Stripe/Functions
- * @since 3.0.0
  */
 function wc_stripe_order_mode( $order ) {
-	if ( is_object( $order ) ) {
-		return $order->get_meta( WC_Stripe_Constants::MODE, true );
+	if ( ! is_object( $order ) ) {
+		$order = wc_get_order( $order );
 	}
 
-	return get_post_meta( $order, WC_Stripe_Constants::MODE, true );
+	return $order->get_meta( WC_Stripe_Constants::MODE, true );
 }
 
 /**
  *
  * @param array $gateways
  *
+ * @since   3.0.0
  * @package Stripe\Functions
- * @since 3.0.0
  */
 function wc_stripe_payment_gateways( $gateways ) {
 	return array_merge( $gateways, stripe_wc()->payment_gateways() );
@@ -261,30 +271,32 @@ function wc_stripe_payment_gateways( $gateways ) {
 /**
  * Cancel the Stripe charge
  *
- * @param int $order_id
+ * @param int      $order_id
  * @param WC_Order $order
  *
  * @package Stripe/Functions
  */
 function wc_stripe_order_cancelled( $order_id, $order ) {
-	$gateways = WC()->payment_gateways()->payment_gateways();
-	/**
-	 *
-	 * @var WC_Payment_Gateway_Stripe $gateway
-	 */
-	$gateway = isset( $gateways[ $order->get_payment_method() ] ) ? $gateways[ $order->get_payment_method() ] : null;
+	if ( stripe_wc()->advanced_settings->is_refund_cancel_enabled() ) {
+		$gateways = WC()->payment_gateways()->payment_gateways();
+		/**
+		 *
+		 * @var WC_Payment_Gateway_Stripe $gateway
+		 */
+		$gateway = isset( $gateways[ $order->get_payment_method() ] ) ? $gateways[ $order->get_payment_method() ] : null;
 
-	if ( $gateway && $gateway instanceof WC_Payment_Gateway_Stripe ) {
-		$gateway->void_charge( $order );
+		if ( $gateway && $gateway instanceof WC_Payment_Gateway_Stripe ) {
+			$gateway->void_charge( $order );
+		}
 	}
 }
 
 /**
  *
- * @param int $order_id
+ * @param int      $order_id
  * @param WC_Order $order
  *
- * @since 3.0.0
+ * @since   3.0.0
  * @package Stripe/Functions
  */
 function wc_stripe_order_status_completed( $order_id, $order ) {
@@ -296,16 +308,18 @@ function wc_stripe_order_status_completed( $order_id, $order ) {
 	$gateway = isset( $gateways[ $order->get_payment_method() ] ) ? $gateways[ $order->get_payment_method() ] : null;
 	// @since 3.0.3 check added to ensure this is a Stripe gateway.
 	if ( $gateway && $gateway instanceof WC_Payment_Gateway_Stripe && ! $gateway->processing_payment ) {
-		$gateway->capture_charge( $order->get_total(), $order );
+		if ( stripe_wc()->advanced_settings->get_option( 'capture_status', 'completed' ) === $order->get_status() ) {
+			$gateway->capture_charge( $order->get_total(), $order );
+		}
 	}
 }
 
 /**
  *
- * @param [] $address
+ * @param   [] $address
  *
+ * @since   3.0.0
  * @throws Exception
- * @since 3.0.0
  * @package Stripe/Functions
  */
 function wc_stripe_update_customer_location( $address ) {
@@ -346,10 +360,10 @@ function wc_stripe_update_customer_location( $address ) {
 
 /**
  *
- * @param [] $methods
+ * @param   [] $methods
  *
+ * @since   3.0.0
  * @package Stripe/Functions
- * @since 3.0.0
  */
 function wc_stripe_update_shipping_methods( $methods ) {
 	$chosen_shipping_methods = WC()->session->get( 'chosen_shipping_methods', array() );
@@ -366,9 +380,9 @@ function wc_stripe_update_shipping_methods( $methods ) {
  *
  * @param array $packages
  *
+ * @since   3.0.0
  * @return boolean
  * @package Stripe/Functions
- * @since 3.0.0
  */
 function wc_stripe_shipping_address_serviceable( $packages = array() ) {
 	if ( $packages ) {
@@ -384,158 +398,28 @@ function wc_stripe_shipping_address_serviceable( $packages = array() ) {
 
 /**
  *
- * @param string $page
+ * @param string   $page
  * @param WC_Order $order
  *
- * @package Stripe/Functions
- * @since 3.0.0
+ * @since   3.0.0
  * @deprecated
+ * @package Stripe/Functions
  */
 function wc_stripe_get_display_items( $page = 'cart', $order = null ) {
-	// first argument used to be $encode param so make sure it's a string now
-	$page  = false === $page ? 'cart' : $page;
-	$items = array();
-	if ( in_array( $page, array( 'cart', 'checkout' ) ) ) {
-		$cart     = WC()->cart;
-		$incl_tax = wc_stripe_display_prices_including_tax();
+	wc_deprecated_function( 'wc_stripe_get_display_items', '3.1.0', 'WC_Payment_Gateway_Stripe::get_display_items()' );
 
-		foreach ( $cart->get_cart() as $cart_item ) {
-			/**
-			 *
-			 * @var WC_Product $product
-			 */
-			$product = $cart_item['data'];
-			$qty     = $cart_item['quantity'];
-			$items[] = array(
-				'label'   => $qty > 1 ? sprintf( '%s X %s', $product->get_name(), $qty ) : $product->get_name(),
-				'pending' => false,
-				'amount'  => wc_stripe_add_number_precision(
-					$incl_tax ? wc_get_price_including_tax( $product, array( 'qty' => $qty ) ) : wc_get_price_excluding_tax(
-						$product,
-						array(
-							'qty' => $qty,
-						)
-					)
-				),
-			);
-		}
-		if ( $cart->needs_shipping() ) {
-			$items[] = array(
-				'label'   => __( 'Shipping', 'woo-stripe-payment' ),
-				'pending' => false,
-				'amount'  => wc_stripe_add_number_precision( $incl_tax ? $cart->shipping_total + $cart->shipping_tax_total : $cart->shipping_total ),
-			);
-		}
-
-		// fees
-		foreach ( $cart->get_fees() as $fee ) {
-			$items[] = array(
-				'label'   => $fee->name,
-				'pending' => false,
-				'amount'  => wc_stripe_add_number_precision( $incl_tax ? $fee->total + $fee->tax : $fee->total ),
-			);
-		}
-		// coupons
-		if ( 0 < $cart->discount_cart ) {
-			$items[] = array(
-				'label'   => __( 'Discount', 'woo-stripe-payment' ),
-				'pending' => false,
-				'amount'  => wc_stripe_add_number_precision( - 1 * abs( $incl_tax ? $cart->discount_cart + $cart->discount_cart_tax : $cart->discount_cart ) ),
-			);
-		}
-
-		if ( ! $incl_tax && wc_tax_enabled() ) {
-			$item = array(
-				'label'   => __( 'Tax', 'woo-stripe-payment' ),
-				'pending' => false,
-				'amount'  => wc_stripe_add_number_precision( $cart->get_taxes_total() ),
-			);
-			if ( 'itemized' === get_option( 'woocommerce_tax_total_display' ) ) {
-				if ( 0 < WC()->cart->get_taxes_total() ) {
-					$items[] = $item;
-				}
-			} else {
-				$items[] = $item;
-			}
-		}
-	} elseif ( 'product' === $page ) {
-		global $product;
-		$items[] = array(
-			'amount'  => wc_stripe_add_number_precision( $product->get_price() ),
-			'label'   => esc_attr( $product->get_name() ),
-			'pending' => true,
-		);
-	} elseif ( 'order_pay' === $page ) {
-		global $wp;
-		$order    = ! $order ? wc_get_order( absint( $wp->query_vars['order-pay'] ) ) : $order;
-		$currency = $order->get_currency();
-		// add all order items
-		foreach ( $order->get_items() as $item ) {
-			/**
-			 *
-			 * @var WC_Order_Item_Product $item
-			 */
-			$qty = $item->get_quantity();
-
-			$items[] = array(
-				'label'   => $qty > 1 ? sprintf( '%s X %s', $item->get_name(), $qty ) : $item->get_name(),
-				'pending' => false,
-				'amount'  => wc_stripe_add_number_precision( $item->get_subtotal(), $currency ),
-			);
-		}
-		// shipping total
-		if ( 0 < $order->get_shipping_total() ) {
-			$items[] = array(
-				'label'   => __( 'Shipping', 'woo-stripe-payment' ),
-				'pending' => false,
-				'amount'  => wc_stripe_add_number_precision( $order->get_shipping_total(), $currency ),
-			);
-		}
-		// discount total
-		if ( 0 < $order->get_total_discount() ) {
-			$items[] = array(
-				'label'   => __( 'Discount', 'woo-stripe-payment' ),
-				'pending' => false,
-				'amount'  => wc_stripe_add_number_precision( - 1 * $order->get_total_discount(), $currency ),
-			);
-		}
-		if ( 0 < $order->get_fees() ) {
-			$fee_total = 0;
-			foreach ( $order->get_fees() as $fee ) {
-				$fee_total += $fee->get_total();
-			}
-			$items[] = array(
-				'label'   => __( 'Fees', 'woo-stripe-payment' ),
-				'pending' => false,
-				'amount'  => wc_stripe_add_number_precision( $fee_total, $currency ),
-			);
-		}
-		// tax total
-		if ( 0 < $order->get_total_tax() ) {
-			$items[] = array(
-				'label'   => __( 'Tax', 'woocommerce' ),
-				'pending' => false,
-				'amount'  => wc_stripe_add_number_precision( $order->get_total_tax(), $currency ),
-			);
-		}
-	}
-
-	/**
-	 * @param array $items
-	 * @param WC_Order $order
-	 */
-	return apply_filters( 'wc_stripe_get_display_items', $items, $order );
+	return array();
 }
 
 /**
  *
  * @param WC_Order $order
- * @param array $packages
+ * @param array    $packages
  *
+ * @since   3.0.0
  * @return mixed
- * @package Stripe/Functions
- * @since 3.0.0
  * @deprecated
+ * @package Stripe/Functions
  */
 function wc_stripe_get_shipping_options( $order = null, $packages = array() ) {
 	$methods                 = array();
@@ -580,7 +464,7 @@ function wc_stripe_get_shipping_options( $order = null, $packages = array() ) {
 
 	/**
 	 *
-	 * @param array $methods
+	 * @param array    $methods
 	 * @param WC_Order $orer
 	 */
 	return apply_filters( 'wc_stripe_get_shipping_options', $methods, $order );
@@ -588,7 +472,7 @@ function wc_stripe_get_shipping_options( $order = null, $packages = array() ) {
 
 /**
  *
- * @since 3.0.0
+ * @since   3.0.0
  * @package Stripe/Functions
  */
 function wc_stripe_set_checkout_error() {
@@ -599,8 +483,8 @@ function wc_stripe_set_checkout_error() {
  *
  * @param string $template_name
  *
+ * @since   3.0.0
  * @package Stripe/Functions
- * @since 3.0.0
  */
 function wc_stripe_output_checkout_error( $template_name ) {
 	if ( $template_name === 'notices/error.php' && is_ajax() ) {
@@ -612,7 +496,7 @@ function wc_stripe_output_checkout_error( $template_name ) {
 
 /**
  *
- * @since 3.0.0
+ * @since   3.0.0
  * @package Stripe/Functions
  */
 function wc_stripe_add_allowed_html( $tags, $context ) {
@@ -633,7 +517,7 @@ function wc_stripe_add_allowed_html( $tags, $context ) {
  * payment method title as the gateway title. This method saves the payment method title in
  * a human readable format suitable for the frontend.
  *
- * @param int $post_id
+ * @param int     $post_id
  * @param WP_Post $post
  *
  * @package Stripe/Functions
@@ -661,8 +545,8 @@ function wc_stripe_process_shop_subscription_meta( $post_id, $post ) {
  *
  * @param WC_Payment_Gateway[] $gateways
  *
+ * @since   3.0.0
  * @package Stripe/Functions
- * @since 3.0.0
  */
 function wc_stripe_available_payment_gateways( $gateways ) {
 	global $wp;
@@ -681,9 +565,9 @@ function wc_stripe_available_payment_gateways( $gateways ) {
 
 /**
  *
+ * @since   3.0.0
  * @return array
  * @package Stripe/Functions
- * @since 3.0.0
  */
 function wc_stripe_get_local_payment_params() {
 	global $wp;
@@ -706,9 +590,9 @@ function wc_stripe_get_local_payment_params() {
  *
  * @param array $gateways
  *
+ * @since   3.0.0
  * @return WC_Payment_Gateway[]
  * @package Stripe/Functions
- * @since 3.0.0
  */
 function wc_stripe_get_available_local_gateways( $gateways ) {
 	foreach ( $gateways as $gateway ) {
@@ -726,8 +610,8 @@ function wc_stripe_get_available_local_gateways( $gateways ) {
  *
  * @param string|int $key
  *
+ * @since   3.0.0
  * @package Stripe/Functions
- * @since 3.0.0
  */
 function wc_stripe_set_idempotency_key( $key ) {
 	global $wc_stripe_idempotency_key;
@@ -736,9 +620,9 @@ function wc_stripe_set_idempotency_key( $key ) {
 
 /**
  *
+ * @since   3.0.0
  * @return mixed
  * @package Stripe/Functions
- * @since 3.0.0
  */
 function wc_stripe_get_idempotency_key() {
 	global $wc_stripe_idempotency_key;
@@ -750,8 +634,8 @@ function wc_stripe_get_idempotency_key() {
  *
  * @param array $options
  *
+ * @since   3.0.0
  * @return array
- * @since 3.0.0
  * @package Stripe/Functions
  */
 function wc_stripe_api_options( $options ) {
@@ -765,19 +649,19 @@ function wc_stripe_api_options( $options ) {
 
 /**
  *
- * @param string $order_status
- * @param int $order_id
+ * @param string   $order_status
+ * @param int      $order_id
  * @param WC_Order $order
  *
- * @package Stripe/Functions
- * @since 3.0.0
+ * @since   3.0.0
  * <br/><strong>3.1.7</strong> - default $order argument of null added to prevent errors when 3rd party plugins trigger
  * action woocommerce_payment_complete_order_status and don't pass three arguments.
+ * @package Stripe/Functions
  */
 function wc_stripe_payment_complete_order_status( $order_status, $order_id, $order = null ) {
 	if ( is_checkout() && $order && $order->get_payment_method() ) {
 		$gateway = WC()->payment_gateways()->payment_gateways()[ $order->get_payment_method() ];
-		if ( $gateway instanceof WC_Payment_Gateway_Stripe && 'default' !== $gateway->get_option( 'order_status' ) ) {
+		if ( $gateway instanceof WC_Payment_Gateway_Stripe && 'default' !== $gateway->get_option( 'order_status', 'default' ) ) {
 			$order_status = $gateway->get_option( 'order_status' );
 		}
 	}
@@ -789,24 +673,30 @@ function wc_stripe_payment_complete_order_status( $order_status, $order_id, $ord
  * Converts the amount to cents.
  * Stripe processes all requests in cents.
  *
- * @param float $value
+ * @param float  $value
  * @param string $currency
  * @param string $round
  *
+ * @since   3.0.0
  * @return number
  * @package Stripe/Functions
- * @since 3.0.0
  */
 function wc_stripe_add_number_precision( $value, $currency = '', $round = true ) {
 	if ( ! is_numeric( $value ) ) {
 		$value = 0;
 	}
+	/**
+	 * @since 3.3.6 - Get the number of decimals that the amount should be rounded to.
+	 * round before performing precision calculation
+	 */
+	$decimals       = wc_get_price_decimals();
+	$value          = round( $value, $decimals );
 	$currency       = empty( $currency ) ? get_woocommerce_currency() : $currency;
 	$currencies     = wc_stripe_get_currencies();
 	$exp            = isset( $currencies[ $currency ] ) ? $currencies[ $currency ] : 2;
 	$cent_precision = pow( 10, $exp );
 	$value          = $value * $cent_precision;
-	$value          = $round ? round( $value, wc_get_rounding_precision() - wc_get_price_decimals() ) : $value;
+	$value          = $round ? round( $value, wc_get_rounding_precision() - $decimals ) : $value;
 
 	if ( is_numeric( $value ) && floor( $value ) != $value ) {
 		// there are some decimal points that need to be removed.
@@ -819,27 +709,27 @@ function wc_stripe_add_number_precision( $value, $currency = '', $round = true )
 /**
  * Remove precision from a number.
  *
- * @param $value
+ * @param        $value
  * @param string $currency
- * @param bool $round
+ * @param bool   $round
  *
  * @since 3.2.10
  */
-function wc_stripe_remove_number_precision( $value, $currency = '', $round = true ) {
+function wc_stripe_remove_number_precision( $value, $currency = '', $round = true, $dp = null ) {
 	$currency   = empty( $currency ) ? get_woocommerce_currency() : $currency;
 	$currencies = wc_stripe_get_currencies();
 	$exp        = isset( $currencies[ $currency ] ) ? $currencies[ $currency ] : 2;
 	$number     = $value / pow( 10, $exp );
 
-	return $round ? round( $number, wc_get_price_decimals() ) : $number;
+	return $round ? round( $number, $dp === null ? wc_get_price_decimals() : $dp ) : $number;
 }
 
 /**
  * Return an array of credit card forms.
  *
+ * @since   3.0.0
  * @return mixed
  * @package Stripe/Functions
- * @since 3.0.0
  */
 function wc_stripe_get_custom_forms() {
 	return apply_filters(
@@ -976,7 +866,7 @@ function wc_stripe_get_custom_forms() {
  *
  * @param WC_Order $order
  *
- * @since 3.0.0
+ * @since   3.0.0
  * @package Stripe/Functions
  */
 function wc_stripe_order_has_shipping_address( $order ) {
@@ -989,7 +879,7 @@ function wc_stripe_order_has_shipping_address( $order ) {
 
 /**
  *
- * @since 3.0.0
+ * @since   3.0.0
  * @package Stripe/Functions
  */
 function wc_stripe_display_prices_including_tax() {
@@ -1007,7 +897,7 @@ function wc_stripe_display_prices_including_tax() {
 /**
  * Return true if the WC pre-orders plugin is active
  *
- * @since 3.0.1
+ * @since   3.0.1
  * @package Stripe/Functions
  */
 function wc_stripe_pre_orders_active() {
@@ -1018,12 +908,31 @@ function wc_stripe_pre_orders_active() {
  *
  * @param string $source_id
  *
+ * @since   3.0.5
  * @package Stripe/Functions
- * @since 3.0.5
  */
 function wc_stripe_get_order_from_source_id( $source_id ) {
-	global $wpdb;
-	$order_id = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} AS posts LEFT JOIN {$wpdb->postmeta} AS meta ON posts.ID = meta.post_id WHERE meta.meta_key = %s AND meta.meta_value = %s LIMIT 1", '_stripe_source_id', $source_id ) );
+	if ( \PaymentPlugins\Stripe\Utilities\FeaturesUtil::is_custom_order_tables_enabled() ) {
+		$order_ids = wc_get_orders( [
+			'type'       => 'shop_order',
+			'limit'      => 1,
+			'return'     => 'ids',
+			'meta_query' => [
+				[
+					'key'   => WC_Stripe_Constants::SOURCE_ID,
+					'value' => $source_id
+				]
+			]
+		] );
+		$order_id  = ! empty( $order_ids ) ? $order_ids[0] : null;
+	} else {
+		global $wpdb;
+		$order_id
+			= $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} AS posts LEFT JOIN {$wpdb->postmeta} AS meta ON posts.ID = meta.post_id WHERE posts.post_type = %s AND meta.meta_key = %s AND meta.meta_value = %s LIMIT 1",
+			'shop_order',
+			WC_Stripe_Constants::SOURCE_ID,
+			$source_id ) );
+	}
 
 	return wc_get_order( $order_id );
 }
@@ -1032,13 +941,34 @@ function wc_stripe_get_order_from_source_id( $source_id ) {
  *
  * @param string $transaction_id
  *
+ * @since   3.0.5
  * @return WC_Order|WC_Refund|boolean|WC_Order_Refund
- * @since 3.0.5
  * @package Stripe/Functions
  */
 function wc_stripe_get_order_from_transaction( $transaction_id ) {
-	global $wpdb;
-	$order_id = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} AS posts LEFT JOIN {$wpdb->postmeta} AS meta ON posts.ID = meta.post_id WHERE meta.meta_key = %s AND meta.meta_value = %s LIMIT 1", '_transaction_id', $transaction_id ) );
+	if ( \PaymentPlugins\Stripe\Utilities\FeaturesUtil::is_custom_order_tables_enabled() ) {
+		$order_ids = wc_get_orders( [
+			'type'           => 'shop_order',
+			'limit'          => 1,
+			'return'         => 'ids',
+			'transaction_id' => $transaction_id
+			/*'field_query' => [
+				[
+					'field'   => 'transaction_id',
+					'value'   => $transaction_id,
+					'compare' => '='
+				]
+			]*/
+		] );
+		$order_id  = ! empty( $order_ids ) ? $order_ids[0] : null;
+	} else {
+		global $wpdb;
+		$order_id
+			= $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} AS posts LEFT JOIN {$wpdb->postmeta} AS meta ON posts.ID = meta.post_id WHERE posts.post_type = %s AND meta.meta_key = %s AND meta.meta_value = %s LIMIT 1",
+			'shop_order',
+			'_transaction_id',
+			$transaction_id ) );
+	}
 
 	return wc_get_order( $order_id );
 }
@@ -1049,12 +979,13 @@ function wc_stripe_get_order_from_transaction( $transaction_id ) {
  * to the cart.
  *
  * @param WC_Cart $cart
+ * @param bool    $product_cart
  *
- * @package Stripe/Functions
- * @todo Maybe empty cart silently so actions are not triggered that cause session data to be removed
+ * @since   3.0.6
+ * @todo    Maybe empty cart silently so actions are not triggered that cause session data to be removed
  *       from 3rd party plugins.
  *
- * @since 3.0.6
+ * @package Stripe/Functions
  */
 function wc_stripe_stash_cart( $cart, $product_cart = true ) {
 	$data         = WC()->session->get( 'wc_stripe_cart', array() );
@@ -1062,6 +993,12 @@ function wc_stripe_stash_cart( $cart, $product_cart = true ) {
 	WC()->session->set( 'wc_stripe_cart', $data );
 	$cart->empty_cart( false );
 	if ( $product_cart && isset( $data['product_cart'] ) ) {
+		// if there are args, map them to the request
+		if ( isset( $data['request_params'] ) ) {
+			foreach ( $data['request_params'] as $key => $value ) {
+				$_REQUEST[ $key ] = $value;
+			}
+		}
 		foreach ( $data['product_cart'] as $cart_item ) {
 			$cart->add_to_cart( $cart_item['product_id'], $cart_item['quantity'], $cart_item['variation_id'], $cart_item['variation'] );
 		}
@@ -1070,16 +1007,16 @@ function wc_stripe_stash_cart( $cart, $product_cart = true ) {
 
 /**
  *
- * @param number $product_id
- * @param number $qty
- * @param number $variation_id
+ * @param WC_Cart $cart
+ * @param array   $params
  *
+ * @since   3.0.6
  * @package Stripe/Functions
- * @since 3.0.6
  */
-function wc_stripe_stash_product_cart( $cart ) {
-	$data                 = WC()->session->get( 'wc_stripe_cart', array() );
-	$data['product_cart'] = $cart->get_cart_for_session();
+function wc_stripe_stash_product_cart( $cart, $params = array() ) {
+	$data                   = WC()->session->get( 'wc_stripe_cart', array() );
+	$data['product_cart']   = $cart->get_cart_for_session();
+	$data['request_params'] = $params;
 	WC()->session->set( 'wc_stripe_cart', $data );
 	WC()->cart->set_session();
 }
@@ -1088,8 +1025,8 @@ function wc_stripe_stash_product_cart( $cart ) {
  *
  * @param WC_Cart $cart
  *
+ * @since   3.0.6
  * @package Stripe/Functions
- * @since 3.0.6
  */
 function wc_stripe_restore_cart( $cart ) {
 	$data                = WC()->session->get( 'wc_stripe_cart', array( 'cart' => array() ) );
@@ -1099,7 +1036,7 @@ function wc_stripe_restore_cart( $cart ) {
 
 /**
  *
- * @since 3.0.6
+ * @since   3.0.6
  * @package Stripe/Functions
  */
 function wc_stripe_restore_cart_after_product_checkout() {
@@ -1116,11 +1053,11 @@ function wc_stripe_restore_cart_after_product_checkout() {
 /**
  *
  * @param WC_Payment_Token[] $tokens
- * @param int $user_id
- * @param string $gateway_id
+ * @param int                $user_id
+ * @param string             $gateway_id
  *
+ * @since   3.1.0
  * @return WC_Payment_Token[]
- * @since 3.1.0
  * @package Stripe/Functions
  */
 function wc_stripe_get_customer_payment_tokens( $tokens, $user_id, $gateway_id ) {
@@ -1140,8 +1077,8 @@ function wc_stripe_get_customer_payment_tokens( $tokens, $user_id, $gateway_id )
  *
  * @param array $labels
  *
+ * @since   3.1.0
  * @return string
- * @since 3.1.0
  * @package Stripe/Functions
  */
 function wc_stripe_credit_card_labels( $labels ) {
@@ -1155,7 +1092,7 @@ function wc_stripe_credit_card_labels( $labels ) {
 /**
  * Return an array of Stripe error messages.
  *
- * @since 3.1.1
+ * @since   3.1.1
  * @package Stripe/Functions
  */
 function wc_stripe_get_error_messages() {
@@ -1180,28 +1117,44 @@ function wc_stripe_get_error_messages() {
 			'expired_card'                     => __( 'The card has expired. Check the expiration date or use a different card.', 'woo-stripe-payment' ),
 			'card_declined'                    => __( 'The card has been declined.', 'woo-stripe-payment' ),
 			'invalid_expiry_year_past'         => __( 'Your card\'s expiration year is in the past.', 'woo-stripe-payment' ),
-			'account_number_invalid'           => __( 'The bank account number provided is invalid (e.g., missing digits). Bank account information varies from country to country. We recommend creating validations in your entry forms based on the bank account formats we provide.', 'woo-stripe-payment' ),
+			'account_number_invalid'           => __( 'The bank account number provided is invalid (e.g., missing digits). Bank account information varies from country to country. We recommend creating validations in your entry forms based on the bank account formats we provide.',
+				'woo-stripe-payment' ),
 			'amount_too_large'                 => __( 'The specified amount is greater than the maximum amount allowed. Use a lower amount and try again.', 'woo-stripe-payment' ),
 			'amount_too_small'                 => __( 'The specified amount is less than the minimum amount allowed. Use a higher amount and try again.', 'woo-stripe-payment' ),
-			'authentication_required'          => __( 'The payment requires authentication to proceed. If your customer is off session, notify your customer to return to your application and complete the payment. If you provided the error_on_requires_action parameter, then your customer should try another card that does not require authentication.', 'woo-stripe-payment' ),
-			'balance_insufficient'             => __( 'The transfer or payout could not be completed because the associated account does not have a sufficient balance available. Create a new transfer or payout using an amount less than or equal to the account\'s available balance.', 'woo-stripe-payment' ),
+			'authentication_required'          => __( 'The payment requires authentication to proceed. If your customer is off session, notify your customer to return to your application and complete the payment. If you provided the error_on_requires_action parameter, then your customer should try another card that does not require authentication.',
+				'woo-stripe-payment' ),
+			'balance_insufficient'             => __( 'The transfer or payout could not be completed because the associated account does not have a sufficient balance available. Create a new transfer or payout using an amount less than or equal to the account\'s available balance.',
+				'woo-stripe-payment' ),
 			'bank_account_declined'            => __( 'The bank account provided can not be used to charge, either because it is not verified yet or it is not supported.', 'woo-stripe-payment' ),
-			'bank_account_exists'              => __( 'The bank account provided already exists on the specified Customer object. If the bank account should also be attached to a different customer, include the correct customer ID when making the request again.', 'woo-stripe-payment' ),
+			'bank_account_exists'              => __( 'The bank account provided already exists on the specified Customer object. If the bank account should also be attached to a different customer, include the correct customer ID when making the request again.',
+				'woo-stripe-payment' ),
 			'bank_account_unusable'            => __( 'The bank account provided cannot be used for payouts. A different bank account must be used.', 'woo-stripe-payment' ),
 			'bank_account_unverified'          => __( 'Your Connect platform is attempting to share an unverified bank account with a connected account.', 'woo-stripe-payment' ),
-			'bank_account_verification_failed' => __( 'The bank account cannot be verified, either because the microdeposit amounts provided do not match the actual amounts, or because verification has failed too many times.', 'woo-stripe-payment' ),
-			'card_decline_rate_limit_exceeded' => __( 'This card has been declined too many times. You can try to charge this card again after 24 hours. We suggest reaching out to your customer to make sure they have entered all of their information correctly and that there are no issues with their card.', 'woo-stripe-payment' ),
+			'bank_account_verification_failed' => __( 'The bank account cannot be verified, either because the microdeposit amounts provided do not match the actual amounts, or because verification has failed too many times.',
+				'woo-stripe-payment' ),
+			'card_decline_rate_limit_exceeded' => __( 'This card has been declined too many times. You can try to charge this card again after 24 hours. We suggest reaching out to your customer to make sure they have entered all of their information correctly and that there are no issues with their card.',
+				'woo-stripe-payment' ),
 			'charge_already_captured'          => __( 'The charge you\'re attempting to capture has already been captured. Update the request with an uncaptured charge ID.', 'woo-stripe-payment' ),
-			'charge_already_refunded'          => __( 'The charge you\'re attempting to refund has already been refunded. Update the request to use the ID of a charge that has not been refunded.', 'woo-stripe-payment' ),
-			'charge_disputed'                  => __( 'The charge you\'re attempting to refund has been charged back. Check the disputes documentation to learn how to respond to the dispute.', 'woo-stripe-payment' ),
-			'charge_exceeds_source_limit'      => __( 'This charge would cause you to exceed your rolling-window processing limit for this source type. Please retry the charge later, or contact us to request a higher processing limit.', 'woo-stripe-payment' ),
-			'charge_expired_for_capture'       => __( 'The charge cannot be captured as the authorization has expired. Auth and capture charges must be captured within seven days.', 'woo-stripe-payment' ),
-			'charge_invalid_parameter'         => __( 'One or more provided parameters was not allowed for the given operation on the Charge. Check our API reference or the returned error message to see which values were not correct for that Charge.', 'woo-stripe-payment' ),
-			'email_invalid'                    => __( 'The email address is invalid (e.g., not properly formatted). Check that the email address is properly formatted and only includes allowed characters.', 'woo-stripe-payment' ),
-			'idempotency_key_in_use'           => __( 'The idempotency key provided is currently being used in another request. This occurs if your integration is making duplicate requests simultaneously.', 'woo-stripe-payment' ),
-			'invalid_charge_amount'            => __( 'The specified amount is invalid. The charge amount must be a positive integer in the smallest currency unit, and not exceed the minimum or maximum amount.', 'woo-stripe-payment' ),
-			'invalid_source_usage'             => __( 'The source cannot be used because it is not in the correct state (e.g., a charge request is trying to use a source with a pending, failed, or consumed source). Check the status of the source you are attempting to use.', 'woo-stripe-payment' ),
-			'missing'                          => __( 'Both a customer and source ID have been provided, but the source has not been saved to the customer. To create a charge for a customer with a specified source, you must first save the card details.', 'woo-stripe-payment' ),
+			'charge_already_refunded'          => __( 'The charge you\'re attempting to refund has already been refunded. Update the request to use the ID of a charge that has not been refunded.',
+				'woo-stripe-payment' ),
+			'charge_disputed'                  => __( 'The charge you\'re attempting to refund has been charged back. Check the disputes documentation to learn how to respond to the dispute.',
+				'woo-stripe-payment' ),
+			'charge_exceeds_source_limit'      => __( 'This charge would cause you to exceed your rolling-window processing limit for this source type. Please retry the charge later, or contact us to request a higher processing limit.',
+				'woo-stripe-payment' ),
+			'charge_expired_for_capture'       => __( 'The charge cannot be captured as the authorization has expired. Auth and capture charges must be captured within seven days.',
+				'woo-stripe-payment' ),
+			'charge_invalid_parameter'         => __( 'One or more provided parameters was not allowed for the given operation on the Charge. Check our API reference or the returned error message to see which values were not correct for that Charge.',
+				'woo-stripe-payment' ),
+			'email_invalid'                    => __( 'The email address is invalid (e.g., not properly formatted). Check that the email address is properly formatted and only includes allowed characters.',
+				'woo-stripe-payment' ),
+			'idempotency_key_in_use'           => __( 'The idempotency key provided is currently being used in another request. This occurs if your integration is making duplicate requests simultaneously.',
+				'woo-stripe-payment' ),
+			'invalid_charge_amount'            => __( 'The specified amount is invalid. The charge amount must be a positive integer in the smallest currency unit, and not exceed the minimum or maximum amount.',
+				'woo-stripe-payment' ),
+			'invalid_source_usage'             => __( 'The source cannot be used because it is not in the correct state (e.g., a charge request is trying to use a source with a pending, failed, or consumed source). Check the status of the source you are attempting to use.',
+				'woo-stripe-payment' ),
+			'missing'                          => __( 'Both a customer and source ID have been provided, but the source has not been saved to the customer. To create a charge for a customer with a specified source, you must first save the card details.',
+				'woo-stripe-payment' ),
 			'postal_code_invalid'              => __( 'The ZIP code provided was incorrect.', 'woo-stripe-payment' ),
 			'processing_error'                 => __( 'An error occurred while processing the card. Try again later or with a different payment method.', 'woo-stripe-payment' ),
 			'card_not_supported'               => __( 'The card does not support this type of purchase.', 'woo-stripe-payment' ),
@@ -1215,10 +1168,14 @@ function wc_stripe_get_error_messages() {
 			'insufficient_funds'               => __( 'The card has insufficient funds to complete the purchase.', 'woo-stripe-payment' ),
 			'empty_element'                    => __( 'Please select a payment method before proceeding.', 'woo-stripe-payment' ),
 			'empty_element_sepa_debit'         => __( 'Please enter your IBAN before proceeding.', 'woo-stripe-payment' ),
-			'empty_element_ideal'              => __(
-				'Please select a bank before proceeding',
-				'woo-stripe-payment'
-			),
+			'empty_element_ideal'              => __( 'Please select a bank before proceeding', 'woo-stripe-payment' ),
+			'incomplete_iban'                  => __( 'The IBAN you entered is incomplete.', 'woo-stripe-payment' ),
+			'incomplete_boleto_tax_id'         => __( 'Please enter a valid CPF / CNPJ', 'woo-stripe-payment' ),
+			'test_mode_live_card'              => __( 'Your card was declined. Your request was in test mode, but you used a real credit card. Only test cards can be used in test mode.',
+				'woo-stripe-payment' ),
+			'server_side_confirmation_beta'    => __( 'You do not have permission to use the PaymentElement card form. Please send a request to https://support.stripe.com/ and ask for the "server_side_confirmation_beta" to be added to your account.', 'woo-stripe-payment' ),
+			'phone_required'                   => __( 'Please provide a billing phone number.', 'woo-stripe-payment' ),
+			'ach_instant_only'                 => __( 'Your payment could not be processed at this time because your bank account does not support instant verification.', 'woo-stripe-payment' ),
 		)
 	);
 }
@@ -1227,24 +1184,31 @@ function wc_stripe_get_error_messages() {
  * Return an array of Stripe currencies where the value of each
  * currency is the curency multiplier.
  *
+ * @since   3.1.2
  * @return mixed
  * @package Stripe/Functions
- * @since 3.1.2
  */
 function wc_stripe_get_currencies() {
 	return apply_filters(
 		'wc_stripe_get_currencies',
 		array(
+			'BHD' => 3,
 			'BIF' => 0,
 			'CLP' => 0,
 			'DJF' => 0,
 			'GNF' => 0,
+			'IQD' => 3,
+			'JOD' => 3,
 			'JPY' => 0,
 			'KMF' => 0,
 			'KRW' => 0,
+			'KWD' => 3,
+			'LYD' => 3,
 			'MGA' => 0,
+			'OMR' => 3,
 			'PYG' => 0,
 			'RWF' => 0,
+			'TND' => 3,
 			'UGX' => 0,
 			'VND' => 0,
 			'VUV' => 0,
@@ -1260,10 +1224,10 @@ function wc_stripe_get_currencies() {
  * Allows 3rd parties to
  * convert the order_id from the metadata of the Stripe object.
  *
- * @param int $order_id
+ * @param int                 $order_id
  * @param \Stripe\ApiResource $object
  *
- * @since 3.1.3
+ * @since   3.1.3
  * @package Stripe/Functions
  */
 function wc_stripe_filter_order_id( $order_id, $object ) {
@@ -1272,7 +1236,8 @@ function wc_stripe_filter_order_id( $order_id, $object ) {
 
 /**
  * Removes order locks that have expired so the options table does not get cluttered with transients.
- * @since 3.1.6
+ *
+ * @since    3.1.6
  * @package  Stripe/Functions
  */
 function wc_stripe_remove_order_locks() {
@@ -1292,8 +1257,9 @@ function wc_stripe_remove_order_locks() {
 
 /**
  * Returns an array of checkout fields needed to complete an order.
- * @return array
+ *
  * @since 3.1.8
+ * @return array
  */
 function wc_stripe_get_checkout_fields() {
 	global $wp;
@@ -1326,6 +1292,7 @@ function wc_stripe_get_checkout_fields() {
 			$field['required'] = (bool) $field['required'];
 		}
 	} );
+	do_action( 'wc_stripe_after_get_checkout_fields', $fields );
 
 	return $fields;
 }
@@ -1337,9 +1304,9 @@ function wc_stripe_get_checkout_fields() {
  * @param string $state
  * @param string $country
  *
+ * @since 3.2.1
  * @return string
  *
- * @since 3.2.1
  */
 function wc_stripe_filter_address_state( $state, $country ) {
 	$states = WC()->countries ? WC()->countries->get_states( $country ) : array();
@@ -1381,4 +1348,22 @@ function wc_stripe_get_current_page() {
 	}
 
 	return '';
+}
+
+/**
+ * @since 3.3.14
+ * @return mixed|void
+ */
+function wc_stripe_get_site_locale() {
+	if ( stripe_wc()->advanced_settings && stripe_wc()->advanced_settings->get_option( 'locale', 'auto' ) !== 'auto' ) {
+		if ( ( $locale = get_locale() ) ) {
+			$locale = str_replace( '_', '-', substr( $locale, 0, 5 ) );
+		} else {
+			$locale = 'auto';
+		}
+	} else {
+		$locale = 'auto';
+	}
+
+	return apply_filters( 'wc_stripe_get_site_locale', $locale );
 }

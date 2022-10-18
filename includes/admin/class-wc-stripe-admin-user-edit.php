@@ -1,11 +1,12 @@
 <?php
+
 defined( 'ABSPATH' ) || exit();
 
 /**
  *
- * @since 3.0.0
+ * @since   3.0.0
  * @package Stripe/Admin
- * @author PaymentPlugins
+ * @author  PaymentPlugins
  *
  */
 class WC_Stripe_Admin_User_Edit {
@@ -53,6 +54,10 @@ class WC_Stripe_Admin_User_Edit {
 	 * @param int $user_id
 	 */
 	public static function save( $user_id ) {
+		// only users with "manage_woocommerce" can update the user's Stripe customer ID's.
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			return;
+		}
 		$modes = array( 'test', 'live' );
 		if ( isset( $_POST['wc_stripe_live_id'] ) ) {
 			$old_live_id = wc_stripe_get_customer_id( $user_id, 'live' );
@@ -65,15 +70,20 @@ class WC_Stripe_Admin_User_Edit {
 			wc_stripe_save_customer( wc_clean( $_POST['wc_stripe_test_id'] ), $user_id, 'test' );
 		}
 
+		$client = WC_Stripe_Gateway::load();
+
 		// check if admin want's to delete any payment methods
 		foreach ( $modes as $mode ) {
 			if ( isset( $_POST[ $mode . '_payment_method_actions' ] ) ) {
 				switch ( wc_clean( $_POST[ $mode . '_payment_method_actions' ] ) ) {
 					case 'delete':
 						if ( isset( $_POST['payment_methods'], $_POST['payment_methods'][ $mode ] ) ) {
-							$tokens = $_POST['payment_methods'][ $mode ];
-							foreach ( $tokens as $token_id ) {
-								WC_Payment_Tokens::delete( absint( $token_id ) );
+							$tokens = wc_clean( $_POST['payment_methods'][ $mode ] );
+							foreach ( $tokens as $identifer ) {
+								list( $id, $pm ) = explode( ':', $identifer );
+								WC_Payment_Tokens::delete( absint( $id ) );
+								$client->mode( $mode )->paymentMethods->detach( $pm );
+								wc_stripe_log_info( sprintf( 'Payment method %s detached within Stripe via WordPress Edit Profile page. Initiated by User ID: %s', $pm, get_current_user_id() ) );
 							}
 						}
 						break;
@@ -85,7 +95,6 @@ class WC_Stripe_Admin_User_Edit {
 			'live' => $old_live_id !== wc_stripe_get_customer_id( $user_id, 'live' ),
 			'test' => $old_test_id !== wc_stripe_get_customer_id( $user_id, 'test' ),
 		);
-		$gateway = WC_Stripe_Gateway::load();
 
 		// this will prevent the payment method from being deleted in Stripe. We only want to remove the tokens
 		// from the WC tables.
@@ -107,10 +116,13 @@ class WC_Stripe_Admin_User_Edit {
 					}
 				}
 				// import payment methods from Stripe.
-				WC_Stripe_Customer_Manager::sync_payment_methods( wc_stripe_get_customer_id( $user_id, $mode ), $user_id, $mode );
+				if ( ( $customer_id = wc_stripe_get_customer_id( $user_id, $mode ) ) ) {
+					WC_Stripe_Customer_Manager::sync_payment_methods( $customer_id, $user_id, $mode );
+				}
 			}
 		}
 	}
+
 }
 
 WC_Stripe_Admin_User_Edit::init();

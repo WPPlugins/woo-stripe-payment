@@ -37,8 +37,12 @@
         $('#wc-stripe-googlepay-container').append(this.$button);
 
         // check for variations
-        if (this.is_variable_product() && !this.variable_product_selected()) {
-            this.disable_payment_button();
+        if (this.is_variable_product()) {
+            if (!this.variable_product_selected()) {
+                this.disable_payment_button();
+            } else {
+                this.enable_payment_button();
+            }
         }
     }
 
@@ -46,7 +50,7 @@
      * @return {[type]}
      */
     GPay.prototype.get_button = function () {
-        return $(this.$button).find('.gpay-button');
+        return this.$button.find('button');
     }
 
     /**

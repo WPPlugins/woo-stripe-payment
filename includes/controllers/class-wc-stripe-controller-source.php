@@ -55,7 +55,18 @@ class WC_Stripe_Controller_Source extends WC_Stripe_Rest_Controller {
 					throw new Exception( __( 'You do not have permission to update this source.', 'woo-stripe-payment' ) );
 				}
 				//update the source
-				$source = $payment_method->payment_object->get_gateway()->sources->update( $request['source_id'], $request['updates'] );
+				$updates = $request['updates'];
+				if ( WC()->cart ) {
+					$updates['amount'] = wc_stripe_add_number_precision( WC()->cart->total, strtoupper( $source->currency ) );
+					if ( 'stripe_klarna' === $payment_method->id ) {
+						unset( $updates['source_order']['items'] );
+						/**
+						 * @var WC_Payment_Gateway_Stripe_Klarna $payment_method
+						 */
+						$payment_method->add_klarna_line_items_from_cart( $updates, WC()->cart, strtoupper( $source->currency ) );
+					}
+				}
+				$source = $payment_method->payment_object->get_gateway()->sources->update( $request['source_id'], $updates );
 				if ( is_wp_error( $source ) ) {
 					throw new Exception( __( 'Error updating source.', 'woo-stripe-payment' ) );
 				}

@@ -1,4 +1,5 @@
 <?php
+
 defined( 'ABSPATH' ) || exit();
 
 if ( ! class_exists( 'WC_Payment_Gateway_Stripe' ) ) {
@@ -9,7 +10,7 @@ if ( ! class_exists( 'WC_Payment_Gateway_Stripe' ) ) {
  * Local payment method classes should extend this abstract class
  *
  * @package Stripe/Abstract
- * @author Payment Plugins
+ * @author  Payment Plugins
  *
  */
 abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gateway_Stripe {
@@ -18,11 +19,12 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 
 	/**
 	 * Currencies this gateway accepts
+	 *
 	 * @var array
 	 */
-	protected $currencies = array();
+	public $currencies = array();
 
-	protected $local_payment_type = '';
+	public $local_payment_type = '';
 
 	public $countries = array();
 
@@ -30,16 +32,19 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 	 * @var array
 	 * @since 3.2.10
 	 */
-	protected $limited_countries = array();
+	public $limited_countries = array();
 
 	protected $local_payment_description = '';
 
+	public $token_type = 'Stripe_Local';
+
 	public function __construct() {
-		$this->token_type    = 'Stripe_Local';
 		$this->template_name = 'local-payment.php';
 		parent::__construct();
-		$this->settings['method_format'] = 'gateway_title';
 
+		if ( ! isset( $this->form_fields['method_format'] ) ) {
+			$this->settings['method_format'] = 'gateway_title';
+		}
 		if ( ! isset( $this->form_fields['charge_type'] ) ) {
 			$this->settings['charge_type'] = 'capture';
 		}
@@ -65,7 +70,7 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 	/**
 	 *
 	 * @param \Stripe\Source $source
-	 * @param WC_Order $order
+	 * @param WC_Order       $order
 	 */
 	public function get_source_redirect_url( $source, $order ) {
 		return $source->redirect->url;
@@ -82,20 +87,6 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 
 	public function init_supports() {
 		$this->supports = array( 'tokenization', 'products', 'refunds' );
-	}
-
-	public function process_payment( $order_id ) {
-		$result = parent::process_payment( $order_id );
-
-		if ( defined( WC_Stripe_Constants::WOOCOMMERCE_STRIPE_ORDER_PAY ) && $result['result'] == 'success' ) {
-			wp_send_json( array(
-				'success'  => true,
-				'redirect' => $result['redirect']
-			), 200 );
-			exit();
-		}
-
-		return $result;
 	}
 
 	/**
@@ -199,7 +190,6 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 				),
 				'element_params'     => $this->get_element_params(),
 				'routes'             => array(
-					'order_pay'           => stripe_wc()->rest_api->checkout->rest_url( 'order-pay' ),
 					'delete_order_source' => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->checkout->rest_uri( 'order/source' ) ),
 					'update_source'       => WC_Stripe_Rest_API::get_endpoint( stripe_wc()->rest_api->source->rest_uri( 'update' ) )
 				)
@@ -235,25 +225,9 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 			'amount'               => wc_stripe_add_number_precision( $order->get_total(), $order->get_currency() ),
 			'currency'             => $order->get_currency(),
 			'statement_descriptor' => sprintf( __( 'Order %s', 'woo-stripe-payment' ), $order->get_order_number() ),
-			'owner'                => array(
-				'name'    => $this->payment_object->get_name_from_order( $order, 'billing' ),
-				'address' => array(
-					'city'        => $order->get_billing_city(),
-					'country'     => $order->get_billing_country(),
-					'line1'       => $order->get_billing_address_1(),
-					'line2'       => $order->get_billing_address_2(),
-					'postal_code' => $order->get_billing_postcode(),
-					'state'       => $order->get_billing_state(),
-				)
-			),
+			'owner'                => $this->get_source_owner_args( $order ),
 			'redirect'             => array( 'return_url' => $this->get_local_payment_return_url( $order ) ),
 		);
-		if ( ( $email = $order->get_billing_email() ) ) {
-			$args['owner']['email'] = $email;
-		}
-		if ( ( $phone = $order->get_billing_phone() ) ) {
-			$args['owner']['phone'] = $phone;
-		}
 
 		/**
 		 * @param $args
@@ -271,6 +245,7 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 	 */
 	public function get_update_source_args( $order ) {
 		return array(
+			'owner'    => $this->get_source_owner_args( $order ),
 			'metadata' => array(
 				'order_id' => $order->get_id(),
 				'created'  => time(),
@@ -279,12 +254,39 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 	}
 
 	/**
+	 * @param WC_Order $order
+	 *
+	 * @return array
+	 */
+	protected function get_source_owner_args( $order ) {
+		$owner = array(
+			'name'    => $this->payment_object->get_name_from_order( $order, 'billing' ),
+			'address' => array(
+				'city'        => $order->get_billing_city(),
+				'country'     => $order->get_billing_country(),
+				'line1'       => $order->get_billing_address_1(),
+				'line2'       => $order->get_billing_address_2(),
+				'postal_code' => $order->get_billing_postcode(),
+				'state'       => $order->get_billing_state(),
+			)
+		);
+		if ( ( $email = $order->get_billing_email() ) ) {
+			$owner['email'] = $email;
+		}
+		if ( ( $phone = $order->get_billing_phone() ) ) {
+			$owner['phone'] = $phone;
+		}
+
+		return $owner;
+	}
+
+	/**
 	 *
 	 * @param WC_Order $order
 	 *
 	 * @return string
 	 */
-	protected function get_local_payment_return_url( $order ) {
+	public function get_local_payment_return_url( $order ) {
 		global $wp;
 		if ( isset( $wp->query_vars['order-pay'] ) ) {
 			$url = $order->get_checkout_payment_url();
@@ -309,10 +311,12 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 			$order           = wc_get_order( absint( $wp->query_vars['order-pay'] ) );
 			$currency        = $order->get_currency();
 			$billing_country = $order->get_billing_country();
+			$total           = $order->get_total();
 		} else {
 			$currency        = get_woocommerce_currency();
 			$customer        = WC()->customer;
 			$billing_country = $customer ? $customer->get_billing_country() : null;
+			$total           = WC()->cart ? WC()->cart->total : 0;
 			if ( ! $billing_country ) {
 				$billing_country = WC()->countries->get_base_country();
 			}
@@ -324,11 +328,11 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 			} elseif ( 'specific' === $type ) {
 				$_available = in_array( $billing_country, $this->get_option( 'specific_countries', array() ) );
 			} else {
-				$_available = $this->limited_countries ? in_array( $billing_country, $this->limited_countries ) : true;
+				$_available = ! $this->limited_countries || in_array( $billing_country, $this->limited_countries );
 			}
 		}
 		if ( $_available && method_exists( $this, 'validate_local_payment_available' ) ) {
-			$_available = $this->validate_local_payment_available( $currency, $billing_country );
+			$_available = $this->validate_local_payment_available( $currency, $billing_country, $total );
 		}
 
 		/**
@@ -385,11 +389,11 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 	 *
 	 * @param string $text
 	 *
-	 * @return string
 	 * @since 3.1.3
+	 * @return string
 	 */
 	public function get_order_button_text( $text ) {
-		return apply_filters( 'wc_stripe_order_button_text', $text, $this );
+		return apply_filters( 'wc_stripe_order_button_text', sprintf( __( 'Pay with %s', 'woo-stripe-payment' ), $text ), $this );
 	}
 
 	public function has_enqueued_scripts( $scripts ) {
@@ -399,4 +403,5 @@ abstract class WC_Payment_Gateway_Stripe_Local_Payment extends WC_Payment_Gatewa
 	public function get_stripe_documentation_url() {
 		return 'https://docs.paymentplugins.com/wc-stripe/config/#/stripe_local_gateways';
 	}
+
 }

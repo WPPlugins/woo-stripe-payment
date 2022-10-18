@@ -6,12 +6,15 @@
  */
 ?>
 <div class="wc-stripe-banner-checkout">
-	<span class="banner-title"><?php _e('Express Checkout', 'woo-stripe-payment')?></span>
-	<ul class="wc_stripe_checkout_banner_gateways" style="list-style: none">
-		<?php foreach($gateways as $gateway):?>
-			<li class="wc-stripe-checkout-banner-gateway banner_payment_method_<?php echo $gateway->id?>">
-				
-			</li>
-		<?php endforeach;?>
-	</ul>
+    <fieldset>
+        <legend class="banner-title"><?php esc_html_e('Express Checkout', 'woo-stripe-payment')?></legend>
+        <ul class="wc_stripe_checkout_banner_gateways" style="list-style: none">
+		    <?php foreach($gateways as $gateway):?>
+                <li class="wc-stripe-checkout-banner-gateway banner_payment_method_<?php echo $gateway->id?>">
+
+                </li>
+		    <?php endforeach;?>
+        </ul>
+    </fieldset>
+    <span class="banner-divider"><?php esc_html_e('OR', 'woo-stripe-payment')?></span>
 </div>
