@@ -1,7 +1,10 @@
+<?php
+defined( 'ABSPATH' ) || exit;
+?>
 <div id="stripe_product_data"
      class="panel woocommerce_stripe_panel woocommerce_options_panel hidden">
     <p>
-		<?php _e( 'In this section you can control which gateways are displayed on the product page.', 'woo-stripe-payment' ); ?>
+		<?php esc_html_e( 'In this section you can control which gateways are displayed on the product page.', 'woo-stripe-payment' ); ?>
     </p>
     <div class="options_group">
         <input type="hidden" id="wc_stripe_update_product"
@@ -10,9 +13,9 @@
             <thead>
             <tr>
                 <th></th>
-                <th><?php _e( 'Method', 'woo-stripe-payment' ); ?></th>
-                <th><?php _e( 'Enabled', 'woo-stripe-payment' ); ?></th>
-                <th><?php _e( 'Charge Type', 'woo-stripe-payment' ); ?>
+                <th><?php esc_html_e( 'Method', 'woo-stripe-payment' ); ?></th>
+                <th><?php esc_html_e( 'Enabled', 'woo-stripe-payment' ); ?></th>
+                <th><?php esc_html_e( 'Charge Type', 'woo-stripe-payment' ); ?>
             </thead>
             <tbody class="ui-sortable">
 			<?php foreach ( self::get_payment_gateways() as $gateway ) : ?>
@@ -43,9 +46,9 @@
                         <select name="stripe_capture_type[]" class="wc-enhanced-select"
                                 style="width: 100px">
                             <option value="capture"
-								<?php selected( 'capture', self::get_product_option( $gateway->id )->get_option( 'charge_type' ) ); ?>><?php _e( 'Capture', 'woo-stripe-payment' ); ?></option>
+								<?php selected( 'capture', self::get_product_option( $gateway->id )->get_option( 'charge_type' ) ); ?>><?php esc_html_e( 'Capture', 'woo-stripe-payment' ); ?></option>
                             <option value="authorize"
-								<?php selected( 'authorize', self::get_product_option( $gateway->id )->get_option( 'charge_type' ) ); ?>><?php _e( 'Authorize', 'woo-stripe-payment' ); ?></option>
+								<?php selected( 'authorize', self::get_product_option( $gateway->id )->get_option( 'charge_type' ) ); ?>><?php esc_html_e( 'Authorize', 'woo-stripe-payment' ); ?></option>
                         </select>
                     </td>
                 </tr>
@@ -71,8 +74,34 @@
 		);
 		?>
     </div>
+	<?php if ( self::get_bnpl_gateways() ) : ?>
+        <div class="wc-stripe-bnpl-section">
+            <h4><?php esc_html_e( 'Buy Now, Pay Later Messages', 'woo-stripe-payment' ); ?></h4>
+            <p><?php esc_html_e( 'Control which BNPL promotional messages are displayed on this product page.', 'woo-stripe-payment' ); ?></p>
+            <table class="wc-stripe-product-table wc_gateways wc-stripe-bnpl-table">
+                <thead>
+                <tr>
+                    <th><?php esc_html_e( 'Method', 'woo-stripe-payment' ); ?></th>
+                    <th><?php esc_html_e( 'Show Message', 'woo-stripe-payment' ); ?></th>
+                </tr>
+                </thead>
+                <tbody>
+				<?php foreach ( self::get_bnpl_gateways() as $gateway ) : ?>
+                    <tr data-gateway_id="<?php echo esc_attr( $gateway->id ); ?>" data-type="message">
+                        <td><?php echo esc_html( $gateway->get_method_title() ); ?></td>
+                        <td>
+                            <a class="wc-stripe-product-gateway-enabled" href="#">
+                                <span class="woocommerce-input-toggle woocommerce-input-toggle--<?php echo self::get_bnpl_option( $gateway->id )->message_enabled() ? 'enabled' : 'disabled'; ?>"></span>
+                            </a>
+                        </td>
+                    </tr>
+				<?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+	<?php endif; ?>
     <p>
-        <button class="button button-secondary wc-stripe-save-product-data"><?php _e( 'Save', 'woo-stripe-payment' ); ?></button>
+        <button class="button button-secondary wc-stripe-save-product-data"><?php esc_html_e( 'Save', 'woo-stripe-payment' ); ?></button>
         <span class="spinner"></span>
     </p>
 </div>

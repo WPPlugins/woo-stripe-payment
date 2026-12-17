@@ -1,81 +1,116 @@
 <?php
+
+use PaymentPlugins\Stripe\Controllers\PaymentIntentController;
+
 defined( 'ABSPATH' ) || exit();
 
 /**
  *
- * @since 3.0.0
- * @package Stripe/Gateways
- * @author User
+ * @since   3.0.0
+ * @package PaymentPlugins\Gateways
+ * @author  User
  *
  */
 class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 
 	use WC_Stripe_Payment_Intent_Trait;
+	use \PaymentPlugins\Stripe\Traits\TokenizationTrait;
+	use \PaymentPlugins\Stripe\WooCommercePreOrders\Traits\PreOrdersTrait;
+	use \PaymentPlugins\Stripe\WooCommerceSubscriptions\Traits\WooCommerceSubscriptionsTrait;
+
+	public $id = 'stripe_cc';
 
 	protected $payment_method_type = 'card';
 
-	public function __construct() {
-		$this->id                 = 'stripe_cc';
-		$this->tab_title          = __( 'Credit Cards', 'woo-stripe-payment' );
-		$this->template_name      = 'credit-card.php';
-		$this->token_type         = 'Stripe_CC';
-		$this->method_title       = __( 'Stripe Credit Cards', 'woo-stripe-payment' );
+	protected $supports_save_payment_method = true;
+
+	public $token_type = 'Stripe_CC';
+
+	public $template_name = 'credit-card.php';
+
+	public function __construct( ...$args ) {
+		parent::__construct( ...$args );
+		$this->tab_title          = __( 'Credit/Debit Cards', 'woo-stripe-payment' );
+		$this->method_title       = __( 'Credit Cards (Stripe) by Payment Plugins', 'woo-stripe-payment' );
 		$this->method_description = __( 'Credit card gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
-		parent::__construct();
+		$this->icon               = $this->get_option( 'icon_url', '' );
 	}
 
 	public function get_icon() {
-		$cards = $this->get_option( 'cards', array() );
-		$icons = array();
-		foreach ( $cards as $card ) {
-			$icons[ $card ] = stripe_wc()->assets_url( "img/cards/{$card}.svg" );
+		$icon_url = $this->get_option( 'icon_url', '' );
+		if ( ! $icon_url ) {
+			$cards = (array) $this->get_option( 'card_icons', array() );
+			if ( ! empty( $cards ) ) {
+				$this->validate_card_icons_field( 'card_icons', $cards );
+			}
+			$this->icon = $this->get_option( 'icon_url', '' );
 		}
 
-		return wc_stripe_get_template_html(
-			'card-icons.php',
-			apply_filters( 'wc_stripe_cc_icon_template_args', array(
-				'cards'      => $cards,
-				'icons'      => $icons,
-				'assets_url' => stripe_wc()->assets_url()
-			), $this )
-		);
+		return parent::get_icon();
 	}
 
-	public function enqueue_checkout_scripts( $scripts ) {
-		$scripts->enqueue_script(
-			'credit-card',
-			$scripts->assets_url( 'js/frontend/credit-card.js' ),
-			array(
-				$scripts->prefix . 'external',
-				$scripts->prefix . 'wc-stripe',
-			)
-		);
-		$scripts->localize_script( 'credit-card', $this->get_localized_params() );
+	public function get_checkout_script_handles() {
+		//if ( $this->is_payment_element_active() ) {
+		$this->assets->register_script( 'wc-stripe-credit-card', 'build/credit-card.js' );
+
+		//}
+
+		return [ 'wc-stripe-credit-card' ];
 	}
 
-	public function get_localized_params() {
-		$data = parent::get_localized_params();
+	public function get_add_payment_method_script_handles() {
+		//if ( $this->is_payment_element_active() ) {
+		$this->assets->register_script( 'wc-stripe-credit-card-add-payment', 'build/credit-card-add-payment.js' );
 
-		return array_merge(
-			$data,
-			array(
-				'cardOptions'        => $this->get_card_form_options(),
-				'customFieldOptions' => $this->get_card_custom_field_options(),
-				'custom_form'        => $this->is_custom_form_active(),
-				'html'               => array( 'card_brand' => sprintf( '<img id="wc-stripe-card" src="%s" />', $this->get_custom_form()['cardBrand'] ) ),
-				'cards'              => array(
-					'visa'       => stripe_wc()->assets_url( 'img/cards/visa.svg' ),
-					'amex'       => stripe_wc()->assets_url( 'img/cards/amex.svg' ),
-					'mastercard' => stripe_wc()->assets_url( 'img/cards/mastercard.svg' ),
-					'discover'   => stripe_wc()->assets_url( 'img/cards/discover.svg' ),
-					'diners'     => stripe_wc()->assets_url( 'img/cards/diners.svg' ),
-					'jcb'        => stripe_wc()->assets_url( 'img/cards/jcb.svg' ),
-					'unionpay'   => stripe_wc()->assets_url( 'img/cards/china_union_pay.svg' ),
-					'unknown'    => $this->get_custom_form()['cardBrand'],
-				),
-				'postal_regex'       => $this->get_postal_code_regex(),
-			)
+		//}
+
+		return [ 'wc-stripe-credit-card-add-payment' ];
+	}
+
+	public function get_payment_method_data() {
+		$data = array_merge(
+			parent::get_payment_method_data(),
+			[
+				'cardFormType'         => $this->get_active_card_form_type(),
+				'paymentElementActive' => $this->is_payment_element_active(),
+				'noticeLocation'       => $this->get_option( 'notice_location' ),
+				'noticeSelector'       => $this->get_notice_css_selector(),
+				'installments'         => [
+					'clientSecret' => null,
+				],
+			]
 		);
+
+		// inlineFormOptions is only consumed by InlineCreditCardGateway.js, which is only
+		// instantiated when cardFormType === 'inline'.
+		if ( $this->get_active_card_form_type() === 'inline' ) {
+			$data['inlineFormOptions'] = $this->get_card_form_options();
+		}
+
+		// cardIcons/html/customFieldOptions are only consumed by CustomCreditCardGateway.js,
+		// which is only instantiated when the custom form is active (cardFormType === 'custom').
+		if ( $this->is_custom_form_active() ) {
+			$data['customFieldOptions'] = $this->get_card_custom_field_options();
+			$data['cardIcons']          = array(
+				'visa'       => $this->assets->assets_url( 'img/cards/visa.svg' ),
+				'amex'       => $this->assets->assets_url( 'img/cards/amex.svg' ),
+				'mastercard' => $this->assets->assets_url( 'img/cards/mastercard.svg' ),
+				'discover'   => $this->assets->assets_url( 'img/cards/discover.svg' ),
+				'diners'     => $this->assets->assets_url( 'img/cards/diners.svg' ),
+				'jcb'        => $this->assets->assets_url( 'img/cards/jcb.svg' ),
+				'unionpay'   => $this->assets->assets_url( 'img/cards/china_union_pay.svg' ),
+				'unknown'    => $this->get_custom_form()['cardBrand'],
+			);
+			$data['html'] = [
+				'card_brand' => sprintf( '<img id="wc-stripe-card" src="%s" />', $this->get_custom_form()['cardBrand'] )
+			];
+		}
+
+		return $data;
+	}
+
+	protected function get_element_selector() {
+		return $this->get_active_card_form_type() === 'custom' ? '#wc-stripe-cc-custom-form' : '#wc-stripe-card-element';
 	}
 
 	/**
@@ -83,7 +118,8 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 	 */
 	public function get_card_form_options() {
 		$options = array(
-			'style' => $this->get_form_style()
+			'style'       => $this->get_form_style(),
+			'disableLink' => ! \wc_string_to_bool( $this->get_option( 'link_enabled', 'yes' ) )
 		);
 
 		return apply_filters( 'wc_stripe_cc_form_options', $options, $this );
@@ -127,16 +163,41 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 	}
 
 	public function get_custom_form() {
-		return wc_stripe_get_custom_forms()[ $this->get_option( 'custom_form' ) ];
+		return wc_stripe_get_custom_forms()[ $this->get_option( 'custom_form' ) ] ??
+		       wc_stripe_get_custom_forms()['bootstrap'];
 	}
 
 	public function get_element_options( $options = array() ) {
-		if ( $this->is_custom_form_active() ) {
-			return parent::get_element_options( $this->get_custom_form()['elementOptions'] );
+		if ( $this->is_custom_form_active() || ! $this->is_payment_element_active() ) {
+			$options = array( 'locale' => wc_stripe_get_site_locale() );
+
+			if ( $this->is_custom_form_active() ) {
+				$options = array_merge(
+					$this->get_custom_form()['elementOptions'],
+					$options,
+				);
+			}
+
+			$options = array_merge(
+				$options,
+				wc_stripe_get_container()->get( PaymentIntentController::class )->get_element_options()
+			);
+
+			return apply_filters( 'wc_stripe_get_element_options', $options, $this );
+		} elseif ( $this->is_payment_element_active() ) {
+			$options                       = wc_stripe_get_container()->get( PaymentIntentController::class )->get_element_options();
+			$options['paymentMethodTypes'] = array( 'card' );
+			if ( $this->is_link_enabled() && ! is_add_payment_method_page() ) {
+				$options['paymentMethodTypes'][] = 'link';
+			}
+			$options['appearance'] = array( 'theme' => $this->get_option( 'theme', 'stripe' ) );
+
+			return parent::get_element_options( $options );
 		}
 
 		return parent::get_element_options();
 	}
+
 
 	/**
 	 * Returns true if custom forms are enabled.
@@ -147,10 +208,25 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 		return $this->get_option( 'form_type' ) === 'custom';
 	}
 
-	public function get_custom_form_template() {
-		$form = $this->get_option( 'custom_form' );
+	public function is_payment_element_active() {
+		return $this->get_option( 'form_type' ) === 'payment';
+	}
 
-		return wc_stripe_get_custom_forms()[ $form ]['template'];
+	/**
+	 * Only the Payment Element form (form_type=payment) is compatible with Adaptive Pricing's
+	 * shared checkout-session element - inline/custom forms use a legacy Card Element instead.
+	 *
+	 * @return bool
+	 */
+	public function is_adaptive_pricing_compatible() {
+		return $this->is_payment_element_active();
+	}
+
+	public function get_custom_form_template() {
+		$form         = $this->get_option( 'custom_form' );
+		$custom_forms = wc_stripe_get_custom_forms();
+
+		return $custom_forms[ $form ]['template'] ?? $custom_forms['bootstrap']['template'];
 	}
 
 	/**
@@ -176,71 +252,137 @@ class WC_Payment_Gateway_Stripe_CC extends WC_Payment_Gateway_Stripe {
 		return $this->is_active( 'cvv_enabled' );
 	}
 
-	public function get_postal_code_regex() {
-		return array(
-			'AT' => '^([0-9]{4})$',
-			'BR' => '^([0-9]{5})([-])?([0-9]{3})$',
-			'CH' => '^([0-9]{4})$',
-			'DE' => '^([0]{1}[1-9]{1}|[1-9]{1}[0-9]{1})[0-9]{3}$',
-			'ES' => '^([0-9]{5})$',
-			'FR' => '^([0-9]{5})$',
-			'IT' => '^([0-9]{5})$/i',
-			'IE' => '([AC-FHKNPRTV-Y]\d{2}|D6W)[0-9AC-FHKNPRTV-Y]{4}',
-			'JP' => '^([0-9]{3})([-])([0-9]{4})$',
-			'PT' => '^([0-9]{4})([-])([0-9]{3})$',
-			'US' => '^([0-9]{5})(-[0-9]{4})?$',
-			'CA' => '^([ABCEGHJKLMNPRSTVXY]\d[ABCEGHJKLMNPRSTVWXYZ])([\ ])?(\d[ABCEGHJKLMNPRSTVWXYZ]\d)$',
-			'PL' => '^([0-9]{2})([-])([0-9]{3})',
-			'CZ' => '^([0-9]{3})(\s?)([0-9]{2})$',
-			'SK' => '^([0-9]{3})(\s?)([0-9]{2})$',
-			'NL' => '^([1-9][0-9]{3})(\s?)(?!SA|SD|SS)[A-Z]{2}$',
-		);
-	}
-
 	/**
 	 *
 	 * {@inheritDoc}
 	 *
 	 * @see WC_Payment_Gateway_Stripe::add_stripe_order_args()
 	 */
-	public function add_stripe_order_args( &$args, $order ) {
+	public function add_stripe_order_args( &$args, $order, $intent = null ) {
 		// if the merchant is forcing 3D secure for all intents then add the required args.
 		if ( $this->is_active( 'force_3d_secure' ) && is_checkout() && ! doing_action( 'woocommerce_scheduled_subscription_payment_' . $this->id ) ) {
 			$args['payment_method_options']['card']['request_three_d_secure'] = 'any';
 		}
-	}
-
-	public function has_enqueued_scripts( $scripts ) {
-		return wp_script_is( $scripts->get_handle( 'credit-card' ) );
+		if ( stripe_wc()->advanced_settings && wc_string_to_bool( stripe_wc()->advanced_settings->get_option( 'extended_authorization', 'no' ) ) ) {
+			if ( isset( $args['capture_method'] ) && $args['capture_method'] === WC_Stripe_Constants::MANUAL ) {
+				$args['payment_method_options']['card']['request_extended_authorization'] = 'if_available';
+			}
+		}
+		// Merge existing card payment_method_options from the intent so we don't overwrite
+		// properties that were already set on it (e.g. installments).
+		if ( $intent && ! empty( $intent->payment_method_options->card->installments->enabled ) && isset( $args['payment_method_options']['card'] ) ) {
+			$args['payment_method_options']['card'] = array_merge(
+				[ 'installments' => [ 'enabled' => $intent->payment_method_options->card->installments->enabled ] ],
+				$args['payment_method_options']['card'] );
+		}
+		/**
+		 * @var \PaymentPlugins\Stripe\Link\LinkIntegration $link_integration
+		 */
+		$link_integration = wc_stripe_get_container()->get( \PaymentPlugins\Stripe\Link\LinkIntegration::class );
+		if ( $this->is_link_enabled() && $link_integration->is_active() ) {
+			$args['payment_method_types'][] = 'link';
+		}
 	}
 
 	/**
-	 * Returns true if the save payment method checkbox can be displayed.
-	 *
-	 * @return boolean
+	 * @return mixed|void
+	 * @since 3.3.32
 	 */
-	public function show_save_source() {
-		$page = wc_stripe_get_current_page();
-
-		if ( 'checkout' === $page ) {
-			if ( wcs_stripe_active() ) {
-				if ( WC_Subscriptions_Cart::cart_contains_subscription() ) {
-					return false;
-				}
-				if ( wcs_cart_contains_renewal() ) {
-					return false;
-				}
-			}
-			// @since 3.1.5
-			if ( wc_stripe_pre_orders_active() && WC_Pre_Orders_Cart::cart_contains_pre_order() ) {
-				return ! WC_Pre_Orders_Product::product_is_charged_upon_release( WC_Pre_Orders_Cart::get_pre_order_product() );
-			}
-
-			return apply_filters( 'wc_stripe_cc_show_save_source', $this->is_active( 'save_card_enabled' ) );
-		} elseif ( in_array( $page, array( 'add_payment_method', 'change_payment_method' ) ) ) {
-			return false;
-		} elseif ( 'order_pay' === $page ) {
-			return is_user_logged_in() && $this->is_active( 'save_card_enabled' );
+	private function get_notice_css_selector() {
+		$location = $this->get_option( 'notice_location' );
+		$selector = '';
+		switch ( $location ) {
+			case 'acf':
+				$selector = 'div.payment_method_stripe_cc';
+				break;
+			case 'bcf':
+				$selector = '.wc-stripe-card-notice';
+				break;
+			case 'toc':
+				$selector = 'form.checkout';
+				break;
+			case 'custom':
+				$selector = $this->get_option( 'notice_selector', 'div.payment_method_stripe_cc' );
+				break;
 		}
+
+		return $selector;
+	}
+
+	/**
+	 * @return string Serves as a wrapper for the form_type option with some validations to ensure
+	 *                a payment intent exists in the session.
+	 */
+	protected function get_active_card_form_type() {
+		return $this->get_option( 'form_type' );
+	}
+
+	public function validate_form_type_field( $key, $value ) {
+		if ( ! in_array( $value, array( 'payment', 'inline' ) ) && $this->is_active( 'link_enabled' ) ) {
+			$value = $this->get_option( 'form_type' );
+			WC_Admin_Settings::add_error( __( 'Only the Stripe payment form and inline form can be used while Link is enabled.', 'woo-stripe-payment' ) );
+		}
+
+		return $value;
+	}
+
+	public function is_deferred_intent_creation() {
+		return $this->is_payment_element_active();
+	}
+
+	public function get_save_payment_method_label() {
+		return __( 'Save Card', 'woo-stripe-payment' );
+	}
+
+	/**
+	 * Return true if link is enabled.
+	 * @return bool
+	 * @since 4.0.0
+	 */
+	private function is_link_enabled() {
+		return \wc_string_to_bool( $this->get_option( 'link_enabled', 'yes' ) );
+	}
+
+	public function validate_card_icons_field( $key, $value ) {
+		if ( ! \is_array( $value ) ) {
+			$value = [];
+		}
+
+		if ( empty( $value ) ) {
+			return $value;
+		}
+
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		WP_Filesystem();
+		global $wp_filesystem;
+
+		if ( ! $wp_filesystem ) {
+			return $value;
+		}
+
+		$count      = \count( $value );
+		$svg_width  = ( $count * 750 ) + ( ( $count - 1 ) * 78 );
+		$svg_height = '22.5';//$count * 5.5;
+		$svg        = '<svg xmlns="http://www.w3.org/2000/svg" height="' . $svg_height . '" viewBox="0 0 ' . $svg_width . ' 468.75">';
+
+		foreach ( $value as $idx => $card ) {
+			$file_path = wc_stripe_get_container()->get( 'PLUGIN_PATH' ) . 'assets/img/cards/' . $card . '.svg';
+			if ( $wp_filesystem->exists( $file_path ) ) {
+				$icon        = $wp_filesystem->get_contents( $file_path );
+				$inner       = preg_replace( '/<svg[^>]*>|<\/svg>/i', '', $icon );
+				$transform_x = $idx * ( 750 + 78 );
+				$svg         .= '<g transform="translate(' . $transform_x . ',0)">' . $inner . '</g>';
+			}
+		}
+
+		$svg .= '</svg>';
+
+		$uploads = wp_upload_dir( current_time( 'mysql' ) );
+		$file    = $uploads['path'] . '/stripe-card-icons.svg';
+		if ( $wp_filesystem->put_contents( $file, $svg ) ) {
+			$this->settings['icon_url'] = $uploads['url'] . '/stripe-card-icons.svg?ver=' . uniqid();
+		}
+
+		return $value;
 	}
 }

@@ -1,22 +1,26 @@
 <?php
+
 defined( 'ABSPATH' ) || exit();
 
 /**
  *
- * @since 3.0.0
- * @package Stripe/Tokens
- * @author PaymentPlugins
+ * @since   3.0.0
+ * @package PaymentPlugins\PaymentTokens
+ * @author  PaymentPlugins
  *
  */
 class WC_Payment_Token_Stripe_Local extends WC_Payment_Token_Stripe {
 
-	use WC_Payment_Token_Source_Trait;
+	use WC_Payment_Token_Payment_Method_Trait;
 
 	protected $type = 'Stripe_Local';
 
 	protected $stripe_data = array( 'gateway_title' => '' );
 
 	public function details_to_props( $details ) {
+		if ( isset( $details['type'] ) ) {
+			$this->set_brand( $details['type'] );
+		}
 	}
 
 	public function set_gateway_title( $value ) {
@@ -31,13 +35,28 @@ class WC_Payment_Token_Stripe_Local extends WC_Payment_Token_Stripe {
 		return apply_filters( 'wc_stripe_get_local_token_formats', array(
 			'gateway_title' => array(
 				'label'   => __( 'Gateway Title', 'woo-stripe-payment' ),
-				'example' => 'P24',
+				'example' => $this->get_brand(),
 				'format'  => '{gateway_title}',
 			)
 		), $this );
 	}
 
 	public function get_html_classes() {
-		return $this->get_gateway_id();
+		if ( is_string( $this->get_brand() ) ) {
+			return sprintf( '%1$s %2$s', $this->get_gateway_id(), strtolower( str_replace( ' ', '_', $this->get_brand() ) ) );
+		}
+
+		return sprintf( '%1$s', $this->get_gateway_id() );
+	}
+
+	public function get_payment_token_item_format( $item ) {
+		$item['method']['brand'] = ucfirst( $this->get_brand() );
+		if ( method_exists( $this, 'get_last4' ) ) {
+			$item['method']['last4'] = $this->get_last4();
+		}
+		$item['expires']          = __( 'n/a', 'woo-stripe-payment' );
+		$item['wc_stripe_method'] = true;
+
+		return $item;
 	}
 }

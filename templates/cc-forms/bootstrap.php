@@ -2,27 +2,28 @@
 /**
  * @version 3.0.6
  */
+defined( 'ABSPATH' ) || exit;
 ?>
 <div class="wc-stripe-bootstrap-form">
 	<div class="row">
 		<div class="col-md-12 mb-3">
 			<div id="stripe-card-number" class="md-form md-outline stripe-input"></div>
-			<label for="stripe-card-number"><?php _e('Card Number', 'woo-stripe-payment')?></label>
+			<label for="stripe-card-number"><?php esc_html_e('Card Number', 'woo-stripe-payment')?></label>
 		</div>
 	</div>
 	<div class="row">
 		<div class="col-md-4 mb-3">
 			<div id="stripe-exp" class="md-form md-outline stripe-input"></div>
-			<label for="stripe-exp"><?php _e('Exp', 'woo-stripe-payment')?></label>
+			<label for="stripe-exp"><?php esc_html_e('Exp', 'woo-stripe-payment')?></label>
 		</div>
 		<div class="col-md-4 mb-3">
 			<div id="stripe-cvv" class="md-form md-outline stripe-input"></div>
-			<label for="stripe-cvv"><?php _e('CVV', 'woo-stripe-payment')?></label>
+			<label for="stripe-cvv"><?php esc_html_e('CVV', 'woo-stripe-payment')?></label>
 		</div>
 		<?php if($gateway->postal_enabled()):?>
 		<div class="col-md-4 mb-3">
 			<input id="stripe-postal-code" class="md-form md-outline stripe-input empty"/>
-			<label for="stripe-postal-code"><?php _e('ZIP', 'woo-stripe-payment')?></label>
+			<label for="stripe-postal-code"><?php esc_html_e('ZIP', 'woo-stripe-payment')?></label>
 		</div>
 		<?php endif;?>
 	</div>

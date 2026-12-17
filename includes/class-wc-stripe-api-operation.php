@@ -1,4 +1,5 @@
 <?php
+
 defined( 'ABSPATH' ) || exit();
 
 /**
@@ -6,15 +7,15 @@ defined( 'ABSPATH' ) || exit();
  * Allows method chaining so things like mode can
  * be set intuitively.
  *
- * @package Stripe/Classes
- * @author PaymentPlugins
- * @since 3.1.6
+ * @since   3.1.6
+ * @author  PaymentPlugins
+ * @package PaymentPlugins\Classes
  */
 class WC_Stripe_API_Operation {
 
 	/**
 	 *
-	 * @var \Stripe\StripeClient
+	 * @var \PaymentPlugins\Vendor\Stripe\StripeClient
 	 */
 	private $client;
 
@@ -26,7 +27,7 @@ class WC_Stripe_API_Operation {
 
 	/**
 	 *
-	 * @var \Stripe\Service\AbstractService
+	 * @var \PaymentPlugins\Vendor\Stripe\Service\AbstractService
 	 */
 	private $service;
 
@@ -44,9 +45,9 @@ class WC_Stripe_API_Operation {
 
 	/**
 	 *
-	 * @param WC_Stripe_Gateway $gateway
-	 * @param \Stripe\StripeClient $client
-	 * @param string $property
+	 * @param WC_Stripe_Gateway                          $gateway
+	 * @param \PaymentPlugins\Vendor\Stripe\StripeClient $client
+	 * @param string                                     $property
 	 *
 	 * @throws InvalidArgumentException
 	 */
@@ -69,7 +70,7 @@ class WC_Stripe_API_Operation {
 	 * This way, all exceptions can be caught gracefully.
 	 *
 	 * @param string $method
-	 * @param array $args
+	 * @param array  $args
 	 *
 	 * @throws InvalidArgumentException
 	 */
@@ -82,7 +83,7 @@ class WC_Stripe_API_Operation {
 			/**
 			 * Filters arguments before they are sent to the service for an API request.
 			 *
-			 * @param array $args The array of arguments that will be passed to the service method.
+			 * @param array  $args The array of arguments that will be passed to the service method.
 			 * @param string $property The name of the service being called.
 			 * @param string $method The method of the service. Ex: create, delete, retrieve
 			 *
@@ -90,12 +91,12 @@ class WC_Stripe_API_Operation {
 			 */
 			$args = apply_filters( 'wc_stripe_api_request_args', $args, $this->property, $method );
 
-			return $this->service->{$method}( ...$args );
-		} catch ( \Stripe\Exception\ApiErrorException $e ) {
+			return $this->service->{$method}( ...$this->prepare_request_args( $args, $method ) );
+		} catch ( \PaymentPlugins\Vendor\Stripe\Exception\ApiErrorException $e ) {
 			return $this->gateway->get_wp_error( $e, $this->property . '-error' );
-		} catch ( \Stripe\Exception\UnexpectedValueException $e ) {
+		} catch ( \PaymentPlugins\Vendor\Stripe\Exception\UnexpectedValueException $e ) {
 			return new WP_Error( 'stripe-error', $e->getMessage(), $e );
-		} catch ( \Stripe\Exception\InvalidArgumentException $e ) {
+		} catch ( \PaymentPlugins\Vendor\Stripe\Exception\InvalidArgumentException $e ) {
 			return new WP_Error( 'stripe-error', $e->getMessage(), $e );
 		}
 	}
@@ -115,7 +116,7 @@ class WC_Stripe_API_Operation {
 	/**
 	 * Given an array of arguments, add method defaults to the array of args based on their existance.
 	 *
-	 * @param array $args
+	 * @param array  $args
 	 * @param string $method
 	 */
 	private function parse_args( $args, $method ) {
@@ -133,4 +134,69 @@ class WC_Stripe_API_Operation {
 
 		return $args;
 	}
+
+	/**
+	 * Prevents any unwanted arguments from being added to a Stripe request.
+	 *
+	 * @return array
+	 * @since 3.3.61
+	 */
+	private function prepare_request_args( $args, $method ) {
+		$method_idx = [
+			'create'   => 0,
+			'update'   => 1,
+			'retrieve' => 1,
+			'confirm'  => 1,
+			'capture'  => 1,
+			'cancel'   => 1,
+		];
+		$idx        = $method_idx[ $method ] ?? null;
+
+		switch ( $this->property ) {
+			case 'paymentIntents':
+				if ( $idx !== null ) {
+					$params       = $args[ $idx ] ?? [];
+					$params       = is_array( $params ) ? $params : [];
+					$params       = $this->add_expanded_properties( $params, [
+						'latest_charge',
+						'latest_charge.refunds',
+						'payment_method'
+					] );
+					$args[ $idx ] = $this->sanitize_intent_params( $params, $method );
+				}
+				break;
+			case 'setupIntents':
+				if ( $idx !== null ) {
+					$params       = $args[ $idx ] ?? [];
+					$params       = is_array( $params ) ? $params : [];
+					$params       = $this->add_expanded_properties( $params, [ 'payment_method' ] );
+					$args[ $idx ] = $this->sanitize_intent_params( $params, $method );
+				}
+				break;
+		}
+
+		return $args;
+	}
+
+	private function add_expanded_properties( $params, $properties ) {
+		foreach ( $properties as $property ) {
+			if ( ! in_array( $property, $params['expand'] ?? [], true ) ) {
+				$params['expand'][] = $property;
+			}
+		}
+
+		return $params;
+	}
+
+	private function sanitize_intent_params( $params, $method ) {
+		if ( isset( $params['payment_method_configuration'] ) ) {
+			unset( $params['payment_method_types'], $params['confirmation_method'] );
+			if ( $method === 'create' ) {
+				$params['automatic_payment_methods'] = [ 'enabled' => true ];
+			}
+		}
+
+		return $params;
+	}
+
 }

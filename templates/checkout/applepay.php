@@ -1,10 +1,9 @@
 <?php
 /**
- * @version 3.0.0
- * 
  * @var WC_Payment_Gateway_Stripe $gateway
+ * @version 3.3.70
+ *
  */
+defined( 'ABSPATH' ) || exit;
 ?>
-<div id="wc-stripe-applepay-container">
-	
-</div>
+<div id="wc-stripe-applepay-container"></div>

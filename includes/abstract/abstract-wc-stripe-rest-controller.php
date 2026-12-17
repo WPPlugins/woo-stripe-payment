@@ -4,7 +4,7 @@ defined( 'ABSPATH' ) || exit();
 /**
  *
  * @author PaymentPlugins
- * @package Stripe/Abstract
+ * @package PaymentPlugins\Abstract
  *
  */
 abstract class WC_Stripe_Rest_Controller {
@@ -38,6 +38,7 @@ abstract class WC_Stripe_Rest_Controller {
 		if ( $uri ) {
 			$rest_uri = trailingslashit( $rest_uri ) . $uri;
 		}
+
 		return trim( $rest_uri, '/' );
 	}
 
@@ -46,6 +47,7 @@ abstract class WC_Stripe_Rest_Controller {
 		if ( $uri ) {
 			$rest_url = trailingslashit( $rest_url ) . $uri;
 		}
+
 		return $rest_url;
 	}
 
@@ -54,7 +56,7 @@ abstract class WC_Stripe_Rest_Controller {
 	 * @param WP_REST_Request $request
 	 */
 	public function admin_permission_check( $request ) {
-		if ( ! current_user_can( 'administrator' ) ) {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
 			return new WP_Error( 'permission-error', __( 'You do not have permissions to access this resource.', 'woo-stripe-payment' ), array( 'status' => 403 ) );
 		}
 
@@ -78,6 +80,7 @@ abstract class WC_Stripe_Rest_Controller {
 		wc_set_notices( $notices );
 		ob_start();
 		$messages = wc_print_notices();
+
 		return ob_get_clean();
 	}
 
@@ -96,9 +99,10 @@ abstract class WC_Stripe_Rest_Controller {
 		add_filter(
 			'rest_request_before_callbacks',
 			function ( $response ) {
-				return $this->error ? $this->error : response;
+				return $this->error ? $this->error : $response;
 			}
 		);
+
 		return $error;
 	}
 }

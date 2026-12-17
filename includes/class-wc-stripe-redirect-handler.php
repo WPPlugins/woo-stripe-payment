@@ -1,70 +1,182 @@
 <?php
+
 defined( 'ABSPATH' ) || exit();
 
 /**
  *
- * @author PaymentPlugins
- * @package Stripe/Classes
+ * @author  PaymentPlugins
+ * @package PaymentPlugins\Classes
  *
  */
 class WC_Stripe_Redirect_Handler {
 
 	public static function init() {
-		add_action( 'wp', array( __CLASS__, 'local_payment_redirect' ) );
+		add_action( 'wp', array( __CLASS__, 'process_payment_redirect' ) );
 		add_action( 'get_header', array( __CLASS__, 'maybe_restore_cart' ), 100 );
+		add_action( 'woocommerce_api_stripe_add_payment_method', array( __CLASS__, 'handle_add_payment_method' ) );
 	}
 
 	/**
 	 * Check if this request is for a local payment redirect.
 	 */
 	public static function local_payment_redirect() {
-		if ( isset( $_GET['_stripe_local_payment'] ) ) {
+		self::process_payment_redirect();
+	}
+
+	/**
+	 * @return void
+	 * @since 3.3.62
+	 */
+	public static function process_payment_redirect() {
+		if ( isset( $_GET['_stripe_checkout_session'], $_GET['order_id'], $_GET['key'] ) ) {
+			self::process_checkout_session_redirect();
+		} elseif ( isset( $_GET['_stripe_payment_method'] ) ) {
 			self::process_redirect();
+		} elseif ( isset( $_GET[ WC_Stripe_Constants::VOUCHER_PAYMENT ], $_GET['order_id'] ) ) {
+			self::process_voucher_redirect();
 		}
+	}
+
+	/**
+	 * Adaptive Pricing return: the URL carries no payment_intent (checkout.confirm() doesn't
+	 * append one), so resolve the session's PaymentIntent, put it on the order and in the query
+	 * vars, and hand off to the standard process_redirect() flow.
+	 *
+	 * @return void
+	 * @since 4.0.15
+	 */
+	private static function process_checkout_session_redirect() {
+		$order = wc_get_order( absint( wc_clean( wp_unslash( $_GET['order_id'] ) ) ) );
+		if ( ! \PaymentPlugins\Stripe\Utilities\OrderUtil::key_is_valid( $order, wc_clean( wp_unslash( $_GET['key'] ?? '' ) ) ) ) {
+			return;
+		}
+		$session_id = $order->get_meta( WC_Stripe_Constants::CHECKOUT_SESSION_ID );
+		if ( ! $session_id ) {
+			return;
+		}
+		$session = wc_stripe_get_container()
+			->get( \PaymentPlugins\Stripe\Client\StripeClient::class )
+			->mode( $order )
+			->checkout
+			->sessions
+			->retrieve( $session_id, array( 'expand' => array( 'payment_intent' ) ) );
+		if ( is_wp_error( $session ) || empty( $session->payment_intent ) ) {
+			// Payment already went through client-side; the checkout.session / payment_intent
+			// webhook still completes the order - get the customer to the order received page.
+			wp_safe_redirect( $order->get_checkout_order_received_url() );
+			exit();
+		}
+		$intent = $session->payment_intent;
+
+		$order->update_meta_data( WC_Stripe_Constants::PAYMENT_INTENT_ID, $intent->id );
+		$order->update_meta_data( WC_Stripe_Constants::MODE, $intent->livemode ? 'live' : 'test' );
+		$order->save();
+
+		$_GET['payment_intent']               = $intent->id;
+		$_GET['payment_intent_client_secret'] = $intent->client_secret;
+
+		self::process_redirect();
 	}
 
 	/**
 	 */
 	public static function process_redirect() {
-		if ( isset( $_GET['source'] ) ) {
-			$result        = WC_Stripe_Gateway::load()->sources->retrieve( wc_clean( $_GET['source'] ) );
-			$client_secret = isset( $_GET['client_secret'] ) ? $_GET['client_secret'] : '';
-		} else {
-			$result        = WC_Stripe_Gateway::load()->paymentIntents->retrieve( wc_clean( $_GET['payment_intent'] ) );
+		if ( isset( $_GET['payment_intent'] ) ) {
+			$result        = wc_stripe_get_container()
+				->get( \PaymentPlugins\Stripe\Client\StripeClient::class )
+				->paymentIntents
+				->retrieve( wc_clean( $_GET['payment_intent'] ) );
 			$client_secret = isset( $_GET['payment_intent_client_secret'] ) ? $_GET['payment_intent_client_secret'] : '';
+		} elseif ( isset( $_GET['setup_intent'] ) ) {
+			$result        = wc_stripe_get_container()
+				->get( \PaymentPlugins\Stripe\Client\StripeClient::class )
+				->setupIntents
+				->retrieve(
+					wc_clean( $_GET['setup_intent'] ),
+					array( 'expand' => array( 'latest_attempt' ) )
+				);
+			$client_secret = isset( $_GET['setup_intent_client_secret'] ) ? $_GET['setup_intent_client_secret'] : '';
+		} else {
+			return;
 		}
 		if ( is_wp_error( $result ) ) {
 			wc_add_notice( sprintf( __( 'Error retrieving payment source. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message() ), 'error' );
-		} elseif ( ! hash_equals( $client_secret, $result->client_secret ) ) {
+		} elseif ( ! self::client_secret_is_valid( $client_secret, $result ) ) {
 			wc_add_notice( __( 'This request is invalid. Please try again.', 'woo-stripe-payment' ), 'error' );
 		} else {
 			define( WC_Stripe_Constants::REDIRECT_HANDLER, true );
-			$order_id = $result->metadata['order_id'];
-			$order    = wc_get_order( wc_stripe_filter_order_id( $order_id, $result ) );
+			$order_id = null;
+			if ( isset( $result->metadata['order_id'] ) ) {
+				$order_id = absint( $result->metadata['order_id'] );
+			} else {
+				if ( isset( $_GET['key'], $_GET['order_id'] ) ) {
+					$order = wc_get_order( absint( $_GET['order_id'] ) );
+					if ( $order && ! \PaymentPlugins\Stripe\Utilities\OrderUtil::key_is_valid( $order, $_GET['key'] ) ) {
+						wc_stripe_log_info( 'Invalid order key provided while processing redirect.' );
+					} else {
+						$order_id = absint( $_GET['order_id'] );
+					}
+				}
+			}
+			$order = wc_get_order( wc_stripe_filter_order_id( $order_id, $result ) );
+			if ( ! $order ) {
+				return;
+			}
 
 			/**
 			 *
-			 * @var WC_Payment_Gateway_Stripe_Local_Payment $payment_method
+			 * @var \WC_Payment_Gateway_Stripe $payment_method
 			 */
 			$payment_method = WC()->payment_gateways()->payment_gateways()[ $order->get_payment_method() ];
-			$redirect       = $payment_method->get_return_url( $order );
+
+			if ( ! $payment_method instanceof WC_Payment_Gateway_Stripe ) {
+				return;
+			}
+
+			// A paid or authorized order must not have its status changed by a redirect.
+			if ( ! \PaymentPlugins\Stripe\Utilities\OrderUtil::is_awaiting_payment( $order ) ) {
+				wp_safe_redirect( $payment_method->get_return_url( $order ) );
+				exit();
+			}
+
+			if ( $result instanceof \PaymentPlugins\Vendor\Stripe\SetupIntent ) {
+				$payment_method->set_setup_intent( $result );
+			}
+
+			$redirect = $payment_method->get_return_url( $order );
 
 			if ( in_array( $result->status, array( 'requires_action', 'pending' ) ) ) {
-				$order->update_status( 'on-hold' );
+				if ( $result->status === 'pending' ) {
+					$order->update_status( 'on-hold' );
+				} else {
+					if ( $result->status === 'requires_action' ) {
+						if ( $payment_method->is_voucher_payment ) {
+							if ( method_exists( $payment_method, 'process_voucher_order_status' ) ) {
+								$order->set_payment_method_title( $payment_method->get_title() );
+								$payment_method->process_voucher_order_status( $order );
+							}
+						} else {
+							if ( ! $payment_method->synchronous ) {
+								$order->update_status( 'on-hold' );
+							}
+						}
+					}
+				}
 			} elseif ( in_array( $result->status, array( 'requires_payment_method', 'failed' ) ) ) {
 				wc_add_notice( __( 'Payment authorization failed. Please select another payment method.', 'woo-stripe-payment' ), 'error' );
-				if ( $result instanceof \Stripe\PaymentIntent ) {
-					$order->update_meta_data( WC_Stripe_Constants::PAYMENT_INTENT, $result->jsonSerialize() );
+				wc_stripe_log_info( sprintf( 'User cancelled their payment and has been redirected to the checkout page. Payment Method: %s. Order ID: %s', $payment_method->id, $order->get_id() ) );
+				if ( $result instanceof \PaymentPlugins\Vendor\Stripe\PaymentIntent ) {
+					$order->update_meta_data( WC_Stripe_Constants::PAYMENT_INTENT, WC_Stripe_Utils::sanitize_intent( $result->toArray() ) );
 				} else {
 					$order->delete_meta_data( WC_Stripe_Constants::SOURCE_ID );
 				}
-				$order->update_status( 'failed', __( 'Payment authorization failed.', 'woo-stripe-payment' ) );
+				$order->update_status( 'pending' );
 
 				return;
 			} elseif ( 'chargeable' === $result->status ) {
 				if ( ! $payment_method->has_order_lock( $order ) && ! $order->get_transaction_id() ) {
 					$payment_method->set_order_lock( $order );
-					$payment_method->set_new_source_token( $result->id );
+					$payment_method->set_payment_method_id( $result->payment_method->id );
 					$result = $payment_method->process_payment( $order_id );
 					// we don't release the order lock so there aren't conflicts with the source.chargeable webhook
 					if ( $result['result'] === 'success' ) {
@@ -72,12 +184,31 @@ class WC_Stripe_Redirect_Handler {
 					}
 				}
 			} elseif ( in_array( $result->status, array( 'succeeded', 'requires_capture' ) ) ) {
-				if ( ! $payment_method->has_order_lock( $order ) ) {
+				if ( ! $payment_method->has_order_lock( $order ) && ! $order->get_date_paid() ) {
 					$payment_method->set_order_lock( $order );
-					$result = $payment_method->process_payment( $order_id );
+					$payment_method->set_payment_method_id( $result->payment_method->id );
+					$intent_id = $result->id;
+					$result    = $payment_method->process_payment( $order_id );
 					if ( $result['result'] === 'success' ) {
 						$redirect = $result['redirect'];
+						// The redirect completed the order before the deferred webhook ran; no need for it to fire.
+						WC()->queue()->cancel( 'wc_stripe_process_deferred_webhook', array(
+							'type'           => 'payment_intent.succeeded',
+							'order_id'       => $order_id,
+							'payment_intent' => $intent_id,
+						), '' );
 					}
+				}
+			} elseif ( $result->status === 'processing' && isset( $result->latest_charge ) ) {
+				if ( ! $payment_method->has_order_lock( $order ) ) {
+					$payment_method->set_order_lock( $order );
+					$payment_method->payment_controller->payment_complete( $order, $result->latest_charge );
+					WC_Stripe_Utils::delete_payment_intent_to_session();
+					$payment_method->release_order_lock( $order );
+				}
+				// if this isn't the checkout page, then skip redirect
+				if ( ! is_checkout() ) {
+					return;
 				}
 			}
 			wp_safe_redirect( $redirect );
@@ -91,6 +222,108 @@ class WC_Stripe_Redirect_Handler {
 			add_action( 'woocommerce_cart_emptied', 'wc_stripe_restore_cart_after_product_checkout' );
 		}
 	}
-}
 
-WC_Stripe_Redirect_Handler::init();
+	private static function process_voucher_redirect() {
+		$order     = wc_get_order( absint( wc_clean( $_GET['order_id'] ) ) );
+		$order_key = isset( $_GET['order_key'] ) ? wc_clean( wp_unslash( $_GET['order_key'] ) ) : '';
+		if ( \PaymentPlugins\Stripe\Utilities\OrderUtil::key_is_valid( $order, $order_key ) ) {
+			$payment_method = wc_get_payment_gateway_by_order( $order );
+			if ( method_exists( $payment_method, 'process_voucher_order_status' ) ) {
+				if ( \PaymentPlugins\Stripe\Utilities\OrderUtil::is_awaiting_payment( $order ) ) {
+					$order->set_payment_method_title( $payment_method->get_title() );
+					$payment_method->process_voucher_order_status( $order );
+				}
+				wp_safe_redirect( $payment_method->get_return_url( $order ) );
+				exit();
+			}
+		}
+	}
+
+	public static function handle_add_payment_method() {
+		$nonce          = wc_get_var( $_GET['nonce'], '' );
+		$payment_method = wc_get_var( $_GET['payment_method'], null );
+		if ( $payment_method && ! empty( $nonce ) && wp_verify_nonce( $nonce, $payment_method ) ) {
+			$setup_intent  = wc_get_var( $_GET['setup_intent'], null );
+			$client_secret = wc_get_var( $_GET['setup_intent_client_secret'], null );
+			$context       = wc_get_var( $_GET['context'], '' );
+			try {
+				/**
+				 * @var \WC_Payment_Gateway_Stripe $gateway
+				 */
+				$gateway = WC()->payment_gateways()->payment_gateways()[ $payment_method ] ?? null;
+				if ( $gateway && ! empty( $setup_intent ) ) {
+					$setup_intent = $gateway->gateway->setupIntents->retrieve( $setup_intent, array(
+						'expand' => array( 'latest_attempt' )
+					) );
+					if ( is_wp_error( $setup_intent ) ) {
+						throw new \Exception( $setup_intent->get_error_message() );
+					}
+					if ( ! self::client_secret_is_valid( $client_secret, $setup_intent ) ) {
+						throw new \Exception( __( 'Invalid setup intent secret.', 'woo-stripe-payment' ) );
+					}
+
+					if ( ! empty( $setup_intent->payment_method ) ) {
+						$_REQUEST[ WC_Stripe_Constants::STRIPE_PAYMENT_METHOD_TYPE ] = $setup_intent->payment_method->type;
+
+						if ( $gateway instanceof WC_Payment_Gateway_Stripe_UPM ) {
+							$child_gateway = $gateway->get_child_payment_gateway( $setup_intent->payment_method->type );
+							if ( $child_gateway ) {
+								$gateway = $child_gateway;
+							}
+						}
+					}
+
+
+					$gateway->set_setup_intent( $setup_intent );
+					$gateway->set_payment_method_id( $setup_intent->payment_method->id );
+
+					if ( $context === 'add_payment_method' ) {
+						if ( $setup_intent->status === 'requires_payment_method' ) {
+							wp_safe_redirect(
+								wc_get_endpoint_url( 'add-payment-method', '', wc_get_page_permalink( 'myaccount' ) )
+							);
+							exit();
+						} elseif ( $setup_intent->status === 'succeeded' ) {
+							$result = $gateway->add_payment_method();
+						}
+					} else {
+						$result = apply_filters( 'wc_stripe_process_redirect_' . $context, array(), $gateway, $setup_intent );
+					}
+
+					if ( $result['result'] === 'error' ) {
+						if ( isset( $result['redirect'] ) ) {
+							wp_safe_redirect( $result['redirect'] );
+						} else {
+							wp_safe_redirect(
+								wc_get_endpoint_url( 'add-payment-method', '', wc_get_page_permalink( 'myaccount' ) )
+							);
+						}
+						exit();
+					}
+
+					wp_safe_redirect( $result['redirect'] );
+					exit();
+				}
+			} catch ( \Exception $e ) {
+				wc_add_notice( $e->getMessage(), 'error' );
+				wp_safe_redirect(
+					wc_get_endpoint_url( 'add-payment-method', '', wc_get_page_permalink( 'myaccount' ) )
+				);
+			}
+		}
+	}
+
+	/**
+	 * hash_equals() throws a TypeError on PHP 8 for non-strings (e.g. a missing param or secret[]=x).
+	 *
+	 * @param mixed                                                                                 $client_secret
+	 * @param \PaymentPlugins\Vendor\Stripe\PaymentIntent|\PaymentPlugins\Vendor\Stripe\SetupIntent $intent
+	 *
+	 * @return bool
+	 * @since 4.0.22
+	 */
+	private static function client_secret_is_valid( $client_secret, $intent ) {
+		return is_string( $client_secret ) && hash_equals( $intent->client_secret, $client_secret );
+	}
+
+}

@@ -1,4 +1,5 @@
 <?php
+
 defined( 'ABSPATH' ) || exit();
 
 if ( ! class_exists( 'WC_Payment_Gateway_Stripe_Local_Payment' ) ) {
@@ -6,74 +7,253 @@ if ( ! class_exists( 'WC_Payment_Gateway_Stripe_Local_Payment' ) ) {
 }
 
 /**
+ * Class WC_Payment_Gateway_Stripe_Klarna
  *
- * @package Stripe/Gateways
- * @author PaymentPlugins
+ * @package PaymentPlugins\Gateways
  *
  */
 class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_Payment {
 
-	use WC_Stripe_Local_Payment_Charge_Trait;
+	use WC_Stripe_Local_Payment_Intent_Trait;
 
-	public function __construct() {
-		$this->local_payment_type = 'klarna';
-		$this->currencies         = array( 'EUR', 'SEK', 'NOK', 'DKK', 'GBP', 'USD' );
-		$this->countries          = $this->limited_countries = array( 'US', 'AT', 'FI', 'DE', 'NL', 'DK', 'NO', 'SE', 'GB', 'BE', 'ES', 'IT' );
-		$this->id                 = 'stripe_klarna';
+	use \PaymentPlugins\Stripe\Traits\TokenizationTrait;
+	use \PaymentPlugins\Stripe\Traits\ExpressCheckoutTrait;
+	use \PaymentPlugins\Stripe\Traits\BNPLPaymentGatewayTrait;
+	use \PaymentPlugins\Stripe\WooCommercePreOrders\Traits\PreOrdersTrait;
+	use \PaymentPlugins\Stripe\WooCommerceSubscriptions\Traits\WooCommerceSubscriptionsTrait;
+
+	public $id = 'stripe_klarna';
+
+	protected $payment_method_type = 'klarna';
+
+	private $supported_locales = array(
+		'de-AT',
+		'en-AT',
+		'da-DK',
+		'en-DK',
+		'fi-FI',
+		'sv-FI',
+		'en-FI',
+		'de-DE',
+		'en-DE',
+		'nl-NL',
+		'en-NL',
+		'nb-NO',
+		'en-NO',
+		'sv-SE',
+		'en-SE',
+		'en-GB',
+		'en-US',
+		'es-US',
+		'nl-BE',
+		'fr-BE',
+		'en-BE',
+		'es-ES',
+		'en-ES',
+		'it-IT',
+		'en-IT',
+		'fr-FR',
+		'en-FR',
+		'en-IE',
+		'pl-PL'
+	);
+
+	private $account_countries = array(
+		'AU', // Australia
+		'AT', // Austria
+		'BE', // Belgium
+		'CA', // Canada
+		'HR', // Croatia
+		'CY', // Cyprus
+		'CZ', // Czech Republic
+		'DK', // Denmark
+		'EE', // Estonia
+		'FI', // Finland
+		'FR', // France
+		'DE', // Germany
+		'GR', // Greece
+		'IE', // Ireland
+		'IT', // Italy
+		'LV', // Latvia
+		'LT', // Lithuania
+		'LU', // Luxembourg
+		'MT', // Malta
+		'NL', // Netherlands
+		'NZ', // New Zealand
+		'NO', // Norway
+		'PL', // Poland
+		'PT', // Portugal
+		'RO', // Romania
+		'SK', // Slovakia
+		'SI', // Slovenia
+		'ES', // Spain
+		'SE', // Sweden
+		'CH', // Switzerland
+		'GB', // United Kingdom
+		'US'  // United States
+	);
+
+	public function __construct( ...$args ) {
+		$this->currencies         = array(
+			'AUD',
+			'CAD',
+			'CHF',
+			'CZK',
+			'DKK',
+			'EUR',
+			'GBP',
+			'NOK',
+			'NZD',
+			'PLN',
+			'RON',
+			'SEK',
+			'USD'
+		);
+		$this->countries          = $this->limited_countries = array(
+			'AT',
+			'AU',
+			'BE',
+			'CA',
+			'CH',
+			'CZ',
+			'DE',
+			'DK',
+			'ES',
+			'FI',
+			'FR',
+			'GB',
+			'GR',
+			'IE',
+			'IT',
+			'NL',
+			'NO',
+			'NZ',
+			'PL',
+			'PR',
+			'PT',
+			'RO',
+			'SE',
+			'US'
+		);
 		$this->tab_title          = __( 'Klarna', 'woo-stripe-payment' );
-		$this->template_name      = 'local-payment.php';
 		$this->token_type         = 'Stripe_Local';
-		$this->method_title       = __( 'Klarna', 'woo-stripe-payment' );
+		$this->method_title       = __( 'Klarna (Stripe) by Payment Plugins', 'woo-stripe-payment' );
 		$this->method_description = __( 'Klarna gateway that integrates with your Stripe account.', 'woo-stripe-payment' );
-		parent::__construct();
-		$this->icon          = stripe_wc()->assets_url( 'img/' . $this->get_option( 'icon' ) . '.svg' );
-		$this->template_name = 'klarna.php';
+		parent::__construct( ...$args );
+		$this->icon = $this->assets->assets_url( 'img/' . $this->get_option( 'icon' ) . '.svg' );
 	}
 
 	public function get_required_parameters() {
 		return apply_filters( 'wc_stripe_klarna_get_required_parameters', array(
-			'USD' => array( 'US' ),
-			'EUR' => array( 'AT', 'FI', 'DE', 'NL', 'BE', 'ES', 'IT' ),
+			'AUD' => array( 'AU' ),
+			'CAD' => array( 'CA' ),
+			'CHF' => array( 'CH' ),
+			'CZK' => array( 'CZ' ),
 			'DKK' => array( 'DK' ),
-			'NOK' => array( 'NO' ),
-			'SEK' => array( 'SE' ),
+			'EUR' => array( 'AT', 'BE', 'DE', 'ES', 'FI', 'FR', 'GR', 'IE', 'IT', 'NL', 'PT' ),
 			'GBP' => array( 'GB' ),
+			'NOK' => array( 'NO' ),
+			'NZD' => array( 'NZ' ),
+			'PLN' => array( 'PL' ),
+			'RON' => array( 'RO' ),
+			'SEK' => array( 'SE' ),
+			'USD' => array( 'US', 'PR' ),
 		), $this );
 	}
 
 	/**
 	 * @param string $currency
 	 * @param string $billing_country
-	 * @param float $total
+	 * @param float  $total
 	 *
 	 * @return bool
 	 */
-	public function validate_local_payment_available( $currency, $billing_country, $total ) {
+	protected function validate_local_payment_available( $currency, $billing_country, $total ) {
+		$result = false;
+		/**
+		 * https://docs.stripe.com/payments/klarna
+		 * The rules for Klarna are as follows:
+		 *  1.If the Stripe account is based in an EEA country, UK, or Switzerland, the account can offer
+		 * Klarna to the customer, as long as the customer is in EEA, UK, or Switzerland and the store currency matches the currency of the customer
+		 * 2. For all other countries, accounts can only transact with customers in the same country as long
+		 * as the store currency matches the country's currency. So, if account is US based, customer billing_country must be
+		 * US and currency USD.
+		 */
 		if ( $billing_country ) {
-			$params = $this->get_required_parameters();
-
-			return isset( $params[ $currency ] ) && in_array( $billing_country, $params[ $currency ] ) !== false;
+			$account_country = stripe_wc()->account_settings->get_account_country( wc_stripe_mode() );
+			$params          = $this->get_required_parameters();
+			if ( $this->is_eea( $account_country ) || in_array( $account_country, [ 'GB', 'CH' ] ) ) {
+				if ( $this->is_eea( $billing_country ) || in_array( $billing_country, [ 'GB', 'CH' ] ) ) {
+					if ( isset( $params[ $currency ] ) && in_array( $billing_country, $params[ $currency ] ) !== false ) {
+						$result = true;
+					}
+				}
+			} else {
+				$result = isset( $params[ $currency ] )
+				          && in_array( $account_country, $params[ $currency ], true )
+				          && in_array( $billing_country, $params[ $currency ], true );
+			}
 		}
 
-		return false;
+		return $result;
 	}
 
-	public function output_display_items( $page = 'checkout', $data = array() ) {
-		parent::output_display_items( $page, array(
-			'source_args'      => $this->get_klarna_args(),
-			'payment_sections' => $this->get_option( 'payment_categories' )
-		) );
+	public function add_stripe_order_args( &$args, $order, $intent = null ) {
+		$args['payment_method_options'] = array(
+			'klarna' => array(
+				'preferred_locale' => $this->get_formatted_locale_from_order( $order )
+			)
+		);
 	}
 
-	public function enqueue_checkout_scripts( $scripts ) {
-		stripe_wc()->scripts()->enqueue_script( 'klarna', 'https://x.klarnacdn.net/kp/lib/v1/api.js', array(), stripe_wc()->version(), true );
-		parent::enqueue_checkout_scripts( $scripts );
+	/**
+	 * Returns a formatted locale based on the billing country for the order.
+	 *
+	 * @param WC_Order $order
+	 *
+	 * @return string
+	 */
+	private function get_formatted_locale_from_order( $order ) {
+		$country = $order->get_billing_country();
+		switch ( $country ) {
+			case 'US':
+				$locale = 'en-US';
+				break;
+			case 'GB':
+				$locale = 'en-GB';
+				break;
+			case 'AT':
+				$locale = 'de-AT';
+				break;
+			case 'BE':
+				$locale = 'fr-BE';
+				break;
+			case 'DK':
+				$locale = 'da-DK';
+				break;
+			case 'NO':
+				$locale = 'nb-NO';
+				break;
+			case 'SE':
+				$locale = 'sv-SE';
+				break;
+			case 'PL':
+				$locale = 'pl-PL';
+				break;
+			default:
+				$locale = strtolower( $country ) . '-' . strtoupper( $country );
+		}
+		if ( ! in_array( $locale, $this->supported_locales, true ) ) {
+			$locale = 'en-US';
+		}
+
+		return $locale;
 	}
 
 	public function get_local_payment_settings() {
 		return wp_parse_args(
 			array(
-				'charge_type'        => array(
+				'charge_type'      => array(
 					'type'        => 'select',
 					'title'       => __( 'Charge Type', 'woo-stripe-payment' ),
 					'default'     => 'capture',
@@ -83,9 +263,20 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 						'authorize' => __( 'Authorize', 'woo-stripe-payment' ),
 					),
 					'desc_tip'    => true,
-					'description' => __( 'This option determines whether the customer\'s funds are captured immediately or authorized and can be captured at a later date.', 'woo-stripe-payment' ),
+					'description' => __( 'This option determines whether the customer\'s funds are captured immediately or authorized and can be captured at a later date.',
+						'woo-stripe-payment' ),
 				),
-				'icon'               => array(
+				'order_status'     => array(
+					'type'        => 'select',
+					'title'       => __( 'Order Status', 'woo-stripe-payment' ),
+					'default'     => 'default',
+					'class'       => 'wc-enhanced-select',
+					'options'     => array_merge( array( 'default' => __( 'Default', 'woo-stripe-payment' ) ), wc_get_order_statuses() ),
+					'tool_tip'    => true,
+					'description' => __( 'This is the status of the order once payment is complete. If <b>Default</b> is selected, then WooCommerce will set the order status automatically based on internal logic which states if a product is virtual and downloadable then status is set to complete. Products that require shipping are set to Processing. Default is the recommended setting as it allows standard WooCommerce code to process the order status.',
+						'woo-stripe-payment' ),
+				),
+				'icon'             => array(
 					'title'       => __( 'Icon', 'woo-stripe-payment' ),
 					'type'        => 'select',
 					'options'     => array(
@@ -96,285 +287,193 @@ class WC_Payment_Gateway_Stripe_Klarna extends WC_Payment_Gateway_Stripe_Local_P
 					'desc_tip'    => true,
 					'description' => __( 'This is the icon style that appears next to the gateway on the checkout page.', 'woo-stripe-payment' ),
 				),
-				'payment_categories' => array(
-					'title'       => __( 'Payment Categories', 'woo-stripe-payment' ),
-					'type'        => 'multiselect',
-					'class'       => 'wc-enhanced-select',
-					'options'     => $this->get_payment_categories(),
-					'default'     => array_keys( $this->get_payment_categories() ),
-					'desc_tip'    => true,
-					'description' => __(
-						'These are the payment categories that will be displayed on the checkout page if they are supported. Note, depending on the customer\'s billing country, not all enabled options may show.',
-						'woo-stripe-payment'
-					),
-				),
-				'label_translation'  => array(
-					'title'       => __( 'Use Stripe translation', 'woo-stripe-payment' ),
+				'message_enabled'  => array(
+					'title'       => __( 'Messaging Enabled', 'woo-stripe-payment' ),
 					'type'        => 'checkbox',
-					'default'     => 'yes',
+					'default'     => 'no',
 					'desc_tip'    => true,
-					'description' => __( 'If enabled, the payment option labels will use the Stripe translated text.', 'woo-stripe-payment' )
-				)
+					'description' => __( 'When enabled, the Buy Now Pay Later messaging will be available in the sections you configure.', 'woo-stripe-payment' ),
+				),
+				'message_sections' => array(
+					'type'        => 'multiselect',
+					'title'       => __( 'Message Sections', 'woo-stripe-payment' ),
+					'class'       => 'wc-enhanced-select',
+					'options'     => array(
+						'checkout' => __( 'Checkout page', 'woo-stripe-payment' ),
+						'product'  => __( 'Product Page', 'woo-stripe-payment' ),
+						'cart'     => __( 'Cart Page', 'woo-stripe-payment' ),
+						'shop'     => __( 'Shop/Category Page', 'woo-stripe-payment' )
+					),
+					'default'     => array(),
+					'desc_tip'    => true,
+					'description' => __( 'These are the sections where the Klarna messaging will be enabled.',
+						'woo-stripe-payment' ),
+				),
+				'payment_sections' => array(
+					'type'        => 'multiselect',
+					'title'       => __( 'Payment Sections', 'woo-stripe-payment' ),
+					'class'       => 'wc-enhanced-select',
+					'options'     => array(
+						'checkout'         => __( 'Checkout', 'woo-stripe-payment' ),
+						'product'          => __( 'Product Page', 'woo-stripe-payment' ),
+						'cart'             => __( 'Cart Page', 'woo-stripe-payment' ),
+						'express_checkout' => __( 'Express Checkout', 'woo-stripe-payment' )
+					),
+					'default'     => array( 'checkout' ),
+					'desc_tip'    => true,
+					'description' => __( 'Checkout shows Klarna in the list of payment methods. Product Page, Cart Page and Express Checkout show the Klarna button on the product page, cart page and at the top of the checkout page.', 'woo-stripe-payment' ),
+				),
+				'button_height'    => array(
+					'title'             => __( 'Button Height', 'woo-stripe-payment' ),
+					'type'              => 'number',
+					'default'           => 50,
+					'custom_attributes' => array(
+						'min'  => 40,
+						'max'  => 55,
+						'step' => 1,
+					),
+					'desc_tip'          => true,
+					'description'       => __( 'Height of the Klarna express button. The button height must be between 40px and 55px.', 'woo-stripe-payment' ),
+					'sanitize_callback' => function ( $value ) {
+						if ( ! is_numeric( $value ) ) {
+							$value = 40;
+						}
+
+						return max( 40, min( 55, absint( $value ) ) );
+					}
+				),
+				'button_radius'    => array(
+					'title'             => __( 'Button Radius', 'woo-stripe-payment' ),
+					'type'              => 'number',
+					'default'           => '4',
+					'desc_tip'          => true,
+					'description'       => __( 'The border radius of the Klarna express button.', 'woo-stripe-payment' ),
+					'sanitize_callback' => function ( $value ) {
+						if ( ! preg_match( '/^[\d]+$/', $value ) ) {
+							$value = 0;
+						}
+
+						return absint( $value );
+					}
+				),
 			),
 			parent::get_local_payment_settings()
 		);
 	}
 
-	public function get_update_source_args( $order ) {
-		$args = array_merge( parent::get_update_source_args( $order ), $this->get_source_args( $order ) );
-		unset( $args['type'], $args['currency'], $args['statement_descriptor'], $args['redirect'], $args['klarna']['product'], $args['klarna']['locale'], $args['klarna']['custom_payment_methods'] );
-
-		return $args;
-	}
-
 	/**
-	 * @return array
-	 * @since 3.2.8
+	 * @since 4.0.20
 	 */
-	public function get_klarna_args() {
-		global $wp;
-		if ( ! empty( $wp->query_vars['order-pay'] ) ) {
-			$details        = wc_get_order( absint( $wp->query_vars['order-pay'] ) );
-			$currency       = $details->get_currency();
-			$total          = $details->get_total();
-			$needs_shipping = $details->needs_shipping_address();
-		} else {
-			$details        = WC()->customer;
-			$currency       = get_woocommerce_currency();
-			$total          = WC()->cart->total;
-			$needs_shipping = WC()->cart->needs_shipping();
-		}
-		$args = array(
-			'type'     => $this->local_payment_type,
-			'amount'   => wc_stripe_add_number_precision( $total, $currency ),
-			'currency' => $currency,
-			//'statement_descriptor' => sprintf( __( 'Order %s', 'woo-stripe-payment' ), $order->get_order_number() ),
-			'owner'    => array(
-				'name'    => sprintf( '%s %s', $details->get_billing_first_name(), $details->get_billing_last_name() ),
-				'email'   => $details->get_billing_email(),
-				'address' => array(
-					'city'        => $details->get_billing_city(),
-					'country'     => $details->get_billing_country(),
-					'line1'       => $details->get_billing_address_1(),
-					'line2'       => $details->get_billing_address_2(),
-					'postal_code' => $details->get_billing_postcode(),
-					'state'       => $details->get_billing_state(),
-				)
-			),
-			'klarna'   => array(
-				'product'          => 'payment',
-				'purchase_country' => $details->get_billing_country(),
-				'first_name'       => $details->get_billing_first_name(),
-				'last_name'        => $details->get_billing_last_name(),
-			),
-		);
-		if ( 'US' === $details->get_billing_country() ) {
-			$args['klarna']['custom_payment_methods'] = 'payin4,installments';
-		}
-		$args['source_order'] = array();
-
-		if ( ( $locale = get_locale() ) ) {
-			if ( $locale == 'fi' ) {
-				$locale = 'fi-FI';
-			}
-			$args['klarna']['locale'] = str_replace( '_', '-', substr( $locale, 0, 5 ) );
-		}
-
-		if ( $needs_shipping ) {
-			$args['klarna']['shipping_first_name']       = $details->get_shipping_first_name();
-			$args['klarna']['shipping_last_name']        = $details->get_shipping_last_name();
-			$args['source_order']['shipping']['address'] = array(
-				'city'        => $details->get_shipping_city(),
-				'country'     => $details->get_shipping_country(),
-				'line1'       => $details->get_shipping_address_1(),
-				'line2'       => $details->get_shipping_address_2(),
-				'postal_code' => $details->get_shipping_postcode(),
-				'state'       => $details->get_shipping_state(),
-			);
-		}
-
-		if ( $details instanceof WC_Order ) {
-			$this->add_klarna_line_items_from_order( $args, $details, $currency );
-		} else {
-			$this->add_klarna_line_items_from_cart( $args, WC()->cart, $currency );
-		}
-
-		return apply_filters( 'wc_stripe_get_klarna_args', $args, $this );
-	}
-
-	/**
-	 * @param array $args
-	 * @param WC_Cart $cart
-	 * @param string $currency
-	 *
-	 * @since 3.2.15
-	 */
-	private function add_klarna_line_items_from_cart( &$args, $cart, $currency ) {
-		foreach ( $cart->get_cart_contents() as $item ) {
-			/**
-			 *
-			 * @var WC_Order_Item_Product $item
-			 */
-			$args['source_order']['items'][] = array(
-				'type'        => 'sku',
-				'amount'      => wc_stripe_add_number_precision( $item['line_subtotal'], $currency ),
-				'currency'    => $currency,
-				'quantity'    => $item['quantity'],
-				'description' => $item['data']->get_name(),
-			);
-		}
-		// shipping
-		if ( $cart->shipping_total ) {
-			$args['source_order']['items'][] = array(
-				'type'        => 'shipping',
-				'amount'      => wc_stripe_add_number_precision( $cart->shipping_total, $currency ),
-				'currency'    => $currency,
-				'quantity'    => 1,
-				'description' => __( 'Shipping', 'woo-stripe-payment' ),
-			);
-		}
-		// discount
-		if ( $cart->discount_cart ) {
-			$args['source_order']['items'][] = array(
-				'type'        => 'discount',
-				'amount'      => - 1 * wc_stripe_add_number_precision( $cart->discount_cart, $currency ),
-				'currency'    => $currency,
-				'quantity'    => 1,
-				'description' => __( 'Discount', 'woo-stripe-payment' ),
-			);
-		}
-		// fees
-		if ( 0 < $cart->fee_total ) {
-			$args['source_order']['items'][] = array(
-				'type'        => 'sku',
-				'amount'      => wc_stripe_add_number_precision( $cart->fee_total, $currency ),
-				'currency'    => $currency,
-				'quantity'    => 1,
-				'description' => __( 'Fee total', 'woo-stripe-payment' ),
-			);
-		}
-		// tax
-		if ( 0 < $cart->get_total_tax() ) {
-			$args['source_order']['items'][] = array(
-				'type'        => 'tax',
-				'amount'      => wc_stripe_add_number_precision( $cart->get_total_tax(), $currency ),
-				'description' => __( 'Tax', 'woo-stripe-payment' ),
-				'quantity'    => 1,
-				'currency'    => $currency,
-			);
-		}
-	}
-
-	/**
-	 * @param array $args
-	 * @param WC_Order $order
-	 * @param string $currency
-	 */
-	private function add_klarna_line_items_from_order( &$args, $order, $currency ) {
-		foreach ( $order->get_items( 'line_item' ) as $item ) {
-			/**
-			 *
-			 * @var WC_Order_Item_Product $item
-			 */
-			$args['source_order']['items'][] = array(
-				'type'        => 'sku',
-				'amount'      => wc_stripe_add_number_precision( $item->get_subtotal(), $currency ),
-				'currency'    => $order->get_currency(),
-				'quantity'    => $item->get_quantity(),
-				'description' => $item->get_name(),
-			);
-		}
-		// shipping
-		if ( 0 < $order->get_shipping_total() ) {
-			$args['source_order']['items'][] = array(
-				'type'        => 'shipping',
-				'amount'      => wc_stripe_add_number_precision( $order->get_shipping_total(), $currency ),
-				'currency'    => $order->get_currency(),
-				'quantity'    => 1,
-				'description' => __( 'Shipping', 'woo-stripe-payment' ),
-			);
-		}
-		// discount
-		if ( 0 < $order->get_discount_total() ) {
-			$args['source_order']['items'][] = array(
-				'type'        => 'discount',
-				'amount'      => - 1 * wc_stripe_add_number_precision( $order->get_discount_total(), $currency ),
-				'currency'    => $order->get_currency(),
-				'quantity'    => 1,
-				'description' => __( 'Discount', 'woo-stripe-payment' ),
-			);
-		}
-		// fees
-		if ( $order->get_fees() ) {
-			$fee_total = 0;
-			foreach ( $order->get_fees() as $fee ) {
-				$fee_total += wc_stripe_add_number_precision( $fee->get_total(), $currency );
-			}
-			$args['source_order']['items'][] = array(
-				'type'        => 'sku',
-				'amount'      => $fee_total,
-				'currency'    => $order->get_currency(),
-				'quantity'    => 1,
-				'description' => __( 'Fee', 'woo-stripe-payment' ),
-			);
-		}
-		// tax
-		if ( 0 < $order->get_total_tax() ) {
-			$args['source_order']['items'][] = array(
-				'type'        => 'tax',
-				'amount'      => wc_stripe_add_number_precision( $order->get_total_tax() ),
-				'description' => __( 'Tax', 'woo-stripe-payment' ),
-				'quantity'    => 1,
-				'currency'    => $order->get_currency(),
-			);
-		}
-	}
-
-	/**
-	 *
-	 * {@inheritDoc}
-	 *
-	 * @see WC_Payment_Gateway_Stripe_Local_Payment::get_source_redirect_url()
-	 */
-	public function get_source_redirect_url( $source, $order ) {
-		$order->update_status( 'on-hold' );
-
-		return $order->get_checkout_order_received_url();
-	}
-
-	/**
-	 *
-	 * @return mixed
-	 */
-	public function get_payment_categories() {
-		return apply_filters(
-			'wc_stripe_klarna_payment_categries',
-			array(
-				'pay_now'       => __( 'Pay Now', 'woo-stripe-payment' ),
-				'pay_later'     => __( 'Pay Later', 'woo-stripe-payment' ),
-				'pay_over_time' => __( 'Pay Over Time', 'woo-stripe-payment' ),
-			)
+	public function get_payment_method_data() {
+		return array_merge(
+			parent::get_payment_method_data(),
+			[
+				'button' => [
+					'height' => (int) $this->get_option( 'button_height', 50 ),
+					'radius' => $this->get_option( 'button_radius', 4 ) . 'px',
+				]
+			]
 		);
 	}
 
 	/**
-	 *
-	 * {@inheritDoc}
-	 *
-	 * @see WC_Payment_Gateway_Stripe_Local_Payment::get_payment_description()
+	 * @since 4.0.20
 	 */
+	public function get_express_checkout_script_handles() {
+		$this->assets->register_script( 'wc-stripe-klarna-express-checkout', 'build/klarna-express-checkout.js' );
+
+		return [ 'wc-stripe-klarna-express-checkout' ];
+	}
+
+	/**
+	 * @since 4.0.20
+	 */
+	public function get_product_script_handles() {
+		$this->assets->register_script( 'wc-stripe-klarna-product', 'build/klarna-product.js' );
+
+		return [ 'wc-stripe-klarna-product' ];
+	}
+
+	/**
+	 * @since 4.0.20
+	 */
+	public function get_cart_script_handles() {
+		$this->assets->register_script( 'wc-stripe-klarna-cart', 'build/klarna-cart.js' );
+
+		return [ 'wc-stripe-klarna-cart' ];
+	}
+
+	/**
+	 * @since 4.0.20
+	 */
+	public function product_fields() {
+		?>
+        <div id="wc-<?php echo esc_attr( $this->id ) ?>-product-button"
+             class="wc-<?php echo esc_attr( $this->id ) ?>-product-button"></div>
+		<?php
+	}
+
+	/**
+	 * @since 4.0.20
+	 */
+	public function cart_fields() {
+		?>
+        <div id="wc-<?php echo esc_attr( $this->id ) ?>-cart-button"
+             class="wc-<?php echo esc_attr( $this->id ) ?>-cart-button"></div>
+		<?php
+	}
+
+	/**
+	 * Returns true if the provided country is part of the European Economic Area (EEA)
+	 *
+	 * @return bool
+	 * @since 3.3.81
+	 */
+	private function is_eea( $country ) {
+		return \in_array( $country, \PaymentPlugins\Stripe\Utilities\CountryUtils::get_eea_countries(), true );
+	}
+
+	/**
+	 * @return string[]
+	 * @since 3.3.81
+	 */
+	public function get_eea_countries() {
+		return \PaymentPlugins\Stripe\Utilities\CountryUtils::get_eea_countries();
+	}
+
 	public function get_payment_description() {
-		return '<p>' .
-		       sprintf( __( 'Click %1$shere%2$s for Klarna test payment methods.', 'woo-stripe-payment' ), '<a target="_blank" href="https://stripe.com/docs/sources/klarna#testing-klarna-payments">', '</a>' ) .
-		       '</p>' . parent::get_payment_description();
+		ob_start();
+		?>
+        <span><?php esc_html_e( 'The rules for Klarna are as follows:', 'woo-stripe-payment' ) ?></span>
+        <a href="https://docs.stripe.com/payments/klarna"
+           target="_blank"><?php esc_html_e( 'Learn more', 'woo-stripe-payment' ) ?></a>
+
+        <div class="klarna-rules">
+            <h4><?php esc_html_e( 'For EEA, UK, and Switzerland accounts:', 'woo-stripe-payment' ) ?></h4>
+            <div class="klarna-section">
+				<?php esc_html_e( 'You can offer Klarna if:', 'woo-stripe-payment' ) ?>
+                <ol>
+                    <li><?php esc_html_e( 'Your Stripe account is based in EEA, UK, or Switzerland', 'woo-stripe-payment' ) ?></li>
+                    <li><?php esc_html_e( 'Your customer is located in EEA, UK, or Switzerland', 'woo-stripe-payment' ) ?></li>
+                    <li><?php esc_html_e( 'Your store currency matches the customer\'s local currency', 'woo-stripe-payment' ) ?></li>
+                </ol>
+            </div>
+
+            <h4><?php esc_html_e( 'For all other countries:', 'woo-stripe-payment' ) ?></h4>
+            <div class="klarna-section">
+				<?php esc_html_e( 'Transactions are only allowed when:', 'woo-stripe-payment' ) ?>
+                <ol>
+                    <li><?php esc_html_e( 'Your customer is in the same country as your Stripe account', 'woo-stripe-payment' ) ?></li>
+                    <li><?php esc_html_e( 'Your store currency matches your country\'s currency', 'woo-stripe-payment' ) ?></li>
+                </ol>
+            </div>
+
+            <p class="klarna-example">
+				<?php esc_html_e( 'Example: If your Stripe account is US-based, your customer must be in the US and your store must use USD.', 'woo-stripe-payment' ) ?>
+            </p>
+        </div>
+		<?php
+		return ob_get_clean();
 	}
 
-	public function get_localized_params() {
-		$params                             = parent::get_localized_params();
-		$params['messages']['klarna_error'] = __( 'Your purchase is not approved.', 'woo-stripe-payment' );
-		$params['klarna_loader']            = '<div class="wc-stripe-klarna-loader"><div></div><div></div><div></div></div>';
-		$params['translate']                = $this->is_active( 'label_translation' );
-
-		return $params;
-	}
 }

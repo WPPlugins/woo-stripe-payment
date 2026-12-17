@@ -1,11 +1,13 @@
 <?php
+
 defined( 'ABSPATH' ) || exit();
 
 /**
  *
- * @author Payment Plugins
- * @since 3.1.0
+ * @since   3.1.0
  *
+ * @author  Payment Plugins
+ * @package PaymentPlugins\Traits
  */
 trait WC_Stripe_Settings_Trait {
 
@@ -20,17 +22,17 @@ trait WC_Stripe_Settings_Trait {
 	}
 
 	public function is_active( $key ) {
-		return $this->get_option( $key ) === 'yes';
+		return wc_string_to_bool( $this->get_option( $key ) );
 	}
 
 	public function admin_options() {
 		if ( $this->admin_output ) {
 			return;
 		}
+		echo '<div class="wc-stripe-settings-container ' . $this->id . '">';
 		$this->display_errors();
 		$this->output_settings_nav();
 		printf( '<input type="hidden" id="wc_stripe_prefix" name="wc_stripe_prefix" value="%1$s"/>', $this->get_prefix() );
-		echo '<div class="wc-stripe-settings-container ' . $this->id . '">';
 		parent::admin_options();
 		echo '</div>';
 		$this->admin_output = true;
@@ -148,6 +150,7 @@ trait WC_Stripe_Settings_Trait {
 				'description' => '',
 				'desc_tip'    => false,
 				'id'          => 'wc-stripe-button-demo',
+				'contexts'    => array(),
 			)
 		);
 		ob_start();
@@ -178,6 +181,62 @@ trait WC_Stripe_Settings_Trait {
 	}
 
 	/**
+	 * Renders a settings field that's configured via a React modal instead of inline form controls.
+	 * The modal (mounted into the `app_id` div) reads/writes the hidden inputs rendered here, which
+	 * are what actually get submitted with the settings form.
+	 *
+	 * @param string $key
+	 * @param array  $data
+	 *
+	 * @return string
+	 * @since 4.0.15
+	 */
+	public function generate_react_app_html( $key, $data ) {
+		$field_key = $this->get_field_key( $key );
+		$data      = wp_parse_args( $data, array(
+			'title'       => '',
+			'label'       => '',
+			'class'       => '',
+			'app_id'      => '',
+			'desc_tip'    => false,
+			'description' => ''
+		) );
+
+		$value          = $this->get_option( $key );
+		$default_values = $this->get_field_default( $this->form_fields[ $key ] );
+		if ( ! is_array( $value ) ) {
+			$value = array();
+		}
+		$value = array_merge( $default_values, $value );
+
+		ob_start();
+		?>
+        <tr valign="top">
+            <th scope="row" class="titledesc"><?php echo wp_kses_post( $data['title'] ) ?></th>
+            <td class="forminp">
+                <fieldset>
+                    <button type="button" class="button-secondary <?php echo esc_attr( $data['class'] ) ?>">
+						<?php echo wp_kses_post( $data['label'] ) ?>
+                    </button>
+                    <div id="<?php echo esc_attr( $data['app_id'] ) ?>"></div>
+					<?php
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+					echo $this->get_description_html( $data );
+					?>
+					<?php foreach ( $value as $k => $v ) : ?>
+                        <input type="hidden" name="<?php echo esc_attr( $field_key ) . '[' . esc_attr( $k ) . ']' ?>"
+                               value="<?php echo esc_attr( $v ) ?>"
+                               data-key="<?php echo esc_attr( $k ) ?>"
+                               data-default="<?php echo esc_attr( $default_values[ $k ] ?? '' ) ?>"/>
+					<?php endforeach; ?>
+                </fieldset>
+            </td>
+        </tr>
+		<?php
+		return ob_get_clean();
+	}
+
+	/**
 	 * Added override to provide more control on which fields are saved and which are skipped.
 	 * This plugin
 	 * has custom setting fields like "paragraph" that are for info display only and not for saving.
@@ -204,6 +263,8 @@ trait WC_Stripe_Settings_Trait {
 			}
 		}
 
+		do_action( 'wc_stripe_update_admin_options', $this );
+
 		return update_option( $this->get_option_key(), apply_filters( 'woocommerce_settings_api_sanitized_fields_' . $this->id, $this->settings ), 'yes' );
 	}
 
@@ -214,4 +275,5 @@ trait WC_Stripe_Settings_Trait {
 	public function validate_multi_select_countries_field( $key, $value ) {
 		return is_array( $value ) ? array_map( 'wc_clean', array_map( 'stripslashes', $value ) ) : '';
 	}
+
 }

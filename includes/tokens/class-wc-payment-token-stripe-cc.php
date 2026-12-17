@@ -1,4 +1,5 @@
 <?php
+
 defined( 'ABSPATH' ) || exit();
 
 if ( ! class_exists( 'WC_Payment_Token_Stripe' ) ) {
@@ -6,10 +7,10 @@ if ( ! class_exists( 'WC_Payment_Token_Stripe' ) ) {
 }
 
 /**
- * @sin 3.0.0
+ * @sin     3.0.0
  *
- * @author PaymentPlugins
- * @package Stripe/Tokens
+ * @author  PaymentPlugins
+ * @package PaymentPlugins\PaymentTokens
  *
  */
 class WC_Payment_Token_Stripe_CC extends WC_Payment_Token_Stripe {
@@ -31,17 +32,25 @@ class WC_Payment_Token_Stripe_CC extends WC_Payment_Token_Stripe {
 	);
 
 	public function details_to_props( $details ) {
-		if ( isset( $details['card'] ) ) {
-			$card = $details['card'];
+		if ( isset( $details['type'] ) && $details['type'] === 'link' ) {
+			$this->set_brand( 'link' );
+			$this->set_format( 'short_title' );
+		} else {
+			if ( isset( $details['card'] ) ) {
+				$card = $details['card'];
+			}
+			if ( $details instanceof \PaymentPlugins\Vendor\Stripe\Card ) {
+				$card = $details;
+			}
+			$this->set_brand( $card['brand'] );
+			$this->set_last4( $card['last4'] );
+			$this->set_exp_month( $card['exp_month'] );
+			$this->set_exp_year( $card['exp_year'] );
+			$this->set_masked_number( sprintf( '********%s', $card['last4'] ) );
+			if ( ! empty( $card['mandate'] ) ) {
+				$this->update_meta_data( WC_Stripe_Constants::STRIPE_MANDATE, $card['mandate'] );
+			}
 		}
-		if ( $details instanceof \Stripe\Card ) {
-			$card = $details;
-		}
-		$this->set_brand( $card['brand'] );
-		$this->set_last4( $card['last4'] );
-		$this->set_exp_month( $card['exp_month'] );
-		$this->set_exp_year( $card['exp_year'] );
-		$this->set_masked_number( sprintf( '********%s', $card['last4'] ) );
 	}
 
 	public function get_last4( $context = 'view' ) {
@@ -78,6 +87,10 @@ class WC_Payment_Token_Stripe_CC extends WC_Payment_Token_Stripe {
 
 	public function get_html_classes() {
 		return sprintf( '%s', str_replace( ' ', '', strtolower( $this->get_prop( 'brand' ) ) ) );
+	}
+
+	public function get_icon_file() {
+		return sprintf( 'img/cards/%s.svg', strtolower( $this->get_brand( 'edit' ) ) );
 	}
 
 	public function get_card_type( $context = 'view' ) {
@@ -130,6 +143,31 @@ class WC_Payment_Token_Stripe_CC extends WC_Payment_Token_Stripe {
 	}
 
 	public function get_basic_payment_method_title() {
+		if ( strtolower( $this->get_prop( 'brand' ) ) === 'link' ) {
+			return __( 'Link by Stripe', 'woo-stripe-payment' );
+		}
+
 		return __( 'Credit Card', 'woo-stripe-payment' );
+	}
+
+	public function get_payment_method_title( $format = '' ) {
+		if ( strtolower( $this->get_prop( 'brand' ) ) === 'link' ) {
+			return $this->get_basic_payment_method_title();
+		}
+
+		return parent::get_payment_method_title( $format );
+	}
+
+	public function get_payment_token_item_format( $item ) {
+		$item['method']['last4'] = $this->get_last4();
+		$item['method']['brand'] = $this->get_brand();
+		if ( $this->has_expiration() ) {
+			$item['expires'] = sprintf( '%s / %s', $this->get_exp_month(), $this->get_exp_year() );
+		} else {
+			$item['expires'] = __( 'n/a', 'woo-stripe-payment' );
+		}
+		$item['wc_stripe_method'] = true;
+
+		return $item;
 	}
 }

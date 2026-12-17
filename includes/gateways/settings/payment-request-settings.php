@@ -1,4 +1,6 @@
 <?php
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'desc'             => array(
 		'type'        => 'description',
@@ -34,11 +36,18 @@ return array(
 		'description' => __( 'Leave blank if you don\'t want a description to show for the gateway.', 'woo-stripe-payment' ),
 		'desc_tip'    => true,
 	),
+	'notice_enabled'   => array(
+		'title'       => __( 'Show Payment Notice', 'woo-stripe-payment' ),
+		'type'        => 'checkbox',
+		'default'     => 'yes',
+		'description' => __( 'When enabled, a notice with additional payment instructions is shown in the payment method section of the checkout shortcode.', 'woo-stripe-payment' ),
+		'desc_tip'    => true
+	),
 	'method_format'    => array(
 		'title'       => __( 'Credit Card Display', 'woo-stripe-payment' ),
 		'type'        => 'select',
 		'class'       => 'wc-enhanced-select',
-		'options'     => wp_list_pluck( $this->get_method_formats(), 'example' ),
+		'options'     => wp_list_pluck( $this->get_payment_method_formats(), 'example' ),
 		'value'       => '',
 		'default'     => 'type_ending_in',
 		'desc_tip'    => true,
@@ -61,10 +70,10 @@ return array(
 		'title'       => __( 'Payment Sections', 'woo-stripe-payment' ),
 		'class'       => 'wc-enhanced-select',
 		'options'     => array(
-			'product'         => __( 'Product Page', 'woo-stripe-payment' ),
-			'cart'            => __( 'Cart Page', 'woo-stripe-payment' ),
-			'mini_cart'       => __( 'Mini Cart', 'woo-stripe-payment' ),
-			'checkout_banner' => __( 'Top of Checkout', 'woo-stripe-payment' ),
+			'product'          => __( 'Product Page', 'woo-stripe-payment' ),
+			'cart'             => __( 'Cart Page', 'woo-stripe-payment' ),
+			'mini_cart'        => __( 'Mini Cart', 'woo-stripe-payment' ),
+			'express_checkout' => __( 'Express Checkout', 'woo-stripe-payment' )
 		),
 		'default'     => array( 'product', 'cart' ),
 		'description' => $this->get_payment_section_description(),
@@ -112,5 +121,19 @@ return array(
 		'default'     => '40',
 		'desc_tip'    => true,
 		'description' => __( 'The height of the button. Max height is 64', 'woo-stripe-payment' ),
+	),
+	'button_radius'    => array(
+		'title'             => __( 'Button Radius', 'woo-stripe-payment' ),
+		'type'              => 'number',
+		'class'             => 'button-radius',
+		'default'           => '4',
+		'description'       => __( 'The border radius of the button.', 'woo-stripe-payment' ),
+		'sanitize_callback' => function ( $value ) {
+			if ( ! preg_match( '/^[\d]+$/', $value ) ) {
+				$value = 0;
+			}
+
+			return absint( $value );
+		}
 	),
 );

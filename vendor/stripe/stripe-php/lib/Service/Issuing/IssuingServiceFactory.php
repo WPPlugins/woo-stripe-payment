@@ -2,7 +2,7 @@
 
 // File generated from our OpenAPI spec
 
-namespace Stripe\Service\Issuing;
+namespace PaymentPlugins\Vendor\Stripe\Service\Issuing;
 
 /**
  * Service factory class for API resources in the Issuing namespace.
@@ -11,9 +11,12 @@ namespace Stripe\Service\Issuing;
  * @property CardholderService $cardholders
  * @property CardService $cards
  * @property DisputeService $disputes
+ * @property PersonalizationDesignService $personalizationDesigns
+ * @property PhysicalBundleService $physicalBundles
+ * @property TokenService $tokens
  * @property TransactionService $transactions
  */
-class IssuingServiceFactory extends \Stripe\Service\AbstractServiceFactory
+class IssuingServiceFactory extends \PaymentPlugins\Vendor\Stripe\Service\AbstractServiceFactory
 {
     /**
      * @var array<string, string>
@@ -23,6 +26,9 @@ class IssuingServiceFactory extends \Stripe\Service\AbstractServiceFactory
         'cardholders' => CardholderService::class,
         'cards' => CardService::class,
         'disputes' => DisputeService::class,
+        'personalizationDesigns' => PersonalizationDesignService::class,
+        'physicalBundles' => PhysicalBundleService::class,
+        'tokens' => TokenService::class,
         'transactions' => TransactionService::class,
     ];
 

@@ -1,13 +1,14 @@
 <?php
+
 defined( 'ABSPATH' ) || exit();
 
 require_once( WC_STRIPE_PLUGIN_FILE_PATH . 'includes/traits/wc-stripe-payment-token-traits.php' );
 
 /**
  *
- * @since 3.0.0
- * @author PaymentPlugins
- * @package Stripe/Abstract
+ * @since   3.0.0
+ * @author  PaymentPlugins
+ * @package PaymentPlugins\Abstract
  *
  */
 abstract class WC_Payment_Token_Stripe extends WC_Payment_Token {
@@ -18,8 +19,8 @@ abstract class WC_Payment_Token_Stripe extends WC_Payment_Token {
 
 	/**
 	 *
-	 * @since 3.1.0
 	 * @var string
+	 * @since 3.1.0
 	 */
 	protected $stripe_payment_type;
 
@@ -151,11 +152,27 @@ abstract class WC_Payment_Token_Stripe extends WC_Payment_Token {
 	public abstract function get_formats();
 
 	public function get_brand( $context = 'view' ) {
-		return wc_get_credit_card_type_label( $this->get_prop( 'brand', $context ) );
+		if ( $context == 'view' ) {
+			return wc_get_credit_card_type_label( $this->get_prop( 'brand', $context ) );
+		}
+
+		return $this->get_prop( 'brand', $context );
 	}
 
 	public function set_brand( $value ) {
 		$this->set_prop( 'brand', $value );
+	}
+
+	/**
+	 * Relative path, from the plugin's assets directory, to this token's icon file.
+	 * Subclasses whose brand value doesn't map to a real icon file (e.g. free-text bank
+	 * names) should override this to return a static icon instead.
+	 *
+	 * @return string
+	 * @since 4.0.8
+	 */
+	public function get_icon_file() {
+		return sprintf( 'img/%s.svg', strtolower( $this->get_brand( 'edit' ) ) );
 	}
 
 	public function get_html_classes() {
@@ -179,10 +196,7 @@ abstract class WC_Payment_Token_Stripe extends WC_Payment_Token {
 	public abstract function save_payment_method();
 
 	public static function token_exists( $token_id, $user_id ) {
-		global $wpdb;
-		$count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}woocommerce_payment_tokens WHERE token = %s AND gateway_id LIKE %s AND user_id = %d", $token_id, '%stripe_%', $user_id ) );
-
-		return $count > 0;
+		return \PaymentPlugins\Stripe\Utilities\PaymentMethodUtils::token_exists( $token_id, $user_id );
 	}
 
 	/**
@@ -192,4 +206,16 @@ abstract class WC_Payment_Token_Stripe extends WC_Payment_Token {
 	public function get_basic_payment_method_title() {
 		return '';
 	}
+
+	public function get_display_name( $deprecated = '' ) {
+		return $this->get_payment_method_title();
+	}
+
+	/**
+	 * @param array $item
+	 *
+	 * @return mixed
+	 */
+	public abstract function get_payment_token_item_format( $item );
+
 }

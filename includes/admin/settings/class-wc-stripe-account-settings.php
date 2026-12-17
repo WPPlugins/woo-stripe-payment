@@ -1,42 +1,199 @@
 <?php
+
 defined( 'ABSPATH' ) || exit();
 
 /**
  * Class WC_Stripe_Account_Settings
  *
- * @author Payment Plugins
- * @since 3.1.7
- * @package Stripe/Classes
+ * @since   3.1.7
+ * @author  Payment Plugins
+ * @package PaymentPlugins\Settings
  */
 class WC_Stripe_Account_Settings extends WC_Stripe_Settings_API {
 
-	public function __construct() {
-		$this->id = 'stripe_account';
-		parent::__construct();
-	}
+	public $id = 'stripe_account';
+
+	private $previous_settings = array();
+
+	const DEFAULT_ACCOUNT_SETTINGS = array(
+		'account_id'       => '',
+		'country'          => '',
+		'default_currency' => '',
+		'via_connect'      => false
+	);
 
 	public function hooks() {
 		add_action( 'wc_stripe_connect_settings', array( $this, 'connect_settings' ) );
+		add_action( 'woocommerce_update_options_checkout_stripe_api', array( $this, 'pre_api_update' ), 5 );
+		add_action( 'woocommerce_update_options_checkout_stripe_api', array( $this, 'post_api_update' ), 20 );
+		add_action( 'wc_stripe_api_connection_test_success', array( $this, 'connection_test_success' ) );
+		add_action( 'wc_stripe_add_script_data', array( $this, 'add_script_data' ) );
+		add_filter( 'wc_stripe_blocks_general_data', array( $this, 'add_blocks_data' ) );
+	}
+
+	/**
+	 * @param \PaymentPlugins\Stripe\Assets\AssetDataApi $asset_data
+	 *
+	 * @since 4.0.20
+	 */
+	public function add_script_data( $asset_data ) {
+		// Express Elements load the plugin's payment method configuration explicitly - otherwise
+		// Stripe resolves the account's default configuration.
+		$pmc = $this->get_payment_method_configuration();
+		if ( $pmc ) {
+			$asset_data->add( 'paymentMethodConfiguration', $pmc );
+		}
+	}
+
+	/**
+	 * @param array $data
+	 *
+	 * @return array
+	 * @since 4.0.20
+	 */
+	public function add_blocks_data( $data ) {
+		$pmc = $this->get_payment_method_configuration();
+		if ( $pmc ) {
+			$data['paymentMethodConfiguration'] = $pmc;
+		}
+
+		return $data;
 	}
 
 	/**
 	 * @param object $response
 	 */
 	public function connect_settings( $response ) {
-		$this->save_account_settings( $response->live->stripe_user_id );
+		foreach ( $response as $mode => $data ) {
+			$this->save_account_settings( $data->stripe_user_id, $mode, true );
+		}
 	}
 
 	/**
 	 * @param string $account_id
 	 */
-	public function save_account_settings( $account_id ) {
+	public function save_account_settings( $account_id, $mode = 'live', $is_connect = false ) {
+		/**
+		 * @var \PaymentPlugins\Stripe\Client\StripeClient $client
+		 */
+		$client = wc_stripe_get_container()->get( \PaymentPlugins\Stripe\Client\StripeClient::class );
 		// fetch the account and store the account data.
-		$account = WC_Stripe_Gateway::load( 'live' )->accounts->retrieve( $account_id );
+		$account = $client->mode( $mode )->accounts->retrieve( $account_id );
 		if ( ! is_wp_error( $account ) ) {
-			$this->settings['account_id']       = $account->id;
-			$this->settings['country']          = strtoupper( $account->country );
-			$this->settings['default_currency'] = strtoupper( $account->default_currency );
+			if ( $mode === 'live' ) {
+				$this->settings['account_id']       = $account->id;
+				$this->settings['country']          = strtoupper( $account->country );
+				$this->settings['default_currency'] = strtoupper( $account->default_currency );
+				$this->settings['via_connect']      = true;
+			} else {
+				stripe_wc()->api_settings->update_option( 'account_id_test', $account->id );
+				stripe_wc()->api_settings->init_form_fields();
+				$this->settings[ WC_Stripe_Constants::TEST ] = array(
+					'account_id'       => $account->id,
+					'country'          => strtoupper( $account->country ),
+					'default_currency' => strtoupper( $account->default_currency ),
+					'via_connect'      => $is_connect
+				);
+			}
 			update_option( $this->get_option_key(), $this->settings, 'yes' );
+
+			do_action( 'wc_stripe_account_settings_saved', $this, $mode, $account );
 		}
 	}
+
+	public function pre_api_update() {
+		$settings                = stripe_wc()->api_settings;
+		$this->previous_settings = array(
+			'secret' => $settings->get_option( 'secret_key_test' )
+		);
+	}
+
+	public function post_api_update() {
+		$api_settings = stripe_wc()->api_settings;
+		$settings     = array(
+			'secret' => $api_settings->get_option( 'secret_key_test' )
+		);
+		$is_valid     = array_filter( $settings ) == $settings;
+		if ( ( ! isset( $this->settings['test'] ) || $settings != $this->previous_settings ) && $is_valid ) {
+			$this->save_account_settings( null, 'test' );
+		}
+	}
+
+	public function connection_test_success( $mode ) {
+		if ( $mode === WC_Stripe_Constants::TEST ) {
+			unset( $this->settings[ WC_Stripe_Constants::TEST ] );
+			$this->post_api_update();
+		}
+	}
+
+	public function get_account_country( $mode = 'live' ) {
+		if ( $mode === WC_Stripe_Constants::LIVE ) {
+			$country = $this->get_option( 'country' );
+		} else {
+			$settings = $this->get_option( 'test', self::DEFAULT_ACCOUNT_SETTINGS );
+			$country  = $settings['country'];
+		}
+
+		return $country;
+	}
+
+	/**
+	 * @param $mode
+	 *
+	 * @return string
+	 */
+	public function get_account_currency( $mode = 'live' ) {
+		if ( $mode === WC_Stripe_Constants::LIVE ) {
+			$currency = $this->get_option( 'default_currency' );
+		} else {
+			$settings = $this->get_option( 'test', self::DEFAULT_ACCOUNT_SETTINGS );
+			$currency = $settings['default_currency'];
+		}
+
+		return $currency;
+	}
+
+	public function get_account_id( $mode = 'live' ) {
+		if ( $mode === WC_Stripe_Constants::LIVE ) {
+			$id = $this->get_option( 'account_id' );
+		} else {
+			$settings = $this->get_option( WC_Stripe_Constants::TEST, self::DEFAULT_ACCOUNT_SETTINGS );
+			$id       = $settings['account_id'];
+		}
+
+		return $id;
+	}
+
+	/**
+	 * Returns the ID of the payment method configuration the plugin manages for the given mode.
+	 *
+	 * @param string $mode
+	 *
+	 * @return string
+	 * @since 4.0.20
+	 */
+	public function get_payment_method_configuration( $mode = '' ) {
+		if ( ! $mode ) {
+			$mode = wc_stripe_mode();
+		}
+
+		return (string) $this->get_option( "pmc_{$mode}", '' );
+	}
+
+	public function delete_account_settings() {
+		delete_option( $this->get_option_key() );
+	}
+
+	public function has_completed_connect_process( $mode = '' ) {
+		if ( ! $mode ) {
+			$mode = wc_stripe_mode();
+		}
+		if ( $mode === WC_Stripe_Constants::LIVE ) {
+			return $this->get_option( 'via_connect', false );
+		}
+		$settings = $this->get_option( WC_Stripe_Constants::TEST, self::DEFAULT_ACCOUNT_SETTINGS );
+
+		return $settings['via_connect'] ?? false;
+	}
+
 }

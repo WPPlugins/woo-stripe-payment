@@ -1,1 +1,1 @@
-<?php return array('dependencies' => array('jquery', 'wp-api-fetch', 'wp-polyfill'), 'version' => 'a1d618d2586c932c20af4c57c1213946');
+<?php return array('dependencies' => array('jquery', 'wc-stripe-sdk', 'wc-stripe-utils'), 'version' => 'a955e6b45548098b608a');

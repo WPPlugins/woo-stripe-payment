@@ -4,37 +4,79 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit50989f547160e30b048ac4ee36befb35
+class ComposerStaticInit84ff57632dd55411dc2ef054215158d5
 {
     public static $prefixLengthsPsr4 = array (
-        'S' => 
-        array (
-            'Stripe\\' => 7,
-        ),
         'P' => 
         array (
-            'PaymentPlugins\\WooFunnels\\Stripe\\' => 33,
-            'PaymentPlugins\\CartFlows\\Stripe\\' => 32,
-            'PaymentPlugins\\Blocks\\Stripe\\' => 29,
+            'PaymentPlugins\\Vendor\\Stripe\\' => 29,
+            'PaymentPlugins\\Stripe\\WooFunnels\\' => 33,
+            'PaymentPlugins\\Stripe\\WooCommerceTMExtraProductOptions\\' => 55,
+            'PaymentPlugins\\Stripe\\WooCommerceSubscriptions\\' => 47,
+            'PaymentPlugins\\Stripe\\WooCommerceProductAddons\\' => 47,
+            'PaymentPlugins\\Stripe\\WooCommercePreOrders\\' => 43,
+            'PaymentPlugins\\Stripe\\ProductAddons\\' => 36,
+            'PaymentPlugins\\Stripe\\GermanMarket\\' => 35,
+            'PaymentPlugins\\Stripe\\CheckoutWC\\' => 33,
+            'PaymentPlugins\\Stripe\\CartFlows\\' => 32,
+            'PaymentPlugins\\Stripe\\Blocks\\' => 29,
+            'PaymentPlugins\\Stripe\\AdvancedProductFieldsForWooCommerce\\' => 58,
+            'PaymentPlugins\\Stripe\\' => 22,
         ),
     );
 
     public static $prefixDirsPsr4 = array (
-        'Stripe\\' => 
+        'PaymentPlugins\\Vendor\\Stripe\\' => 
         array (
             0 => __DIR__ . '/..' . '/stripe/stripe-php/lib',
         ),
-        'PaymentPlugins\\WooFunnels\\Stripe\\' => 
+        'PaymentPlugins\\Stripe\\WooFunnels\\' => 
         array (
             0 => __DIR__ . '/../..' . '/packages/woofunnels/src',
         ),
-        'PaymentPlugins\\CartFlows\\Stripe\\' => 
+        'PaymentPlugins\\Stripe\\WooCommerceTMExtraProductOptions\\' => 
+        array (
+            0 => __DIR__ . '/../..' . '/packages/woocommerce-tm-extra-product-options/src',
+        ),
+        'PaymentPlugins\\Stripe\\WooCommerceSubscriptions\\' => 
+        array (
+            0 => __DIR__ . '/../..' . '/packages/subscriptions/src',
+        ),
+        'PaymentPlugins\\Stripe\\WooCommerceProductAddons\\' => 
+        array (
+            0 => __DIR__ . '/../..' . '/packages/woocommerce-product-addons/src',
+        ),
+        'PaymentPlugins\\Stripe\\WooCommercePreOrders\\' => 
+        array (
+            0 => __DIR__ . '/../..' . '/packages/preorders/src',
+        ),
+        'PaymentPlugins\\Stripe\\ProductAddons\\' => 
+        array (
+            0 => __DIR__ . '/../..' . '/packages/product-addons/src',
+        ),
+        'PaymentPlugins\\Stripe\\GermanMarket\\' => 
+        array (
+            0 => __DIR__ . '/../..' . '/packages/germanmarket/src',
+        ),
+        'PaymentPlugins\\Stripe\\CheckoutWC\\' => 
+        array (
+            0 => __DIR__ . '/../..' . '/packages/checkoutwc/src',
+        ),
+        'PaymentPlugins\\Stripe\\CartFlows\\' => 
         array (
             0 => __DIR__ . '/../..' . '/packages/cartflows/src',
         ),
-        'PaymentPlugins\\Blocks\\Stripe\\' => 
+        'PaymentPlugins\\Stripe\\Blocks\\' => 
         array (
             0 => __DIR__ . '/../..' . '/packages/blocks/src',
+        ),
+        'PaymentPlugins\\Stripe\\AdvancedProductFieldsForWooCommerce\\' => 
+        array (
+            0 => __DIR__ . '/../..' . '/packages/advanced-product-fields-for-woocommerce/src',
+        ),
+        'PaymentPlugins\\Stripe\\' => 
+        array (
+            0 => __DIR__ . '/../..' . '/src',
         ),
     );
 
@@ -45,9 +87,9 @@ class ComposerStaticInit50989f547160e30b048ac4ee36befb35
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit50989f547160e30b048ac4ee36befb35::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit50989f547160e30b048ac4ee36befb35::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit50989f547160e30b048ac4ee36befb35::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit84ff57632dd55411dc2ef054215158d5::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit84ff57632dd55411dc2ef054215158d5::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit84ff57632dd55411dc2ef054215158d5::$classMap;
 
         }, null, ClassLoader::class);
     }

@@ -1,10 +1,11 @@
 <?php
+
 defined( 'ABSPATH' ) || exit();
 
 /**
  *
- * @author PaymentPlugins
- * @package Stripe/Classes
+ * @author  PaymentPlugins
+ * @package PaymentPlugins\Classes
  * @property WC_Stripe_Rest_Controller $order_actions
  * @property WC_Stripe_Rest_Controller $cart
  * @property WC_Stripe_Rest_Controller $checkout
@@ -13,7 +14,6 @@ defined( 'ABSPATH' ) || exit();
  * @property WC_Stripe_Rest_Controller $settings
  * @property WC_Stripe_Rest_Controller $webhook
  * @property WC_Stripe_Rest_Controller $product_data
- * @property WC_Stripe_Rest_Controller $plaid
  * @property WC_Stripe_Rest_Controller $source
  */
 class WC_Stripe_Rest_API {
@@ -24,20 +24,41 @@ class WC_Stripe_Rest_API {
 	 */
 	private $controllers = array();
 
+	private $deprecated_controllers = array(
+		'order_actions',
+		'settings',
+		'webhook',
+		'product_data',
+		'checkout',
+		'cart',
+		'payment_intent',
+		'googlepay',
+		'payment_method',
+		'source'
+	);
+
 	public function __construct() {
-		$this->include_classes();
 		add_action( 'wc_ajax_wc_stripe_frontend_request', array( $this, 'process_frontend_request' ) );
 		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
+		add_action( 'wp_ajax_wc_stripe_admin_request', array( $this, 'process_frontend_request' ) );
 	}
 
 	/**
 	 *
-	 * @param WC_Stripe_Rest_Controller $key
+	 * @param string $key
+	 *
+	 * @return WC_Stripe_Rest_Controller
 	 */
 	public function __get( $key ) {
-		$controller = isset( $this->controllers[ $key ] ) ? $this->controllers[ $key ] : '';
-		if ( empty( $controller ) ) {
-			wc_doing_it_wrong( __FUNCTION__, sprintf( __( '%1$s is an invalid controller name.', 'woo-stripe-payment' ), $key ), stripe_wc()->version );
+		$controller = isset( $this->controllers[ $key ] ) ? $this->controllers[ $key ] : null;
+		if ( ! $controller ) {
+			if ( in_array( $key, $this->deprecated_controllers ) ) {
+				wc_deprecated_argument( sprintf( 'WC_Stripe_Rest_API::%s', $key ), '4.0.0', '' );
+			} else {
+				wc_doing_it_wrong( __FUNCTION__,
+					sprintf( __( '%1$s is an invalid controller name.', 'woo-stripe-payment' ), $key ),
+					stripe_wc()->version );
+			}
 		}
 
 		return $controller;
@@ -45,27 +66,6 @@ class WC_Stripe_Rest_API {
 
 	public function __set( $key, $value ) {
 		$this->controllers[ $key ] = $value;
-	}
-
-	private function include_classes() {
-		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/abstract/abstract-wc-stripe-rest-controller.php';
-		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/controllers/class-wc-stripe-controller-order-actions.php';
-		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/controllers/class-wc-stripe-controller-payment-intent.php';
-		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/controllers/class-wc-stripe-controller-cart.php';
-		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/controllers/class-wc-stripe-controller-checkout.php';
-		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/controllers/class-wc-stripe-controller-googlepay.php';
-		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/controllers/class-wc-stripe-controller-payment-method.php';
-		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/controllers/class-wc-stripe-controller-gateway-settings.php';
-		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/controllers/class-wc-stripe-controller-webhook.php';
-		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/controllers/class-wc-stripe-controller-product-data.php';
-		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/controllers/class-wc-stripe-controller-plaid.php';
-		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/controllers/class-wc-stripe-controller-source.php';
-
-		foreach ( $this->get_controllers() as $key => $class_name ) {
-			if ( class_exists( $class_name ) ) {
-				$this->{$key} = new $class_name();
-			}
-		}
 	}
 
 	public function register_routes() {
@@ -80,17 +80,16 @@ class WC_Stripe_Rest_API {
 
 	public function get_controllers() {
 		$controllers = array(
-			'order_actions'  => 'WC_Stripe_Controller_Order_Actions',
-			'checkout'       => 'WC_Stripe_Controller_Checkout',
-			'cart'           => 'WC_Stripe_Controller_Cart',
-			'payment_intent' => 'WC_Stripe_Controller_Payment_Intent',
-			'googlepay'      => 'WC_Stripe_Controller_GooglePay',
-			'payment_method' => 'WC_Stripe_Controller_Payment_Method',
-			'settings'       => 'WC_Stripe_Controller_Gateway_Settings',
-			'webhook'        => 'WC_Stripe_Controller_Webhook',
-			'product_data'   => 'WC_Stripe_Controller_Product_Data',
-			'plaid'          => 'WC_Stripe_Controller_Plaid',
-			'source'         => 'WC_Stripe_Controller_Source'
+			//'order_actions' => 'WC_Stripe_Controller_Order_Actions',
+			//'checkout'       => 'WC_Stripe_Controller_Checkout',
+			//'cart'           => 'WC_Stripe_Controller_Cart',
+			//'payment_intent' => 'WC_Stripe_Controller_Payment_Intent',
+			//'googlepay'      => 'WC_Stripe_Controller_GooglePay',
+			//'payment_method' => 'WC_Stripe_Controller_Payment_Method',
+			//'settings'      => 'WC_Stripe_Controller_Gateway_Settings',
+			//'webhook'       => 'WC_Stripe_Controller_Webhook',
+			//'product_data'  => 'WC_Stripe_Controller_Product_Data',
+			//'source'         => 'WC_Stripe_Controller_Source'
 		);
 
 		/**
@@ -102,7 +101,7 @@ class WC_Stripe_Rest_API {
 	/**
 	 * @return string
 	 */
-	public function rest_url() {
+	public function rest_url( $path = '' ) {
 		return stripe_wc()->rest_url();
 	}
 
@@ -131,6 +130,7 @@ class WC_Stripe_Rest_API {
 	/**
 	 * Return true if this is a WP rest request. This function is a wrapper for WC()->is_rest_api_request()
 	 * if it exists.
+	 *
 	 * @return bool
 	 * @since 3.2.7
 	 */
@@ -147,8 +147,13 @@ class WC_Stripe_Rest_API {
 	 */
 	public function process_frontend_request() {
 		if ( isset( $_GET['path'] ) ) {
+			$path = '/' . ltrim( sanitize_text_field( wp_unslash( $_GET['path'] ) ), '/' );
+			// Only this plugin's routes are served through the bridge.
+			if ( strpos( $path, '/' . wc_stripe_get_container()->get( 'REST_NAMESPACE' ) . '/' ) !== 0 ) {
+				return;
+			}
 			global $wp;
-			$wp->set_query_var( 'rest_route', sanitize_text_field( $_GET['path'] ) );
+			$wp->set_query_var( 'rest_route', $path );
 			rest_api_loaded();
 		}
 	}
@@ -163,17 +168,35 @@ class WC_Stripe_Rest_API {
 	 */
 	public static function get_endpoint( $path ) {
 		if ( version_compare( WC()->version, '3.2.0', '<' ) ) {
-			$endpoint = esc_url_raw( apply_filters( 'woocommerce_ajax_get_endpoint', add_query_arg( 'wc-ajax', 'wc_stripe_frontend_request', remove_query_arg( array(
-				'remove_item',
-				'add-to-cart',
-				'added-to-cart',
-				'order_again',
-				'_wpnonce'
-			), home_url( '/', 'relative' ) ) ), 'wc_stripe_frontend_request' ) );
+			$endpoint = esc_url_raw( apply_filters( 'woocommerce_ajax_get_endpoint',
+				add_query_arg( 'wc-ajax',
+					'wc_stripe_frontend_request',
+					remove_query_arg( array(
+						'remove_item',
+						'add-to-cart',
+						'added-to-cart',
+						'order_again',
+						'_wpnonce'
+					), home_url( '/', 'relative' ) ) ),
+				'wc_stripe_frontend_request' ) );
 		} else {
 			$endpoint = WC_AJAX::get_endpoint( 'wc_stripe_frontend_request' );
 		}
 
 		return add_query_arg( 'path', '/' . trim( $path, '/' ), $endpoint );
 	}
+
+	/**
+	 * Return the REST URL for admin requests. WordPress 7.1.5+ no longer serves REST
+	 * requests from admin-ajax.php (WP_ADMIN is defined).
+	 *
+	 * @param string $path
+	 *
+	 * @return string
+	 * @since 4.0.21 - uses get_rest_url() instead of the admin-ajax.php proxy.
+	 */
+	public static function get_admin_endpoint( $path ) {
+		return get_rest_url( null, '/' . trim( $path, '/' ) );
+	}
+
 }

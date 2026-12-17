@@ -1,14 +1,15 @@
 <?php
+
 defined( 'ABSPATH' ) || exit();
 
 /**
  *
- * @author PaymentPlugins
- * @since 3.1.0
- * @package Stripe/Abstract
+ * @since   3.1.0
+ * @author  PaymentPlugins
+ * @package PaymentPlugins\Abstract
  *
  */
-abstract class WC_Stripe_Payment {
+abstract class WC_Stripe_Payment extends \PaymentPlugins\Stripe\Payments\AbstractPaymentController {
 
 	/**
 	 *
@@ -17,37 +18,42 @@ abstract class WC_Stripe_Payment {
 	protected $payment_method;
 
 	/**
-	 *
-	 * @var WC_Stripe_Gateway
+	 * @var \PaymentPlugins\Stripe\Client\StripeClient|null
 	 */
-	protected $gateway;
+	protected $client;
 
 	/**
 	 *
-	 * @param WC_Payment_Gateway_Stripe $payment_method
-	 * @param WC_Stripe_Gateway $gateway
+	 * @param WC_Payment_Gateway_Stripe|null                  $payment_method
+	 * @param \PaymentPlugins\Stripe\Client\StripeClient|null $client
 	 */
-	public function __construct( $payment_method, $gateway ) {
+	public function __construct( $payment_method = null, $client = null ) {
 		$this->payment_method = $payment_method;
-		$this->gateway        = $gateway;
+		$this->client         = $client;
 	}
 
+	/**
+	 * @return \PaymentPlugins\Stripe\Client\StripeClient|null
+	 * @deprecated 4.0.0
+	 */
 	public function get_gateway() {
-		return $this->gateway;
+		return $this->client;
 	}
 
 	/**
 	 * Process the payment for the order.
 	 *
-	 * @param WC_Order $order
+	 * @param WC_Order                  $order
 	 * @param WC_Payment_Gateway_Stripe $payment_method
 	 */
 	public abstract function process_payment( $order );
 
 	/**
 	 *
-	 * @param float $amount
+	 * @param float    $amount
 	 * @param WC_Order $order
+	 *
+	 * @return \PaymentPlugins\Vendor\Stripe\Charge
 	 */
 	public abstract function capture_charge( $amount, $order );
 
@@ -59,20 +65,37 @@ abstract class WC_Stripe_Payment {
 
 	/**
 	 *
-	 * @param \Stripe\Charge $charge
+	 * @param \PaymentPlugins\Vendor\Stripe\Charge $charge
 	 */
 	public abstract function get_payment_method_from_charge( $charge );
 
 	/**
 	 *
-	 * @param array $args
+	 * @param array    $args
 	 * @param WC_Order $order
 	 */
 	public abstract function add_order_payment_method( &$args, $order );
 
 	/**
+	 * Adds the confirmation token created by stripe.createConfirmationToken() to the confirmation args.
 	 *
-	 * @param float $amount
+	 * @param array    $args
+	 * @param WC_Order $order
+	 *
+	 * @since 4.0.20
+	 */
+	public function add_confirmation_token( &$args, $order ) {
+		$confirmation_token = $this->payment_method->get_confirmation_token_from_request();
+		if ( $confirmation_token ) {
+			$args['confirmation_token'] = $confirmation_token;
+			// The confirmation token already contains the mandate data.
+			unset( $args['mandate_data'] );
+		}
+	}
+
+	/**
+	 *
+	 * @param float    $amount
 	 * @param WC_Order $order
 	 */
 	public abstract function scheduled_subscription_payment( $amount, $order );
@@ -93,23 +116,30 @@ abstract class WC_Stripe_Payment {
 	/**
 	 * Perform post payment processes
 	 *
-	 * @param WC_Order $order
-	 * @param \Stripe\Charge $charge
+	 * @param WC_Order                             $order
+	 * @param \PaymentPlugins\Vendor\Stripe\Charge $charge
 	 *
 	 * @since 3.1.7
 	 */
 	public function payment_complete( $order, $charge ) {
+		WC_Stripe_Utils::add_balance_transaction_to_order( $charge, $order );
 		$this->payment_method->save_order_meta( $order, $charge );
 		if ( 'pending' === $charge->status ) {
-			$order->update_status( apply_filters( 'wc_stripe_pending_charge_status', 'on-hold', $order, $this->payment_method ), sprintf( __( 'Charge %1$s is pending. Payment Method: %2$s. Payment will be completed once charge.succeeded webhook received from Stripe.', 'woo-stripe-payment' ), $order->get_transaction_id(), $order->get_payment_method_title() ) );
+			$order->update_status( apply_filters( 'wc_stripe_pending_charge_status', 'on-hold', $order, $this->payment_method ),
+				sprintf( __( 'Charge %1$s is pending. Payment Method: %2$s. Payment will be completed once payment_intent.succeeded webhook received from Stripe.', 'woo-stripe-payment' ),
+					$order->get_transaction_id(),
+					$order->get_payment_method_title() ) );
 		} else {
 			if ( $charge->captured ) {
 				$order->payment_complete( $charge->id );
 			} else {
-				$order_status = $this->payment_method->get_option( 'order_status' );
+				$order_status = $this->payment_method->get_order_status_option();
 				$order->update_status( apply_filters( 'wc_stripe_authorized_order_status', 'default' === $order_status ? 'on-hold' : $order_status, $order, $this->payment_method ) );
 			}
-			$order->add_order_note( sprintf( __( 'Order %1$s successful in Stripe. Charge: %2$s. Payment Method: %3$s', 'woo-stripe-payment' ), $charge->captured ? __( 'charge', 'woo-stripe-payment' ) : __( 'authorization', 'woo-stripe-payment' ), $order->get_transaction_id(), $order->get_payment_method_title() ) );
+			$order->add_order_note( sprintf( __( 'Order %1$s successful in Stripe. Charge: %2$s. Payment Method: %3$s', 'woo-stripe-payment' ),
+				$charge->captured ? __( 'charge', 'woo-stripe-payment' ) : __( 'authorization', 'woo-stripe-payment' ),
+				$order->get_transaction_id(),
+				$order->get_payment_method_title() ) );
 		}
 
 		/**
@@ -119,13 +149,91 @@ abstract class WC_Stripe_Payment {
 	}
 
 	/**
+	 * The amount the customer confirmed. A capture for less is the merchant's choice, so amount_received isn't
+	 * used. For requires_capture, the authorized amount can be lower than amount (partial authorization), and
+	 * multicapture moves captured funds from amount_capturable to amount_received.
+	 *
+	 * @param \PaymentPlugins\Vendor\Stripe\PaymentIntent $intent
+	 *
+	 * @return int
+	 * @since 4.0.22
+	 */
+	public function get_intent_secured_amount( $intent ) {
+		if ( $intent->status === 'requires_capture' ) {
+			return (int) $intent->amount_capturable + (int) $intent->amount_received;
+		}
+
+		return (int) $intent->amount;
+	}
+
+	/**
+	 * Only an underpayment fails, since merchants may intentionally authorize more than the order total.
+	 *
+	 * @param \PaymentPlugins\Vendor\Stripe\PaymentIntent $intent
+	 * @param WC_Order                                    $order
+	 *
+	 * @return bool
+	 * @since 4.0.22
+	 */
+	public function intent_covers_order( $intent, $order ) {
+		$covers = $this->get_intent_secured_amount( $intent ) >= (int) wc_stripe_add_number_precision( $order->get_total(), $order->get_currency() )
+		          && strtolower( $intent->currency ) === strtolower( $order->get_currency() );
+
+		/**
+		 * Return true for integrations that intentionally charge less than the order total.
+		 *
+		 * @param bool                                        $covers
+		 * @param \PaymentPlugins\Vendor\Stripe\PaymentIntent $intent
+		 * @param WC_Order                                    $order
+		 *
+		 * @since 4.0.22
+		 */
+		return (bool) apply_filters( 'wc_stripe_payment_intent_covers_order', $covers, $intent, $order );
+	}
+
+	/**
+	 * A paid intent can't complete an order it doesn't cover, e.g. one confirmed via its client secret
+	 * before the cart total increased. The order is held rather than left pending, so WooCommerce's
+	 * unpaid order cleanup doesn't cancel an order Stripe charged.
+	 *
+	 * @param \PaymentPlugins\Vendor\Stripe\PaymentIntent $intent
+	 * @param WC_Order                                    $order
+	 *
+	 * @return true|WP_Error
+	 * @since 4.0.22
+	 */
+	public function validate_paid_intent( $intent, $order ) {
+		if ( $this->intent_covers_order( $intent, $order ) ) {
+			return true;
+		}
+		$intent_currency = strtoupper( $intent->currency );
+		$message         = sprintf(
+			__( 'Payment was not completed: the PaymentIntent amount (%1$s) is less than the order total (%2$s). The order was placed on hold for manual review. PaymentIntent: %3$s', 'woo-stripe-payment' ),
+			$intent_currency . ' ' . wc_stripe_remove_number_precision( $this->get_intent_secured_amount( $intent ), $intent_currency ),
+			strtoupper( $order->get_currency() ) . ' ' . $order->get_total(),
+			$intent->id
+		);
+		wc_stripe_log_error( sprintf( 'Order %1$s: %2$s', $order->get_id(), $message ) );
+		$order->update_meta_data( WC_Stripe_Constants::PAYMENT_INTENT_ID, $intent->id );
+		// update_status() only adds the note on a status transition.
+		if ( $order->has_status( 'on-hold' ) ) {
+			$order->save();
+			$order->add_order_note( $message );
+		} else {
+			$order->update_status( 'on-hold', $message );
+		}
+
+		return new WP_Error( 'payment-amount-mismatch', __( 'The payment amount does not match the order total. Please contact us about your order.', 'woo-stripe-payment' ) );
+	}
+
+	/**
 	 *
 	 * @param WC_Order $order
-	 * @param float $amount
+	 * @param float    $amount
 	 *
 	 * @throws Exception
 	 */
-	public function process_refund( $order, $amount = null ) {
+	public function process_refund( $order, $amount = null, $reason = '' ) {
 		$charge = $order->get_transaction_id();
 		try {
 			if ( empty( $charge ) ) {
@@ -136,7 +244,7 @@ abstract class WC_Stripe_Payment {
 			 * @param array
 			 * @param WC_Stripe_Payment
 			 * @param WC_Order $order
-			 * @param float $amount
+			 * @param float    $amount
 			 *
 			 * @since 3.2.10
 			 */
@@ -145,41 +253,30 @@ abstract class WC_Stripe_Payment {
 				'amount'   => wc_stripe_add_number_precision( $amount, $order->get_currency() ),
 				'metadata' => array(
 					'order_id'    => $order->get_id(),
-					'created_via' => 'woocommerce'
-				)
+					'created_via' => 'woocommerce',
+					'reason'      => substr( $reason, 0, 500 )
+				),
+				'expand'   => stripe_wc()->advanced_settings->is_fee_enabled() ? array(
+					'charge.balance_transaction',
+					'charge.refunds.data.balance_transaction'
+				) : array()
 			), $this, $order, $amount );
-			$result = $this->gateway->refunds->mode( wc_stripe_order_mode( $order ) )->create( $args );
+			$result = $this->client->mode( $order )->refunds->create( $args );
 			if ( ! is_wp_error( $result ) ) {
-				return true;
+				WC_Stripe_Utils::add_balance_transaction_to_order( $result->charge, $order, true );
+
+				/**
+				 * @since 3.3.35
+				 */
+				do_action( 'wc_stripe_process_refund_success', $order, $result );
+
+				return $result;
 			}
 
 			return $result;
 		} catch ( Exception $e ) {
 			return new WP_Error( 'refund-error', $e->getMessage() );
 		}
-	}
-
-	/**
-	 * @param WC_Order $order
-	 * @param WC_Payment_Gateway_Stripe $payment_method
-	 * @param bool $use_saved_method
-	 *
-	 * @since 3.3.8
-	 */
-	public function process_zero_total_order( $order, $payment_method, $use_saved_method = false ) {
-		$payment_method->save_zero_total_meta( $order );
-		if ( 'capture' === $payment_method->get_option( 'charge_type' ) ) {
-			$order->payment_complete();
-		} else {
-			$order_status = $payment_method->get_option( 'order_status' );
-			$order->update_status( apply_filters( 'wc_stripe_authorized_order_status', 'default' === $order_status ? 'on-hold' : $order_status, $order, $payment_method ) );
-		}
-		WC()->cart->empty_cart();
-
-		return array(
-			'result'   => 'success',
-			'redirect' => $payment_method->get_return_url( $order ),
-		);
 	}
 
 	/**
@@ -195,7 +292,7 @@ abstract class WC_Stripe_Payment {
 
 	/**
 	 *
-	 * @param array $args
+	 * @param array    $args
 	 * @param WC_Order $order
 	 */
 	public function add_general_order_args( &$args, $order ) {
@@ -209,19 +306,22 @@ abstract class WC_Stripe_Payment {
 
 	/**
 	 *
-	 * @param array $args
+	 * @param array    $args
 	 * @param WC_Order $order
 	 */
 	public function add_order_metadata( &$args, $order ) {
-		$meta_data = array(
+		$meta_data  = array(
 			'gateway_id' => $order->get_payment_method(),
 			'order_id'   => $order->get_id(),
 			'user_id'    => $order->get_user_id(),
 			'ip_address' => $order->get_customer_ip_address(),
 			'user_agent' => isset( $_SERVER['HTTP_USER_AGENT'] ) ? $_SERVER['HTTP_USER_AGENT'] : 'unavailable',
-			'partner'    => 'PaymentPlugins',
-			'created'    => time()
+			'partner'    => 'PaymentPlugins'
 		);
+		$webhook_id = stripe_wc()->api_settings->get_option( 'webhook_id_' . wc_stripe_mode() );
+		if ( $webhook_id ) {
+			$meta_data['webhook_id'] = $webhook_id;
+		}
 		if ( has_action( 'woocommerce_order_number' ) ) {
 			$meta_data['order_number'] = $order->get_order_number();
 		}
@@ -248,18 +348,22 @@ abstract class WC_Stripe_Payment {
 
 	/**
 	 *
-	 * @param array $args
+	 * @param array    $args
 	 * @param WC_Order $order
 	 */
 	public function add_order_description( &$args, $order ) {
-		$args['description'] = sprintf( __( 'Order %1$s from %2$s', 'woo-stripe-payment' ), $order->get_order_number(), get_bloginfo( 'name' ) );
+		$args['description'] = sprintf(
+			__( 'Order %1$s from %2$s', 'woo-stripe-payment' ),
+			$order->get_order_number(),
+			wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES )
+		);
 	}
 
 	/**
 	 *
-	 * @param array $args
+	 * @param array    $args
 	 * @param WC_Order $order
-	 * @param float $amount
+	 * @param float    $amount
 	 */
 	public function add_order_amount( &$args, $order, $amount = null ) {
 		$args['amount'] = wc_stripe_add_number_precision( $amount ? $amount : $order->get_total(), $order->get_currency() );
@@ -267,7 +371,7 @@ abstract class WC_Stripe_Payment {
 
 	/**
 	 *
-	 * @param array $args
+	 * @param array    $args
 	 * @param WC_Order $order
 	 */
 	public function add_order_currency( &$args, $order ) {
@@ -276,7 +380,7 @@ abstract class WC_Stripe_Payment {
 
 	/**
 	 *
-	 * @param array $args
+	 * @param array    $args
 	 * @param WC_Order $order
 	 */
 	public function add_order_shipping_address( &$args, $order ) {
@@ -300,7 +404,7 @@ abstract class WC_Stripe_Payment {
 	/**
 	 *
 	 * @param WC_Order $order
-	 * @param string $type
+	 * @param string   $type
 	 *
 	 * @return string
 	 */
@@ -322,7 +426,7 @@ abstract class WC_Stripe_Payment {
 		$note = sprintf( __( 'Error processing payment. Reason: %s', 'woo-stripe-payment' ), $error->get_error_message() );
 
 		/**
-		 * @param string $note
+		 * @param string   $note
 		 * @param WP_Error $error
 		 *
 		 */
@@ -338,4 +442,12 @@ abstract class WC_Stripe_Payment {
 	public function set_payment_method( $payment_method ) {
 		$this->payment_method = $payment_method;
 	}
+
+	/**
+	 * @since 3.3.20
+	 */
+	protected function get_payment_method_charge_type() {
+		return $this->payment_method->get_payment_method_charge_type();
+	}
+
 }
